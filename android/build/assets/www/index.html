@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professional Gambling — NUS Math & Quantitative Finance Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- KaTeX for crisp LaTeX equations -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-emblem" aria-hidden="true">♠</div>
+        <div>
+          <div class="brand-title">Professional Gambling</div>
+          <div class="brand-sub">NUS Math &amp; QF · H2 Math (9758) · H2 FM (9649) · H3 Math (9820)</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" aria-label="Primary sections">
+        <button class="nav-tab active" data-tab="academy">
+          <span class="nav-icon">∑</span> Quant Academy
+        </button>
+        <button class="nav-tab" data-tab="quiz">
+          <span class="nav-icon">✍️</span> Quizzes & Worked Bank
+        </button>
+        <button class="nav-tab" data-tab="exams">
+          <span class="nav-icon">📝</span> Final Exams (108)
+        </button>
+        <button class="nav-tab" data-tab="formulas">
+          <span class="nav-icon">🃏</span> Formulas & Cards
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="btn btn-sm btn-primary" id="btnOpenBlankPage" type="button" title="Open infinite OneNote-style stylus blank page">✏️ Blank Page</button>
+        <span class="mastery-chip mono" id="headerMasteryStat">0/48 Modules</span>
+        <a class="btn btn-sm btn-ghost" id="btnDownloadApk" href="/download/professional-gambling.apk" download title="Download Android Tablet APK">📱 Android APK</a>
+        <button class="btn btn-sm btn-outline" id="btnOpenAiSettings">⚙ Sync / Backup</button>
+      </div>
+    </header>
+
+    <!-- Dynamic Main Workspace -->
+    <main class="app-main" id="appMain"></main>
+  </div>
+
+  <!-- Study Progress Backup & Sync Modal -->
+  <div class="modal-backdrop" id="aiSettingsModal" role="dialog" aria-modal="true" aria-labelledby="aiModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="aiModalTitle">Study Progress Backup & Sync</h3>
+          <p class="muted">Transfer completed NUS modules, quiz mastery, flashcards, and personal notes between PC and Android tablet.</p>
+        </div>
+        <button class="btn-icon-close" id="btnCloseModal" aria-label="Close">×</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="backup-section" style="border-top:none;padding-top:0">
+          <div class="label-caps">PC ↔ Android Tablet JSON Backup</div>
+          <div class="backup-btns">
+            <button class="btn btn-primary" id="btnExportBackup" type="button">⬇ Export Progress (.json)</button>
+            <label class="btn btn-outline upload-btn-label">
+              ⬆ Import Progress (.json)
+              <input type="file" id="importBackupInput" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+        <div class="callout-tip">
+          <strong>Free AI Workflow:</strong> Click <strong>📋 Copy for Free AI</strong> on any question or example to copy the full problem, rubric, official answer, and your draft working — then paste straight into free Gemini, ChatGPT, or Claude (with your handwritten photo if desired).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OneNote-Style Infinite Stylus Canvas Overlay -->
+  <div class="sp-overlay" id="scratchpadOverlay" role="dialog" aria-modal="true" aria-label="Infinite Stylus Scratchpad"></div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

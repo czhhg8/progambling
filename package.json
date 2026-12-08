@@ -1,0 +1,12 @@
+{
+  "name": "professional-gambling",
+  "version": "1.0.0",
+  "description": "Professional Gambling — Quantitative Trading Academy, AI Worked-Solution Grader & Papertrade Simulator",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
