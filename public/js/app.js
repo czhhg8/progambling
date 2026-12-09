@@ -321,9 +321,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  if (navigator.userAgent.includes('ProfessionalGamblingAPK')) {
+  const isStandalone = window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator.standalone;
+  const isGithubPages = location.hostname.endsWith('github.io');
+  if (navigator.userAgent.includes('ProfessionalGamblingAPK') || isStandalone || isGithubPages) {
     const dlBtn = document.getElementById('btnDownloadApk');
     if (dlBtn) dlBtn.style.display = 'none';
+  }
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   updateHeaderStats();
   renderActiveView();

@@ -89,7 +89,7 @@ In $\\mathbb{Z}$, $a \\equiv b \\pmod n \\iff n \\mid (a - b)$ defines congruenc
       {
         heading: '1. Systems of Linear Equations & Row Reduction (RREF)',
         body: `Elementary row operations (swap, scale, add multiple) preserve the solution set of $A\\mathbf{x} = \\mathbf{b}$ and transform $[A \\mid \\mathbf{b}]$ into unique **Reduced Row Echelon Form (RREF)**.
-A system is consistent iff the last column is not a pivot column; it has a unique solution iff every variable column is a pivot column, and infinitely many solutions when free variables exist.`
+A system is consistent iff the last column is not a pivot column; a consistent system has a unique solution iff every variable column is a pivot column, and infinitely many solutions iff free variables exist.`
       },
       {
         heading: '2. Matrix Algebra, Elementary Matrices & Invertibility',
@@ -114,7 +114,7 @@ Every $m \\times n$ matrix $A$ defines four fundamental subspaces: **Column Spac
       {
         heading: '5. Determinants, Eigenvalues & Diagonalization',
         body: `The determinant $\\det(A)$ is multilinear and alternating in rows/columns, satisfies $\\det(AB) = \\det(A)\\det(B)$, and $\\det(A) \\neq 0 \\iff A$ is invertible.
-Eigenvalues satisfy $\\det(A - \\lambda I) = 0$ with eigenspace $E_\\lambda = \\text{Null}(A - \\lambda I)$. $A$ is **diagonalizable** ($A = PDP^{-1}$) iff $\\mathbb{R}^n$ has a basis of eigenvectors iff geometric multiplicity equals algebraic multiplicity for every eigenvalue.`
+Eigenvalues satisfy $\\det(A - \\lambda I) = 0$ with eigenspace $E_\\lambda = \\text{Null}(A - \\lambda I)$. $A$ is **diagonalizable** over $\\mathbb{R}$ ($A = PDP^{-1}$) iff $\\mathbb{R}^n$ has a basis of eigenvectors iff its characteristic polynomial splits over $\\mathbb{R}$ and geometric multiplicity equals algebraic multiplicity for every eigenvalue.`
       },
       {
         heading: '6. Orthogonality, Gram-Schmidt & Least Squares Projection',
@@ -336,7 +336,7 @@ Know polar ($r\\,dr\\,d\\theta$), cylindrical ($r\\,dr\\,d\\theta\\,dz$), and sp
       {
         heading: '1. Ordered Field Axioms, Completeness & Archimedean Property',
         body: `$\\mathbb{R}$ is a complete ordered field: every nonempty set bounded above has a least upper bound ($\\sup S$).
-Consequences: **Archimedean Property** ($\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N}, n > x$), **Density of $\\mathbb{Q}$ in $\\mathbb{R}$**, and the **Nested Interval Property** ($\\bigcap_{n=1}^\\infty [a_n, b_n] \\neq \\emptyset$).`
+Consequences: **Archimedean Property** ($\\forall x \\in \\mathbb{R}, \\exists n \\in \\mathbb{N}, n > x$), **Density of $\\mathbb{Q}$ in $\\mathbb{R}$**, and the **Nested Interval Property** (nested $[a_1, b_1] \\supseteq [a_2, b_2] \\supseteq \\dots$ have $\\bigcap_{n=1}^\\infty [a_n, b_n] \\neq \\emptyset$).`
       },
       {
         heading: '2. Sequences, Limit Superior/Inferior & Monotone Convergence',
@@ -434,8 +434,8 @@ Master the **Tower Property** $\\mathbb{E}[\\mathbb{E}[Y\\mid X]] = \\mathbb{E}[
       {
         heading: '6. Moment Generating Functions, Inequalities, LLN & CLT',
         body: `$M_X(t) = \\mathbb{E}[e^{tX}]$ uniquely determines distributions and multiplies for independent sums.
-- **Markov**: $P(X \\ge a) \\le \\mathbb{E}[X]/a$ ($X \\ge 0$).
-- **Chebyshev**: $P(|X - \\mu| \\ge k\\sigma) \\le 1/k^2$.
+- **Markov**: $P(X \\ge a) \\le \\mathbb{E}[X]/a$ ($X \\ge 0, a > 0$).
+- **Chebyshev**: $P(|X - \\mu| \\ge k\\sigma) \\le 1/k^2$ ($k > 0$).
 - **Weak & Strong LLN**: $\\bar{X}_n \\to \\mu$ (in prob / a.s.).
 - **Central Limit Theorem**: $\\frac{\\bar{X}_n - \\mu}{\\sigma/\\sqrt{n}} \\xrightarrow{d} \\mathcal{N}(0, 1)$.`
       }
@@ -486,7 +486,7 @@ An estimator is **consistent** if $\\hat{\\theta}_n \\xrightarrow{p} \\theta$. *
         heading: '4. Sufficiency, Factorization Theorem & Rao-Blackwell',
         body: `Statistic $T(\\mathbf{X})$ is **sufficient** for $\\theta$ if the conditional distribution of $\\mathbf{X} \\mid T$ does not depend on $\\theta$.
 - **Neyman-Fisher Factorization**: $f(\\mathbf{x}; \\theta) = g(T(\\mathbf{x}); \\theta) h(\\mathbf{x})$.
-- **Rao-Blackwell Theorem**: Conditioning any unbiased estimator $\\tilde{\\theta}$ on a sufficient statistic ($\\mathbb{E}[\\tilde{\\theta} \\mid T]$) strictly reduces or preserves variance.`
+- **Rao-Blackwell Theorem**: Conditioning any unbiased estimator $\\tilde{\\theta}$ on a sufficient statistic ($\\mathbb{E}[\\tilde{\\theta} \\mid T]$) never increases variance (and strictly reduces it unless $\\tilde{\\theta}$ is already a function of $T$).`
       },
       {
         heading: '5. Fisher Information, Cramér-Rao Bound & Confidence Intervals',
@@ -627,7 +627,7 @@ Standard Brownian motion $W_t$ has Gaussian independent increments $W_t - W_s \\
     ],
     pitfalls: [
       'A reducible chain can have infinitely many stationary distributions.',
-      'Periodic chains (e.g. $d = 2$) have a unique stationary distribution $\\boldsymbol{\\pi}$ even though $\\lim_{n\\to\\infty} P^{(n)}$ does NOT exist!'
+      'Irreducible positive-recurrent periodic chains (e.g. $d = 2$) have a unique stationary distribution $\\boldsymbol{\\pi}$ even though $\\lim_{n\\to\\infty} P^{(n)}$ does NOT exist!'
     ]
   },
   {
@@ -724,7 +724,7 @@ $$F = \\frac{(\\text{SSE}_R - \\text{SSE}_F)/q}{\\text{SSE}_F/(n - p)} \\sim F_{
       {
         heading: '4. Random Sampling, MCMC & Concentration Inequalities',
         body: `High-dimensional expectations are estimated via **Importance Sampling** and **Markov Chain Monte Carlo** (Metropolis-Hastings & Gibbs sampling).
-Bound estimation error via **Hoeffding’s Inequality** (for bounded i.i.d. $X_i \\in [a_i, b_i]$):
+Bound estimation error via **Hoeffding’s Inequality** (for independent bounded $X_i \\in [a_i, b_i]$):
 $$P\\!\\left(|\\bar{X}_n - \\mathbb{E}[\\bar{X}_n]| \\ge t\\right) \\le 2\\exp\\!\\left(-\\frac{2n^2 t^2}{\\sum (b_i - a_i)^2}\\right)$$`,
         example: {
           title: 'MA3270 Worked Example: Sample Size Bound via Hoeffding’s Inequality',

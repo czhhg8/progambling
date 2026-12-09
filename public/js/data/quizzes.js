@@ -11,7 +11,7 @@ const BASE_OPEN_ENDED_DRILLS = [
     moduleCode: 'MA1100',
     courseName: 'Basic Discrete Mathematics',
     question:
-      'Prove by mathematical induction that for every integer $n \\ge 1$, $\\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}$. State the base case, inductive hypothesis, and every algebraic step of the inductive step clearly.',
+      'Prove that for every integer $n \\ge 1$, $\\sum_{k=1}^n k^2 = \\frac{n(n+1)(2n+1)}{6}$. Show all steps of your proof clearly.',
     rubric:
       'Base case $n=1$ verified ($1 = 1\\cdot 2\\cdot 3/6$) (2 pts); Clear inductive hypothesis for $n=m$ (2 pts); Inductive step adding $(m+1)^2$, factoring $(m+1)/6$, and simplifying $2m^2 + 7m + 6 = (m+2)(2m+3)$ (6 pts).',
     modelSolution: `- **Base case ($n=1$)**: LHS $= 1^2 = 1$, RHS $= \\frac{1\\cdot 2\\cdot 3}{6} = 1$. Holds.
@@ -41,7 +41,7 @@ Thus $\\text{Null}(A^\\top A) = \\text{Null}(A)$.
     moduleCode: 'MA2002',
     courseName: 'Calculus',
     question:
-      'Use the Mean Value Theorem (MVT) to prove that $\\ln(1 + x) < x$ for all $x > 0$. Then determine whether the improper integral $\\int_1^\\infty \\frac{1}{x^p}\\,dx$ converges or diverges for all $p \\in \\mathbb{R}$, showing full limit working.',
+      'Prove that $\\ln(1 + x) < x$ for all $x > 0$. Then determine whether the improper integral $\\int_1^\\infty \\frac{1}{x^p}\\,dx$ converges or diverges for all $p \\in \\mathbb{R}$, showing full limit working.',
     rubric:
       'Apply MVT to $f(t)=\\ln(1+t)$ on $[0, x]$: $\\exists c \\in (0, x)$ with $\\frac{\\ln(1+x)}{x} = \\frac{1}{1+c} < 1$ (5 pts); Improper integral split into $p=1$ ($\\ln R \\to \\infty$) and $p \\neq 1$ ($\\frac{R^{1-p}-1}{1-p}$ converges iff $p > 1$) (5 pts).',
     modelSolution: `1. Let $f(t) = \\ln(1 + t)$ on $[0, x]$ ($x > 0$). By MVT, $\\exists c \\in (0, x)$ such that:
@@ -69,7 +69,7 @@ Thus $(\\lambda_1 - \\lambda_2)(\\mathbf{v}_1^\\top \\mathbf{v}_2) = 0 \\implies
     moduleCode: 'MA2104',
     courseName: 'Multivariable Calculus',
     question:
-      'Use Lagrange multipliers to find the maximum and minimum values of $f(x, y, z) = x + 2y + 2z$ subject to the sphere constraint $x^2 + y^2 + z^2 = 9$. Show all working.',
+      'Find the maximum and minimum values of $f(x, y, z) = x + 2y + 2z$ subject to the sphere constraint $x^2 + y^2 + z^2 = 9$. Show all working.',
     rubric:
       'Gradient equation $(1, 2, 2) = \\lambda(2x, 2y, 2z)$ (3 pts); Expressing $x = 1/(2\\lambda), y = 1/\\lambda, z = 1/\\lambda$ and substituting into $x^2+y^2+z^2=9$ to get $\\lambda = \\pm 1/2$ (4 pts); Evaluating points $(1, 2, 2)$ and $(-1, -2, -2)$ to obtain max $+9$ and min $-9$ (3 pts).',
     modelSolution: `Set $\\nabla f = \\lambda \\nabla g$: $(1, 2, 2) = 2\\lambda(x, y, z)$, so $x = \\frac{1}{2\\lambda}, y = \\frac{1}{\\lambda}, z = \\frac{1}{\\lambda}$ ($\\lambda \\neq 0$).
@@ -97,7 +97,7 @@ $$\\frac{1}{4\\lambda^2} + \\frac{1}{\\lambda^2} + \\frac{1}{\\lambda^2} = \\fra
     moduleCode: 'MA2116 / ST2131',
     courseName: 'Probability',
     question:
-      'Suppose $X \\sim \\mathcal{N}(\\mu, \\sigma^2)$. Using its Moment Generating Function $M_X(t) = \\exp(\\mu t + \\frac{1}{2}\\sigma^2 t^2)$, derive $\\mathbb{E}[e^X]$ and $\\text{Var}(e^X)$. Show all algebraic steps.',
+      'Suppose $X \\sim \\mathcal{N}(\\mu, \\sigma^2)$. Derive $\\mathbb{E}[e^X]$ and $\\text{Var}(e^X)$, showing all algebraic steps.',
     rubric:
       'Evaluate $M_X(1) = e^{\\mu + \\frac{1}{2}\\sigma^2}$ (3 pts); Evaluate $\\mathbb{E}[e^{2X}] = M_X(2) = e^{2\\mu + 2\\sigma^2}$ (3 pts); Compute $\\text{Var}(e^X) = \\mathbb{E}[e^{2X}] - (\\mathbb{E}[e^X])^2 = e^{2\\mu + \\sigma^2}(e^{\\sigma^2} - 1)$ (4 pts).',
     modelSolution: `- $\\mathbb{E}[e^X] = M_X(1) = e^{\\mu + \\frac{1}{2}\\sigma^2}$.
@@ -115,7 +115,7 @@ $$\\frac{1}{4\\lambda^2} + \\frac{1}{\\lambda^2} + \\frac{1}{\\lambda^2} = \\fra
       'Accurate theorem statement: complete $(X, d)$ and $d(Tx, Ty) \\le c\\,d(x, y)$ ($0 \\le c < 1$) implies unique fixed point $x^*$ (4 pts); Counterexample without completeness (e.g., $X=(0, 1], Tx = x/2$ has no fixed point in $X$) (3 pts); Counterexample for $d(Tx, Ty) < d(x, y)$ without $c < 1$ (e.g., $X=[1, \\infty), Tx = x + 1/x$) (3 pts).',
     modelSolution: `- **Theorem**: If $(X, d)$ is a nonempty complete metric space and $T: X \\to X$ satisfies $d(Tx, Ty) \\le c\\,d(x, y)$ for some $c \\in [0, 1)$, then $T$ has a unique fixed point $x^* = Tx^*$.
 - **Why completeness matters**: On incomplete $X = (0, 1]$, $T(x) = x/2$ is a contraction ($c = 1/2$), yet its Cauchy iterates converge to $0 \\notin X$ (no fixed point).
-- **Why $c < 1$ matters**: On complete $X = [1, \\infty)$, $T(x) = x + 1/x$ satisfies $|Tx - Ty| < |x - y|$ for all $x \\neq y$ (since $0 < T'(x) = 1 - 1/x^2 < 1$), yet $T(x) > x$ has no fixed point.`
+- **Why $c < 1$ matters**: On complete $X = [1, \\infty)$, $T(x) = x + 1/x$ satisfies $|Tx - Ty| < |x - y|$ for all $x \\neq y$ (since $0 \\le T'(x) = 1 - 1/x^2 < 1$ on $[1, \\infty)$), yet $T(x) > x$ has no fixed point.`
   },
   {
     id: 'oe-ma3238',
@@ -148,7 +148,7 @@ $$\\text{Cov}(\\hat{\\boldsymbol{\\beta}}) = A(\\sigma^2 I)A^\\top = \\sigma^2 (
     moduleCode: 'QF1100',
     courseName: 'Introduction to Quantitative Finance',
     question:
-      'A non-dividend stock trades at $S_0 = \\$80$, risk-free rate $r = 4\\%$ (continuous), $T = 0.5$ yr. A European Call ($K = 80$) trades at $\\$6.20$ and Put ($K = 80$) trades at $\\$3.50$. Check Put-Call Parity, show your numerical working, and construct the exact riskless arbitrage portfolio if one exists.',
+      'A non-dividend stock trades at $S_0 = \\$80$, risk-free rate $r = 4\\%$ (continuous), $T = 0.5$ yr. A European Call ($K = 80$) trades at $\\$6.20$ and Put ($K = 80$) trades at $\\$3.50$. Determine whether an arbitrage opportunity exists, showing your numerical working, and construct the exact riskless arbitrage portfolio if one exists.',
     rubric:
       'State $C - P = S_0 - Ke^{-rT}$ (2 pts); Compute $Ke^{-rT} = 80 e^{-0.02} \\approx 78.4159$ and theoretical $C - P \\approx 1.5841$ (3 pts); Compare with market $C - P = 6.20 - 3.50 = 2.70 > 1.5841$ (2 pts); Arbitrage trades: Sell Call, Buy Put, Buy Stock, Borrow $\\$78.42$ for instant riskless profit of $\\$1.1159$ (3 pts).',
     modelSolution: `Put-Call Parity requires $C - P = S_0 - K e^{-rT}$:
@@ -194,7 +194,7 @@ Because the option is **perfectly replicated** by trading the stock and cash in 
     moduleCode: 'QF3103',
     courseName: 'Advanced Mathematics in Quantitative Finance',
     question:
-      'Using Itô’s Lemma, compute $d(W_t^3)$ and use your result to express $\\int_0^T W_t^2\\,dW_t$. Then verify using Itô’s Isometry what $\\text{Var}\\!\\left(\\int_0^T W_t\\,dW_t\\right)$ equals.',
+      'Compute $d(W_t^3)$ and use your result to express $\\int_0^T W_t^2\\,dW_t$. Then compute $\\text{Var}\\!\\left(\\int_0^T W_t\\,dW_t\\right)$.',
     rubric:
       'Apply Itô to $f(x)=x^3$: $f\'=3x^2, f\'\'=6x$, giving $d(W_t^3) = 3W_t^2 dW_t + 3W_t dt$ (4 pts); Rearrange $\\int_0^T W_t^2 dW_t = \\frac{1}{3}W_T^3 - \\int_0^T W_t dt$ (3 pts); Itô isometry $\\text{Var}(\\int_0^T W_t dW_t) = \\mathbb{E}[\\int_0^T W_t^2 dt] = \\int_0^T t\\,dt = \\frac{1}{2}T^2$ (3 pts).',
     modelSolution: `1. Let $f(x) = x^3$, so $f'(x) = 3x^2$ and $f''(x) = 6x$. By Itô’s Lemma with $(dW_t)^2 = dt$:
@@ -210,7 +210,7 @@ $$\\text{Var}\\!\\left(\\int_0^T W_t\\,dW_t\\right) = \\mathbb{E}\\!\\left[\\int
     moduleCode: 'QF4103',
     courseName: 'Mathematical Models of Financial Derivatives',
     question:
-      'Using the Taylor expansion of a delta-hedged long option portfolio (assuming $r = 0$), derive the Gamma–Theta P&L identity $\\Delta \\Pi \\approx \\frac{1}{2}\\Gamma S^2(\\sigma_{\\text{real}}^2 - \\sigma_{\\text{imp}}^2)\\Delta t$. Explain why a long-gamma trader profits from big moves in *either* direction.',
+      'For a delta-hedged long option portfolio (assuming $r = 0$), derive the Gamma–Theta P&L identity $\\Delta \\Pi \\approx \\frac{1}{2}\\Gamma S^2(\\sigma_{\\text{real}}^2 - \\sigma_{\\text{imp}}^2)\\Delta t$. Explain why a long-gamma trader profits from big moves in *either* direction.',
     rubric:
       'Hedged P&L $\\Delta \\Pi = \\Delta V - \\Delta \\cdot \\Delta S \\approx \\Theta \\Delta t + \\frac{1}{2}\\Gamma (\\Delta S)^2$ (3 pts); Substitute Black-Scholes PDE at $r=0$: $\\Theta = -\\frac{1}{2}\\sigma_{\\text{imp}}^2 S^2 \\Gamma$ (4 pts); Substitute $(\\Delta S)^2 = \\sigma_{\\text{real}}^2 S^2 \\Delta t$ and factor out $\\frac{1}{2}\\Gamma S^2 \\Delta t$ + volatility intuition (3 pts).',
     modelSolution: `For a delta-hedged long option, first-order $\\Delta \\cdot \\Delta S$ cancels:
@@ -261,9 +261,9 @@ df["pnl"] = df["sig"].shift(1) * df["close"].pct_change()
     moduleCode: 'MA2213 / DSA2102',
     courseName: 'Numerical Analysis I',
     question:
-      'Using Taylor’s theorem around a simple root $x^*$ ($f(x^*) = 0, f\'(x^*) \\neq 0$), prove that Newton-Raphson $x_{k+1} = x_k - \\frac{f(x_k)}{f\'(x_k)}$ converges quadratically, and explain what happens to its convergence rate when $x^*$ is a double root ($f\'(x^*) = 0$).',
+      'For a simple root $x^*$ ($f(x^*) = 0, f\'(x^*) \\neq 0$), prove that Newton-Raphson $x_{k+1} = x_k - \\frac{f(x_k)}{f\'(x_k)}$ converges quadratically, and explain what happens to its convergence rate when $x^*$ is a double root ($f\'(x^*) = 0$).',
     rubric:
-      'Expand $0 = f(x^*) = f(x_k) + f\'(x_k)(x^* - x_k) + \\frac{1}{2}f\'\'(\\xi_k)(x^* - x_k)^2$ (4 pts); Divide by $f\'(x_k)$ to obtain $e_{k+1} = -\\frac{f\'\'(\\xi_k)}{2f\'(x_k)}e_k^2$ (quadratic) (4 pts); Double root ($f\'(x^*)=0$) degrades convergence to linear with rate $1/2$ (2 pts).',
+      'Expand $0 = f(x^*) = f(x_k) + f\'(x_k)(x^* - x_k) + \\frac{1}{2}f\'\'(\\xi_k)(x^* - x_k)^2$ (4 pts); Divide by $f\'(x_k)$ to obtain $e_{k+1} = \\frac{f\'\'(\\xi_k)}{2f\'(x_k)}e_k^2$ for $e_k = x_k - x^*$ (quadratic) (4 pts); Double root ($f\'(x^*)=0$) degrades convergence to linear with rate $1/2$ (2 pts).',
     modelSolution: `Let $e_k = x_k - x^*$. Expanding $0 = f(x^*)$ around $x_k$:
 $$0 = f(x_k) - f'(x_k)e_k + \\frac{1}{2}f''(\\xi_k)e_k^2 \\implies e_{k+1} = e_k - \\frac{f(x_k)}{f'(x_k)} = \\frac{f''(\\xi_k)}{2f'(x_k)}e_k^2$$
 Since $f'(x^*) \\neq 0$, $|e_{k+1}| \\approx C|e_k|^2$ (**quadratic convergence**). If $x^*$ is a root of multiplicity $m = 2$ ($f'(x^*) = 0$), L'Hôpital's rule gives $e_{k+1} \\approx \\frac{m-1}{m}e_k = \\frac{1}{2}e_k$ (only **linear** convergence).`
@@ -358,17 +358,36 @@ Thus $\\text{IL}(r) = \\frac{V_{\\text{pool}}}{V_{\\text{hold}}} - 1 = \\frac{2\
   }
 ];
 
-// Merge base + extra drills grouped neatly by NUS course order (3 open-ended questions per course -> 63 total)
+// Merge all open-ended drills in progression order:
+// H2 Math (9758) -> H2 FM (9649) -> H3 Math (9820) -> NUS L1000 -> L2000 -> L3000 -> L4000
 export const OPEN_ENDED_DRILLS = (() => {
   const extras = [...EXTRA_MATH_DRILLS, ...EXTRA_QF_COMP_DRILLS];
-  const merged = [];
+  const nusMerged = [];
   for (const base of BASE_OPEN_ENDED_DRILLS) {
-    merged.push(base);
+    nusMerged.push(base);
     for (const ex of extras) {
-      if (ex.moduleCode === base.moduleCode) merged.push(ex);
+      if (ex.moduleCode === base.moduleCode) nusMerged.push(ex);
     }
   }
-  return [...merged, ...ALEVEL_DRILLS];
+  const getNusLevel = (code) => {
+    const m = String(code || '').match(/(\d)\d{3}/);
+    return m ? Number(m[1]) : 9;
+  };
+  const nusSorted = [...nusMerged].sort((a, b) => getNusLevel(a.moduleCode) - getNusLevel(b.moduleCode));
+
+  const alevelOrder = { h2math: 1, h2fm: 2, h3math: 3 };
+  const fmTopicOrder = {
+    '9649-1': 1, '9649-2': 2, '9649-3': 3, '9649-4': 4,
+    '9649-3.1': 5, '9649-3.2': 6, '9649-3.3': 7, '9649-3.4': 8
+  };
+  const alevelSorted = [...ALEVEL_DRILLS].sort((a, b) => {
+    const pDiff = (alevelOrder[a.pillar] || 9) - (alevelOrder[b.pillar] || 9);
+    if (pDiff !== 0) return pDiff;
+    if (a.pillar === 'h2fm') return (fmTopicOrder[a.moduleCode] || 99) - (fmTopicOrder[b.moduleCode] || 99);
+    return 0;
+  });
+
+  return [...alevelSorted, ...nusSorted];
 })();
 
 // Keep backwards-compatible export alias just in case
@@ -385,7 +404,7 @@ export const WORKED_PROBLEMS = [
     title: 'Derive the Exact Solution of GBM via Itô’s Lemma',
     prompt: `An asset price $S_t$ follows Geometric Brownian Motion:
 $$dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t, \\qquad S_0 > 0$$
-1. Apply Itô’s Lemma to $f(S_t) = \\ln(S_t)$ step-by-step, explicitly writing all partial derivatives and quadratic variation terms.
+1. Derive the SDE for $\\ln(S_t)$ step-by-step, showing all working clearly.
 2. Integrate from $0$ to $T$ to obtain the closed-form formula for $S_T$.
 3. Compute both $\\mathbb{E}[S_T]$ and $\\text{Median}(S_T)$, and explain financially why the median is strictly smaller than the mean when $\\sigma > 0$.`,
     rubric: `10 points total:
@@ -431,7 +450,7 @@ Backward induction ($e^{-r\\Delta t} = 1$): $P_u = 2, P_d = 20, P_0 = 0.5(2) + 0
     title: 'Global Minimum Variance Portfolio via Lagrange Multipliers',
     prompt: `Consider two risky assets with volatilities $\\sigma_1 = 20\\%$, $\\sigma_2 = 30\\%$, and correlation $\\rho = 0.25$.
 1. Write down the $2 \\times 2$ covariance matrix $\\Sigma$.
-2. Using Lagrange multipliers, derive the Global Minimum Variance (GMV) weights $(w_1^*, w_2^*)$ subject to $w_1 + w_2 = 1$.
+2. Derive the Global Minimum Variance (GMV) weights $(w_1^*, w_2^*)$ subject to $w_1 + w_2 = 1$.
 3. Compute the resulting minimum portfolio volatility $\\sigma_p^*$ and verify it is strictly lower than $\\min(\\sigma_1, \\sigma_2)$.`,
     rubric: `10 points total:
 - Covariance matrix $\\Sigma = \\begin{pmatrix}0.04 & 0.015 \\\\ 0.015 & 0.09\\end{pmatrix}$ (2 pts)
@@ -451,7 +470,7 @@ Backward induction ($e^{-r\\Delta t} = 1$): $P_u = 2, P_d = 20, P_0 = 0.5(2) + 0
     title: 'Derive the Black-Scholes PDE via Delta Hedging',
     prompt: `Assume a non-dividend stock follows $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$ and the risk-free rate is $r$.
 1. Construct the self-financing delta-hedged portfolio $\\Pi_t = V(S_t, t) - \\Delta S_t$.
-2. Apply Itô’s Lemma to $V(S_t, t)$ and choose $\\Delta$ to eliminate all stochastic $dW_t$ risk.
+2. Derive $dV(S_t, t)$ and choose $\\Delta$ to eliminate all stochastic $dW_t$ risk.
 3. Apply the no-arbitrage condition $d\\Pi_t = r\\Pi_t\\,dt$ to derive the Black-Scholes PDE, and explain why $\\mu$ disappears.`,
     rubric: `10 points total:
 - Portfolio setup $\\Pi = V - \\Delta S$ and $d\\Pi = dV - \\Delta dS$ (2 pts)

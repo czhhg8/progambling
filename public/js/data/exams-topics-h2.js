@@ -133,7 +133,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 6, marks: 9, topic: 'Financial Modelling (Compound Savings)',
         prompt: `At the start of each month, Maya deposits $\\$500$ into an investment account that pays $0.4\\%$ compound interest at the end of every month.\n(a) [5m] Show that at the end of $n$ months, the total value $V_n$ in the account is $125500(1.004^n - 1)$.\n(b) [4m] Find the minimum number of complete months needed for Maya's account balance to first exceed $\\$25\\,000$.`,
-        solution: `(a) $V_n = 500(1.004^n + 1.004^{n-1} + \\dots + 1.004) = 500(1.004)\\frac{1.004^n - 1}{1.004 - 1} = \\frac{502}{0.004}(1.004^n - 1) = 125500(1.004^n - 1)$.\n(b) $125500(1.004^n - 1) > 25000 \\implies 1.004^n > 1 + \\frac{25000}{125500} = \\frac{301}{251} \\implies n > \\frac{\\ln(301/251)}{\\ln 1.004} \\approx 45.47$. Minimum complete months $= 46$.`
+        solution: `(a) $V_n = 500(1.004^n + 1.004^{n-1} + \\dots + 1.004) = 500(1.004)\\frac{1.004^n - 1}{1.004 - 1} = \\frac{502}{0.004}(1.004^n - 1) = 125500(1.004^n - 1)$.\n(b) $125500(1.004^n - 1) > 25000 \\implies 1.004^n > 1 + \\frac{25000}{125500} = \\frac{301}{251} \\implies n > \\frac{\\ln(301/251)}{\\ln 1.004} \\approx 45.51$. Minimum complete months $= 46$.`
       }
     ]
   },
@@ -166,7 +166,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 4, marks: 9, topic: 'Loan Amortisation & Final Payment',
         prompt: `Kai borrows $\\$120\\,000$ at $0.5\\%$ interest compounded monthly. At the end of each month (immediately after interest is added), he repays $\\$1000$.\n(a) [5m] Show that the balance owed after $n$ months is $B_n = 200\\,000 - 80\\,000(1.005)^n$.\n(b) [4m] Find how many full payments of $\\$1000$ Kai makes, and calculate the exact amount of his smaller final payment to the nearest cent.`,
-        solution: `(a) $B_n = 120000(1.005)^n - 1000\\frac{1.005^n - 1}{0.005} = 120000(1.005)^n - 200000(1.005^n - 1) = 200000 - 80000(1.005)^n$.\n(b) Set $B_n \\le 0 \\implies 1.005^n \\ge 2.5 \\implies n \\ge \\frac{\\ln 2.5}{\\ln 1.005} \\approx 183.71$. So he makes $183$ full payments of $\\$1000$. Balance after 183 months: $B_{183} = 200000 - 80000(1.005)^{183} \\approx \\$708.13$. With one month's interest, final payment $= 708.13 \\times 1.005 \\approx \\$711.67$.`
+        solution: `(a) $B_n = 120000(1.005)^n - 1000\\frac{1.005^n - 1}{0.005} = 120000(1.005)^n - 200000(1.005^n - 1) = 200000 - 80000(1.005)^n$.\n(b) Set $B_n \\le 0 \\implies 1.005^n \\ge 2.5 \\implies n \\ge \\frac{\\ln 2.5}{\\ln 1.005} \\approx 183.72$. So he makes $183$ full payments of $\\$1000$. Balance after 183 months: $B_{183} = 200000 - 80000(1.005)^{183} \\approx \\$712.85$. With one month's interest, final payment $= 712.8536 \\times 1.005 \\approx \\$716.42$.`
       },
       {
         num: 5, marks: 9, topic: 'Nested Geometric Figures & Infinite Series',
@@ -175,7 +175,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 6, marks: 9, topic: 'Non-Linear Recurrence & Convergence Analysis',
-        prompt: `A sequence satisfies $u_1 = 1$ and $u_{n+1} = \\frac{4u_n + 3}{u_n + 2}$ for $n \\ge 1$.\n(a) [3m] Find the possible limit(s) $L$ if $\\{u_n\\}$ converges, and state which limit applies given $u_n > 0$ for all $n$.\n(b) [6m] Let $w_n = \\frac{u_n - 3}{u_n + 1}$. Prove that $\\{w_n\\}$ is a geometric progression, find $w_n$, and deduce that $u_n = \\frac{3 - (1/5)^{n-1}}{1 + (1/5)^{n-1}}$? Check the exact sign carefully!`,
+        prompt: `A sequence satisfies $u_1 = 1$ and $u_{n+1} = \\frac{4u_n + 3}{u_n + 2}$ for $n \\ge 1$.\n(a) [3m] Find the possible limit(s) $L$ if $\\{u_n\\}$ converges, and state which limit applies given $u_n > 0$ for all $n$.\n(b) [6m] Let $w_n = \\frac{u_n - 3}{u_n + 1}$. Prove that $\\{w_n\\}$ is a geometric progression, find $w_n$, and deduce that $u_n = \\frac{3 - (1/5)^{n-1}}{1 + (1/5)^{n-1}}$.`,
         solution: `(a) $L = \\frac{4L + 3}{L + 2} \\implies L^2 - 2L - 3 = 0 \\implies (L - 3)(L + 1) = 0$. Since $u_n > 0$, $L = 3$.\n(b) $w_{n+1} = \\frac{\\frac{4u_n+3}{u_n+2} - 3}{\\frac{4u_n+3}{u_n+2} + 1} = \\frac{u_n - 3}{5u_n + 5} = \\frac{1}{5}w_n$. With $w_1 = \\frac{1 - 3}{1 + 1} = -1$, we have $w_n = -(1/5)^{n-1}$. Solving $\\frac{u_n - 3}{u_n + 1} = -(1/5)^{n-1}$ gives $u_n = \\frac{3 - (1/5)^{n-1}}{1 + (1/5)^{n-1}}$, which is exact and converges to $3$!`
       }
     ]
@@ -328,7 +328,7 @@ export const H2_TOPIC_EXAMS = {
     questions: [
       {
         num: 1, marks: 7, topic: 'Algebraic Proofs with Conjugates & Moduli',
-        prompt: `Let $z, w \\in \\mathbb{C}$.\n(a) [3m] Prove using $u u^* = |u|^2$ that $|z + w|^2 + |z - w|^2 = 2(|z|^2 + |w|^2)$.\n(b) [4m] State the geometric interpretation of this identity on an Argand diagram, and use it to find $|z - w|$ given $|z| = 5$, $|w| = 7$, and $|z + w| = 10$.`,
+        prompt: `Let $z, w \\in \\mathbb{C}$.\n(a) [3m] Prove that $|z + w|^2 + |z - w|^2 = 2(|z|^2 + |w|^2)$.\n(b) [4m] State the geometric interpretation of this identity on an Argand diagram, and use it to find $|z - w|$ given $|z| = 5$, $|w| = 7$, and $|z + w| = 10$.`,
         solution: `(a) $|z + w|^2 + |z - w|^2 = (z + w)(z^* + w^*) + (z - w)(z^* - w^*) = (zz^* + zw^* + wz^* + ww^*) + (zz^* - zw^* - wz^* + ww^*) = 2(|z|^2 + |w|^2)$.\n(b) Parallelogram Law: the sum of the squares of the two diagonals of a parallelogram equals the sum of the squares of its four sides. $|z - w|^2 = 2(25 + 49) - 100 = 48 \\implies |z - w| = 4\\sqrt{3}$.`
       },
       {
@@ -338,7 +338,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 3, marks: 8, topic: 'Substitution to Solve Higher-Degree Polynomial',
-        prompt: `(a) [4m] Find all roots of $w^4 + 4 = 0$ in Cartesian form by factoring $w^4 + 4 = (w^2 + 2)^2 - (2w)^2$.\n(b) [4m] Hence find all roots of $(2z - 1)^4 + 4 = 0$ in Cartesian form and find the exact area of the quadrilateral formed by these four roots on an Argand diagram.`,
+        prompt: `(a) [4m] Find all roots of $w^4 + 4 = 0$ in Cartesian form.\n(b) [4m] Hence find all roots of $(2z - 1)^4 + 4 = 0$ in Cartesian form and find the exact area of the quadrilateral formed by these four roots on an Argand diagram.`,
         solution: `(a) $w^4 + 4 = (w^2 - 2w + 2)(w^2 + 2w + 2) = 0 \\implies w = 1 \\pm i$ or $w = -1 \\pm i$.\n(b) $2z - 1 = \\pm 1 \\pm i \\implies z = 1 \\pm \\frac{1}{2}i$ or $z = \\pm \\frac{1}{2}i$. These four points $(0, \\pm \\frac{1}{2})$ and $(1, \\pm \\frac{1}{2})$ form a $1 \\times 1$ square of area $1$.`
       },
       {
@@ -374,12 +374,12 @@ export const H2_TOPIC_EXAMS = {
     questions: [
       {
         num: 1, marks: 7, topic: 'Implicit Differentiation & Tangents',
-        prompt: `A curve $C$ has equation $x^2 + 2xy - y^2 = 7$.\n(a) [4m] Find $\\frac{dy}{dx}$ in terms of $x$ and $y$, and hence find the equation of the tangent to $C$ at the point $(3, 1)$.\n(b) [3m] Find the exact coordinates of the points on $C$ where the tangent is parallel to the $x$-axis.`,
-        solution: `(a) Differentiating implicitly: $2x + 2y + 2x\\frac{dy}{dx} - 2y\\frac{dy}{dx} = 0 \\implies \\frac{dy}{dx} = \\frac{x + y}{y - x}$. At $(3, 1)$: $\\frac{dy}{dx} = \\frac{4}{-2} = -2$. Tangent: $y - 1 = -2(x - 3) \\implies y = -2x + 7$.\n(b) Horizontal tangent $\\implies x + y = 0 \\implies y = -x$. Substitute into $C$: $x^2 - 2x^2 - x^2 = 7 \\implies -2x^2 = 7$, which has NO real solutions! Therefore $C$ has no points with horizontal tangents.`
+        prompt: `A curve $C$ has equation $x^2 + 2xy - y^2 = 14$.\n(a) [4m] Find $\\frac{dy}{dx}$ in terms of $x$ and $y$, and hence find the equation of the tangent to $C$ at the point $(3, 1)$.\n(b) [3m] Show that $C$ has no points where the tangent is parallel to the $x$-axis.`,
+        solution: `(a) Differentiating implicitly: $2x + 2y + 2x\\frac{dy}{dx} - 2y\\frac{dy}{dx} = 0 \\implies \\frac{dy}{dx} = \\frac{x + y}{y - x}$. At $(3, 1)$ (check: $9 + 6 - 1 = 14 \\in C$): $\\frac{dy}{dx} = \\frac{4}{-2} = -2$. Tangent: $y - 1 = -2(x - 3) \\implies y = -2x + 7$.\n(b) Horizontal tangent $\\implies x + y = 0 \\implies y = -x$. Substitute into $C$: $x^2 - 2x^2 - x^2 = 14 \\implies -2x^2 = 14$, which has no real solutions. Therefore $C$ has no points with horizontal tangents.`
       },
       {
         num: 2, marks: 8, topic: 'Maclaurin Series Expansion',
-        prompt: `(a) [5m] Using standard series, expand $e^{2x}\\cos x$ in ascending powers of $x$ up to and including the term in $x^3$.\n(b) [3m] Hence find the exact value of $\\lim_{x \\to 0} \\frac{e^{2x}\\cos x - 1 - 2x}{x^2}$.`,
+        prompt: `(a) [5m] Expand $e^{2x}\\cos x$ in ascending powers of $x$ up to and including the term in $x^3$.\n(b) [3m] Hence find the exact value of $\\lim_{x \\to 0} \\frac{e^{2x}\\cos x - 1 - 2x}{x^2}$.`,
         solution: `(a) $e^{2x} = 1 + 2x + 2x^2 + \\frac{4}{3}x^3 + \\dots$ and $\\cos x = 1 - \\frac{1}{2}x^2 + \\dots$. Multiplying up to $x^3$: $1 + 2x + (2 - \\frac{1}{2})x^2 + (\\frac{4}{3} - 1)x^3 + \\dots = 1 + 2x + \\frac{3}{2}x^2 + \\frac{1}{3}x^3 + \\dots$.\n(b) $\\frac{e^{2x}\\cos x - 1 - 2x}{x^2} = \\frac{3}{2} + \\frac{1}{3}x + \\dots \\to \\frac{3}{2}$ as $x \\to 0$.`
       },
       {
@@ -389,7 +389,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 4, marks: 9, topic: 'Connected Rates of Change & Optimisation',
-        prompt: `An open-top cylindrical metal tank of radius $r\\text{ m}$ and height $h\\text{ m}$ is to have a fixed surface area of $27\\pi\\text{ m}^2$.\n(a) [5m] Express the volume $V$ in terms of $r$ only, and use differentiation to find the exact values of $r$ and $h$ that maximise $V$ (justifying that it is a maximum).\n(b) [4m] If instead a spherical balloon is inflated at a constant rate of $12\\pi\\text{ cm}^3/\\text{s}$, find the exact rate of increase of its surface area when its radius is $3\\text{ cm}$.`,
+        prompt: `An open-top cylindrical metal tank of radius $r\\text{ m}$ and height $h\\text{ m}$ is to have a fixed surface area of $27\\pi\\text{ m}^2$.\n(a) [5m] Express the volume $V$ in terms of $r$ only, and find the exact values of $r$ and $h$ that maximise $V$ (justifying that it is a maximum).\n(b) [4m] If instead a spherical balloon is inflated at a constant rate of $12\\pi\\text{ cm}^3/\\text{s}$, find the exact rate of increase of its surface area when its radius is $3\\text{ cm}$.`,
         solution: `(a) $\\pi r^2 + 2\\pi rh = 27\\pi \\implies h = \\frac{27 - r^2}{2r}$. Volume $V = \\pi r^2 h = \\frac{\\pi}{2}(27r - r^3)$. $\\frac{dV}{dr} = \\frac{\\pi}{2}(27 - 3r^2) = 0 \\implies r = 3\\text{ m}$, $h = \\frac{27 - 9}{6} = 3\\text{ m}$. $\\frac{d^2V}{dr^2} = -3\\pi r = -9\\pi < 0 \\implies$ maximum.\n(b) $V = \\frac{4}{3}\\pi r^3 \\implies \\frac{dV}{dt} = 4\\pi r^2 \\frac{dr}{dt}$. At $r = 3$: $12\\pi = 36\\pi\\frac{dr}{dt} \\implies \\frac{dr}{dt} = \\frac{1}{3}\\text{ cm/s}$. Surface area $A = 4\\pi r^2 \\implies \\frac{dA}{dt} = 8\\pi r\\frac{dr}{dt} = 8\\pi(3)(\\frac{1}{3}) = 8\\pi\\text{ cm}^2/\\text{s}$.`
       },
       {
@@ -417,12 +417,12 @@ export const H2_TOPIC_EXAMS = {
     questions: [
       {
         num: 1, marks: 7, topic: 'Maclaurin Series via Differential Equation',
-        prompt: `Given $y = \\ln(1 + \\sin x)$ for $-\\frac{\\pi}{2} < x < \\frac{\\pi}{2}$,\n(a) [3m] show that $e^y \\frac{dy}{dx} = \\cos x$.\n(b) [4m] By differentiating implicitly, find the Maclaurin series of $y$ up to and including the term in $x^3$.`,
+        prompt: `Given $y = \\ln(1 + \\sin x)$ for $-\\frac{\\pi}{2} < x < \\frac{\\pi}{2}$,\n(a) [3m] show that $e^y \\frac{dy}{dx} = \\cos x$.\n(b) [4m] Hence find the Maclaurin series of $y$ up to and including the term in $x^3$.`,
         solution: `(a) $e^y = 1 + \\sin x \\implies e^y \\frac{dy}{dx} = \\cos x$.\n(b) Differentiating repeatedly: $e^y(y'' + (y')^2) = -\\sin x$; $e^y(y''' + 3y'y'' + (y')^3) = -\\cos x$. At $x = 0$: $y(0) = 0$, $y'(0) = 1$, $y''(0) + 1 = 0 \\implies y''(0) = -1$, $y'''(0) + 3(1)(-1) + 1 = -1 \\implies y'''(0) = 1$. Series: $y = x - \\frac{1}{2}x^2 + \\frac{1}{6}x^3 + \\dots$.`
       },
       {
         num: 2, marks: 8, topic: 'Parametric Second Derivative & Concavity',
-        prompt: `A curve $C$ is defined parametrically by $x = t^2 + 2t$ and $y = t^3 - 3t$ for $t \\in \\mathbb{R}$.\n(a) [4m] Find $\\frac{dy}{dx}$ and $\\frac{d^2y}{dx^2}$ in terms of $t$.\n(b) [4m] Find the exact coordinates of all stationary points of $C$ and classify each using $\\frac{d^2y}{dx^2}$.`,
+        prompt: `A curve $C$ is defined parametrically by $x = t^2 + 2t$ and $y = t^3 - 3t$ for $t \\in \\mathbb{R}$.\n(a) [4m] Find $\\frac{dy}{dx}$ and $\\frac{d^2y}{dx^2}$ in terms of $t$.\n(b) [4m] Find the exact coordinates of all stationary points of $C$ and determine their nature.`,
         solution: `(a) $\\frac{dx}{dt} = 2(t + 1)$, $\\frac{dy}{dt} = 3(t^2 - 1) = 3(t - 1)(t + 1)$. For $t \\neq -1$: $\\frac{dy}{dx} = \\frac{3}{2}(t - 1)$. Then $\\frac{d^2y}{dx^2} = \\frac{d}{dt}\\!\\left(\\frac{3}{2}(t-1)\\right) \\div \\frac{dx}{dt} = \\frac{3}{4(t + 1)}$.\n(b) $\\frac{dy}{dx} = 0 \\implies t = 1$ (note $t = -1$ gives $dx/dt = dy/dt = 0$, a cusp, not a smooth stationary point). At $t = 1$: point $(3, -2)$ and $\\frac{d^2y}{dx^2} = \\frac{3}{8} > 0 \\implies$ local minimum at $(3, -2)$.`
       },
       {
@@ -432,7 +432,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 4, marks: 9, topic: 'Integration by Parts Loop & Trigonometric Substitution',
-        prompt: `(a) [5m] Find $\\int e^x \\sin 2x\\,dx$ using integration by parts twice.\n(b) [4m] Using the substitution $x = 2\\sec\\theta$ ($0 < \\theta < \\frac{\\pi}{2}$), evaluate $\\int_{2\\sqrt{2}}^4 \\frac{1}{x^2\\sqrt{x^2 - 4}}\\,dx$ exactly.`,
+        prompt: `(a) [5m] Find $\\int e^x \\sin 2x\\,dx$.\n(b) [4m] Using the substitution $x = 2\\sec\\theta$ ($0 < \\theta < \\frac{\\pi}{2}$), evaluate $\\int_{2\\sqrt{2}}^4 \\frac{1}{x^2\\sqrt{x^2 - 4}}\\,dx$ exactly.`,
         solution: `(a) Let $I = \\int e^x\\sin 2x\\,dx = e^x\\sin 2x - 2\\int e^x\\cos 2x\\,dx = e^x\\sin 2x - 2\\left(e^x\\cos 2x + 2I\\right)$. Thus $5I = e^x(\\sin 2x - 2\\cos 2x) + C \\implies I = \\frac{1}{5}e^x(\\sin 2x - 2\\cos 2x) + C'$.\n(b) $dx = 2\\sec\\theta\\tan\\theta\\,d\\theta$, $\\sqrt{x^2 - 4} = 2\\tan\\theta$. Limits: $x = 2\\sqrt{2} \\implies \\theta = \\frac{\\pi}{4}$; $x = 4 \\implies \\theta = \\frac{\\pi}{3}$. Integral $= \\int_{\\pi/4}^{\\pi/3} \\frac{2\\sec\\theta\\tan\\theta}{4\\sec^2\\theta \\cdot 2\\tan\\theta}\\,d\\theta = \\frac{1}{4}\\int_{\\pi/4}^{\\pi/3} \\cos\\theta\\,d\\theta = \\frac{1}{4}[\\sin\\theta]_{\\pi/4}^{\\pi/3} = \\frac{\\sqrt{3} - \\sqrt{2}}{8}$.`
       },
       {
@@ -442,7 +442,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 6, marks: 9, topic: 'ODE via Substitution (Logistic / Bernoulli Reduction)',
-        prompt: `A population $P(t)$ (in thousands) satisfies the logistic differential equation $\\frac{dP}{dt} = 0.2P(10 - P)$ with $P(0) = 2$.\n(a) [5m] Solve the differential equation using partial fractions to show that $P(t) = \\frac{10}{1 + 4e^{-2t}}$.\n(b) [4m] Find the exact time $t$ at which the population is growing most rapidly, and verify this rate of growth.`,
+        prompt: `A population $P(t)$ (in thousands) satisfies the logistic differential equation $\\frac{dP}{dt} = 0.2P(10 - P)$ with $P(0) = 2$.\n(a) [5m] Solve the differential equation to show that $P(t) = \\frac{10}{1 + 4e^{-2t}}$.\n(b) [4m] Find the exact time $t$ at which the population is growing most rapidly, and verify this rate of growth.`,
         solution: `(a) $\\frac{1}{P(10 - P)} = \\frac{1}{10}\\left(\\frac{1}{P} + \\frac{1}{10 - P}\\right)$. Integrating: $\\frac{1}{10}\\ln\\left|\\frac{P}{10 - P}\\right| = 0.2t + C \\implies \\frac{P}{10 - P} = Ae^{2t}$. At $t = 0, P = 2 \\implies A = \\frac{2}{8} = \\frac{1}{4}$. Solving for $P$: $4P = (10 - P)e^{2t} \\implies P(4 + e^{2t}) = 10e^{2t} \\implies P(t) = \\frac{10}{1 + 4e^{-2t}}$.\n(b) $\\frac{dP}{dt} = 0.2P(10 - P)$ is a downward parabola in $P$, maximised at $P = 5$. Setting $\\frac{10}{1 + 4e^{-2t}} = 5 \\implies 4e^{-2t} = 1 \\implies t = \\ln 2$. Max growth rate $= 0.2(5)(5) = 5$ thousand per unit time.`
       }
     ]
@@ -557,7 +557,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 2, marks: 8, topic: 'Binomial Model Conditions & Calculations',
-        prompt: `In a large batch of seeds, $30\\%$ fail to germinate. A gardener plants $n = 15$ seeds independently.\n(a) [2m] State two assumptions needed to model the number of non-germinating seeds $X$ by a binomial distribution.\n(b) [3m] Find $P(X = 4)$ and $P(2 \\le X \\le 6)$ to 4 d.p.\n(c) [3m] Find $P(X \\ge 5 \\mid X \\ge 3)$ to 3 s.f.`,
+        prompt: `In a large batch of seeds, $30\\%$ fail to germinate. A gardener plants $n = 15$ seeds independently.\n(a) [2m] State two assumptions needed to model the number of non-germinating seeds $X$ by a standard probability distribution, and identify this distribution.\n(b) [3m] Find $P(X = 4)$ and $P(2 \\le X \\le 6)$ to 4 d.p.\n(c) [3m] Find $P(X \\ge 5 \\mid X \\ge 3)$ to 3 s.f.`,
         solution: `(a) Each seed fails independently of others; constant probability $p = 0.30$ of failing for every seed.\n(b) $X \\sim B(15, 0.3)$. $P(X = 4) = \\binom{15}{4}(0.3)^4(0.7)^{11} \\approx 0.2186$. $P(2 \\le X \\le 6) = P(X \\le 6) - P(X \\le 1) \\approx 0.8689 - 0.0353 = 0.8336$.\n(c) $P(X \\ge 5 \\mid X \\ge 3) = \\frac{P(X \\ge 5)}{P(X \\ge 3)} = \\frac{1 - P(X \\le 4)}{1 - P(X \\le 2)} \\approx \\frac{1 - 0.5155}{1 - 0.1268} = \\frac{0.4845}{0.8732} \\approx 0.555$.`
       },
       {
@@ -567,7 +567,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 4, marks: 9, topic: 'Mode of a Binomial Distribution',
-        prompt: `A random variable $X$ follows $B(18, 0.35)$.\n(a) [5m] By solving the inequality $\\frac{P(X = k)}{P(X = k - 1)} > 1$, find the mode of $X$.\n(b) [4m] Find $E(X)$, $\\text{Var}(X)$, and $P(|X - E(X)| < 2)$ to 3 s.f.`,
+        prompt: `A random variable $X$ follows $B(18, 0.35)$.\n(a) [5m] Find the mode of $X$, showing your algebraic working clearly.\n(b) [4m] Find $E(X)$, $\\text{Var}(X)$, and $P(|X - E(X)| < 2)$ to 3 s.f.`,
         solution: `(a) $\\frac{P(X = k)}{P(X = k - 1)} = \\frac{19 - k}{k} \\cdot \\frac{0.35}{0.65} = \\frac{7(19 - k)}{13k} > 1 \\implies 133 - 7k > 13k \\implies 20k < 133 \\implies k \\le 6$. Thus $P(X=k)$ increases up to $k = 6$ and decreases thereafter; mode is $6$.\n(b) $E(X) = 18(0.35) = 6.3$; $\\text{Var}(X) = 6.3(0.65) = 4.095$. $|X - 6.3| < 2 \\iff 4.3 < X < 8.3 \\iff X \\in \\{5, 6, 7, 8\\}$. $P(5 \\le X \\le 8) = P(X \\le 8) - P(X \\le 4) \\approx 0.8609 - 0.1886 = 0.672$.`
       },
       {
@@ -578,7 +578,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 6, marks: 9, topic: 'Two-Stage Binomial Problem (Batches of Items)',
         prompt: `A bakery packs 12 tarts per box. Each tart independently has probability $0.1$ of being cracked. A box is rejected if it contains at least 2 cracked tarts.\n(a) [4m] Find the probability $q$ that a single box is rejected (to 4 d.p.).\n(b) [5m] A quality inspector checks 20 independent boxes. Find the probability that at most 5 boxes are rejected, and find the expected number of accepted boxes.`,
-        solution: `(a) $X \\sim B(12, 0.1)$. $q = P(X \\ge 2) = 1 - (0.9)^{12} - 12(0.1)(0.9)^{11} \\approx 1 - 0.28243 - 0.37657 = 0.3410$.\n(b) Let $R \\sim B(20, 0.3410)$ be rejected boxes. $P(R \\le 5) \\approx 0.268$. Expected accepted boxes $= 20(1 - 0.3410) = 13.18$.`
+        solution: `(a) $X \\sim B(12, 0.1)$. $q = P(X \\ge 2) = 1 - (0.9)^{12} - 12(0.1)(0.9)^{11} \\approx 1 - 0.28243 - 0.37657 = 0.3410$.\n(b) Let $R \\sim B(20, 0.3410)$ be rejected boxes. $P(R \\le 5) \\approx 0.273$ ($0.2727$). Expected accepted boxes $= 20(1 - 0.3410) = 13.18$.`
       }
     ]
   },
@@ -600,7 +600,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 2, marks: 8, topic: 'Distribution of $\\max(X_1, X_2)$ for Two Independent DRVs',
-        prompt: `Two fair 4-sided dice numbered $1, 2, 3, 4$ are rolled independently. Let $M$ be the larger of the two numbers (or the common value if equal).\n(a) [4m] Find the probability distribution of $M$ using $P(M \\le m) = (m/4)^2$.\n(b) [4m] Compute exact values of $E(M)$ and $\\text{Var}(M)$.`,
+        prompt: `Two fair 4-sided dice numbered $1, 2, 3, 4$ are rolled independently. Let $M$ be the larger of the two numbers (or the common value if equal).\n(a) [4m] Find the probability distribution of $M$.\n(b) [4m] Compute exact values of $E(M)$ and $\\text{Var}(M)$.`,
         solution: `(a) $P(M = m) = \\frac{m^2 - (m-1)^2}{16} = \\frac{2m - 1}{16}$ for $m = 1, 2, 3, 4$, giving $\\frac{1}{16}, \\frac{3}{16}, \\frac{5}{16}, \\frac{7}{16}$.\n(b) $E(M) = \\frac{1(1) + 2(3) + 3(5) + 4(7)}{16} = \\frac{50}{16} = \\frac{25}{8}$. $E(M^2) = \\frac{1 + 12 + 45 + 112}{16} = \\frac{170}{16} = \\frac{85}{8}$. $\\text{Var}(M) = \\frac{85}{8} - \\frac{625}{64} = \\frac{55}{64}$.`
       },
       {
@@ -615,7 +615,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 5, marks: 9, topic: 'Binomial Identity & Expectation of $1/(X + 1)$',
-        prompt: `Let $X \\sim B(n, p)$ with $0 < p < 1$.\n(a) [5m] Using the identity $\\frac{1}{k + 1}\\binom{n}{k} = \\frac{1}{n + 1}\\binom{n + 1}{k + 1}$, prove that\n$$E\\!\\left(\\frac{1}{X + 1}\\right) = \\frac{1 - (1 - p)^{n + 1}}{(n + 1)p}.$$\n(b) [4m] Verify this formula directly for $n = 2, p = 0.5$ and compare $E\\!\\left(\\frac{1}{X + 1}\\right)$ with $\\frac{1}{E(X) + 1}$.`,
+        prompt: `Let $X \\sim B(n, p)$ with $0 < p < 1$.\n(a) [5m] Prove that\n$$E\\!\\left(\\frac{1}{X + 1}\\right) = \\frac{1 - (1 - p)^{n + 1}}{(n + 1)p}.$$\n(b) [4m] Verify this formula directly for $n = 2, p = 0.5$ and compare $E\\!\\left(\\frac{1}{X + 1}\\right)$ with $\\frac{1}{E(X) + 1}$.`,
         solution: `(a) $E\\!\\left(\\frac{1}{X+1}\\right) = \\sum_{k=0}^n \\frac{1}{k+1}\\binom{n}{k}p^k(1-p)^{n-k} = \\frac{1}{(n+1)p}\\sum_{k=0}^n \\binom{n+1}{k+1}p^{k+1}(1-p)^{(n+1)-(k+1)} = \\frac{1 - (1-p)^{n+1}}{(n+1)p}$.\n(b) For $n=2, p=0.5$: $X \\in \\{0,1,2\\}$ with probs $\\frac{1}{4}, \\frac{1}{2}, \\frac{1}{4}$. Direct: $1(\\frac{1}{4}) + \\frac{1}{2}(\\frac{1}{2}) + \\frac{1}{3}(\\frac{1}{4}) = \\frac{7}{12}$. Formula: $\\frac{1 - 1/8}{3(0.5)} = \\frac{7/8}{3/2} = \\frac{7}{12}$. Meanwhile $\\frac{1}{E(X)+1} = \\frac{1}{2} < \\frac{7}{12}$ (illustrating $E[g(X)] \\neq g(E[X])$).`
       },
       {
@@ -662,7 +662,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 5, marks: 9, topic: 'Conditional Probability & Normal + Binomial Combination',
         prompt: `The diameter $D$ of ball bearings follows $N(10.0, 0.2^2)\\text{ mm}$. A bearing is acceptable if $9.7 \\le D \\le 10.3$.\n(a) [4m] Find the probability $p$ that a randomly chosen bearing is acceptable.\n(b) [5m] Ten independent bearings are inspected. Find the exact probability (to 4 d.p.) that at least 8 of them are acceptable.`,
-        solution: `(a) $p = P(-1.5 \\le Z \\le 1.5) = 2\\Phi(1.5) - 1 \\approx 2(0.93319) - 1 = 0.8664$.\n(b) Let $Y \\sim B(10, 0.8664)$ be acceptable bearings. $P(Y \\ge 8) = 1 - P(Y \\le 7) \\approx 0.8588$.`
+        solution: `(a) $p = P(-1.5 \\le Z \\le 1.5) = 2\\Phi(1.5) - 1 \\approx 2(0.93319) - 1 = 0.8664$.\n(b) Let $Y \\sim B(10, 0.86639)$ be acceptable bearings. $P(Y \\ge 8) = 1 - P(Y \\le 7) \\approx 0.8608$ ($0.8609$ using rounded $p = 0.8664$).`
       },
       {
         num: 6, marks: 9, topic: 'Symmetry & Truncated Conditional Normal',
@@ -755,7 +755,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 6, marks: 9, topic: 'CLT Applied to Discrete Uniform / Die Rolls',
-        prompt: `A fair 6-sided die is rolled $n = 50$ times independently. Each roll $X_i$ has $E(X_i) = 3.5$ and $\\text{Var}(X_i) = \\frac{35}{12}$.\n(a) [5m] Using the Central Limit Theorem, estimate the probability that the sample mean $\\bar{X}$ of the 50 rolls lies between $3.2$ and $3.8$.\n(b) [4m] Estimate the value $c$ such that there is a $90\\%$ chance the sum of the 50 rolls is at most $c$.`,
+        prompt: `A fair 6-sided die is rolled $n = 50$ times independently. Each roll $X_i$ has $E(X_i) = 3.5$ and $\\text{Var}(X_i) = \\frac{35}{12}$.\n(a) [5m] Estimate the probability that the sample mean $\\bar{X}$ of the 50 rolls lies between $3.2$ and $3.8$, justifying the approximation used.\n(b) [4m] Estimate the value $c$ such that there is a $90\\%$ chance the sum of the 50 rolls is at most $c$.`,
         solution: `(a) $\\bar{X} \\approx N\\!\\left(3.5, \\frac{35}{600}\\right) = N(3.5, 0.05833)$, $\\text{SD} \\approx 0.2415$. $P(3.2 < \\bar{X} < 3.8) \\approx P(-1.242 < Z < 1.242) \\approx 2(0.8929) - 1 = 0.7858$.\n(b) Sum $S \\approx N(175, 50 \\cdot \\frac{35}{12}) = N(175, 145.833)$, $\\text{SD} \\approx 12.076$. $c \\approx 175 + 1.2816(12.076) \\approx 190.5$.`
       }
     ]
@@ -783,7 +783,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 3, marks: 8, topic: 'Difference of Two Large-Sample Means (CLT)',
-        prompt: `Call durations at Center A have mean $6.2\\text{ min}$ and standard deviation $2.4\\text{ min}$; at Center B they have mean $5.5\\text{ min}$ and standard deviation $2.0\\text{ min}$. Neither distribution is Normal. Independent random samples of $n_A = 64$ calls from A and $n_B = 100$ calls from B are taken.\n(a) [5m] Find the approximate probability that $\\bar{X}_A$ exceeds $\\bar{X}_B$ by more than $1.0$ minute.\n(b) [3m] Explain clearly why CLT is valid here and where independence is used.`,
+        prompt: `Call durations at Center A have mean $6.2\\text{ min}$ and standard deviation $2.4\\text{ min}$; at Center B they have mean $5.5\\text{ min}$ and standard deviation $2.0\\text{ min}$. Neither distribution is Normal. Independent random samples of $n_A = 64$ calls from A and $n_B = 100$ calls from B are taken.\n(a) [5m] Find the approximate probability that $\\bar{X}_A$ exceeds $\\bar{X}_B$ by more than $1.0$ minute.\n(b) [3m] Justify the approximation used in part (a), explaining clearly where the sample sizes and independence are used.`,
         solution: `(a) By CLT, $\\bar{X}_A \\approx N(6.2, \\frac{5.76}{64}) = N(6.2, 0.09)$ and $\\bar{X}_B \\approx N(5.5, \\frac{4}{100}) = N(5.5, 0.04)$. Since independent, $\\bar{X}_A - \\bar{X}_B \\approx N(0.7, 0.13)$, $\\text{SD} \\approx 0.3606$. $P(\\bar{X}_A - \\bar{X}_B > 1.0) = P(Z > \\frac{0.3}{0.3606}) = P(Z > 0.8321) \\approx 0.2027$.\n(b) Both $n_A = 64$ and $n_B = 100$ are large ($\\ge 30$), so CLT gives approximate normality of each sample mean; independence between samples ensures $\\text{Var}(\\bar{X}_A - \\bar{X}_B) = \\text{Var}(\\bar{X}_A) + \\text{Var}(\\bar{X}_B)$ and normality of their difference.`
       },
       {
@@ -793,13 +793,13 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 5, marks: 9, topic: 'CLT for Non-Linear Decision Threshold (Elevator Load)',
-        prompt: `Adult passenger weights at a mall have mean $68\\text{ kg}$ and standard deviation $12\\text{ kg}$ (non-Normal). A service lift has a maximum safe load of $2600\\text{ kg}$.\n(a) [5m] If $36$ random adults board the lift, estimate the probability that the lift is overloaded.\n(b) [4m] Find the maximum number of adults $n$ (assumed large enough for CLT) that can board so that the overload probability does not exceed $0.01$.`,
+        prompt: `Adult passenger weights at a mall have mean $68\\text{ kg}$ and standard deviation $12\\text{ kg}$ (non-Normal). A service lift has a maximum safe load of $2600\\text{ kg}$.\n(a) [5m] If $36$ random adults board the lift, estimate the probability that the lift is overloaded.\n(b) [4m] Find the maximum number of adults $n$ (assumed sufficiently large for a normal approximation to apply) that can board so that the overload probability does not exceed $0.01$.`,
         solution: `(a) $S = \\sum_{i=1}^{36} X_i \\approx N(36 \\times 68, 36 \\times 144) = N(2448, 5184)$, $\\text{SD} = 72$. $P(S > 2600) \\approx P(Z > \\frac{152}{72}) = P(Z > 2.111) \\approx 0.0174$.\n(b) Need $\\frac{2600 - 68n}{12\\sqrt{n}} \\ge 2.3263$. Test $n = 35$: $\\frac{2600 - 2380}{12\\sqrt{35}} = \\frac{220}{70.99} = 3.10 > 2.3263$ (safe). Test $n = 36$: $z = 2.111 < 2.3263$ (unsafe). Maximum $n = 35$.`
       },
       {
         num: 6, marks: 9, topic: 'Combining Sample Means & Repeated Sampling Probability',
         prompt: `A machine produces bolts whose lengths have $\\mu = 50\\text{ mm}$ and $\\sigma = 1.2\\text{ mm}$ (unknown distribution). Every hour, a quality engineer takes a random sample of $n = 36$ bolts and flags the machine if $|\\bar{X} - 50| > 0.35\\text{ mm}$.\n(a) [4m] Estimate the probability $p$ that the machine is flagged in a single hour when operating normally.\n(b) [5m] Over an 8-hour shift (8 independent samples), estimate the probability that the machine is flagged at least twice.`,
-        solution: `(a) By CLT, $\\bar{X} \\approx N(50, 1.44/36) = N(50, 0.04)$ ($\\text{SD} = 0.2$). $p = P(|Z| > \\frac{0.35}{0.2}) = 2P(Z > 1.75) \\approx 2(0.04006) = 0.0801$.\n(b) Let $F \\sim B(8, 0.0801)$ be flags in 8 hours. $P(F \\ge 2) = 1 - (0.9199)^8 - 8(0.0801)(0.9199)^7 \\approx 1 - 0.5130 - 0.3574 = 0.1296$.`
+        solution: `(a) By CLT, $\\bar{X} \\approx N(50, 1.44/36) = N(50, 0.04)$ ($\\text{SD} = 0.2$). $p = P(|Z| > \\frac{0.35}{0.2}) = 2P(Z > 1.75) \\approx 2(0.04006) = 0.0801$.\n(b) Let $F \\sim B(8, 0.0801)$ be flags in 8 hours. $P(F \\ge 2) = 1 - (0.9199)^8 - 8(0.0801)(0.9199)^7 \\approx 1 - 0.5128 - 0.3572 = 0.1300$ ($0.1301$ using unrounded $p = 0.08012$).`
       }
     ]
   },
@@ -824,7 +824,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 2, marks: 8, topic: 'Two-Tailed $z$-Test (Large Sample, Unknown $\\sigma$)',
-        prompt: `A courier service claims its mean delivery time is $45\\text{ minutes}$. A random sample of $n = 50$ deliveries yields $\\sum x = 2340$ and $\\sum x^2 = 112\\,450$.\n(a) [3m] Compute unbiased estimates of the population mean and variance.\n(b) [5m] Test at the $5\\%$ significance level whether the true mean delivery time differs from $45\\text{ minutes}$, stating clearly where the Central Limit Theorem is used.`,
+        prompt: `A courier service claims its mean delivery time is $45\\text{ minutes}$. A random sample of $n = 50$ deliveries yields $\\sum x = 2340$ and $\\sum x^2 = 112\\,450$.\n(a) [3m] Compute unbiased estimates of the population mean and variance.\n(b) [5m] Test at the $5\\%$ significance level whether the true mean delivery time differs from $45\\text{ minutes}$, justifying any approximation or theorem used.`,
         solution: `(a) $\\bar{x} = \\frac{2340}{50} = 46.8$; $s^2 = \\frac{1}{49}\\left(112450 - \\frac{2340^2}{50}\\right) = \\frac{2938}{49} \\approx 59.959$.\n(b) $H_0: \\mu = 45$, $H_1: \\mu \\neq 45$ (2-tail, $\\alpha = 0.05$). By CLT ($n = 50$ large), $\\bar{X} \\approx N(45, s^2/50)$ under $H_0$. $z = \\frac{46.8 - 45}{\\sqrt{59.959/50}} = \\frac{1.8}{1.0951} = 1.644$. $p$-value $= 2P(Z > 1.644) \\approx 0.100 > 0.05$. Do NOT reject $H_0$: insufficient evidence that mean delivery time differs from $45$ min.`
       },
       {
@@ -951,7 +951,7 @@ export const H2_TOPIC_EXAMS = {
     questions: [
       {
         num: 1, marks: 7, topic: 'Regression of $y$ on $x$ vs Regression of $x$ on $y$',
-        prompt: `For a bivariate dataset, the regression line of $y$ on $x$ is $y = 2 + 0.8x$, and the regression line of $x$ on $y$ is $x = 1 + 0.45y$.\n(a) [4m] Find the exact coordinates of $(\\bar{x}, \\bar{y})$.\n(b) [3m] Using $r^2 = b_{yx} b_{xy}$, find the exact value of the product moment correlation coefficient $r$ (explaining the sign of $r$).`,
+        prompt: `For a bivariate dataset, the regression line of $y$ on $x$ is $y = 2 + 0.8x$, and the regression line of $x$ on $y$ is $x = 1 + 0.45y$.\n(a) [4m] Find the exact coordinates of $(\\bar{x}, \\bar{y})$.\n(b) [3m] Find the exact value of the product moment correlation coefficient $r$, explaining how its sign is determined.`,
         solution: `(a) Both lines intersect at $(\\bar{x}, \\bar{y})$: substitute $y = 2 + 0.8x$ into $x = 1 + 0.45(2 + 0.8x) = 1.9 + 0.36x \\implies 0.64x = 1.9 \\implies \\bar{x} = \\frac{190}{64} = \\frac{95}{32} = 2.96875$; $\\bar{y} = 2 + 0.8(2.96875) = 4.375$.\n(b) $r^2 = (0.8)(0.45) = 0.36$. Since both gradients are positive, $r = +0.6$.`
       },
       {

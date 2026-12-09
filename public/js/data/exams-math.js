@@ -13,35 +13,35 @@ export const MATH_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Logic & Quantifiers',
-        prompt: `(a) [6m] Use a truth table or logical equivalences to determine whether $(P \\implies Q) \\land (Q \\implies R) \\implies (P \\implies R)$ is a tautology.\n(b) [7m] Write the formal negation of $\\forall \\epsilon > 0,\\; \\exists \\delta > 0,\\; \\forall x \\in \\mathbb{R},\\; (|x - a| < \\delta \\implies |f(x) - L| < \\epsilon)$ without leaving $\\neg$ in front of any quantifier or implication.\n(c) [7m] Prove by contrapositive: for any integer $n$, if $n^2 - 6n + 5$ is even, then $n$ is odd.`,
+        prompt: `(a) [6m] Determine whether $(P \\implies Q) \\land (Q \\implies R) \\implies (P \\implies R)$ is a tautology.\n(b) [7m] Write the formal negation of $\\forall \\epsilon > 0,\\; \\exists \\delta > 0,\\; \\forall x \\in \\mathbb{R},\\; (|x - a| < \\delta \\implies |f(x) - L| < \\epsilon)$ without leaving $\\neg$ in front of any quantifier or implication.\n(c) [7m] Prove that for any integer $n$, if $n^2 - 6n + 5$ is even, then $n$ is odd.`,
         solution: `(a) Rewrite $(P\\to Q)\\land(Q\\to R) \\equiv (\\neg P\\lor Q)\\land(\\neg Q\\lor R)$; whenever $P$ is true and $R$ is false, both $Q=T$ and $Q=F$ falsify the premise, so the implication is always True (tautology).\n(b) $\\exists \\epsilon > 0,\\; \\forall \\delta > 0,\\; \\exists x \\in \\mathbb{R},\\; (|x - a| < \\delta \\land |f(x) - L| \\ge \\epsilon)$.\n(c) Contrapositive: assume $n = 2k$ is even. Then $n^2 - 6n + 5 = 4k^2 - 12k + 5 = 2(2k^2 - 6k + 2) + 1$, which is odd.`
       },
       {
         num: 2,
         marks: 20,
         topic: 'Proof by Contradiction & Induction',
-        prompt: `(a) [8m] Prove by contradiction that $\\log_2 3$ is irrational.\n(b) [12m] Prove by strong induction that every integer $n \\ge 12$ can be written as $n = 4a + 5b$ for some non-negative integers $a, b \\in \\mathbb{Z}_{\\ge 0}$.`,
+        prompt: `(a) [8m] Prove that $\\log_2 3$ is irrational.\n(b) [12m] Prove that every integer $n \\ge 12$ can be written as $n = 4a + 5b$ for some non-negative integers $a, b \\in \\mathbb{Z}_{\\ge 0}$.`,
         solution: `(a) Suppose $\\log_2 3 = p/q$ ($p, q \\in \\mathbb{Z}^+$). Then $2^p = 3^q$. LHS is even ($p \\ge 1$) while RHS is odd — contradiction.\n(b) Base cases: $12=4(3)+5(0)$, $13=4(2)+5(1)$, $14=4(1)+5(2)$, $15=4(0)+5(3)$. For $k \\ge 16$, $k - 4 \\ge 12$ has $k - 4 = 4a + 5b$ by strong IH, so $k = 4(a+1) + 5b$.`
       },
       {
         num: 3,
         marks: 20,
         topic: 'Set Theory & Indexed Families',
-        prompt: `(a) [10m] Prove by double inclusion that for any sets $A, B, C$: $A \\setminus (B \\cap C) = (A \\setminus B) \\cup (A \\setminus C)$.\n(b) [10m] For each $n \\in \\mathbb{Z}^+$, let $I_n = \\left[-\\frac{1}{n}, 1 + \\frac{1}{n}\\right)$. Find $\\bigcap_{n=1}^\\infty I_n$ and $\\bigcup_{n=1}^\\infty I_n$, proving your intersection answer rigorously.`,
+        prompt: `(a) [10m] Prove that for any sets $A, B, C$: $A \\setminus (B \\cap C) = (A \\setminus B) \\cup (A \\setminus C)$.\n(b) [10m] For each $n \\in \\mathbb{Z}^+$, let $I_n = \\left[-\\frac{1}{n}, 1 + \\frac{1}{n}\\right)$. Find $\\bigcap_{n=1}^\\infty I_n$ and $\\bigcup_{n=1}^\\infty I_n$, proving your intersection answer rigorously.`,
         solution: `(a) $x \\in A \\setminus (B \\cap C) \\iff x \\in A \\land \\neg(x \\in B \\land x \\in C) \\iff (x \\in A \\land x \\notin B) \\lor (x \\in A \\land x \\notin C) \\iff x \\in (A\\setminus B) \\cup (A\\setminus C)$.\n(b) $\\bigcup_{n=1}^\\infty I_n = [-1, 2)$; $\\bigcap_{n=1}^\\infty I_n = [0, 1]$ (if $x < 0$ choose $n > -1/x$; if $x > 1$ choose $n > 1/(x-1)$).`
       },
       {
         num: 4,
         marks: 20,
         topic: 'Functions & Cardinality',
-        prompt: `(a) [10m] Let $f: A \\to B$ and $g: B \\to C$. Prove that if $g \\circ f$ is surjective, then $g$ is surjective. Give a counterexample showing $f$ need not be surjective.\n(b) [10m] Prove that the open interval $(0, 1)$ is uncountable using Cantor’s diagonalization argument, and construct an explicit bijection between $(0, 1)$ and $\\mathbb{R}$.`,
+        prompt: `(a) [10m] Let $f: A \\to B$ and $g: B \\to C$. Prove that if $g \\circ f$ is surjective, then $g$ is surjective. Give a counterexample showing $f$ need not be surjective.\n(b) [10m] Prove that the open interval $(0, 1)$ is uncountable, and construct an explicit bijection between $(0, 1)$ and $\\mathbb{R}$.`,
         solution: `(a) For any $c \\in C$, surjectivity of $g\\circ f$ gives $a \\in A$ with $g(f(a))=c$, so $b=f(a)\\in B$ satisfies $g(b)=c$. Counterexample: $A=\\{1\\}, B=\\{1,2\\}, C=\\{1\\}$.\n(b) Diagonalize decimal expansions avoiding trailing 9s; bijection $h(x) = \\tan\\!\\left(\\pi(x - \\frac{1}{2})\\right)$ maps $(0,1) \\to \\mathbb{R}$ bijectively.`
       },
       {
         num: 5,
         marks: 20,
         topic: 'Equivalence Relations & Modular Arithmetic',
-        prompt: `(a) [10m] Define $\\sim$ on $\\mathbb{R}^2$ by $(x_1, y_1) \\sim (x_2, y_2) \\iff x_1^2 + y_1^2 = x_2^2 + y_2^2$. Prove $\\sim$ is an equivalence relation and describe its equivalence classes geometrically.\n(b) [10m] Use the Euclidean Algorithm to compute $\\gcd(119, 35)$, express it as $119x + 35y$, and solve $17z \\equiv 3 \\pmod{29}$.`,
+        prompt: `(a) [10m] Define $\\sim$ on $\\mathbb{R}^2$ by $(x_1, y_1) \\sim (x_2, y_2) \\iff x_1^2 + y_1^2 = x_2^2 + y_2^2$. Prove $\\sim$ is an equivalence relation and describe its equivalence classes geometrically.\n(b) [10m] Compute $\\gcd(119, 35)$, express it as $119x + 35y$ for integers $x, y$, and solve $17z \\equiv 3 \\pmod{29}$.`,
         solution: `(a) Reflexive/symmetric/transitive follow directly from equality in $\\mathbb{R}$; classes are concentric circles centered at $(0,0)$ (plus the origin).\n(b) $119 = 3(35) + 14, 35 = 2(14) + 7, 14 = 2(7) \\implies \\gcd = 7 = 35 - 2(119 - 3\\cdot 35) = -2(119) + 7(35)$. Inverse of $17 \\pmod{29}$ is $12$ ($17\\cdot 12 = 204 \\equiv 1$), so $z \\equiv 36 \\equiv 7 \\pmod{29}$.`
       }
     ]
@@ -58,7 +58,7 @@ export const MATH_EXAMS = {
         marks: 20,
         topic: 'Linear Systems & RREF',
         prompt: `Consider the system $x + y + kz = 1$, $x + ky + z = 1$, $kx + y + z = 1$.\n(a) [12m] Row-reduce the augmented matrix and find all values of $k \\in \\mathbb{R}$ for which the system has (i) a unique solution, (ii) infinitely many solutions, (iii) no solution.\n(b) [8m] Write the general solution explicitly in vector form when $k = 1$.`,
-        solution: `(a) Determinant is $(k-1)^2(k+2)$. Unique solution for $k \\neq 1, -2$; infinitely many solutions for $k = 1$ (all three equations identical); no solution for $k = -2$ (summing equations gives $0 = 3$).\n(b) At $k = 1$: $x = 1 - s - t$, so $\\mathbf{x} = (1,0,0)^\\top + s(-1,1,0)^\\top + t(-1,0,1)^\\top$.`
+        solution: `(a) Determinant is $-(k-1)^2(k+2)$. Unique solution for $k \\neq 1, -2$; infinitely many solutions for $k = 1$ (all three equations identical); no solution for $k = -2$ (summing equations gives $0 = 3$).\n(b) At $k = 1$: $x = 1 - s - t$, so $\\mathbf{x} = (1,0,0)^\\top + s(-1,1,0)^\\top + t(-1,0,1)^\\top$.`
       },
       {
         num: 2,
@@ -85,7 +85,7 @@ export const MATH_EXAMS = {
         num: 5,
         marks: 20,
         topic: 'Gram-Schmidt & Least Squares',
-        prompt: `(a) [10m] Apply Gram-Schmidt to $\\mathbf{v}_1 = (1, 1, 1, 1)^\\top$ and $\\mathbf{v}_2 = (0, 1, 1, 2)^\\top$ to find an orthonormal basis for $W = \\text{Span}\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$.\n(b) [10m] Find the least-squares solution $\\hat{\\mathbf{x}}$ to $A\\mathbf{x} = \\mathbf{b}$ where $A = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{pmatrix}, \\mathbf{b} = \\begin{pmatrix} 1 \\\\ 2 \\\\ 5 \\end{pmatrix}$ via the Normal Equations.`,
+        prompt: `(a) [10m] Find an orthonormal basis for $W = \\text{Span}\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$ where $\\mathbf{v}_1 = (1, 1, 1, 1)^\\top$ and $\\mathbf{v}_2 = (0, 1, 1, 2)^\\top$.\n(b) [10m] Find the least-squares solution $\\hat{\\mathbf{x}}$ to $A\\mathbf{x} = \\mathbf{b}$ where $A = \\begin{pmatrix} 1 & 0 \\\\ 1 & 1 \\\\ 1 & 2 \\end{pmatrix}, \\mathbf{b} = \\begin{pmatrix} 1 \\\\ 2 \\\\ 5 \\end{pmatrix}$.`,
         solution: `(a) $\\mathbf{q}_1 = \\frac{1}{2}(1,1,1,1)^\\top$; $\\mathbf{u}_2 = (0,1,1,2)^\\top - (1,1,1,1)^\\top = (-1,0,0,1)^\\top \\implies \\mathbf{q}_2 = \\frac{1}{\\sqrt{2}}(-1,0,0,1)^\\top$.\n(b) $A^\\top A = \\begin{pmatrix}3&3\\\\3&5\\end{pmatrix}, A^\\top\\mathbf{b} = \\begin{pmatrix}8\\\\12\\end{pmatrix} \\implies \\hat{\\mathbf{x}} = \\frac{1}{6}\\begin{pmatrix}5&-3\\\\-3&3\\end{pmatrix}\\begin{pmatrix}8\\\\12\\end{pmatrix} = \\begin{pmatrix}2/3\\\\2\\end{pmatrix}$.`
       }
     ]
@@ -108,7 +108,7 @@ export const MATH_EXAMS = {
         num: 2,
         marks: 20,
         topic: 'Mean Value Theorem & Optimization',
-        prompt: `(a) [10m] Use the Mean Value Theorem to prove $|\\sin a - \\sin b| \\le |a - b|$ for all $a, b \\in \\mathbb{R}$.\n(b) [10m] Find the global maximum and minimum of $f(x) = x e^{-x^2/2}$ on $[-2, 2]$.`,
+        prompt: `(a) [10m] Prove that $|\\sin a - \\sin b| \\le |a - b|$ for all $a, b \\in \\mathbb{R}$.\n(b) [10m] Find the global maximum and minimum of $f(x) = x e^{-x^2/2}$ on $[-2, 2]$.`,
         solution: `(a) If $a=b$ trivial; else MVT gives $c$ between $a,b$ with $|\\sin a - \\sin b| = |\\cos c|\\,|a-b| \\le |a-b|$.\n(b) $f'(x) = (1 - x^2)e^{-x^2/2} = 0 \\implies x = \\pm 1$. Compare $f(\\pm 1) = \\pm e^{-1/2} \\approx \\pm 0.6065$ vs $f(\\pm 2) = \\pm 2e^{-2} \\approx \\pm 0.2707$: global max at $x=1$, min at $x=-1$.`
       },
       {
@@ -166,7 +166,7 @@ export const MATH_EXAMS = {
         num: 4,
         marks: 20,
         topic: 'Inner Products & Spectral Theorem',
-        prompt: `(a) [10m] Prove that if $T$ is a normal operator ($TT^* = T^*T$) on a complex inner product space, then $\\|Tv\\| = \\|T^*v\\|$ for all $v$, and eigenvectors for distinct eigenvalues are orthogonal.\n(b) [10m] On $\\mathcal{P}_2(\\mathbb{R})$ with $\\langle f, g \\rangle = \\int_{-1}^1 f(x)g(x)\\,dx$, apply Gram-Schmidt to $\\{1, x, x^2\\}$ to find the first three orthogonal Legendre polynomials.`,
+        prompt: `(a) [10m] Prove that if $T$ is a normal operator ($TT^* = T^*T$) on a complex inner product space, then $\\|Tv\\| = \\|T^*v\\|$ for all $v$, and eigenvectors for distinct eigenvalues are orthogonal.\n(b) [10m] On $\\mathcal{P}_2(\\mathbb{R})$ with $\\langle f, g \\rangle = \\int_{-1}^1 f(x)g(x)\\,dx$, construct an orthogonal basis from $\\{1, x, x^2\\}$ (the first three orthogonal Legendre polynomials).`,
         solution: `(a) $\\|Tv\\|^2 = \\langle Tv, Tv\\rangle = \\langle v, T^*Tv\\rangle = \\langle v, TT^*v\\rangle = \\|T^*v\\|^2$. Replacing $T$ by $T - \\lambda I$ shows $T^*v = \\bar{\\lambda}v$, giving orthogonality.\n(b) $p_0 = 1$, $p_1 = x$, $p_2 = x^2 - \\frac{1}{3}$ (since $\\int_{-1}^1 x^2 dx = 2/3, \\int_{-1}^1 1 dx = 2$).`
       },
       {
@@ -189,7 +189,7 @@ export const MATH_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Multivariable Limits & Differentiability',
-        prompt: `(a) [10m] Show that $\\lim_{(x,y)\\to(0,0)} \\frac{x^2 y}{x^4 + y^2}$ does NOT exist, even though the limit along every straight line $y = mx$ is $0$.\n(b) [10m] Prove using polar coordinates that $\\lim_{(x,y)\\to(0,0)} \\frac{x^3 + y^3}{x^2 + y^2} = 0$.`,
+        prompt: `(a) [10m] Show that $\\lim_{(x,y)\\to(0,0)} \\frac{x^2 y}{x^4 + y^2}$ does NOT exist, even though the limit along every straight line $y = mx$ is $0$.\n(b) [10m] Prove that $\\lim_{(x,y)\\to(0,0)} \\frac{x^3 + y^3}{x^2 + y^2} = 0$.`,
         solution: `(a) Along $y = mx$: $\\frac{m x^3}{x^4 + m^2 x^2} = \\frac{mx}{x^2+m^2} \\to 0$. Along parabola $y = x^2$: $\\frac{x^4}{2x^4} = \\frac{1}{2} \\neq 0$, so limit DNE.\n(b) $|\\frac{r^3(\\cos^3\\theta + \\sin^3\\theta)}{r^2}| \\le 2r \\to 0$ as $r \\to 0$.`
       },
       {
@@ -203,21 +203,21 @@ export const MATH_EXAMS = {
         num: 3,
         marks: 20,
         topic: 'Hessian & Unconstrained Extrema',
-        prompt: `Let $f(x, y) = (x^2 + 2y^2)e^{-(x^2 + y^2)}$.\n(a) [12m] Find all critical points of $f$.\n(b) [8m] Classify each critical point using the second-derivative (Hessian) test.`,
+        prompt: `Let $f(x, y) = (x^2 + 2y^2)e^{-(x^2 + y^2)}$.\n(a) [12m] Find all critical points of $f$.\n(b) [8m] Classify each critical point (local minimum, local maximum, or saddle point).`,
         solution: `(a) $f_x = 2x(1 - x^2 - 2y^2)e^{-(x^2+y^2)} = 0$, $f_y = 2y(2 - x^2 - 2y^2)e^{-(x^2+y^2)} = 0$. Critical points: $(0,0)$, $(\\pm 1, 0)$, $(0, \\pm 1)$.\n(b) $(0,0)$: local min ($f=0$); $(0, \\pm 1)$: global max ($f = 2/e$); $(\\pm 1, 0)$: saddle points ($f = 1/e$).`
       },
       {
         num: 4,
         marks: 20,
         topic: 'Lagrange Multipliers on Compact Regions',
-        prompt: `Find the absolute maximum and minimum of $f(x, y) = x^2 - xy + y^2$ on the closed disk $x^2 + y^2 \\le 4$, checking both interior critical points and the boundary circle $x^2 + y^2 = 4$ via Lagrange multipliers.`,
+        prompt: `Find the absolute maximum and minimum of $f(x, y) = x^2 - xy + y^2$ on the closed disk $x^2 + y^2 \\le 4$, justifying your answer rigorously.`,
         solution: `Interior: $f_x = 2x - y = 0, f_y = -x + 2y = 0 \\implies (0, 0)$ with $f(0,0) = 0$ (global min). Boundary: $2x - y = 2\\lambda x, -x + 2y = 2\\lambda y \\implies x = \\pm y$. At $x = y = \\pm\\sqrt{2}$, $f = 2$; at $x = -y = \\pm\\sqrt{2}$, $f = 6$ (global max).`
       },
       {
         num: 5,
         marks: 20,
         topic: 'Multiple Integrals & Change of Variables',
-        prompt: `(a) [10m] Reverse the order of integration and evaluate $\\int_0^1 \\int_y^1 e^{x^2}\\,dx\\,dy$.\n(b) [10m] Evaluate $\\iint_R (x + y)^2 e^{x - y}\\,dx\\,dy$ where $R$ is the square with vertices $(1,0), (0,1), (-1,0), (0,-1)$ using $u = x + y, v = x - y$.`,
+        prompt: `(a) [10m] Evaluate $\\int_0^1 \\int_y^1 e^{x^2}\\,dx\\,dy$.\n(b) [10m] Evaluate $\\iint_R (x + y)^2 e^{x - y}\\,dx\\,dy$ where $R$ is the square with vertices $(1,0), (0,1), (-1,0), (0,-1)$.`,
         solution: `(a) $\\int_0^1 \\int_0^x e^{x^2}dy\\,dx = \\int_0^1 x e^{x^2}dx = \\frac{e - 1}{2}$.\n(b) $|\\det \\frac{\\partial(x,y)}{\\partial(u,v)}| = \\frac{1}{2}$, region is $u, v \\in [-1, 1]$: $\\frac{1}{2}\\int_{-1}^1 u^2 du \\int_{-1}^1 e^v dv = \\frac{1}{3}(e - e^{-1})$.`
       }
     ]
@@ -233,14 +233,14 @@ export const MATH_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Supremum & Completeness',
-        prompt: `(a) [10m] Let $A, B \\subseteq \\mathbb{R}$ be nonempty bounded sets and $A + B = \\{a + b : a \\in A, b \\in B\\}$. Prove rigorously that $\\sup(A + B) = \\sup A + \\sup B$.\n(b) [10m] Using the Archimedean property, prove that between any two distinct real numbers $x < y$ there exists a rational number $q \\in \\mathbb{Q}$.`,
+        prompt: `(a) [10m] Let $A, B \\subseteq \\mathbb{R}$ be nonempty bounded sets and $A + B = \\{a + b : a \\in A, b \\in B\\}$. Prove rigorously that $\\sup(A + B) = \\sup A + \\sup B$.\n(b) [10m] Prove that between any two distinct real numbers $x < y$ there exists a rational number $q \\in \\mathbb{Q}$.`,
         solution: `(a) $a+b \\le \\sup A + \\sup B \\implies \\sup(A+B) \\le \\sup A + \\sup B$. Conversely, for any $\\epsilon > 0$, pick $a > \\sup A - \\epsilon/2$ and $b > \\sup B - \\epsilon/2$ so $\\sup(A+B) \\ge a+b > \\sup A + \\sup B - \\epsilon$.\n(b) Pick $n \\in \\mathbb{N}$ with $n(y - x) > 1$; let $m = \\lfloor nx \\rfloor + 1$, then $nx < m \\le nx + 1 < ny \\implies x < m/n < y$.`
       },
       {
         num: 2,
         marks: 20,
         topic: 'Sequences, Cauchy & Bolzano-Weierstrass',
-        prompt: `(a) [10m] Prove that every convergent sequence in $\\mathbb{R}$ is Cauchy.\n(b) [10m] Let $x_1 = 2$ and $x_{n+1} = 2 + \\frac{1}{x_n}$. Prove that $(x_n)$ is a Cauchy sequence by showing $|x_{n+1} - x_n| \\le \\frac{1}{4}|x_n - x_{n-1}|$, and find its limit.`,
+        prompt: `(a) [10m] Prove that every convergent sequence in $\\mathbb{R}$ is Cauchy.\n(b) [10m] Let $x_1 = 2$ and $x_{n+1} = 2 + \\frac{1}{x_n}$. Prove that $(x_n)$ is a Cauchy sequence, and find its exact limit.`,
         solution: `(a) Triangle inequality: $|x_m - x_n| \\le |x_m - L| + |x_n - L| < \\epsilon/2 + \\epsilon/2 = \\epsilon$.\n(b) Clearly $x_n \\ge 2$, so $|x_{n+1}-x_n| = \\frac{|x_n - x_{n-1}|}{x_n x_{n-1}} \\le \\frac{1}{4}|x_n - x_{n-1}|$ (contractive $\\implies$ Cauchy). Limit $L = 2 + 1/L \\implies L = 1 + \\sqrt{2}$.`
       },
       {
@@ -261,7 +261,7 @@ export const MATH_EXAMS = {
         num: 5,
         marks: 20,
         topic: 'Uniform Convergence & Weierstrass M-Test',
-        prompt: `(a) [10m] Prove using the Weierstrass $M$-test that $F(x) = \\sum_{n=1}^\\infty \\frac{\\cos(nx)}{n^2}$ converges uniformly on $\\mathbb{R}$ and is continuous everywhere.\n(b) [10m] For $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ on $[0, 1]$, find the pointwise limit $f(x)$, test uniform convergence on $[0, 1]$, and evaluate $\\lim_{n\\to\\infty}\\int_0^1 f_n(x)\\,dx$.`,
+        prompt: `(a) [10m] Prove that $F(x) = \\sum_{n=1}^\\infty \\frac{\\cos(nx)}{n^2}$ converges uniformly on $\\mathbb{R}$ and is continuous everywhere.\n(b) [10m] For $f_n(x) = \\frac{nx}{1 + n^2 x^2}$ on $[0, 1]$, find the pointwise limit $f(x)$, test uniform convergence on $[0, 1]$, and evaluate $\\lim_{n\\to\\infty}\\int_0^1 f_n(x)\\,dx$.`,
         solution: `(a) $|\\frac{\\cos(nx)}{n^2}| \\le \\frac{1}{n^2}$ and $\\sum n^{-2} < \\infty \\implies$ uniform convergence; each term is continuous so $F$ is continuous.\n(b) $f(x) = 0$ everywhere, but $f_n(1/n) = 1/2 \\not\\to 0$ (NOT uniform on $[0,1]$). Directly $\\int_0^1 f_n(x)dx = \\frac{\\ln(1+n^2)}{2n} \\to 0$.`
       }
     ]
@@ -277,7 +277,7 @@ export const MATH_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Combinatorics, Inclusion-Exclusion & Bayes',
-        prompt: `(a) [10m] $n$ letters are placed randomly into $n$ addressed envelopes. Using Inclusion-Exclusion, derive the probability that at least one letter goes into its correct envelope, and find its limit as $n \\to \\infty$.\n(b) [10m] Urn A has 3 red, 2 blue balls; Urn B has 1 red, 4 blue balls. Pick an urn uniformly at random and draw 2 balls without replacement. Given both are red, find the probability Urn A was chosen.`,
+        prompt: `(a) [10m] $n$ letters are placed randomly into $n$ addressed envelopes. Derive the probability that at least one letter goes into its correct envelope, and find its limit as $n \\to \\infty$.\n(b) [10m] Urn A has 3 red, 2 blue balls; Urn B has 1 red, 4 blue balls. Pick an urn uniformly at random and draw 2 balls without replacement. Given both are red, find the probability Urn A was chosen.`,
         solution: `(a) $P(\\bigcup A_i) = \\sum_{k=1}^n (-1)^{k-1}\\binom{n}{k}\\frac{(n-k)!}{n!} = \\sum_{k=1}^n \\frac{(-1)^{k-1}}{k!} \\to 1 - e^{-1}$.\n(b) $P(RR\\mid A) = \\frac{3}{5}\\frac{2}{4} = 0.3$, $P(RR\\mid B) = 0$, so $P(A \\mid RR) = 1$.`
       },
       {
@@ -298,14 +298,14 @@ export const MATH_EXAMS = {
         num: 4,
         marks: 20,
         topic: 'MGFs & Conditional Expectation',
-        prompt: `(a) [10m] Using MGFs, prove that if $X \\sim \\text{Gamma}(\\alpha_1, \\lambda)$ and $Y \\sim \\text{Gamma}(\\alpha_2, \\lambda)$ are independent, then $X + Y \\sim \\text{Gamma}(\\alpha_1 + \\alpha_2, \\lambda)$.\n(b) [10m] Let $N \\sim \\text{Binomial}(n, p)$ and given $N = k$, $X \\sim \\text{Poisson}(k\\lambda)$. Compute $\\mathbb{E}[X]$ and $\\text{Var}(X)$.`,
+        prompt: `(a) [10m] Prove that if $X \\sim \\text{Gamma}(\\alpha_1, \\lambda)$ and $Y \\sim \\text{Gamma}(\\alpha_2, \\lambda)$ are independent, then $X + Y \\sim \\text{Gamma}(\\alpha_1 + \\alpha_2, \\lambda)$.\n(b) [10m] Let $N \\sim \\text{Binomial}(n, p)$ and given $N = k$, $X \\sim \\text{Poisson}(k\\lambda)$. Compute $\\mathbb{E}[X]$ and $\\text{Var}(X)$.`,
         solution: `(a) $M_{X+Y}(t) = M_X(t)M_Y(t) = (1 - t/\\lambda)^{-\\alpha_1}(1 - t/\\lambda)^{-\\alpha_2} = (1 - t/\\lambda)^{-(\\alpha_1+\\alpha_2)}$.\n(b) $\\mathbb{E}[X] = \\mathbb{E}[N\\lambda] = np\\lambda$; $\\text{Var}(X) = \\mathbb{E}[N\\lambda] + \\text{Var}(N\\lambda) = np\\lambda + \\lambda^2 np(1-p)$.`
       },
       {
         num: 5,
         marks: 20,
         topic: 'Inequalities, LLN & CLT',
-        prompt: `(a) [10m] Prove Chebyshev’s Inequality from Markov’s Inequality, and use it to prove the Weak Law of Large Numbers for i.i.d. RVs with finite variance $\\sigma^2$.\n(b) [10m] A fair coin is tossed $400$ times. Use the Central Limit Theorem (with continuity correction) to approximate $P(S_{400} \\ge 215)$.`,
+        prompt: `(a) [10m] Prove Chebyshev’s Inequality from Markov’s Inequality, and use it to prove the Weak Law of Large Numbers for i.i.d. RVs with finite variance $\\sigma^2$.\n(b) [10m] A fair coin is tossed $400$ times. Approximate $P(S_{400} \\ge 215)$ (include a continuity correction).`,
         solution: `(a) Apply Markov to $Y = (X-\\mu)^2$ at $a = k^2\\sigma^2$; then $P(|\\bar{X}_n - \\mu| \\ge \\epsilon) \\le \\frac{\\sigma^2}{n\\epsilon^2} \\to 0$.\n(b) $\\mu = 200, \\sigma = 10$; $P(S_{400} \\ge 214.5) \\approx 1 - \\Phi(1.45) \\approx 0.0735$.`
       }
     ]
@@ -328,7 +328,7 @@ export const MATH_EXAMS = {
         num: 2,
         marks: 20,
         topic: 'Sufficiency & Rao-Blackwell',
-        prompt: `Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Poisson}(\\lambda)$.\n(a) [8m] Use the Neyman-Fisher Factorization Theorem to prove $T = \\sum_{i=1}^n X_i$ is sufficient for $\\lambda$.\n(b) [12m] Let $g(\\lambda) = e^{-\\lambda} = P(X_1 = 0)$ and unbiased estimator $U = \\mathbf{1}_{\\{X_1 = 0\\}}$. Apply Rao-Blackwell to compute $\\mathbb{E}[U \\mid T = t]$.`,
+        prompt: `Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Poisson}(\\lambda)$.\n(a) [8m] Prove that $T = \\sum_{i=1}^n X_i$ is sufficient for $\\lambda$.\n(b) [12m] Let $g(\\lambda) = e^{-\\lambda} = P(X_1 = 0)$ and unbiased estimator $U = \\mathbf{1}_{\\{X_1 = 0\\}}$. Construct an improved unbiased estimator of $g(\\lambda)$ by computing $\\mathbb{E}[U \\mid T = t]$.`,
         solution: `(a) $f(\\mathbf{x};\\lambda) = e^{-n\\lambda}\\lambda^{\\sum x_i} \\cdot \\frac{1}{\\prod x_i!}$ factors cleanly through $T = \\sum X_i$.\n(b) Given $T = t$, $X_1 \\mid T=t \\sim \\text{Binomial}(t, 1/n)$, so $\\mathbb{E}[U \\mid T=t] = P(X_1=0 \\mid T=t) = \\left(1 - \\frac{1}{n}\\right)^t$.`
       },
       {
@@ -342,14 +342,14 @@ export const MATH_EXAMS = {
         num: 4,
         marks: 20,
         topic: 'Sampling Distributions & Confidence Intervals',
-        prompt: `For i.i.d. $X_1, \\dots, X_n \\sim \\mathcal{N}(\\mu, \\sigma^2)$:\n(a) [10m] Construct an exact $100(1-\\alpha)\\%$ confidence interval for $\\sigma^2$ using the pivot $\\frac{(n-1)S^2}{\\sigma^2}$.\n(b) [10m] For $n = 16, \\bar{x} = 10.4, s = 2.0$, compute the 95% confidence interval for $\\mu$ ($t_{15, 0.025} = 2.131$).`,
+        prompt: `For i.i.d. $X_1, \\dots, X_n \\sim \\mathcal{N}(\\mu, \\sigma^2)$:\n(a) [10m] Construct an exact $100(1-\\alpha)\\%$ confidence interval for $\\sigma^2$, deriving the pivotal quantity and its sampling distribution.\n(b) [10m] For $n = 16, \\bar{x} = 10.4, s = 2.0$, compute the 95% confidence interval for $\\mu$ ($t_{15, 0.025} = 2.131$).`,
         solution: `(a) $\\left[\\frac{(n-1)S^2}{\\chi^2_{n-1, \\alpha/2}},\\; \\frac{(n-1)S^2}{\\chi^2_{n-1, 1-\\alpha/2}}\\right]$.\n(b) $10.4 \\pm 2.131(2.0 / 4) = 10.4 \\pm 1.0655 = [9.3345, 11.4655]$.`
       },
       {
         num: 5,
         marks: 20,
         topic: 'Neyman-Pearson & Likelihood Ratio Tests',
-        prompt: `Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Exp}(\\lambda)$ with $f(x;\\lambda) = \\lambda e^{-\\lambda x}$.\n(a) [12m] Use the Neyman-Pearson Lemma to derive the Most Powerful level-$\\alpha$ test of $H_0: \\lambda = \\lambda_0$ vs $H_1: \\lambda = \\lambda_1$ (where $\\lambda_1 < \\lambda_0$).\n(b) [8m] Explain why this test is Uniformly Most Powerful (UMP) for $H_1: \\lambda < \\lambda_0$.`,
+        prompt: `Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Exp}(\\lambda)$ with $f(x;\\lambda) = \\lambda e^{-\\lambda x}$.\n(a) [12m] Derive the Most Powerful level-$\\alpha$ test of $H_0: \\lambda = \\lambda_0$ vs $H_1: \\lambda = \\lambda_1$ (where $\\lambda_1 < \\lambda_0$).\n(b) [8m] Explain why this test is Uniformly Most Powerful (UMP) for $H_1: \\lambda < \\lambda_0$.`,
         solution: `(a) $\\frac{L(\\lambda_1)}{L(\\lambda_0)} = (\\lambda_1/\\lambda_0)^n e^{(\\lambda_0 - \\lambda_1)\\sum X_i} > k \\iff \\sum X_i > c$ (since $\\lambda_0 - \\lambda_1 > 0$), where $2\\lambda_0\\sum X_i \\sim \\chi^2_{2n}$ sets $c = \\frac{\\chi^2_{2n, \\alpha}}{2\\lambda_0}$.\n(b) Threshold $c$ depends only on $\\lambda_0, n, \\alpha$, not on $\\lambda_1$, so it is UMP for all $\\lambda_1 < \\lambda_0$.`
       }
     ]
@@ -437,7 +437,7 @@ export const MATH_EXAMS = {
         num: 5,
         marks: 20,
         topic: 'Brownian Motion & Reflection Principle',
-        prompt: `Let $W_t$ be a standard Brownian motion.\n(a) [10m] Prove that $M_t = \\exp(\\theta W_t - \\frac{1}{2}\\theta^2 t)$ is a martingale for any $\\theta \\in \\mathbb{R}$.\n(b) [10m] Using the Reflection Principle, compute $P(\\max_{0 \\le s \\le 4} W_s \\ge 2 \\text{ and } W_4 < 1)$ in terms of $\\Phi(\\cdot)$.`,
+        prompt: `Let $W_t$ be a standard Brownian motion.\n(a) [10m] Prove that $M_t = \\exp(\\theta W_t - \\frac{1}{2}\\theta^2 t)$ is a martingale for any $\\theta \\in \\mathbb{R}$.\n(b) [10m] Compute $P(\\max_{0 \\le s \\le 4} W_s \\ge 2 \\text{ and } W_4 < 1)$ in terms of $\\Phi(\\cdot)$.`,
         solution: `(a) Write $W_t = W_s + \\Delta W$; $\\mathbb{E}[e^{\\theta\\Delta W}] = e^{\\frac{1}{2}\\theta^2(t-s)}$, cancelling the drift to give $M_s$.\n(b) Reflect across $a = 2$: $P(M_4 \\ge 2, W_4 < 1) = P(W_4 > 2(2) - 1) = P(W_4 > 3) = 1 - \\Phi(3/2) = \\Phi(-1.5)$.`
       }
     ]
@@ -453,7 +453,7 @@ export const MATH_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'OLS Matrix Theory & Hat Matrix',
-        prompt: `In $\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon}$ ($\\mathbb{E}[\\boldsymbol{\\varepsilon}]=\\mathbf{0}, \\text{Cov}(\\boldsymbol{\\varepsilon})=\\sigma^2 I_n$):\n(a) [10m] Prove that $\\hat{\\mathbf{y}}$ and residual vector $\\mathbf{e} = (I - H)\\mathbf{y}$ are orthogonal and uncorrelated.\n(b) [10m] Prove that $\\mathbb{E}[\\mathbf{e}^\\top \\mathbf{e}] = (n - p)\\sigma^2$ using $\\mathbb{E}[\\mathbf{z}^\\top A\\mathbf{z}] = \\text{tr}(A\\Sigma) + \\boldsymbol{\\mu}^\\top A\\boldsymbol{\\mu}$.`,
+        prompt: `In $\\mathbf{y} = X\\boldsymbol{\\beta} + \\boldsymbol{\\varepsilon}$ ($\\mathbb{E}[\\boldsymbol{\\varepsilon}]=\\mathbf{0}, \\text{Cov}(\\boldsymbol{\\varepsilon})=\\sigma^2 I_n$):\n(a) [10m] Prove that $\\hat{\\mathbf{y}}$ and residual vector $\\mathbf{e} = (I - H)\\mathbf{y}$ are orthogonal and uncorrelated.\n(b) [10m] Prove that $\\mathbb{E}[\\mathbf{e}^\\top \\mathbf{e}] = (n - p)\\sigma^2$.`,
         solution: `(a) $\\hat{\\mathbf{y}}^\\top \\mathbf{e} = \\mathbf{y}^\\top H(I-H)\\mathbf{y} = 0$ since $H^2=H$; $\\text{Cov}(H\\mathbf{y}, (I-H)\\mathbf{y}) = \\sigma^2 H(I-H) = 0$.\n(b) $\\mathbf{e}^\\top\\mathbf{e} = \\boldsymbol{\\varepsilon}^\\top(I-H)\\boldsymbol{\\varepsilon} \\implies \\mathbb{E}[\\text{SSE}] = \\sigma^2\\text{tr}(I_n - H) = \\sigma^2(n - p)$.`
       },
       {
@@ -511,7 +511,7 @@ export const MATH_EXAMS = {
         num: 3,
         marks: 20,
         topic: 'Entropy, KL Divergence & Concentration',
-        prompt: `(a) [10m] Prove Gibbs’ Inequality: $D_{\\text{KL}}(p \\| q) = \\sum_i p_i \\ln(p_i / q_i) \\ge 0$ with equality iff $p = q$ (hint: use $\\ln u \\le u - 1$).\n(b) [10m] Using Hoeffding’s Inequality, find how many i.i.d. Bernoulli($p$) samples $n$ guarantee $P(|\\hat{p}_n - p| \\ge 0.05) \\le 0.01$.`,
+        prompt: `(a) [10m] Prove Gibbs’ Inequality: $D_{\\text{KL}}(p \\| q) = \\sum_i p_i \\ln(p_i / q_i) \\ge 0$ with equality iff $p = q$.\n(b) [10m] Using an exponential concentration bound, find how many i.i.d. Bernoulli($p$) samples $n$ guarantee $P(|\\hat{p}_n - p| \\ge 0.05) \\le 0.01$ for all $p \\in [0, 1]$.`,
         solution: `(a) $-D_{\\text{KL}}(p\\|q) = \\sum p_i \\ln(q_i/p_i) \\le \\sum p_i(q_i/p_i - 1) = \\sum q_i - \\sum p_i = 0$.\n(b) $2e^{-2n(0.05)^2} \\le 0.01 \\implies 0.005 n \\ge \\ln(200) \\approx 5.298 \\implies n \\ge 1060$.`
       },
       {

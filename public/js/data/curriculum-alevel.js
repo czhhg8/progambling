@@ -1,6 +1,6 @@
 // Official 2027 Singapore–Cambridge GCE A-Level Syllabi:
-// - H2 Mathematics (Syllabus 9758): 6 Modules
-// - H2 Further Mathematics (Syllabus 9649): 6 Modules
+// - H2 Mathematics (Syllabus 9758): 11 Modules (5 Pure + 6 Stats)
+// - H2 Further Mathematics (Syllabus 9649): 8 Modules (4 Pure + 4 Stats)
 // - H3 Mathematics (Syllabus 9820): 4 Modules
 // Every module begins with an "Explain Like I'm 5" (eli5) plain-English intuition before formal math.
 
@@ -45,7 +45,7 @@ export const H2_MATH_MODULES = [
       {
         heading: '1.3 Equations & Inequalities',
         body: `- Solve $\\frac{f(x)}{g(x)} > 0$ (linear/quadratic $f, g$) by bringing everything to one side, factoring, and using a **sign chart** — NEVER cross-multiply by an expression whose sign is unknown!
-- Modulus relations: $|x - a| < b \\iff a - b < x < a + b$; $|x - a| > b \\iff x < a - b$ or $x > a + b$.
+- Modulus relations (for $b > 0$): $|x - a| < b \\iff a - b < x < a + b$; $|x - a| > b \\iff x < a - b$ or $x > a + b$.
 - Parametric curves $x = x(t), y = y(t)$ and graphical GC inequality solving.`,
         example: {
           title: 'Sign-Chart Rational Inequality & Modulus Deduction',
@@ -354,7 +354,7 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
         example: {
           title: 'Finding Minimum Sample Size $n$ via GC Table',
           problem: 'Defective chips occur independently with probability $p = 0.08$. Find the least number of chips $n$ to inspect so that the probability of finding at least 2 defective chips exceeds $0.90$.',
-          solution: `Let $X \\sim B(n, 0.08)$. We need $P(X \\ge 2) > 0.90 \\iff P(X \\le 1) < 0.10$, i.e. $(0.92)^n + n(0.08)(0.92)^{n-1} < 0.10$. Using GC table: at $n = 46$, $P(X \\le 1) = 0.1072 > 0.10$; at $n = 47$, $P(X \\le 1) = 0.0998 < 0.10$. Least $n = 47$.`
+          solution: `Let $X \\sim B(n, 0.08)$. We need $P(X \\ge 2) > 0.90 \\iff P(X \\le 1) < 0.10$, i.e. $(0.92)^n + n(0.08)(0.92)^{n-1} < 0.10$. Using GC table: at $n = 47$, $P(X \\le 1) = 0.1010 > 0.10$; at $n = 48$, $P(X \\le 1) = 0.0945 < 0.10$. Least $n = 48$.`
         }
       }
     ],
@@ -574,7 +574,7 @@ export const H2_FM_MODULES = [
 - Multiplication scales by $r_1 r_2$ and rotates by $\\theta_1 + \\theta_2$; division scales by $r_1/r_2$ and rotates by $\\theta_1 - \\theta_2$.
 - **Loci**: $|z - c| \\le r$ (closed disk), $|z - a| = |z - b|$ (perpendicular bisector of $AB$), $\\arg(z - a) = \\alpha$ (half-line from $a$, excluding $a$).
 - **de Moivre’s Theorem**: $(re^{i\\theta})^n = r^n e^{in\\theta}$. Solve $z^n = w = Re^{i\\phi}$ via $z_k = R^{1/n} e^{i(\\phi + 2k\\pi)/n}$ ($k = 0, \\dots, n-1$), forming vertices of a regular $n$-gon!
-- **Trig Identities**: use $z + z^{-1} = 2\\cos\\theta$, $z - z^{-1} = 2i\\sin\\theta$, and $\\text{Re}/\\text{Im}$ of $(\\cos\\theta + i\\sin\\theta)^n$.`,
+- **Trig Identities**: for $z = e^{i\\theta}$ ($|z| = 1$), use $z + z^{-1} = 2\\cos\\theta$, $z - z^{-1} = 2i\\sin\\theta$, and $\\text{Re}/\\text{Im}$ of $(\\cos\\theta + i\\sin\\theta)^n$.`,
         example: {
           title: 'Exact Value of $\\cos\\frac{2\\pi}{5}$ via 5th Roots of Unity',
           problem: 'Using the roots of $z^5 = 1$ and $z + z^{-1} = 2\\cos\\theta$, prove that $\\cos\\frac{2\\pi}{5} = \\frac{\\sqrt{5} - 1}{4}$.',
@@ -635,7 +635,7 @@ export const H2_FM_MODULES = [
         example: {
           title: 'Fixed-Point Convergence Diagnostic & Simpson’s Rule Accuracy',
           problem: '(a) The equation $x^3 - 3x + 1 = 0$ has a root $\\alpha \\approx 0.347$. Determine which of $F_1(x) = \\frac{x^3 + 1}{3}$ or $F_2(x) = (3x - 1)^{1/3}$ converges locally to $\\alpha$. (b) Use Simpson’s Rule with $n = 2$ to approximate $\\int_0^1 \\frac{1}{1 + x^2}\\,dx = \\frac{\\pi}{4}$.',
-          solution: `(a) $F_1\'(\\alpha) = \\alpha^2 \\approx 0.120 \\in (0, 1)$, so $x_{n+1} = F_1(x_n)$ converges monotonically (staircase) to $\\alpha$; conversely $F_2\'(\\alpha) = (3\\alpha - 1)^{-2/3} \\approx 12.1 > 1$, so $F_2$ diverges! (b) With $n = 2, h = 0.5$: $y_0 = 1, y_1 = 0.8, y_2 = 0.5 \\implies \\int_0^1 \\frac{dx}{1+x^2} \\approx \\frac{0.5}{3}[1 + 0.5 + 4(0.8)] = \\frac{4.7}{6} \\approx 0.7833$ (within $0.3\\%$ of $\\frac{\\pi}{4} \\approx 0.7854$ using just 2 subintervals!).`
+          solution: `(a) $F_1\'(\\alpha) = \\alpha^2 \\approx 0.121 \\in (0, 1)$, so $x_{n+1} = F_1(x_n)$ converges monotonically (staircase) to $\\alpha$; conversely $F_2\'(\\alpha) = (3\\alpha - 1)^{-2/3} \\approx 8.29 > 1$, so $F_2$ diverges! (b) With $n = 2, h = 0.5$: $y_0 = 1, y_1 = 0.8, y_2 = 0.5 \\implies \\int_0^1 \\frac{dx}{1+x^2} \\approx \\frac{0.5}{3}[1 + 0.5 + 4(0.8)] = \\frac{4.7}{6} \\approx 0.7833$ (within $0.3\\%$ of $\\frac{\\pi}{4} \\approx 0.7854$ using just 2 subintervals!).`
         }
       }
     ],
@@ -844,7 +844,7 @@ $$\\mathbb{E}(X) = \\frac{1}{p}, \\qquad \\text{Var}(X) = \\frac{1 - p}{p^2}$$
         example: {
           title: 'Piecewise Triangular PDF: Carrying Forward the CDF & Finding $\\text{Var}(X)$',
           problem: 'A continuous RV $X$ has PDF $f(x) = kx$ on $[0, 1]$, $f(x) = k(2 - x)$ on $(1, 2]$, and $0$ otherwise. Find $k$, the piecewise CDF $F(x)$, the median, and $\\text{Var}(X)$.',
-          solution: `Total area $= \\frac{1}{2}(2)(k) = 1 \\implies k = 1$. For $0 \\le x \\le 1$, $F(x) = \\int_0^x t\\,dt = \\frac{1}{2}x^2$. For $1 < x \\le 2$, carry forward $F(1) = \\frac{1}{2}$: $F(x) = \\frac{1}{2} + \\int_1^x (2 - t)\\,dt = 2x - \\frac{1}{2}x^2 - 1$. By symmetry, median $= \\mathbb{E}(X) = 1$. Finally, $\\mathbb{E}(X^2) = \\int_0^1 x^3 dx + \\int_1^2 x^2(2 - x)dx = \\frac{7}{6}$, so $\\text{Var}(X) = \\frac{7}{6} - 1^2 = \\frac{1}{6}$.`
+          solution: `Total area $= \\frac{1}{2}(2)(k) = 1 \\implies k = 1$. For $0 \\le x \\le 1$, $F(x) = \\int_0^x t\\,dt = \\frac{1}{2}x^2$. For $1 < x \\le 2$, carry forward $F(1) = \\frac{1}{2}$: $F(x) = \\frac{1}{2} + \\int_1^x (2 - t)\\,dt = 2x - \\frac{1}{2}x^2 - 1$ (with $F(x) = 0$ for $x < 0$ and $F(x) = 1$ for $x > 2$). By symmetry, median $= \\mathbb{E}(X) = 1$. Finally, $\\mathbb{E}(X^2) = \\int_0^1 x^3 dx + \\int_1^2 x^2(2 - x)dx = \\frac{7}{6}$, so $\\text{Var}(X) = \\frac{7}{6} - 1^2 = \\frac{1}{6}$.`
         }
       },
       {

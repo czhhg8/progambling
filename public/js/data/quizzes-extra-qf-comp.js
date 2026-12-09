@@ -20,7 +20,7 @@ If the market quotes a forward rate of $5.2\\% < 6.0\\%$: borrow for 1 year at $
     moduleCode: 'QF1100',
     courseName: 'Introduction to Quantitative Finance',
     question:
-      'A stock currently trades at $S_0 = \\$100$ and pays a continuous dividend yield $q = 2\\%$. The risk-free rate is $r = 5\\%$ (continuous). Derive the no-arbitrage 1-year forward price $F_0$ via a cash-and-carry replication argument.',
+      'A stock currently trades at $S_0 = \\$100$ and pays a continuous dividend yield $q = 2\\%$. The risk-free rate is $r = 5\\%$ (continuous). Derive the no-arbitrage 1-year forward price $F_0$ from first principles.',
     rubric:
       'Formula $F_0 = S_0 e^{(r - q)T} = 100 e^{0.03} \\approx \\$103.045$ (4 pts); Replication proof: buy $e^{-qT}$ shares today (reinvesting dividends grows it to 1 share at $T$), funded by borrowing $S_0 e^{-qT}$ at rate $r$, repaying $S_0 e^{(r-q)T}$ at $T$ (6 pts).',
     modelSolution: `Buy $e^{-qT}$ shares at $t = 0$ for cost $S_0 e^{-qT}$, financed by borrowing at rate $r$, and continuously reinvest dividends.
@@ -94,7 +94,7 @@ Because bid liquidity is $4\\times$ larger than ask liquidity, the thin ask is m
     moduleCode: 'QF3103',
     courseName: 'Advanced Mathematics in Quantitative Finance',
     question:
-      'Solve the Ornstein-Uhlenbeck SDE $dX_t = \\theta(\\mu - X_t)\\,dt + \\sigma\\,dW_t$ by applying Itô’s Lemma to $f(t, X_t) = e^{\\theta t} X_t$. Then compute $\\mathbb{E}[X_t]$ and $\\text{Var}(X_t)$ using Itô’s Isometry.',
+      'Solve the Ornstein-Uhlenbeck SDE $dX_t = \\theta(\\mu - X_t)\\,dt + \\sigma\\,dW_t$ explicitly for $X_t$, and compute $\\mathbb{E}[X_t]$ and $\\text{Var}(X_t)$.',
     rubric:
       '$d(e^{\\theta t}X_t) = \\theta e^{\\theta t}X_t dt + e^{\\theta t}dX_t = \\theta\\mu e^{\\theta t}dt + \\sigma e^{\\theta t}dW_t$ (4 pts); Integrate & divide by $e^{\\theta t}$ to get $X_t = X_0 e^{-\\theta t} + \\mu(1 - e^{-\\theta t}) + \\sigma\\int_0^t e^{-\\theta(t-s)}dW_s$ (3 pts); Mean $= X_0 e^{-\\theta t} + \\mu(1 - e^{-\\theta t})$ and Variance $= \\frac{\\sigma^2}{2\\theta}(1 - e^{-2\\theta t})$ (3 pts).',
     modelSolution: `Apply Itô's Lemma to $Y_t = e^{\\theta t}X_t$ (note $f_{XX} = 0$):

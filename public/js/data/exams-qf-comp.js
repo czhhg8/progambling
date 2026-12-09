@@ -21,7 +21,7 @@ export const QF_COMP_EXAMS = {
         marks: 20,
         topic: 'Bonds, Duration & Term Structure',
         prompt: `Zero-coupon spot rates (continuous) are $r(1) = 3\\%, r(2) = 4\\%, r(3) = 4.5\\%$.\n(a) [10m] Price a 3-year $\\$1{,}000$ face bond paying annual coupons of $\\$50$.\n(b) [10m] Compute the forward rates $f(1, 2)$ and $f(2, 3)$ and Macaulay Duration of a 3-year zero-coupon bond.`,
-        solution: `(a) $P = 50e^{-0.03} + 50e^{-0.08} + 1050e^{-0.135} \\approx 48.52 + 46.16 + 917.43 = \\$1{,}012.11$.\n(b) $f(1,2) = 2(4\\%)-3\\% = 5\\%$, $f(2,3) = 3(4.5\\%)-2(4\\%) = 5.5\\%$; zero-coupon Macaulay Duration equals maturity $= 3.0$ years.`
+        solution: `(a) $P = 50e^{-0.03} + 50e^{-0.08} + 1050e^{-0.135} \\approx 48.52 + 46.16 + 917.40 = \\$1{,}012.08$.\n(b) $f(1,2) = 2(4\\%)-3\\% = 5\\%$, $f(2,3) = 3(4.5\\%)-2(4\\%) = 5.5\\%$; zero-coupon Macaulay Duration equals maturity $= 3.0$ years.`
       },
       {
         num: 3,
@@ -57,14 +57,14 @@ export const QF_COMP_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Expected Utility & Risk Aversion',
-        prompt: `(a) [10m] For CARA utility $U(W) = -e^{-\\alpha W}$ ($\\alpha > 0$) and $W \\sim \\mathcal{N}(\\mu, \\sigma^2)$, derive the Certainty Equivalent $CE$ and risk premium.\n(b) [10m] Compute $A(W)$ and $R(W)$ for log utility $U(W) = \\ln W$ and prove via Jensen’s Inequality that a log-utility investor rejects any fair zero-mean gamble.`,
+        prompt: `(a) [10m] For CARA utility $U(W) = -e^{-\\alpha W}$ ($\\alpha > 0$) and $W \\sim \\mathcal{N}(\\mu, \\sigma^2)$, derive the Certainty Equivalent $CE$ and risk premium.\n(b) [10m] Compute $A(W)$ and $R(W)$ for log utility $U(W) = \\ln W$ and prove that a log-utility investor rejects any fair zero-mean gamble.`,
         solution: `(a) $\\mathbb{E}[U(W)] = -\\exp(-\\alpha\\mu + \\frac{1}{2}\\alpha^2\\sigma^2) = -e^{-\\alpha CE} \\implies CE = \\mu - \\frac{1}{2}\\alpha\\sigma^2$ (risk premium $= \\frac{1}{2}\\alpha\\sigma^2$).\n(b) $A(W) = 1/W, R(W) = 1$; strict concavity $\\implies \\mathbb{E}[\\ln(W + \\varepsilon)] < \\ln(\\mathbb{E}[W + \\varepsilon]) = \\ln W$.`
       },
       {
         num: 2,
         marks: 20,
         topic: 'Markowitz Mean-Variance Frontier',
-        prompt: `Given $\\boldsymbol{\\mu}$ and SPD covariance $\\Sigma$, derive the Global Minimum Variance portfolio $\\mathbf{w}_{\\text{GMV}}$ and the Max-Sharpe Tangency portfolio $\\mathbf{w}_{\\text{tan}}$ (with risk-free rate $r_f$) using Lagrange multipliers.`,
+        prompt: `Given $\\boldsymbol{\\mu}$ and SPD covariance $\\Sigma$, derive the Global Minimum Variance portfolio $\\mathbf{w}_{\\text{GMV}}$ and the Max-Sharpe Tangency portfolio $\\mathbf{w}_{\\text{tan}}$ (with risk-free rate $r_f$).`,
         solution: `$\\mathbf{w}_{\\text{GMV}} = \\frac{\\Sigma^{-1}\\mathbf{1}}{\\mathbf{1}^\\top\\Sigma^{-1}\\mathbf{1}}$; maximizing $\\frac{\\mathbf{w}^\\top\\tilde{\\boldsymbol{\\mu}}}{\\sqrt{\\mathbf{w}^\\top\\Sigma\\mathbf{w}}}$ gives $\\mathbf{w}_{\\text{tan}} = \\frac{\\Sigma^{-1}(\\boldsymbol{\\mu} - r_f\\mathbf{1})}{\\mathbf{1}^\\top\\Sigma^{-1}(\\boldsymbol{\\mu} - r_f\\mathbf{1})}$.`
       },
       {
@@ -145,35 +145,35 @@ export const QF_COMP_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Quadratic Variation & Itô Isometry',
-        prompt: `(a) [10m] Explain why $[W, W]_t = t$ implies $(dW_t)^2 = dt$ while a smooth $C^1$ function has zero quadratic variation.\n(b) [10m] Compute $\\mathbb{E}\\!\\left[\\left(\\int_0^T e^s\\,dW_s\\right)^2\\right]$ and $\\text{Cov}\\!\\left(\\int_0^T s\\,dW_s,\\; W_T\\right)$ using Itô’s Isometry.`,
+        prompt: `(a) [10m] Explain why $[W, W]_t = t$ implies $(dW_t)^2 = dt$ while a smooth $C^1$ function has zero quadratic variation.\n(b) [10m] Compute $\\mathbb{E}\\!\\left[\\left(\\int_0^T e^s\\,dW_s\\right)^2\\right]$ and $\\text{Cov}\\!\\left(\\int_0^T s\\,dW_s,\\; W_T\\right)$.`,
         solution: `(a) For $C^1$ $g$, $\\sum (g(t_{k+1})-g(t_k))^2 \\le \\max|g'|^2 \\sum(\\Delta t_k)^2 \\le C \\|\\Pi\\| T \\to 0$; for $W_t$, $\\mathbb{E}[(\\Delta W_k)^2] = \\Delta t_k$ sums to $t$ with variance $\\to 0$.\n(b) $\\int_0^T e^{2s}ds = \\frac{e^{2T}-1}{2}$; covariance $= \\int_0^T s\\cdot 1\\,ds = T^2/2$.`
       },
       {
         num: 2,
         marks: 20,
         topic: 'Itô’s Lemma & GBM',
-        prompt: `Given $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$:\n(a) [12m] Apply Itô’s Lemma to $\\ln S_t$ to derive the exact closed-form solution for $S_T$.\n(b) [8m] Compute $d(S_t^p)$ for arbitrary constant $p \\in \\mathbb{R}$ and find $p \\neq 0$ such that $S_t^p$ is a martingale when $\\mu = r$.`,
+        prompt: `Given $dS_t = \\mu S_t\\,dt + \\sigma S_t\\,dW_t$:\n(a) [12m] Derive the exact closed-form solution for $S_T$.\n(b) [8m] Compute $d(S_t^p)$ for arbitrary constant $p \\in \\mathbb{R}$ and find $p \\neq 0$ such that $S_t^p$ is a martingale when $\\mu = r$.`,
         solution: `(a) $S_T = S_0\\exp((\\mu - \\frac{1}{2}\\sigma^2)T + \\sigma W_T)$.\n(b) $d(S_t^p) = pS_t^p(\\mu + \\frac{1}{2}(p-1)\\sigma^2)dt + p\\sigma S_t^p dW_t$; drift vanishes when $p = 1 - \\frac{2r}{\\sigma^2}$.`
       },
       {
         num: 3,
         marks: 20,
         topic: 'Ornstein-Uhlenbeck SDE',
-        prompt: `Solve $dX_t = \\theta(\\mu - X_t)\\,dt + \\sigma\\,dW_t$ explicitly via $f(t, X_t) = e^{\\theta t}X_t$, derive its mean, variance, stationary distribution as $t \\to \\infty$, and half-life $t_{1/2}$.`,
+        prompt: `Solve $dX_t = \\theta(\\mu - X_t)\\,dt + \\sigma\\,dW_t$ explicitly, and derive its mean, variance, stationary distribution as $t \\to \\infty$, and half-life $t_{1/2}$.`,
         solution: `$X_t = X_0 e^{-\\theta t} + \\mu(1 - e^{-\\theta t}) + \\sigma\\int_0^t e^{-\\theta(t-s)}dW_s$; mean $X_0 e^{-\\theta t} + \\mu(1-e^{-\\theta t})$, var $\\frac{\\sigma^2}{2\\theta}(1-e^{-2\\theta t}) \\to \\mathcal{N}(\\mu, \\frac{\\sigma^2}{2\\theta})$, $t_{1/2} = \\ln(2)/\\theta$.`
       },
       {
         num: 4,
         marks: 20,
         topic: 'Black-Scholes-Merton PDE Derivation',
-        prompt: `Derive the Black-Scholes PDE $V_t + rSV_S + \\frac{1}{2}\\sigma^2 S^2 V_{SS} - rV = 0$ via self-financing delta hedging $\\Pi = V - \\Delta S$, clearly stating where Itô’s Lemma and no-arbitrage enter.`,
+        prompt: `Derive the Black-Scholes PDE $V_t + rSV_S + \\frac{1}{2}\\sigma^2 S^2 V_{SS} - rV = 0$ for a European derivative $V(S_t, t)$ on a non-dividend GBM stock, justifying every step rigorously.`,
         solution: `Set $\\Delta = V_S$ to cancel both $dW_t$ and $\\mu S$ terms in $d\\Pi = dV - \\Delta dS$; equate locally riskless $d\\Pi = (V_t + \\frac{1}{2}\\sigma^2 S^2 V_{SS})dt$ to $r(V - SV_S)dt$.`
       },
       {
         num: 5,
         marks: 20,
         topic: 'Girsanov’s Theorem & Change of Numeraire',
-        prompt: `(a) [10m] State Girsanov’s Theorem and prove that $e^{-rt}S_t$ is a $\\mathbb{Q}$-martingale under $dW_t^{\\mathbb{Q}} = dW_t^{\\mathbb{P}} + \\frac{\\mu - r}{\\sigma}dt$.\n(b) [10m] Using $S_t$ as numeraire ($\\mathbb{Q}^S$), derive the pricing formula for a binary asset-or-nothing call paying $S_T\\mathbf{1}_{\\{S_T > K\\}}$.`,
+        prompt: `(a) [10m] State Girsanov’s Theorem and prove that $e^{-rt}S_t$ is a $\\mathbb{Q}$-martingale under $dW_t^{\\mathbb{Q}} = dW_t^{\\mathbb{P}} + \\frac{\\mu - r}{\\sigma}dt$.\n(b) [10m] Derive the Black-Scholes pricing formula for a binary asset-or-nothing call paying $S_T\\mathbf{1}_{\\{S_T > K\\}}$ at maturity $T$.`,
         solution: `(a) Substituting gives $dS_t = rS_t dt + \\sigma S_t dW_t^{\\mathbb{Q}} \\implies d(e^{-rt}S_t) = \\sigma e^{-rt}S_t dW_t^{\\mathbb{Q}}$ (zero drift).\n(b) $V_0 = S_0 \\mathbb{Q}^S(S_T > K) = S_0 \\Phi(d_1)$ (directly explains the $S_0\\Phi(d_1)$ term in Black-Scholes!).`
       }
     ]
@@ -379,14 +379,14 @@ export const QF_COMP_EXAMS = {
         num: 3,
         marks: 20,
         topic: 'Least Squares: Normal Equations vs QR vs SVD',
-        prompt: `(a) [10m] Show that $\\kappa_2(A^\\top A) = \\kappa_2(A)^2$ using the SVD of $A$, explaining why QR beats Normal Equations.\n(b) [10m] Show how SVD computes the minimum-norm least-squares solution $\\hat{\\mathbf{x}} = V\\Sigma^+ U^\\top \\mathbf{b}$ when $A$ is rank-deficient.`,
+        prompt: `(a) [10m] Prove that $\\kappa_2(A^\\top A) = \\kappa_2(A)^2$, and explain why QR beats Normal Equations for ill-conditioned least-squares problems.\n(b) [10m] Show how SVD computes the minimum-norm least-squares solution $\\hat{\\mathbf{x}} = V\\Sigma^+ U^\\top \\mathbf{b}$ when $A$ is rank-deficient.`,
         solution: `(a) Singular values of $A^\\top A$ are $\\sigma_i^2$, so $\\sigma_{\\max}^2/\\sigma_{\\min}^2 = \\kappa_2(A)^2$.\n(b) Invert only nonzero singular values $\\sigma_i > 0$ in $\\Sigma^+$; nullspace components are set to $0$, minimizing $\\|\\mathbf{x}\\|_2$.`
       },
       {
         num: 4,
         marks: 20,
         topic: 'Root-Finding & Optimization in Python',
-        prompt: `(a) [10m] Compare Bisection, Newton-Raphson, and Brent’s method for solving $f(x) = 0$ in Python.\n(b) [10m] Write Newton’s method for minimizing a smooth $f: \\mathbb{R}^d \\to \\mathbb{R}$ ($\mathbf{x}_{k+1} = \\mathbf{x}_k - H^{-1}\\nabla f$) and explain why quasi-Newton (BFGS) is used in high dimensions.`,
+        prompt: `(a) [10m] Compare Bisection, Newton-Raphson, and Brent’s method for solving $f(x) = 0$ in Python.\n(b) [10m] Write Newton’s method for minimizing a smooth $f: \\mathbb{R}^d \\to \\mathbb{R}$ ($\\mathbf{x}_{k+1} = \\mathbf{x}_k - H^{-1}\\nabla f$) and explain why quasi-Newton (BFGS) is used in high dimensions.`,
         solution: `(a) Brent combines guaranteed bracketing (Bisection) with superlinear inverse-quadratic/secant speed.\n(b) Computing and inverting $d\\times d$ Hessian costs $O(d^3)$ per step; BFGS maintains a rank-2 inverse-Hessian approximation in $O(d^2)$.`
       },
       {
@@ -409,14 +409,14 @@ export const QF_COMP_EXAMS = {
         num: 1,
         marks: 20,
         topic: 'Asymptotics & Master Theorem',
-        prompt: `(a) [10m] Solve using the Master Theorem: (i) $T(n) = 4T(n/2) + n$, (ii) $T(n) = 2T(n/2) + n\\log n$, (iii) $T(n) = 3T(n/4) + n^2$.\n(b) [10m] Prove using the potential or accounting method that pushing $n$ elements onto a doubling dynamic array takes $O(1)$ amortized time per push.`,
+        prompt: `(a) [10m] Solve each recurrence asymptotically in $\\Theta$-notation: (i) $T(n) = 4T(n/2) + n$, (ii) $T(n) = 2T(n/2) + n\\log n$, (iii) $T(n) = 3T(n/4) + n^2$.\n(b) [10m] Prove that pushing $n$ elements onto a doubling dynamic array takes $O(1)$ amortized time per push.`,
         solution: `(a) (i) $\\Theta(n^2)$, (ii) $\\Theta(n\\log^2 n)$, (iii) $\\Theta(n^2)$.\n(b) Charge 3 credits per push: 1 for insert, 2 banked to copy itself and one old element on the next doubling $\\implies O(1)$ amortized.`
       },
       {
         num: 2,
         marks: 20,
         topic: 'Sorting & Lower Bounds',
-        prompt: `(a) [10m] Prove via a binary decision tree that every comparison-based sorting algorithm requires $\\Omega(n\\log n)$ worst-case comparisons.\n(b) [10m] Trace Radix Sort on $[329, 457, 657, 839, 436]$ and explain why the inner digit sort MUST be stable.`,
+        prompt: `(a) [10m] Prove that every comparison-based sorting algorithm requires $\\Omega(n\\log n)$ worst-case comparisons.\n(b) [10m] Trace Radix Sort on $[329, 457, 657, 839, 436]$ and explain why the inner digit sort MUST be stable.`,
         solution: `(a) $n!$ leaves require height $h \\ge \\log_2(n!) = \\Omega(n\\log n)$ by Stirling’s approximation.\n(b) Stability preserves ordering of lower-order digits when higher-order digits tie.`
       },
       {
@@ -430,8 +430,8 @@ export const QF_COMP_EXAMS = {
         num: 4,
         marks: 20,
         topic: 'AVL Balanced BSTs',
-        prompt: `(a) [10m] Insert keys $10, 20, 30, 25, 22$ sequentially into an initially empty AVL tree, showing every rotation (LL/RR/LR/RL) clearly.\n(b) [10m] Prove by induction on height $h$ that an AVL tree of height $h$ has at least $F_{h+3} - 1$ nodes, hence $h = O(\\log n)$.`,
-        solution: `(a) After 30: RR left-rotate at 10 (root 20). After 22: RL double rotation at 30/25.\n(b) $N(h) = 1 + N(h-1) + N(h-2) > 2 N(h-2) \\implies N(h) = \\Omega(\\phi^h) \\implies h = O(\\log n)$.`
+        prompt: `(a) [10m] Insert keys $10, 20, 30, 25, 22$ sequentially into an initially empty AVL tree, showing every rotation (LL/RR/LR/RL) clearly.\n(b) [10m] Prove that an AVL tree of height $h$ has at least $F_{h+3} - 1$ nodes, hence $h = O(\\log n)$.`,
+        solution: `(a) After 30: RR left-rotate at 10 (root 20). After 22: LL single right-rotation at 30 (25 becomes right child of 20 with children 22 and 30).\n(b) $N(h) = 1 + N(h-1) + N(h-2) > 2 N(h-2) \\implies N(h) = \\Omega(\\phi^h) \\implies h = O(\\log n)$.`
       },
       {
         num: 5,
@@ -511,7 +511,7 @@ export const QF_COMP_EXAMS = {
         num: 3,
         marks: 20,
         topic: 'SDE Discretization (Euler vs Milstein)',
-        prompt: `Write the Euler-Maruyama and Milstein schemes for $dS_t = rS_t dt + \\sigma S_t dW_t$. Derive the Milstein correction term via Itô-Taylor expansion and state strong vs weak convergence orders of both schemes.`,
+        prompt: `Write the Euler-Maruyama and Milstein schemes for $dS_t = rS_t dt + \\sigma S_t dW_t$. Derive the Milstein correction term and state strong vs weak convergence orders of both schemes.`,
         solution: `Euler: $S_{n+1} = S_n(1 + r\\Delta t + \\sigma\\Delta W)$ (strong 0.5, weak 1.0). Milstein adds $\\frac{1}{2}\\sigma^2 S_n((\\Delta W)^2 - \\Delta t)$ (strong 1.0, weak 1.0).`
       },
       {

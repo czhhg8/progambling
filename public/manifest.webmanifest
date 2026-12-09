@@ -1,0 +1,25 @@
+{
+  "name": "Professional Gambling — Quant & Math Academy",
+  "short_name": "Pro Gambling",
+  "description": "NUS Math & Quantitative Finance, H2 Math (9758), H2 Further Math (9649), H3 Math (9820), 108 Final Exams & Infinite Stylus Canvas.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icons/icon-192.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

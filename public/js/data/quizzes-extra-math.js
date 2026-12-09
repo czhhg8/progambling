@@ -36,7 +36,7 @@ export const EXTRA_MATH_DRILLS = [
     moduleCode: 'MA2001',
     courseName: 'Linear Algebra I',
     question:
-      'Apply the Gram-Schmidt process to the vectors $\\mathbf{v}_1 = (1, 1, 0)^\\top$ and $\\mathbf{v}_2 = (1, 0, 1)^\\top$ to obtain an orthonormal basis $\\{\\mathbf{q}_1, \\mathbf{q}_2\\}$ for $\\text{Span}\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$. Verify orthogonality and unit length.',
+      'Find an orthonormal basis $\\{\\mathbf{q}_1, \\mathbf{q}_2\\}$ for $\\text{Span}\\{\\mathbf{v}_1, \\mathbf{v}_2\\}$ where $\\mathbf{v}_1 = (1, 1, 0)^\\top$ and $\\mathbf{v}_2 = (1, 0, 1)^\\top$. Verify orthogonality and unit length.',
     rubric:
       '$\\mathbf{u}_1 = (1,1,0)^\\top$, $\\mathbf{q}_1 = \\frac{1}{\\sqrt{2}}(1,1,0)^\\top$ (3 pts); Projection $\\frac{\\mathbf{v}_2\\cdot\\mathbf{u}_1}{\\|\\mathbf{u}_1\\|^2}\\mathbf{u}_1 = \\frac{1}{2}(1,1,0)^\\top$ and $\\mathbf{u}_2 = (1/2, -1/2, 1)^\\top$ (4 pts); Normalize $\\mathbf{q}_2 = \\frac{1}{\\sqrt{6}}(1, -1, 2)^\\top$ + verification $\\mathbf{q}_1\\cdot\\mathbf{q}_2 = 0$ (3 pts).',
     modelSolution: `1. $\\mathbf{u}_1 = (1, 1, 0)^\\top$, $\\|\\mathbf{u}_1\\| = \\sqrt{2} \\implies \\mathbf{q}_1 = \\frac{1}{\\sqrt{2}}(1, 1, 0)^\\top$.
@@ -50,7 +50,7 @@ Check: $\\mathbf{q}_1 \\cdot \\mathbf{q}_2 = \\frac{1}{\\sqrt{12}}(1 - 1 + 0) = 
     moduleCode: 'MA2001',
     courseName: 'Linear Algebra I',
     question:
-      'Let $A$ be a $3 \\times 5$ matrix with $\\text{rank}(A) = 2$. State the dimensions of $\\text{Col}(A)$, $\\text{Row}(A)$, $\\text{Null}(A)$, and $\\text{Null}(A^\\top)$, justifying each using the Rank-Nullity Theorem.',
+      'Let $A$ be a $3 \\times 5$ matrix with $\\text{rank}(A) = 2$. State and justify the dimensions of $\\text{Col}(A)$, $\\text{Row}(A)$, $\\text{Null}(A)$, and $\\text{Null}(A^\\top)$.',
     rubric:
       '$\\dim\\text{Col}(A) = \\dim\\text{Row}(A) = 2$ (3 pts); $\\dim\\text{Null}(A) = 5 - 2 = 3$ via Rank-Nullity on $A$ (4 pts); $\\dim\\text{Null}(A^\\top) = 3 - 2 = 1$ via Rank-Nullity on $A^\\top$ (3 pts).',
     modelSolution: `- $\\dim(\\text{Col}(A)) = \\dim(\\text{Row}(A)) = \\text{rank}(A) = 2$.
@@ -65,7 +65,7 @@ Check: $\\mathbf{q}_1 \\cdot \\mathbf{q}_2 = \\frac{1}{\\sqrt{12}}(1 - 1 + 0) = 
     moduleCode: 'MA2002',
     courseName: 'Calculus',
     question:
-      'Solve the first-order linear ODE $y\' + \\frac{2}{x}y = 3x$ for $x > 0$ with initial condition $y(1) = 2$, showing the integrating factor method clearly.',
+      'Solve the initial-value problem $y\' + \\frac{2}{x}y = 3x$ for $x > 0$ with $y(1) = 2$, showing all working clearly.',
     rubric:
       'Integrating factor $\\mu(x) = e^{\\int (2/x)dx} = x^2$ (3 pts); Rewrite $(x^2 y)\' = 3x^3$ and integrate $x^2 y = \\frac{3}{4}x^4 + C$ (4 pts); Apply $y(1)=2 \\implies C = 5/4$ and $y(x) = \\frac{3}{4}x^2 + \\frac{5}{4x^2}$ (3 pts).',
     modelSolution: `Integrating factor: $\\mu(x) = \\exp\\!\\left(\\int \\frac{2}{x}dx\\right) = e^{2\\ln x} = x^2$.
@@ -79,7 +79,7 @@ Using $y(1) = 2$: $\\frac{3}{4} + C = 2 \\implies C = \\frac{5}{4}$, so $y(x) = 
     moduleCode: 'MA2002',
     courseName: 'Calculus',
     question:
-      'Using Taylor’s Theorem with Lagrange remainder for $f(x) = e^x$ centered at $a = 0$, find the smallest degree $n$ needed to approximate $e$ (at $x = 1$) to within error $10^{-3}$. Show your error bound working.',
+      'Find the smallest degree $n$ of the Taylor polynomial of $f(x) = e^x$ centered at $a = 0$ needed to approximate $e$ (at $x = 1$) to within error $10^{-3}$. Show your error bound working.',
     rubric:
       'Remainder $|R_n(1)| = \\frac{e^c}{(n+1)!}$ for some $c \\in (0, 1)$ (4 pts); Bound $e^c < 3$ so $|R_n(1)| < \\frac{3}{(n+1)!}$ (3 pts); Test $(n+1)! > 3000$: $6! = 720, 7! = 5040 \\implies n = 6$ (3 pts).',
     modelSolution: `By Taylor's Theorem, $R_n(1) = \\frac{e^c}{(n+1)!}$ for some $c \\in (0, 1)$.
@@ -123,7 +123,7 @@ Because $V$ is orthogonal and $\\Sigma^\\top\\Sigma = \\text{diag}(\\sigma_1^2, 
     moduleCode: 'MA2104',
     courseName: 'Multivariable Calculus',
     question:
-      'Find and classify all critical points (local min, local max, or saddle) of $f(x, y) = x^3 - 3xy + y^3$ using the Hessian matrix.',
+      'Find and classify all critical points (local min, local max, or saddle) of $f(x, y) = x^3 - 3xy + y^3$.',
     rubric:
       'Partials $f_x = 3x^2 - 3y = 0, f_y = -3x + 3y^2 = 0 \\implies (0,0)$ and $(1,1)$ (4 pts); Hessian $H = \\begin{pmatrix}6x & -3 \\\\ -3 & 6y\\end{pmatrix}$ (3 pts); Classify: at $(0,0)$, $\\det H = -9 < 0$ (saddle); at $(1,1)$, $\\det H = 27 > 0, f_{xx} = 6 > 0$ (local min) (3 pts).',
     modelSolution: `Set $f_x = 3x^2 - 3y = 0 \\implies y = x^2$ and $f_y = 3y^2 - 3x = 0 \\implies x^4 - x = x(x^3 - 1) = 0$.
@@ -138,7 +138,7 @@ Hessian: $H(x, y) = \\begin{pmatrix} 6x & -3 \\\\ -3 & 6y \\end{pmatrix}$, $\\de
     moduleCode: 'MA2104',
     courseName: 'Multivariable Calculus',
     question:
-      'Evaluate the Gaussian integral $I = \\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx$ rigorously by squaring $I$ and transforming to polar coordinates. Clearly show the Jacobian determinant.',
+      'Evaluate the Gaussian integral $I = \\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx$ rigorously, showing all justification and working clearly.',
     rubric:
       'Write $I^2 = \\iint_{\\mathbb{R}^2} e^{-(x^2+y^2)}dx\\,dy$ via Fubini (3 pts); Compute Jacobian $\\det\\frac{\\partial(x,y)}{\\partial(r,\\theta)} = r$ (3 pts); Integrate $\\int_0^{2\\pi}\\int_0^\\infty e^{-r^2}r\\,dr\\,d\\theta = \\pi \\implies I = \\sqrt{\\pi}$ (4 pts).',
     modelSolution: `By Fubini's Theorem (integrand $> 0$):
@@ -154,7 +154,7 @@ $$I^2 = \\int_0^{2\\pi} d\\theta \\int_0^\\infty e^{-r^2} r\\,dr = 2\\pi \\left[
     moduleCode: 'MA2108',
     courseName: 'Mathematical Analysis I',
     question:
-      'Let $x_1 = 1$ and $x_{n+1} = \\frac{1}{2}\\left(x_n + \\frac{2}{x_n}\\right)$ for $n \\ge 1$. Use the Monotone Convergence Theorem to prove that $(x_n)$ converges, and find its exact limit.',
+      'Let $x_1 = 1$ and $x_{n+1} = \\frac{1}{2}\\left(x_n + \\frac{2}{x_n}\\right)$ for $n \\ge 1$. Prove that $(x_n)$ converges, and find its exact limit.',
     rubric:
       'AM-GM bound $x_{n+1} \\ge \\sqrt{x_n \\cdot (2/x_n)} = \\sqrt{2}$ for $n \\ge 1$ (4 pts); Decreasing check $x_{n+1} - x_n = \\frac{2 - x_n^2}{2x_n} \\le 0$ for $n \\ge 2$ (3 pts); MCT gives limit $L \\ge \\sqrt{2}$ satisfying $L = \\frac{1}{2}(L + 2/L) \\implies L = \\sqrt{2}$ (3 pts).',
     modelSolution: `1. Clearly $x_n > 0$. By AM-GM, for all $n \\ge 1$, $x_{n+1} = \\frac{1}{2}(x_n + 2/x_n) \\ge \\sqrt{2}$, so $(x_n)_{n \\ge 2}$ is bounded below by $\\sqrt{2}$.
@@ -194,7 +194,7 @@ $$|x^2 - y^2| = |x + y|\\,|x - y| \\le 2M|x - y| < \\epsilon$$`
     moduleCode: 'MA2116 / ST2131',
     courseName: 'Probability',
     question:
-      'A random number $N \\sim \\text{Poisson}(\\lambda)$ of i.i.d. random variables $X_1, \\dots, X_N$ (independent of $N$) each have mean $\\mu$ and variance $\\sigma^2$. Using the Tower Property and Law of Total Variance, derive $\\mathbb{E}[S]$ and $\\text{Var}(S)$ for $S = \\sum_{i=1}^N X_i$.',
+      'A random number $N \\sim \\text{Poisson}(\\lambda)$ of i.i.d. random variables $X_1, \\dots, X_N$ (independent of $N$) each have mean $\\mu$ and variance $\\sigma^2$. Derive $\\mathbb{E}[S]$ and $\\text{Var}(S)$ for $S = \\sum_{i=1}^N X_i$.',
     rubric:
       '$\\mathbb{E}[S] = \\mathbb{E}[\\mathbb{E}[S\\mid N]] = \\mathbb{E}[N\\mu] = \\lambda\\mu$ (4 pts); $\\text{Var}(S) = \\mathbb{E}[\\text{Var}(S\\mid N)] + \\text{Var}(\\mathbb{E}[S\\mid N]) = \\mathbb{E}[N\\sigma^2] + \\text{Var}(N\\mu) = \\lambda\\sigma^2 + \\lambda\\mu^2 = \\lambda(\\sigma^2 + \\mu^2)$ (6 pts).',
     modelSolution: `- **Mean**: $\\mathbb{E}[S] = \\mathbb{E}[\\mathbb{E}[S \\mid N]] = \\mathbb{E}[N\\mu] = \\lambda\\mu$.

@@ -299,12 +299,12 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
       <div class="drill-toolbar">
         <div class="pillar-pills">
           <button class="pill ${drillFilter === 'all' && !courseFilter ? 'active' : ''}" data-dfilter="all">All (${OPEN_ENDED_DRILLS.length})</button>
-          <button class="pill ${drillFilter === 'math' && !courseFilter ? 'active' : ''}" data-dfilter="math">NUS Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'math').length})</button>
-          <button class="pill ${drillFilter === 'finance' && !courseFilter ? 'active' : ''}" data-dfilter="finance">NUS QF (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'finance').length})</button>
-          <button class="pill ${drillFilter === 'computing' && !courseFilter ? 'active' : ''}" data-dfilter="computing">Computing (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'computing').length})</button>
           <button class="pill ${drillFilter === 'h2math' && !courseFilter ? 'active' : ''}" data-dfilter="h2math">H2 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2math').length})</button>
           <button class="pill ${drillFilter === 'h2fm' && !courseFilter ? 'active' : ''}" data-dfilter="h2fm">H2 FM (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2fm').length})</button>
           <button class="pill ${drillFilter === 'h3math' && !courseFilter ? 'active' : ''}" data-dfilter="h3math">H3 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h3math').length})</button>
+          <button class="pill ${drillFilter === 'math' && !courseFilter ? 'active' : ''}" data-dfilter="math">NUS Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'math').length})</button>
+          <button class="pill ${drillFilter === 'finance' && !courseFilter ? 'active' : ''}" data-dfilter="finance">NUS QF (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'finance').length})</button>
+          <button class="pill ${drillFilter === 'computing' && !courseFilter ? 'active' : ''}" data-dfilter="computing">Computing (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'computing').length})</button>
         </div>
         <button class="btn btn-sm btn-ghost" id="btnResetDrill">Reset Mastery</button>
       </div>
@@ -319,7 +319,6 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
               <div class="drill-q-head">
                 <div class="course-badge-row">
                   <span class="mod-code pillar-${q.pillar}">${['h2math', 'h2fm', 'h3math'].includes(q.pillar) ? q.moduleCode : `NUS ${q.moduleCode}`}</span>
-                  <span class="course-name-tag">${q.courseName}</span>
                 </div>
                 <span class="muted">Q${idx + 1} · Open-Ended Working Required</span>
               </div>

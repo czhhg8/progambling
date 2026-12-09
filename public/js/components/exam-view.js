@@ -164,10 +164,10 @@ export function renderExamView(container, state, callbacks) {
           </div>
           <div class="pillar-pills">
             <button class="pill ${examFilter === 'all' ? 'active' : ''}" data-efilter="all">All (${catalog.length})</button>
-            <button class="pill ${examFilter === 'nus' ? 'active' : ''}" data-efilter="nus">NUS (${nusCount})</button>
             <button class="pill ${examFilter === 'h2math' ? 'active' : ''}" data-efilter="h2math">H2 Math (${h2mCount})</button>
             <button class="pill ${examFilter === 'h2fm' ? 'active' : ''}" data-efilter="h2fm">H2 FM (${h2fCount})</button>
             <button class="pill ${examFilter === 'h3math' ? 'active' : ''}" data-efilter="h3math">H3 Math (${h3Count})</button>
+            <button class="pill ${examFilter === 'nus' ? 'active' : ''}" data-efilter="nus">NUS (${nusCount})</button>
           </div>
           <div class="pillar-pills">
             <button class="pill ${examTypeFilter === 'all' ? 'active' : ''}" data-etype="all">All Types</button>

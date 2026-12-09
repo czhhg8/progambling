@@ -5,9 +5,9 @@ export const ALEVEL_DRILLS = [
   // ==================== H2 MATH (9758) — 18 Questions ====================
   {
     id: 'al-h2-1a', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
-    question: 'The function $f$ is defined by $f(x) = x^2 - 4x + 7$ for $x \\le k$. Find the largest value of $k$ such that $f^{-1}$ exists, derive $f^{-1}(x)$ with its exact domain, and solve $f(x) = f^{-1}(x)$.',
-    rubric: 'Complete square $(x-2)^2 + 3 \\implies k = 2$ (3 pts); $f^{-1}(x) = 2 - \\sqrt{x - 3}$ (correct minus sign for $x \\le 2$) with $D_{f^{-1}} = [3, \\infty)$ (4 pts); Note $f$ is strictly decreasing, check $f(x) = x$: $x^2 - 5x + 7 = 0$ has no real roots (discriminant $-3 < 0$), check $f(f(x))=x$ or note $R_f = [3,\\infty)$ disjoint from $D_f = (-\\infty, 2]$ so NO solutions! (3 pts).',
-    modelSolution: `$f(x) = (x - 2)^2 + 3$ has turning point at $x = 2$, so largest $k = 2$.\nFor $x \\le 2$, $f^{-1}(x) = 2 - \\sqrt{x - 3}$ with domain $[3, \\infty)$.\nSince $D_f = (-\\infty, 2]$ and $D_{f^{-1}} = [3, \\infty)$ are **completely disjoint**, $f(x) = f^{-1}(x)$ has **no real solutions**!`
+    question: 'The function $f$ is defined by $f(x) = x^2 - 4x + 5$ for $x \\ge k$. Find the smallest value of $k$ such that $f^{-1}$ exists, derive $f^{-1}(x)$ with its exact domain, and solve $f(x) = f^{-1}(x)$ exactly.',
+    rubric: 'Complete square $(x-2)^2 + 1 \\implies$ smallest $k = 2$ (3 pts); $f^{-1}(x) = 2 + \\sqrt{x - 1}$ (correct plus sign for $x \\ge 2$) with $D_{f^{-1}} = R_f = [1, \\infty)$ (4 pts); Since $f$ is strictly increasing on $[2, \\infty)$, solve $f(x) = x \\implies x^2 - 5x + 5 = 0 \\implies x = \\frac{5 + \\sqrt{5}}{2}$ (reject $\\frac{5 - \\sqrt{5}}{2} < 2$) (3 pts).',
+    modelSolution: `$f(x) = (x - 2)^2 + 1$ has turning point at $x = 2$, so the smallest $k = 2$.\nFor $x \\ge 2$, $f^{-1}(x) = 2 + \\sqrt{x - 1}$ with domain $D_{f^{-1}} = R_f = [1, \\infty)$.\nSince $f$ is strictly increasing on $[2, \\infty)$, $f(x) = f^{-1}(x) \\iff f(x) = x \\implies x^2 - 5x + 5 = 0 \\implies x = \\frac{5 \\pm \\sqrt{5}}{2}$. Rejecting $\\frac{5 - \\sqrt{5}}{2} \\approx 1.38 < 2$, the unique exact solution is $x = \\frac{5 + \\sqrt{5}}{2}$.`
   },
   {
     id: 'al-h2-1b', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
@@ -17,9 +17,9 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-1c', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
-    question: 'A curve has equation $y = \\frac{x^2 + ax + b}{x - 1}$ with oblique asymptote $y = x + 3$ and a stationary point at $x = 3$. Find $a$ and $b$, and describe the exact transformation mapping $y = \\frac{1}{x}$ onto the curve’s shifted form.',
-    rubric: 'Long division $x + (a+1) + \\frac{a+b+1}{x-1}$ gives $a + 1 = 3 \\implies a = 2$ (4 pts); $y\' = 1 - \\frac{3+b}{(x-1)^2} = 0$ at $x=3 \\implies 3+b = 4 \\implies b = 1$ (4 pts); Identify $y = x + 3 + \\frac{4}{x-1}$ (2 pts).',
-    modelSolution: `Divide: $y = x + (a + 1) + \\frac{a + b + 1}{x - 1}$. Matching oblique asymptote $y = x + 3$ gives $a = 2$.\nDifferentiating: $y' = 1 - \\frac{b + 3}{(x - 1)^2} = 0$ at $x = 3 \\implies b + 3 = 4 \\implies b = 1$.`
+    question: 'A curve has equation $y = \\frac{x^2 + ax + b}{x - 1}$ with oblique asymptote $y = x + 3$ and a stationary point at $x = 3$. Find $a$ and $b$, and hence find the exact coordinates of both stationary points of the curve.',
+    rubric: 'Long division $x + (a+1) + \\frac{a+b+1}{x-1}$ gives $a + 1 = 3 \\implies a = 2$ (4 pts); $y\' = 1 - \\frac{3+b}{(x-1)^2} = 0$ at $x=3 \\implies 3+b = 4 \\implies b = 1$ (4 pts); Solve $(x-1)^2 = 4 \\implies$ stationary points $(3, 8)$ and $(-1, 0)$ (2 pts).',
+    modelSolution: `Divide: $y = x + (a + 1) + \\frac{a + b + 1}{x - 1}$. Matching oblique asymptote $y = x + 3$ gives $a = 2$.\nDifferentiating: $y' = 1 - \\frac{b + 3}{(x - 1)^2} = 0$ at $x = 3 \\implies b + 3 = 4 \\implies b = 1$, so $y = x + 3 + \\frac{4}{x - 1}$.\nSetting $(x - 1)^2 = 4$ gives $x = 3$ or $x = -1$, so the two stationary points are $(3, 8)$ (local min) and $(-1, 0)$ (local max).`
   },
   {
     id: 'al-h2-2a', pillar: 'h2math', moduleCode: '9758-2', courseName: 'Sequences & Series',
@@ -35,7 +35,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-2c', pillar: 'h2math', moduleCode: '9758-2', courseName: 'Sequences & Series',
-    question: 'A sequence satisfies $u_{n+1} = \\frac{6}{5 - u_n}$ with $u_1 = 1$. Assuming $u_n$ converges to a limit $L$, find the two possible values of $L$, then prove by induction that $1 \\le u_n < 2$ for all $n \\ge 1$ to determine which limit is attained.',
+    question: 'A sequence satisfies $u_{n+1} = \\frac{6}{5 - u_n}$ with $u_1 = 1$. Assuming $u_n$ converges to a limit $L$, find the two possible values of $L$, then prove that $1 \\le u_n < 2$ for all $n \\ge 1$ to determine which limit is attained.',
     rubric: 'Solve $L = 6/(5-L) \\implies L^2 - 5L + 6 = 0 \\implies L = 2$ or $3$ (4 pts); Induction: $1 \\le u_k < 2 \\implies 3 < 5 - u_k \\le 4 \\implies 1.5 \\le u_{k+1} < 2$ (4 pts); Bounded above by $2 \\implies L = 2$ (2 pts).',
     modelSolution: `$L = \\frac{6}{5-L} \\implies (L-2)(L-3) = 0 \\implies L = 2$ or $3$.\nBy induction: $u_1 = 1 \\in [1, 2)$; if $1 \\le u_k < 2$, then $3 < 5 - u_k \\le 4 \\implies \\frac{3}{2} \\le \\frac{6}{5 - u_k} < 2$. Since $u_n < 2$ for all $n$, $L = 2$.`
   },
@@ -43,7 +43,7 @@ export const ALEVEL_DRILLS = [
     id: 'al-h2-3a', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
     question: 'Point $P(3, 1, -2)$ lies outside plane $\\pi: 2x - y + 2z = 10$. Find (a) the foot of the perpendicular $F$ from $P$ to $\\pi$, (b) the reflection $P\'$ of $P$ in $\\pi$, and (c) the shortest distance from $P$ to $\\pi$.',
     rubric: 'Line $PF$: $(3+2t, 1-t, -2+2t)$ into $\\pi$: $9t + 1 = 10 \\implies t = 1$ (4 pts); $F = (5, 0, 0)$ (2 pts); $P\' = 2F - P = (7, -1, 2)$ and distance $|\\overrightarrow{PF}| = 3$ (4 pts).',
-    modelSolution: `$\overrightarrow{OF} = (3+2t, 1-t, -2+2t)^\\top$. Plugging into $2x - y + 2z = 10$: $2(3+2t) - (1-t) + 2(-2+2t) = 10 \\implies 9t = 9 \\implies t = 1$.\nThus $F(5, 0, 0)$, $P' = 2(5,0,0) - (3,1,-2) = (7, -1, 2)$, and distance $= |t\\mathbf{n}| = \\sqrt{4+1+4} = 3$.`
+    modelSolution: `$\\overrightarrow{OF} = (3+2t, 1-t, -2+2t)^\\top$. Plugging into $2x - y + 2z = 10$: $2(3+2t) - (1-t) + 2(-2+2t) = 10 \\implies 9t = 9 \\implies t = 1$.\nThus $F(5, 0, 0)$, $P' = 2(5,0,0) - (3,1,-2) = (7, -1, 2)$, and distance $= |t\\mathbf{n}| = \\sqrt{4+1+4} = 3$.`
   },
   {
     id: 'al-h2-3b', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
@@ -53,7 +53,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-3c', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
-    question: 'Given non-zero vectors $\\mathbf{a}, \\mathbf{b}$ such that $|\\mathbf{a} + \\mathbf{b}| = |\\mathbf{a} - \\mathbf{b}|$, prove algebraically using the dot product that $\\mathbf{a} \\perp \\mathbf{b}$, and interpret this result geometrically for a parallelogram.',
+    question: 'Given non-zero vectors $\\mathbf{a}, \\mathbf{b}$ such that $|\\mathbf{a} + \\mathbf{b}| = |\\mathbf{a} - \\mathbf{b}|$, prove algebraically that $\\mathbf{a} \\perp \\mathbf{b}$, and interpret this result geometrically for a parallelogram.',
     rubric: 'Square both sides: $|\\mathbf{a}|^2 + 2\\mathbf{a}\\cdot\\mathbf{b} + |\\mathbf{b}|^2 = |\\mathbf{a}|^2 - 2\\mathbf{a}\\cdot\\mathbf{b} + |\\mathbf{b}|^2$ (5 pts); Simplify $4\\mathbf{a}\\cdot\\mathbf{b} = 0 \\implies \\mathbf{a}\\perp\\mathbf{b}$ (3 pts); Geometric meaning: a parallelogram with equal diagonals is a rectangle (2 pts).',
     modelSolution: `Squaring: $(\\mathbf{a}+\\mathbf{b})\\cdot(\\mathbf{a}+\\mathbf{b}) = (\\mathbf{a}-\\mathbf{b})\\cdot(\\mathbf{a}-\\mathbf{b}) \\implies 4\\mathbf{a}\\cdot\\mathbf{b} = 0 \\implies \\mathbf{a}\\perp\\mathbf{b}$.\nGeometrically, a parallelogram whose diagonals $|\\mathbf{a}+\\mathbf{b}|$ and $|\\mathbf{a}-\\mathbf{b}|$ have equal length must be a rectangle.`
   },
@@ -66,18 +66,18 @@ export const ALEVEL_DRILLS = [
   {
     id: 'al-h2-4b', pillar: 'h2math', moduleCode: '9758-4', courseName: 'Complex Numbers (Cartesian)',
     question: 'Solve the simultaneous equations $z + 2w = 5 + i$ and $iz - w^* = -1 + 4i$ for complex numbers $z, w$ in Cartesian form $x + iy$.',
-    rubric: 'Substitute $z = 5 + i - 2w$ into second eq: $i(5+i-2w) - w^* = -1 + 4i$ (4 pts); Write $w = u + iv$, equate real & imaginary parts: $-2v - u = 0$ and $-2u + v = -1$ (4 pts); Solve $u = 2/5, v = -1/5 \\implies w = \\frac{2}{5} - \\frac{1}{5}i, z = \\frac{21}{5} + \\frac{7}{5}i$ (2 pts).',
+    rubric: 'Substitute $z = 5 + i - 2w$ into second eq: $i(5+i-2w) - w^* = -1 + 4i \\implies 2iw + w^* = i$ (4 pts); Write $w = u + iv$, equate real & imaginary parts: $u - 2v = 0$ and $2u - v = 1$ (4 pts); Solve $u = 2/3, v = 1/3 \\implies w = \\frac{2}{3} + \\frac{1}{3}i, z = \\frac{11}{3} + \\frac{1}{3}i$ (2 pts).',
     modelSolution: `Substitute $z = 5 + i - 2w$: $5i - 1 - 2iw - w^* = -1 + 4i \\implies 2iw + w^* = i$.\nLet $w = u + iv$: $(u - 2v) + i(2u - v) = i \\implies u = 2v$ and $3v = 1 \\implies v = 1/3, u = 2/3$. Thus $w = \\frac{2}{3} + \\frac{1}{3}i$ and $z = \\frac{11}{3} + \\frac{1}{3}i$.`
   },
   {
     id: 'al-h2-4c', pillar: 'h2math', moduleCode: '9758-4', courseName: 'Complex Numbers (Cartesian)',
-    question: 'Points $A, B, C$ on an Argand diagram represent $z_1 = 2 + i$, $z_2 = 5 + 3i$, and $z_3$ such that $ABCD$ is a square labelled anticlockwise. Using multiplication by $i$, find the complex numbers representing $C$ and $D$.',
+    question: 'Points $A, B, C, D$ on an Argand diagram represent complex numbers such that $z_A = 2 + i$, $z_B = 5 + 3i$, and $ABCD$ is a square labelled anticlockwise. Find the complex numbers representing $C$ and $D$.',
     rubric: 'Side vector $\\overrightarrow{AB} = z_2 - z_1 = 3 + 2i$ (3 pts); Rotate $90^\\circ$ anticlockwise: $\\overrightarrow{AD} = i(3 + 2i) = -2 + 3i$ (4 pts); $D = z_1 + (-2+3i) = 4i$, $C = z_2 + (-2+3i) = 3 + 6i$ (3 pts).',
     modelSolution: `$\\overrightarrow{AB} = 3 + 2i$. Rotating $90^\\circ$ anticlockwise gives $\\overrightarrow{AD} = i(3 + 2i) = -2 + 3i$.\nHence $z_D = (2 + i) + (-2 + 3i) = 4i$ and $z_C = (5 + 3i) + (-2 + 3i) = 3 + 6i$.`
   },
   {
     id: 'al-h2-5a', pillar: 'h2math', moduleCode: '9758-5', courseName: 'H2 Calculus & ODEs',
-    question: 'Given $y^3 + y = x^2 - 2x$, use repeated implicit differentiation to find the Maclaurin series of $y$ up to and including the $x^2$ term (given $y(0) = 0$).',
+    question: 'Given $y^3 + y = x^2 - 2x$ with $y(0) = 0$, find the Maclaurin series of $y$ up to and including the $x^2$ term.',
     rubric: '1st diff: $(3y^2 + 1)y\' = 2x - 2 \\implies y\'(0) = -2$ (4 pts); 2nd diff: $(3y^2+1)y\'\' + 6y(y\')^2 = 2 \\implies y\'\'(0) = 2$ (4 pts); Series $y = -2x + x^2 + \\dots$ (2 pts).',
     modelSolution: `Differentiating: $(3y^2 + 1)y' = 2x - 2$. At $x = 0, y = 0$: $y'(0) = -2$.\nDifferentiating again: $(3y^2 + 1)y'' + 6y(y')^2 = 2$. At $x=0, y=0$: $y''(0) = 2$.\nMaclaurin series: $y = -2x + \\frac{2}{2!}x^2 + \\dots = -2x + x^2 + \\dots$.`
   },
@@ -89,7 +89,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-5c', pillar: 'h2math', moduleCode: '9758-5', courseName: 'H2 Calculus & ODEs',
-    question: 'Evaluate the exact integral $\\int_0^1 x\\tan^{-1} x\\,dx$ using integration by parts.',
+    question: 'Evaluate the exact integral $\\int_0^1 x\\tan^{-1} x\\,dx$.',
     rubric: 'Choose $u = \\tan^{-1} x, dv = x\\,dx \\implies v = \\frac{1}{2}(x^2 + 1)$ (clever constant $+1/2$!) or $\\frac{1}{2}x^2$ (4 pts); Evaluate $\\left[\\frac{x^2}{2}\\tan^{-1}x\\right]_0^1 - \\frac{1}{2}\\int_0^1 \\frac{x^2}{1+x^2}dx$ (4 pts); Final exact answer $\\frac{\\pi}{4} - \\frac{1}{2}$ (2 pts).',
     modelSolution: `Let $u = \\tan^{-1}x$, $v = \\frac{1}{2}(x^2 + 1)$: $\\left[\\frac{x^2+1}{2}\\tan^{-1}x\\right]_0^1 - \\frac{1}{2}\\int_0^1 1\\,dx = \\frac{\\pi}{4} - \\frac{1}{2}$.`
   },
@@ -113,7 +113,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-6-2b', pillar: 'h2math', moduleCode: '9758-6.2', courseName: '6.2 Discrete RVs & Binomial',
-    question: 'In a quiz, each question is answered correctly independently with probability $p = 0.7$. A candidate answers $n$ questions. (a) State two assumptions needed for $X \\sim B(n, 0.7)$ in context. (b) Find the smallest $n$ such that $P(X \\ge 1) > 0.999$.',
+    question: 'A candidate answers $n$ multiple-choice questions on a quiz, where the chance of answering a question correctly is $0.7$. Let $X$ be the number of questions answered correctly. (a) State two assumptions in context required to model $X$ with a standard discrete probability distribution, and identify that distribution. (b) Find the smallest $n$ such that $P(X \\ge 1) > 0.999$.',
     rubric: 'Contextual assumptions: constant prob $0.7$ per question & independence between questions (4 pts); $1 - 0.3^n > 0.999 \\implies 0.3^n < 0.001$ (3 pts); $n > \\ln(0.001)/\\ln(0.3) \\approx 5.74 \\implies n = 6$ (3 pts).',
     modelSolution: `(a) Whether each question is answered correctly is independent of all other questions, and the probability of answering any question correctly is a constant $0.7$.\n(b) $0.3^n < 0.001 \\implies n > 5.74 \\implies$ least $n = 6$.`
   },
@@ -143,7 +143,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-6-5a', pillar: 'h2math', moduleCode: '9758-6.5', courseName: '6.5 Hypothesis Testing',
-    question: 'A factory claims mean battery life is $\\mu = 50$ hr. A random sample of $n = 40$ batteries gives $\\sum(x - 50) = -72$ and $\\sum(x - 50)^2 = 1480$. Test at the 5% level whether mean life is LESS than 50 hr, stating clearly why CLT is needed.',
+    question: 'A factory claims mean battery life is $\\mu = 50$ hr. A random sample of $n = 40$ batteries gives $\\sum(x - 50) = -72$ and $\\sum(x - 50)^2 = 1480$. Test at the 5% significance level whether the mean battery life is less than 50 hr, justifying your choice of test and any assumptions or theorems required.',
     rubric: '$\\bar{x} = 50 - 72/40 = 48.2$, $s^2 = \\frac{1}{39}(1480 - 72^2/40) = 34.626$ (4 pts); $H_0: \\mu=50, H_1: \\mu < 50$; $z = \\frac{48.2 - 50}{\\sqrt{34.626/40}} \\approx -1.935$ (4 pts); $p$-value $\\approx 0.0265 < 0.05 \\implies$ reject $H_0$ in context; CLT needed since population distribution unknown and $n=40$ large (2 pts).',
     modelSolution: `$\\bar{x} = 48.2$, $s^2 = \\frac{1}{39}(1480 - 129.6) = 34.6256$.\nUnder $H_0: \\mu = 50$, by CLT ($n = 40$ large), $Z = \\frac{48.2 - 50}{\\sqrt{34.6256/40}} \\approx -1.935$, $p = 0.0265 < 0.05$. Reject $H_0$: sufficient evidence at 5% level that mean battery life is less than 50 hr.`
   },
@@ -169,13 +169,13 @@ export const ALEVEL_DRILLS = [
   // ==================== H2 FURTHER MATH (9649) — 18 Creative Questions ====================
   {
     id: 'al-fm-1a', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: '(Creative) By considering $(1 + z)^n$ or $\\sum_{k=0}^{n-1} e^{i(a + kd)}$, derive a closed-form expression for $C = \\sum_{k=0}^{n-1} \\cos(a + kd)$ ($d \\neq 2m\\pi$) using exponential form and half-angle factoring.',
+    question: 'Derive a closed-form expression for $C = \\sum_{k=0}^{n-1} \\cos(a + kd)$ for any real $a$ and $d \\neq 2m\\pi$ ($m \\in \\mathbb{Z}$).',
     rubric: 'Write $C = \\text{Re}\\left(e^{ia}\\frac{1 - e^{ind}}{1 - e^{id}}\\right)$ (4 pts); Factor $e^{ind/2}$ and $e^{id/2}$ to get $\\frac{\\sin(nd/2)}{\\sin(d/2)} e^{i(a + (n-1)d/2)}$ (4 pts); Take Real part: $\\frac{\\sin(nd/2)}{\\sin(d/2)}\\cos\\!\\left(a + \\frac{n-1}{2}d\\right)$ (2 pts).',
     modelSolution: `$S = \\sum_{k=0}^{n-1} e^{i(a+kd)} = e^{ia}\\frac{1 - e^{ind}}{1 - e^{id}} = e^{i(a + \\frac{n-1}{2}d)}\\frac{e^{-ind/2} - e^{ind/2}}{e^{-id/2} - e^{id/2}} = e^{i(a + \\frac{n-1}{2}d)}\\frac{\\sin(nd/2)}{\\sin(d/2)}$.\nTaking Real parts yields $C = \\frac{\\sin(nd/2)}{\\sin(d/2)}\\cos\\!\\left(a + \\frac{n-1}{2}d\\right)$.`
   },
   {
     id: 'al-fm-1b', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: '(Creative) Let $\\omega = e^{2\\pi i / 7}$. Express $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}$ as an exact rational number WITHOUT a calculator, by using the sum of the 7th roots of unity.',
+    question: 'Without using a calculator, find the exact value of $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}$.',
     rubric: 'Note $1 + \\omega + \\omega^2 + \\dots + \\omega^6 = 0$ (3 pts); Pair conjugates $\\omega + \\omega^6 = 2\\cos\\frac{2\\pi}{7}$, $\\omega^2 + \\omega^5 = 2\\cos\\frac{4\\pi}{7}$, $\\omega^3 + \\omega^4 = 2\\cos\\frac{6\\pi}{7}$ (4 pts); Deduce $1 + 2S = 0 \\implies S = -1/2$ (3 pts).',
     modelSolution: `Since $\\omega^7 = 1$ and $\\omega \\neq 1$, $1 + \\omega + \\omega^2 + \\omega^3 + \\omega^4 + \\omega^5 + \\omega^6 = 0$.\nGrouping conjugate pairs $\\omega^k + \\omega^{7-k} = 2\\cos\\frac{2k\\pi}{7}$ gives $1 + 2\\left(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}\\right) = 0 \\implies S = -\\frac{1}{2}$.`
   },
@@ -187,13 +187,13 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-2a', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
-    question: '(Creative) A solid torus (doughnut) is formed by revolving the circle $(x - R)^2 + y^2 = r^2$ ($0 < r < R$) about the $y$-axis. Using the Cylindrical Shell method, prove that its exact volume is $V = 2\\pi^2 R r^2$.',
+    question: 'A solid torus (doughnut) is formed by revolving the circle $(x - R)^2 + y^2 = r^2$ ($0 < r < R$) about the $y$-axis. Prove that its exact volume is $V = 2\\pi^2 R r^2$.',
     rubric: 'Shell integral $V = 2\\pi\\int_{R-r}^{R+r} x \\cdot 2\\sqrt{r^2 - (x-R)^2}\\,dx$ (4 pts); Shift $u = x - R$: $4\\pi\\int_{-r}^r (R + u)\\sqrt{r^2 - u^2}\\,du$ (3 pts); Odd term $u\\sqrt{r^2-u^2}$ integrates to $0$; even term gives $4\\pi R(\\frac{1}{2}\\pi r^2) = 2\\pi^2 R r^2$ (3 pts).',
     modelSolution: `By shells, $V = 2\\pi\\int_{R-r}^{R+r} x\\cdot 2\\sqrt{r^2 - (x-R)^2}\\,dx$. Let $u = x - R$:\n$V = 4\\pi\\int_{-r}^r (R + u)\\sqrt{r^2 - u^2}\\,du = 4\\pi R\\left(\\frac{1}{2}\\pi r^2\\right) + 0 = 2\\pi^2 R r^2$ (using odd-function symmetry!).`
   },
   {
     id: 'al-fm-2b', pillar: 'h2fm', moduleCode: '9649-3', courseName: 'Multivariable Calculus (MVC)',
-    question: 'Consider the surface $z = f(x, y) = x^3 - 3xy^2$ (monkey saddle). Show that $(0, 0)$ is a critical point where the second-derivative test $D = f_{xx}f_{yy} - f_{xy}^2$ is INCONCLUSIVE, and prove directly by inspecting paths that $(0, 0)$ is neither a local max nor a local min.',
+    question: 'Consider the surface $z = f(x, y) = x^3 - 3xy^2$. Show that $(0, 0)$ is a critical point where the second-derivative test is inconclusive, and prove directly that $(0, 0)$ is neither a local maximum nor a local minimum.',
     rubric: '$f_x = 3x^2 - 3y^2 = 0, f_y = -6xy = 0 \\implies (0,0)$ only (3 pts); $f_{xx}=6x, f_{yy}=-6x, f_{xy}=-6y$ all vanish at $(0,0) \\implies D = 0$ (3 pts); Along $y = 0$, $f(x,0) = x^3$ changes sign from negative ($x<0$) to positive ($x>0$) arbitrarily close to $(0,0)$ (4 pts).',
     modelSolution: `At $(0,0)$, $f_x = f_y = 0$ and all second partials vanish, so $D = 0$ (test inconclusive).\nAlong the line $y = 0$, $f(x, 0) = x^3$, which takes strictly positive values for $x > 0$ and strictly negative values for $x < 0$ in every neighborhood of $(0,0)$. Hence $(0,0)$ is a saddle point.`
   },
@@ -205,13 +205,13 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-3a', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: '(Creative) Solve $y\'\' + 4y = 8\\cos(2x)$ with $y(0) = 1, y\'(0) = 0$. Explain physically what happens to the amplitude of $y(x)$ as $x \\to \\infty$ and why.',
+    question: 'Solve $y\'\' + 4y = 8\\cos(2x)$ with $y(0) = 1, y\'(0) = 0$. Explain physically what happens to the amplitude of $y(x)$ as $x \\to \\infty$ and why.',
     rubric: 'Auxiliary $m^2 + 4 = 0 \\implies y_{\\text{CF}} = A\\cos 2x + B\\sin 2x$ (3 pts); Resonance trial $y_{\\text{PI}} = x(C\\cos 2x + D\\sin 2x) \\implies C=0, D=2$ (4 pts); $y = \\cos 2x + 2x\\sin 2x$; amplitude grows linearly without bound (resonance!) (3 pts).',
     modelSolution: `$y_{\\text{CF}} = A\\cos 2x + B\\sin 2x$. Because $\\cos 2x$ duplicates CF, try $y_{\\text{PI}} = x(C\\cos 2x + D\\sin 2x)$: substituting gives $-4C\\sin 2x + 4D\\cos 2x = 8\\cos 2x \\implies C = 0, D = 2$.\nICs give $A = 1, B = 0 \\implies y = \\cos 2x + 2x\\sin 2x$. Amplitude grows unboundedly as $2x$ (resonance).`
   },
   {
     id: 'al-fm-3b', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: 'A fish population obeys $\\frac{dP}{dt} = 0.2 P\\left(1 - \\frac{P}{1000}\\right) - h$. Find the critical harvesting rate $h_c$ above which the population collapses, and for $h = 32$ find both equilibrium points and classify their stability using a phase line.',
+    question: 'A fish population obeys $\\frac{dP}{dt} = 0.2 P\\left(1 - \\frac{P}{1000}\\right) - h$. Find the critical harvesting rate $h_c$ above which the population collapses, and for $h = 32$ find both equilibrium points and classify their stability.',
     rubric: 'Max of $0.2P(1-P/1000)$ at $P = 500$ gives $h_c = 50$ (4 pts); At $h = 32$: $P^2 - 1000P + 160000 = 0 \\implies P = 200, 800$ (3 pts); Sign of $dP/dt$: negative on $(0,200)$, positive on $(200,800)$, negative on $(800,\\infty) \\implies P=200$ unstable tipping point, $P=800$ stable (3 pts).',
     modelSolution: `$h_c = \\frac{rK}{4} = \\frac{0.2(1000)}{4} = 50$.\nAt $h = 32$: $0.0002(P - 200)(800 - P) = 0 \\implies P = 200$ (unstable threshold — below 200, fish go extinct!) and $P = 800$ (stable equilibrium).`
   },
@@ -223,13 +223,13 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-4a', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: '(Creative) Solve the nonlinear recurrence $u_{n+1} = \\frac{u_n}{1 + 3u_n}$ ($u_0 = 1$) by finding an appropriate substitution, and determine $\\lim_{n\\to\\infty} n u_n$.',
+    question: 'Find an explicit closed-form expression for the sequence $u_{n+1} = \\frac{u_n}{1 + 3u_n}$ ($u_0 = 1$), and determine $\\lim_{n\\to\\infty} n u_n$.',
     rubric: 'Substitute $v_n = 1/u_n \\implies v_{n+1} = v_n + 3$ (AP!) (5 pts); $v_n = 1 + 3n \\implies u_n = \\frac{1}{1 + 3n}$ (3 pts); $\\lim_{n\\to\\infty} n u_n = \\frac{1}{3}$ (2 pts).',
     modelSolution: `Invert: $\\frac{1}{u_{n+1}} = \\frac{1}{u_n} + 3$. Letting $v_n = 1/u_n$ gives $v_n = v_0 + 3n = 1 + 3n$, so $u_n = \\frac{1}{1 + 3n}$ and $\\lim_{n\\to\\infty} n u_n = \\frac{1}{3}$.`
   },
   {
     id: 'al-fm-4b', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
-    question: '(Creative) Consider solving $x^3 - 3x + 1 = 0$ via fixed-point iteration. Compare the two rearrangements $x_{n+1} = \\frac{1}{3}(x_n^3 + 1)$ and $x_{n+1} = (3x_n - 1)^{1/3}$ near the root $\\alpha \\approx 0.347$, proving which converges and which diverges.',
+    question: 'Consider solving $x^3 - 3x + 1 = 0$ via fixed-point iteration. Compare the two rearrangements $x_{n+1} = \\frac{1}{3}(x_n^3 + 1)$ and $x_{n+1} = (3x_n - 1)^{1/3}$ near the root $\\alpha \\approx 0.347$, proving which converges and which diverges.',
     rubric: 'Check $|F\'(\\alpha)| < 1$: for $F_1(x) = \\frac{1}{3}(x^3+1)$, $F_1\'(\\alpha) = \\alpha^2 \\approx 0.12 < 1$ (converges!) (5 pts); For $F_2(x) = (3x-1)^{1/3}$, $F_2\'(\\alpha) = (3\\alpha - 1)^{-2/3} = (\\alpha^3)^{-2/3} = \\alpha^{-2} \\approx 8.3 > 1$ (diverges!) (5 pts).',
     modelSolution: `- $F_1'(x) = x^2 \\implies |F_1'(\\alpha)| \\approx 0.12 < 1$: **converges** smoothly.\n- $F_2'(x) = (3x - 1)^{-2/3} = \\alpha^{-2} \\approx 8.3 > 1$: **diverges** rapidly away from $\\alpha$.`
   },
@@ -241,31 +241,31 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-5a', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: '(Creative) Matrix $M = \\begin{pmatrix} 5 & -2 \\\\ 6 & -2 \\end{pmatrix}$ represents a linear transformation. Diagonalise $M = QDQ^{-1}$, find an explicit formula for $M^n$, and prove that the matrix $M^n$ approaches a rank-1 projection-like matrix scaled by $2^n$? Check the eigenvalues carefully!',
+    question: 'For the matrix $M = \\begin{pmatrix} 5 & -2 \\\\ 6 & -2 \\end{pmatrix}$, find an explicit formula for $M^n$ ($n \\in \\mathbb{Z}^+$), and determine $\\lim_{n\\to\\infty} 2^{-n} M^n$, commenting on the rank of the limiting matrix.',
     rubric: '$\\det(M-\\lambda I) = \\lambda^2 - 3\\lambda + 2 = 0 \\implies \\lambda = 1, 2$ (3 pts); Eigenvectors $(1,2)^\\top$ for $1$, $(2,3)^\\top$ for $2$, $Q = \\begin{pmatrix}1&2\\\\2&3\\end{pmatrix}, Q^{-1} = \\begin{pmatrix}-3&2\\\\2&-1\\end{pmatrix}$ (4 pts); $M^n = \\begin{pmatrix}4\\cdot 2^n - 3 & 2 - 2\\cdot 2^n \\\\ 6\\cdot 2^n - 6 & 4 - 3\\cdot 2^n\\end{pmatrix}$, so $2^{-n}M^n \\to \\begin{pmatrix}4 & -2 \\\\ 6 & -3\\end{pmatrix}$ (rank 1!) (3 pts).',
     modelSolution: `Eigenvalues $\\lambda_1 = 1, \\lambda_2 = 2$; $Q = \\begin{pmatrix}1&2\\\\2&3\\end{pmatrix}$, $M^n = Q\\text{diag}(1, 2^n)Q^{-1} = \\begin{pmatrix}4\\cdot 2^n - 3 & 2 - 2^{n+1} \\\\ 6\\cdot 2^n - 6 & 4 - 3\\cdot 2^n\\end{pmatrix}$. Dividing by $2^n$ converges to the rank-1 matrix $\\begin{pmatrix}4&-2\\\\6&-3\\end{pmatrix}$.`
   },
   {
     id: 'al-fm-5b', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: '(Abstract) Let $V = \\mathcal{P}_2(\\mathbb{R})$ be the real vector space of polynomials of degree $\\le 2$, and $W = \\{p \\in V : p(1) = 0 \\text{ and } p\'(1) = 0\\}$. Prove $W$ is a subspace of $V$ and find a basis and $\\dim(W)$.',
+    question: 'Let $V = \\mathcal{P}_2(\\mathbb{R})$ be the real vector space of polynomials of degree $\\le 2$, and $W = \\{p \\in V : p(1) = 0 \\text{ and } p\'(1) = 0\\}$. Prove $W$ is a subspace of $V$ and find a basis and $\\dim(W)$.',
     rubric: 'Subspace check: $0 \\in W$, closure under $\\alpha p + \\beta q$ by linearity of evaluation & derivative (5 pts); $p(1)=p\'(1)=0 \\iff (x-1)^2 \\mid p(x) \\implies p(x) = c(x-1)^2$ (3 pts); Basis $\\{(x-1)^2\\}$, $\\dim(W) = 1$ (2 pts).',
     modelSolution: `Zero polynomial satisfies $0(1)=0'(1)=0$; if $p,q \\in W$, $(\\alpha p + \\beta q)(1) = 0$ and $(\\alpha p + \\beta q)'(1) = 0$, so $W$ is a subspace.\nAny quadratic with double root at $1$ is $c(x - 1)^2$, so $\\{(x-1)^2\\}$ is a basis and $\\dim(W) = 1$.`
   },
   {
     id: 'al-fm-5c', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: 'Find the $2\\times 2$ matrix representing reflection in the line $y = 2x$ in $\\mathbb{R}^2$ using eigenvectors (WITHOUT memorizing the $\\cos 2\\theta$ formula!).',
+    question: 'Find the $2\\times 2$ matrix representing reflection in the line $y = 2x$ in $\\mathbb{R}^2$, showing your derivation from first principles.',
     rubric: 'Vector $(1,2)^\\top$ along line has eigenvalue $+1$; perpendicular $(-2,1)^\\top$ has eigenvalue $-1$ (5 pts); $M = Q\\text{diag}(1,-1)Q^{-1} = \\frac{1}{5}\\begin{pmatrix}-3 & 4 \\\\ 4 & 3\\end{pmatrix}$ (5 pts).',
     modelSolution: `Along the mirror line, $M\\begin{pmatrix}1\\\\2\\end{pmatrix} = \\begin{pmatrix}1\\\\2\\end{pmatrix}$; perpendicular to it, $M\\begin{pmatrix}-2\\\\1\\end{pmatrix} = -\\begin{pmatrix}-2\\\\1\\end{pmatrix}$.\nThus $M = \\begin{pmatrix}1&-2\\\\2&1\\end{pmatrix}\\begin{pmatrix}1&0\\\\0&-1\\end{pmatrix}\\frac{1}{5}\\begin{pmatrix}1&2\\\\-2&1\\end{pmatrix} = \\frac{1}{5}\\begin{pmatrix}-3&4\\\\4&3\\end{pmatrix}$.`
   },
   {
     id: 'al-fm-3-1a', pillar: 'h2fm', moduleCode: '9649-3.1', courseName: '3.1 Poisson & Geometric RVs',
-    question: 'Calls arrive at a helpdesk independently as a Poisson process at rate $3$ per 10 minutes. Find (a) the probability of waiting MORE than 5 minutes for the next call using the Exponential distribution, and (b) given 4 calls arrived in 10 minutes, the probability all 4 arrived in the first 5 minutes.',
+    question: 'Calls arrive at a helpdesk independently and singly at a constant average rate of $3$ per 10 minutes. Find (a) the probability of waiting more than 5 minutes for the next call, and (b) given that 4 calls arrived in a 10-minute period, the probability that all 4 arrived in the first 5 minutes.',
     rubric: 'Rate $\\lambda = 0.3$/min $\\implies P(T > 5) = e^{-1.5} \\approx 0.2231$ (5 pts); Conditional on $N(10)=4$, each call lands in first 5 min independently with prob $1/2 \\implies (1/2)^4 = 1/16$ (5 pts).',
     modelSolution: `(a) $T \\sim \\text{Exp}(0.3) \\implies P(T > 5) = e^{-1.5} \\approx 0.2231$.\n(b) $\\frac{P(N_5 = 4)P(N_{5..10} = 0)}{P(N_{10} = 4)} = \\frac{(e^{-1.5}1.5^4/4!)(e^{-1.5})}{e^{-3}3^4/4!} = \\left(\\frac{1}{2}\\right)^4 = \\frac{1}{16}$.`
   },
   {
     id: 'al-fm-3-1b', pillar: 'h2fm', moduleCode: '9649-3.1', courseName: '3.1 Poisson & Geometric RVs',
-    question: '(Creative) Two players take turns rolling a fair 6-sided die until someone rolls a 6 (first to roll 6 wins). Using the Geometric distribution and memorylessness, find the exact probability that Player 1 wins AND the expected number of rolls before the game ends.',
+    question: 'Two players take turns rolling a fair 6-sided die until someone rolls a 6 (the first to roll a 6 wins). Find the exact probability that Player 1 wins and the expected total number of rolls before the game ends.',
     rubric: 'Total rolls $X \\sim \\text{Geo}(1/6) \\implies \\mathbb{E}(X) = 6$ (3 pts); Player 1 wins on odd rolls: $P = \\sum_{k=0}^\\infty (5/6)^{2k}(1/6) = \\frac{1/6}{1 - 25/36} = \\frac{6}{11}$ (or conditioning $p = \\frac{1}{6} + \\frac{5}{6}(1-p)$) (7 pts).',
     modelSolution: `Total rolls $X \\sim \\text{Geo}(1/6) \\implies \\mathbb{E}(X) = 6$.\nBy memorylessness, if Player 1 misses ($5/6$), Player 2 becomes "first player": $p = \\frac{1}{6} + \\frac{5}{6}(1 - p) \\implies \\frac{11}{6}p = 1 \\implies p = \\frac{6}{11}$.`
   },
@@ -277,19 +277,19 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-3-2b', pillar: 'h2fm', moduleCode: '9649-3.2', courseName: '3.2 Continuous RVs, Uniform & Exp',
-    question: '(Creative) Two independent Exponential lifetimes $T_1 \\sim \\text{Exp}(\\lambda_1)$ and $T_2 \\sim \\text{Exp}(\\lambda_2)$ run in parallel. Prove that $M = \\min(T_1, T_2)$ is ALSO Exponential with rate $\\lambda_1 + \\lambda_2$, and find its median.',
+    question: 'Two independent Exponential lifetimes $T_1 \\sim \\text{Exp}(\\lambda_1)$ and $T_2 \\sim \\text{Exp}(\\lambda_2)$ run in parallel. Prove that $M = \\min(T_1, T_2)$ is ALSO Exponential with rate $\\lambda_1 + \\lambda_2$, and find its median.',
     rubric: '$P(M > t) = P(T_1 > t \\cap T_2 > t) = e^{-\\lambda_1 t} e^{-\\lambda_2 t} = e^{-(\\lambda_1+\\lambda_2)t}$ (6 pts); Differentiate $1 - e^{-(\\lambda_1+\\lambda_2)t} \\implies M \\sim \\text{Exp}(\\lambda_1+\\lambda_2)$ (2 pts); Median $= \\frac{\\ln 2}{\\lambda_1 + \\lambda_2}$ (2 pts).',
     modelSolution: `$P(M > t) = P(T_1 > t)P(T_2 > t) = e^{-(\\lambda_1 + \\lambda_2)t} \\implies M \\sim \\text{Exp}(\\lambda_1 + \\lambda_2)$.\nMedian solves $e^{-(\\lambda_1+\\lambda_2)m} = 0.5 \\implies m = \\frac{\\ln 2}{\\lambda_1 + \\lambda_2}$.`
   },
   {
     id: 'al-fm-3-3a', pillar: 'h2fm', moduleCode: '9649-3.3', courseName: '3.3 t-Tests, Chi-Square & CIs',
-    question: 'A random sample of $n = 10$ resistors from a Normal population gives $\\bar{x} = 102.4\\,\\Omega$ and $s = 3.2\\,\\Omega$. (a) Construct a 95% confidence interval for the population mean $\\mu$. (b) Using your CI (without a separate $t$-test!), state the conclusion of a 2-tail test of $H_0: \\mu = 100$ at the 5% significance level.',
+    question: 'A random sample of $n = 10$ resistors from a Normal population gives $\\bar{x} = 102.4\\,\\Omega$ and unbiased sample standard deviation $s = 3.2\\,\\Omega$. (a) Construct a 95% confidence interval for the population mean $\\mu$. (b) Hence, without performing a separate hypothesis test, state the conclusion of a 2-tail test of $H_0: \\mu = 100$ at the 5% significance level.',
     rubric: '$t_{9, 0.025} = 2.262$ (3 pts); CI $= 102.4 \\pm 2.262(3.2/\\sqrt{10}) = [100.11, 104.69]$ (4 pts); Since $100 \\notin [100.11, 104.69]$, reject $H_0$ at 5% 2-tail level! (3 pts).',
     modelSolution: `(a) $t_{9, 0.025} = 2.262 \\implies 102.4 \\pm 2.262\\frac{3.2}{\\sqrt{10}} = [100.11, 104.69]$.\n(b) Because $\\mu_0 = 100$ lies OUTSIDE the 95% CI, we reject $H_0: \\mu = 100$ at the 5% level (2-tail).`
   },
   {
     id: 'al-fm-3-3b', pillar: 'h2fm', moduleCode: '9649-3.3', courseName: '3.3 t-Tests, Chi-Square & CIs',
-    question: 'A genetics experiment records 4 phenotypes with observed counts $(52, 21, 19, 8)$ out of $N = 100$ against a theoretical Mendelian ratio $9 : 3 : 3 : 1$. Perform a $\\chi^2$ goodness-of-fit test at the 5% level, checking expected frequencies carefully.',
+    question: 'A genetics experiment records 4 phenotypes with observed counts $(52, 21, 19, 8)$ out of $N = 100$ against a theoretical Mendelian ratio $9 : 3 : 3 : 1$. Carry out an appropriate statistical test at the 5% significance level to assess whether the data are consistent with this ratio, checking all necessary validity conditions.',
     rubric: 'Expected: $56.25, 18.75, 18.75, 6.25$ (all $\\ge 5$, no merging needed!) (3 pts); $\\chi^2 = \\frac{(-4.25)^2}{56.25} + \\frac{2.25^2}{18.75} + \\frac{0.25^2}{18.75} + \\frac{1.75^2}{6.25} = 1.084$ (4 pts); $\\nu = 4 - 1 = 3$, $\\chi^2_{3,0.05} = 7.815$; $1.084 < 7.815 \\implies$ do not reject $H_0$ (3 pts).',
     modelSolution: `Expected $= (56.25, 18.75, 18.75, 6.25)$ (all $\\ge 5$). $\\chi^2_{\\text{calc}} = 0.321 + 0.270 + 0.003 + 0.490 = 1.084 < 7.815$ ($\\nu = 3$). Do not reject $H_0$: data are consistent with the $9:3:3:1$ ratio.`
   },
@@ -301,7 +301,7 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-3-4b', pillar: 'h2fm', moduleCode: '9649-3.4', courseName: '3.4 Non-Parametric Tests',
-    question: 'Seven paired differences (After $-$ Before) are $+5.1, +1.2, 0, +8.4, -0.7, +3.6, +6.0$. Assuming symmetric differences, perform a 1-tail Wilcoxon Signed-Rank test ($H_1$: median $> 0$) at the 5% level (critical value for $n=6$, 1-tail 5% is $2$).',
+    question: 'Seven paired differences (After $-$ Before) are $+5.1, +1.2, 0, +8.4, -0.7, +3.6, +6.0$. Assuming the underlying distribution of differences is symmetric but not necessarily Normal, choose and carry out the most powerful appropriate test at the 5% significance level for whether the median difference is positive (you may use the 1-tail 5% critical value of $2$ for effective sample size $n = 6$ when rank magnitudes are used).',
     rubric: 'Discard $0 \\implies n = 6$ (2 pts); Rank $|d_i|$: $0.7(1,-), 1.2(2,+), 3.6(3,+), 5.1(4,+), 6.0(5,+), 8.4(6,+)$ (4 pts); $Q = 1, P = 20$; $T = Q = 1 \\le 2 \\implies$ reject $H_0$ in context (4 pts).',
     modelSolution: `Discard $0$ so $n = 6$. Signed ranks: $-1, +2, +3, +4, +5, +6$. Negative rank sum $Q = 1 \\le 2$ (crit value). Reject $H_0$ at 5% level: sufficient evidence that median difference is positive.`
   },
@@ -309,43 +309,43 @@ export const ALEVEL_DRILLS = [
   // ==================== H3 MATH (9820) — 12 Olympiad / Proof Questions ====================
   {
     id: 'al-h3-1a', pillar: 'h3math', moduleCode: '9820-1', courseName: 'Statements, Proofs & Pigeonhole',
-    question: '(H3 Pigeonhole) Prove that among any $n + 1$ distinct integers chosen from $\\{1, 2, \\dots, 2n\\}$, there MUST exist two integers such that one divides the other.',
+    question: 'Prove that among any $n + 1$ distinct integers chosen from $\\{1, 2, \\dots, 2n\\}$, there MUST exist two integers such that one divides the other.',
     rubric: 'Write every integer uniquely as $2^k \\cdot m$ where $m$ is odd ($m \\in \\{1, 3, \\dots, 2n-1\\}$) (5 pts); Only $n$ possible odd parts $m$ for $n+1$ numbers $\\implies$ by Pigeonhole, two share the same $m$: $2^a m$ and $2^b m$ (3 pts); Smaller power divides larger power! (2 pts).',
     modelSolution: `Factor every integer as $2^k \\cdot m$ with $m$ odd. In $\\{1, 2, \\dots, 2n\\}$, there are only $n$ odd numbers $\\{1, 3, \\dots, 2n-1\\}$.\nBy the Pigeonhole Principle, among $n+1$ chosen numbers, two must share the exact same odd part $m$: say $2^a m$ and $2^b m$ with $a < b$. Then $2^a m \\mid 2^b m$.`
   },
   {
     id: 'al-h3-1b', pillar: 'h3math', moduleCode: '9820-1', courseName: 'Statements, Proofs & Pigeonhole',
-    question: '(H3 Symmetry) Evaluate the exact integral $I = \\int_0^{\\pi/2} \\frac{\\sin^{2027} x}{\\sin^{2027} x + \\cos^{2027} x}\\,dx$ using the Symmetry Principle, and generalize your result to $\\int_a^b \\frac{f(x)}{f(x) + f(a+b-x)}\\,dx$.',
+    question: 'Evaluate the exact integral $I = \\int_0^{\\pi/2} \\frac{\\sin^{2027} x}{\\sin^{2027} x + \\cos^{2027} x}\\,dx$, and generalize your result to $\\int_a^b \\frac{f(x)}{f(x) + f(a+b-x)}\\,dx$ (assuming the denominator is non-zero on $[a, b]$).',
     rubric: 'Substitute $u = \\pi/2 - x$ to get $I = \\int_0^{\\pi/2} \\frac{\\cos^{2027}u}{\\cos^{2027}u + \\sin^{2027}u}du$ (5 pts); Add both: $2I = \\int_0^{\\pi/2} 1\\,dx = \\pi/2 \\implies I = \\pi/4$ (3 pts); Generalization $= \\frac{b - a}{2}$ (2 pts).',
     modelSolution: `Let $u = \\frac{\\pi}{2} - x$: $I = \\int_0^{\\pi/2} \\frac{\\cos^{2027}u}{\\cos^{2027}u + \\sin^{2027}u}du$. Adding both copies gives $2I = \\int_0^{\\pi/2} 1\\,dx = \\frac{\\pi}{2} \\implies I = \\frac{\\pi}{4}$. In general, $\\int_a^b \\frac{f(x)}{f(x)+f(a+b-x)}dx = \\frac{b - a}{2}$.`
   },
   {
     id: 'al-h3-1c', pillar: 'h3math', moduleCode: '9820-1', courseName: 'Statements, Proofs & Pigeonhole',
-    question: '(H3 Double Counting) Give a purely combinatorial (bijective / committee-counting) proof of the identity $\\sum_{k=0}^n k\\binom{n}{k} = n 2^{n-1}$ without using calculus or algebra.',
+    question: 'Give a purely combinatorial proof of the identity $\\sum_{k=0}^n k\\binom{n}{k} = n 2^{n-1}$ without using calculus or algebraic manipulation.',
     rubric: 'Count pairs (committee, chairperson) from $n$ people (3 pts); Method 1: pick size-$k$ committee $\\binom{n}{k}$ then chair in $k$ ways $\\implies \\sum k\\binom{n}{k}$ (3 pts); Method 2: pick chair first in $n$ ways, then any subset of remaining $n-1$ people in $2^{n-1}$ ways $\\implies n 2^{n-1}$ (4 pts).',
     modelSolution: `Count the number of ways to form a non-empty committee with one designated chairperson from $n$ people:\n- **Way 1**: Choose a committee of size $k$ ($\\binom{n}{k}$ ways) and pick its chair ($k$ ways), summing over $k$ gives $\\sum_{k=0}^n k\\binom{n}{k}$.\n- **Way 2**: Choose the chairperson first ($n$ ways), then include or exclude each of the other $n-1$ people ($2^{n-1}$ ways). Both count the same set, so they are equal!`
   },
   {
     id: 'al-h3-2a', pillar: 'h3math', moduleCode: '9820-2', courseName: 'Heuristics, Number Theory & Limits',
-    question: '(H3 Number Theory) Prove that there are NO integers $x, y$ satisfying $x^2 - 3y^2 = 2027$.',
+    question: 'Prove that there are NO integers $x, y$ satisfying $x^2 - 3y^2 = 2027$.',
     rubric: 'Reduce modulo 3 (or modulo 4): $2027 \\equiv 2 \\pmod 3$ (4 pts); Check all residues $x \\equiv 0, 1, 2 \\pmod 3 \\implies x^2 \\equiv 0, 1 \\pmod 3$ (4 pts); $x^2 - 3y^2 \\equiv x^2 \\not\\equiv 2 \\pmod 3$, contradiction! (2 pts).',
     modelSolution: `Take modulo 3: $x^2 - 3y^2 \\equiv x^2 \\pmod 3$, which can ONLY be $0$ or $1 \\pmod 3$.\nHowever, $2027 = 3(675) + 2 \\equiv 2 \\pmod 3$. Contradiction — no integer solutions exist!`
   },
   {
     id: 'al-h3-2b', pillar: 'h3math', moduleCode: '9820-2', courseName: 'Heuristics, Number Theory & Limits',
-    question: '(H3 Infinite Descent) Prove that the only integer solution to $x^3 + 2y^3 + 4z^3 = 0$ is $(0, 0, 0)$.',
+    question: 'Prove that the only integer solution to $x^3 + 2y^3 + 4z^3 = 0$ is $(0, 0, 0)$.',
     rubric: 'Assume nontrivial solution minimizing $|x|+|y|+|z|$ (3 pts); Mod 2: $x$ even ($x=2x_1$) $\\implies 4x_1^3 + y^3 + 2z^3 = 0 \\implies y$ even ($y=2y_1$) $\\implies z$ even ($z=2z_1$) (5 pts); $(x_1, y_1, z_1)$ is a strictly smaller nonzero solution — contradiction by Infinite Descent! (2 pts).',
     modelSolution: `Suppose a nonzero solution exists with minimal $|x|+|y|+|z|$. Modulo 2, $x^3$ is even $\\implies x = 2x_1$. Dividing by 2 gives $4x_1^3 + y^3 + 2z^3 = 0 \\implies y = 2y_1$. Dividing by 2 gives $2x_1^3 + 4y_1^3 + z^3 = 0 \\implies z = 2z_1$. Then $(x_1, y_1, z_1)$ is a strictly smaller nonzero solution — impossible!`
   },
   {
     id: 'al-h3-2c', pillar: 'h3math', moduleCode: '9820-2', courseName: 'Heuristics, Number Theory & Limits',
-    question: '(H3 Growth & Limits) Prove that $\\lim_{n\\to\\infty} \\frac{2^n}{n!} = 0$ directly by bounding $\\frac{2^n}{n!}$ with a geometric expression (without Stirling’s formula).',
+    question: 'Prove from first principles (without using Stirling’s formula or power series) that $\\lim_{n\\to\\infty} \\frac{2^n}{n!} = 0$.',
     rubric: 'For $n \\ge 4$, write $\\frac{2^n}{n!} = \\frac{2}{1}\\frac{2}{2}\\frac{2}{3}\\cdot\\frac{2}{4}\\cdots\\frac{2}{n}$ (4 pts); Bound each factor from $k=4$ onward by $\\frac{2}{4} = \\frac{1}{2}$ (or $\\frac{2}{3}$): $0 < \\frac{2^n}{n!} \\le \\frac{4}{3}\\left(\\frac{1}{2}\\right)^{n-3}$ (4 pts); Squeeze Theorem $\\to 0$ (2 pts).',
     modelSolution: `For $n \\ge 4$: $0 < \\frac{2^n}{n!} = \\frac{2\\cdot 2\\cdot 2}{1\\cdot 2\\cdot 3} \\cdot \\frac{2}{4}\\cdot \\frac{2}{5}\\cdots\\frac{2}{n} \\le \\frac{4}{3}\\left(\\frac{1}{2}\\right)^{n-3} \\to 0$ as $n\\to\\infty$. By the Squeeze Theorem, the limit is $0$.`
   },
   {
     id: 'al-h3-3a', pillar: 'h3math', moduleCode: '9820-3', courseName: 'Inequalities, Series & Reduction',
-    question: '(H3 AM-GM / Cauchy-Schwarz) For positive real numbers $a, b, c$, prove Nesbitt’s Inequality: $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b} \\ge \\frac{3}{2}$, and state when equality holds.',
+    question: 'For positive real numbers $a, b, c$, prove Nesbitt’s Inequality: $\\frac{a}{b + c} + \\frac{b}{c + a} + \\frac{c}{a + b} \\ge \\frac{3}{2}$, and state when equality holds.',
     rubric: 'Add 3 to LHS or apply Cauchy-Schwarz (Engel form) directly: $\\sum \\frac{a^2}{a(b+c)} \\ge \\frac{(a+b+c)^2}{2(ab+bc+ca)}$ (6 pts); Use $(a+b+c)^2 \\ge 3(ab+bc+ca)$ (from $(a-b)^2+(b-c)^2+(c-a)^2 \\ge 0$) to get $\\ge 3/2$ (3 pts); Equality iff $a = b = c$ (1 pt).',
     modelSolution: `By Cauchy-Schwarz (Engel form):
 $$\\frac{a^2}{a(b+c)} + \\frac{b^2}{b(c+a)} + \\frac{c^2}{c(a+b)} \\ge \\frac{(a + b + c)^2}{2(ab + bc + ca)}$$
@@ -353,31 +353,31 @@ Since $(a-b)^2 + (b-c)^2 + (c-a)^2 \\ge 0 \\iff (a+b+c)^2 \\ge 3(ab+bc+ca)$, the
   },
   {
     id: 'al-h3-3b', pillar: 'h3math', moduleCode: '9820-3', courseName: 'Inequalities, Series & Reduction',
-    question: '(H3 Reduction Formula) Let $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$ ($n \\ge 0$). Derive $I_n = \\frac{n - 1}{n} I_{n - 2}$ for $n \\ge 2$, and use it to compute $I_6$ and $I_7$.',
+    question: 'Let $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$ ($n \\ge 0$). Derive $I_n = \\frac{n - 1}{n} I_{n - 2}$ for $n \\ge 2$, and use it to compute $I_6$ and $I_7$.',
     rubric: 'Parts: $u = \\sin^{n-1}x, dv = \\sin x\\,dx \\implies [ -\\sin^{n-1}x\\cos x]_0^{\\pi/2} + (n-1)\\int \\sin^{n-2}x\\cos^2 x\\,dx$ (5 pts); Replace $\\cos^2 x = 1 - \\sin^2 x$ to get $I_n = (n-1)(I_{n-2} - I_n) \\implies I_n = \\frac{n-1}{n}I_{n-2}$ (3 pts); $I_6 = \\frac{5}{6}\\frac{3}{4}\\frac{1}{2}\\frac{\\pi}{2} = \\frac{5\\pi}{32}$, $I_7 = \\frac{6}{7}\\frac{4}{5}\\frac{2}{3}(1) = \\frac{16}{35}$ (2 pts).',
     modelSolution: `Integrating by parts with $u = \\sin^{n-1}x, dv = \\sin x\\,dx$: boundary term vanishes, leaving $I_n = (n-1)\\int_0^{\\pi/2}\\sin^{n-2}x(1 - \\sin^2 x)dx = (n-1)(I_{n-2} - I_n) \\implies I_n = \\frac{n-1}{n}I_{n-2}$.\nWith $I_0 = \\pi/2, I_1 = 1$: $I_6 = \\frac{5\\pi}{32}$ and $I_7 = \\frac{16}{35}$.`
   },
   {
     id: 'al-h3-3c', pillar: 'h3math', moduleCode: '9820-3', courseName: 'Inequalities, Series & Reduction',
-    question: '(H3 Method of Differences) Prove that $\\sum_{r=1}^n \\frac{1}{r(r+1)(r+2)} = \\frac{1}{4} - \\frac{1}{2(n+1)(n+2)}$ and deduce the exact sum to infinity.',
+    question: 'Prove that $\\sum_{r=1}^n \\frac{1}{r(r+1)(r+2)} = \\frac{1}{4} - \\frac{1}{2(n+1)(n+2)}$ and deduce the exact sum to infinity.',
     rubric: 'Decompose $\\frac{1}{r(r+1)(r+2)} = \\frac{1}{2}\\left(\\frac{1}{r(r+1)} - \\frac{1}{(r+1)(r+2)}\\right)$ (5 pts); Telescope sum cleanly to $\\frac{1}{2}\\left(\\frac{1}{2} - \\frac{1}{(n+1)(n+2)}\\right)$ (3 pts); Limit as $n\\to\\infty$ is $1/4$ (2 pts).',
     modelSolution: `Notice $\\frac{1}{r(r+1)} - \\frac{1}{(r+1)(r+2)} = \\frac{2}{r(r+1)(r+2)}$. Telescoping from $r = 1$ to $n$ gives $\\frac{1}{2}\\left(\\frac{1}{1\\cdot 2} - \\frac{1}{(n+1)(n+2)}\\right) = \\frac{1}{4} - \\frac{1}{2(n+1)(n+2)} \\to \\frac{1}{4}$.`
   },
   {
     id: 'al-h3-4a', pillar: 'h3math', moduleCode: '9820-4', courseName: 'Bijection, PIE & Investigation',
-    question: '(H3 Bijection + PIE) Find the exact number of integer solutions to $x_1 + x_2 + x_3 = 15$ satisfying $1 \\le x_1 \\le 6$, $1 \\le x_2 \\le 6$, and $1 \\le x_3 \\le 6$.',
+    question: 'Find the exact number of integer solutions to $x_1 + x_2 + x_3 = 15$ satisfying $1 \\le x_1 \\le 6$, $1 \\le x_2 \\le 6$, and $1 \\le x_3 \\le 6$.',
     rubric: 'Shift $y_i = x_i - 1 \\ge 0$: $y_1 + y_2 + y_3 = 12$ with $y_i \\le 5$ (3 pts); Total without upper bound $= \\binom{14}{2} = 91$; subtract 1-violation $3\\binom{8}{2} = 84$; add 2-violation $3\\binom{2}{2} = 3$ (5 pts); Answer $= 91 - 84 + 3 = 10$ (2 pts).',
     modelSolution: `Set $y_i = x_i - 1 \\in [0, 5]$ so $y_1 + y_2 + y_3 = 12$.\nBy PIE: $\\binom{12+2}{2} - 3\\binom{6+2}{2} + 3\\binom{0+2}{2} - 0 = 91 - 3(28) + 3(1) = 10$.`
   },
   {
     id: 'al-h3-4b', pillar: 'h3math', moduleCode: '9820-4', courseName: 'Bijection, PIE & Investigation',
-    question: '(H3 Bijection) How many 6-digit strictly increasing numbers (using digits $1$ to $9$, e.g. $124579$) exist, and how many 6-digit **non-decreasing** numbers (e.g. $112449$) exist? Explain the bijection for both.',
+    question: 'How many 6-digit strictly increasing numbers (using digits $1$ to $9$, e.g. $124579$) exist, and how many 6-digit **non-decreasing** numbers (e.g. $112449$) exist? Justify both counts rigorously.',
     rubric: 'Strictly increasing: bijection with 6-element subsets of $\\{1..9\\} \\implies \\binom{9}{6} = 84$ (5 pts); Non-decreasing: Stars & Bars choosing 6 digits with repetition from 9 types $\\implies \\binom{6 + 9 - 1}{8} = \\binom{14}{6} = 3003$ (5 pts).',
     modelSolution: `- **Strictly increasing**: Every 6-element subset of $\\{1, \\dots, 9\\}$ sorts uniquely into one strictly increasing number $\\implies \\binom{9}{6} = 84$.\n- **Non-decreasing**: Bijection with $c_1 + \\dots + c_9 = 6$ ($c_d \\ge 0$ = count of digit $d$) $\\implies \\binom{6 + 9 - 1}{9 - 1} = \\binom{14}{8} = 3003$.`
   },
   {
     id: 'al-h3-4c', pillar: 'h3math', moduleCode: '9820-4', courseName: 'Bijection, PIE & Investigation',
-    question: '(H3 Critique a Flawed Proof) A student proves "All horses have the same colour" by induction: Base $n=1$ is true. Assuming any $k$ horses share one colour, given $k+1$ horses $\\{H_1, \\dots, H_{k+1}\\}$, the first $k$ share a colour and the last $k$ share a colour; since both groups overlap, all $k+1$ share one colour. Pinpoint the EXACT logical flaw!',
+    question: 'A student proves "All horses have the same colour" by induction: Base $n=1$ is true. Assuming any $k$ horses share one colour, given $k+1$ horses $\\{H_1, \\dots, H_{k+1}\\}$, the first $k$ share a colour and the last $k$ share a colour; since both groups overlap, all $k+1$ share one colour. Pinpoint the EXACT logical flaw!',
     rubric: 'Identify failure at the transition $k = 1 \\to k + 1 = 2$ (6 pts); Explain that for $k+1 = 2$, the two subsets $\\{H_1\\}$ and $\\{H_2\\}$ have EMPTY overlap ($\\{H_1\\} \\cap \\{H_2\\} = \\emptyset$), so the inductive step requires $k \\ge 2$! (4 pts).',
     modelSolution: `The inductive step silently assumes the two subsets $\\{H_1, \\dots, H_k\\}$ and $\\{H_2, \\dots, H_{k+1}\\}$ overlap — which ONLY holds when $k \\ge 2$! For $k = 1 \\to 2$, the subsets $\\{H_1\\}$ and $\\{H_2\\}$ are completely disjoint, so the induction breaks at $n = 2$.`
   }

@@ -10,15 +10,25 @@ import {
 } from '../data/curriculum-alevel.js';
 import { MODULE_TRY_EXAMPLES as NUS_TRY_EXAMPLES } from '../data/module-examples.js';
 import { ALEVEL_TRY_EXAMPLES } from '../data/module-examples-alevel.js';
+import { MODULE_GLOSSARY } from '../data/module-glossary.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES };
 import { mountMathLab } from './math-labs.js';
 
+const getNusLevel = (code) => {
+  const m = String(code || '').match(/(\d)\d{3}/);
+  return m ? Number(m[1]) : 9;
+};
+
+const NUS_MODULES_SORTED = [...MATH_MODULES, ...FINANCE_MODULES, ...COMPUTING_MODULES].sort(
+  (a, b) => getNusLevel(a.code) - getNusLevel(b.code)
+);
+
 export const ALL_MODULES = [
-  ...MATH_MODULES,
-  ...FINANCE_MODULES,
-  ...COMPUTING_MODULES,
-  ...ALL_ALEVEL_MODULES
+  ...H2_MATH_MODULES,
+  ...H2_FM_MODULES,
+  ...H3_MATH_MODULES,
+  ...NUS_MODULES_SORTED
 ];
 
 export function formatRichText(text) {
@@ -117,12 +127,12 @@ export function renderCurriculumView(container, state, callbacks) {
           </div>
           <div class="pillar-pills">
             <button class="pill ${activePillar === 'all' ? 'active' : ''}" data-pillar="all">All (${ALL_MODULES.length})</button>
-            <button class="pill ${activePillar === 'math' ? 'active' : ''}" data-pillar="math">NUS Math (${MATH_MODULES.length})</button>
-            <button class="pill ${activePillar === 'finance' ? 'active' : ''}" data-pillar="finance">NUS QF (${FINANCE_MODULES.length})</button>
-            <button class="pill ${activePillar === 'computing' ? 'active' : ''}" data-pillar="computing">Computing (${COMPUTING_MODULES.length})</button>
             <button class="pill ${activePillar === 'h2math' ? 'active' : ''}" data-pillar="h2math">H2 Math (${H2_MATH_MODULES.length})</button>
             <button class="pill ${activePillar === 'h2fm' ? 'active' : ''}" data-pillar="h2fm">H2 FM (${H2_FM_MODULES.length})</button>
             <button class="pill ${activePillar === 'h3math' ? 'active' : ''}" data-pillar="h3math">H3 Math (${H3_MATH_MODULES.length})</button>
+            <button class="pill ${activePillar === 'math' ? 'active' : ''}" data-pillar="math">NUS Math (${MATH_MODULES.length})</button>
+            <button class="pill ${activePillar === 'finance' ? 'active' : ''}" data-pillar="finance">NUS QF (${FINANCE_MODULES.length})</button>
+            <button class="pill ${activePillar === 'computing' ? 'active' : ''}" data-pillar="computing">Computing (${COMPUTING_MODULES.length})</button>
           </div>
           <input type="search" id="academySearchInput" class="input-dark" placeholder="Search MA1100, QF2104, 9758, 9649, 9820..." value="${state.academySearch || ''}" />
         </div>
@@ -187,6 +197,28 @@ export function renderCurriculumView(container, state, callbacks) {
                 </div>
                 <div class="lesson-prose">${formatRichText(activeMod.eli5)}</div>
               </section>`
+            : ''
+        }
+
+        ${
+          MODULE_GLOSSARY[activeMod.id]?.length
+            ? `<details class="glossary-card" open>
+                <summary class="glossary-head">
+                  <span class="glossary-badge">📖 New Symbols &amp; Terms Introduced Here (${MODULE_GLOSSARY[activeMod.id].length})</span>
+                  <span class="muted">Follows H2 Math → H2 FM → H3 Math → NUS progression (prior symbols omitted)</span>
+                </summary>
+                <div class="glossary-grid">
+                  ${MODULE_GLOSSARY[activeMod.id]
+                    .map(
+                      (item) => `
+                    <div class="glossary-row">
+                      <div class="glossary-sym">${formatRichText(item.symbol)}</div>
+                      <div class="glossary-def">${formatRichText(item.meaning)}</div>
+                    </div>`
+                    )
+                    .join('')}
+                </div>
+              </details>`
             : ''
         }
 

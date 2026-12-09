@@ -39,7 +39,7 @@ Algebraically, $e_{k+1} = x_{k+1} - \\sqrt{2} = \\frac{x_k^2 - 2\\sqrt{2}x_k + 2
       },
       {
         heading: '3. Direct Linear Solvers: Gaussian Elimination, $PA = LU$ & Cholesky',
-        body: `Gaussian elimination with **partial pivoting** ($PA = LU$) prevents zero-pivot failure and growth of rounding errors in $O(\\frac{2}{3}n^3)$ flops. For symmetric positive definite (SPD) matrices, **Cholesky** ($A = LL^\\top$) requires no pivoting and halves cost to $O(\\frac{1}{3}n^3)$. Tridiagonal systems solve in $O(n)$ via the **Thomas algorithm**.`
+        body: `Gaussian elimination with **partial pivoting** ($PA = LU$) prevents zero-pivot failure and growth of rounding errors in $\\approx \\frac{2}{3}n^3$ flops. For symmetric positive definite (SPD) matrices, **Cholesky** ($A = LL^\\top$) requires no pivoting and halves cost to $\\approx \\frac{1}{3}n^3$. Tridiagonal systems solve in $O(n)$ via the **Thomas algorithm**.`
       },
       {
         heading: '4. Iterative Linear Solvers: Jacobi, Gauss-Seidel & SOR',
@@ -56,14 +56,14 @@ Convergence holds iff the iteration matrix spectral radius $\\rho(T) < 1$ (guara
         heading: '6. Numerical Differentiation, Quadrature & Initial-Value ODEs',
         body: `- **Finite Differences**: forward $O(h)$, central $O(h^2)$ (watch roundoff vs truncation trade-off!).
 - **Quadrature**: Composite Trapezoidal $O(h^2)$, Simpson’s Rule $O(h^4)$, and $n$-point **Gaussian Quadrature** (exact up to degree $2n-1$).
-- **ODEs**: Euler $O(h)$, Midpoint / **RK4** ($O(h^4)$), and stiff implicit methods.`,
+- **ODEs**: Euler $O(h)$, Midpoint $O(h^2)$, **RK4** $O(h^4)$, and stiff implicit methods.`,
         example: {
           title: '2-Point Gaussian Quadrature Derivation on $[-1, 1]$',
           problem: 'Find the nodes $x_1, x_2$ and weights $w_1, w_2$ so that $\\int_{-1}^{1} f(x)\\,dx \\approx w_1 f(x_1) + w_2 f(x_2)$ is exact for all polynomials of degree $\\le 3$, and use it to approximate $\\int_{-1}^{1} e^x\\,dx$.',
           solution: `Enforce exactness on the monomial basis $1, x, x^2, x^3$:
 $$w_1 + w_2 = 2, \\quad w_1 x_1 + w_2 x_2 = 0, \\quad w_1 x_1^2 + w_2 x_2^2 = \\frac{2}{3}, \\quad w_1 x_1^3 + w_2 x_2^3 = 0.$$
 By symmetry $w_1 = w_2 = 1$ and $x_2 = -x_1$, giving $2x_1^2 = \\frac{2}{3} \\implies x_{1,2} = \\pm \\frac{1}{\\sqrt{3}}$ (the roots of the Legendre polynomial $P_2(x) = \\frac{1}{2}(3x^2 - 1)$).
-Applying the rule to $e^x$: $\\int_{-1}^{1} e^x\\,dx \\approx e^{-1/\\sqrt{3}} + e^{1/\\sqrt{3}} \\approx 0.56138 + 1.78131 = 2.34270$, within $0.33\\%$ of the exact value $e - e^{-1} \\approx 2.35040$ using only 2 evaluations.`
+Applying the rule to $e^x$: $\\int_{-1}^{1} e^x\\,dx \\approx e^{-1/\\sqrt{3}} + e^{1/\\sqrt{3}} \\approx 0.56138 + 1.78131 \\approx 2.34270$, within $0.33\\%$ of the exact value $e - e^{-1} \\approx 2.35040$ using only 2 evaluations.`
         }
       }
     ],
@@ -159,7 +159,7 @@ Because $\\varepsilon^2 = 10^{-18} < \\epsilon_{\\text{mach}}/2$, float64 rounds
 - $T(n) = 4T(n/2) + n$: $n^{\\log_2 4} = n^2$. Since $f(n) = n = O(n^{2-1})$, Case 1 gives $T(n) = \\Theta(n^2)$.
 - $T(n) = 2T(n/2) + n$: $n^{\\log_2 2} = n$. Since $f(n) = \\Theta(n)$, Case 2 gives $T(n) = \\Theta(n \\log n)$ (Merge Sort).
 **(b)** By aggregate analysis, starting from capacity $1$, doubling copies occur at sizes $1, 2, 4, \\dots, 2^k < n$. Total work over $n$ pushes is:
-$$n + \\sum_{j=0}^{\\lfloor \\log_2(n-1) \\rfloor} 2^j < n + 2n = 3n \\implies \\text{amortized cost} = \\frac{3n}{n} = 3 = O(1).$$`
+$$n + \\sum_{j=0}^{\\lfloor \\log_2(n-1) \\rfloor} 2^j < n + 2n = 3n \\implies \\text{amortized cost} < \\frac{3n}{n} = 3 = O(1).$$`
         }
       },
       {
@@ -167,7 +167,7 @@ $$n + \\sum_{j=0}^{\\lfloor \\log_2(n-1) \\rfloor} 2^j < n + 2n = 3n \\implies \
         body: `Decision-tree argument proves any comparison sort requires $\\Omega(n \\log n)$ comparisons in the worst case.
 - **Merge Sort**: $O(n\\log n)$ worst-case, stable, $O(n)$ space.
 - **Randomized Quick Sort**: $O(n\\log n)$ expected, in-place, unstable (3-way partitioning handles duplicates).
-- **Radix / Counting Sort**: $O(n + k)$ non-comparison sorting for bounded integer keys.`
+- **Counting Sort** ($O(n + k)$) & **Radix Sort** ($O(d(n + b))$): non-comparison sorting for bounded integer keys.`
       },
       {
         heading: '3. Linear ADTs (Lists, Stacks, Queues) & Hash Tables',
@@ -309,7 +309,7 @@ Thus Explicit FDM needs at least $1 / 0.0025 = 400$ time steps per year, and hal
       {
         heading: '4. Variance Reduction: Antithetic, Control Variates & Stratified',
         body: `- **Antithetic Variates**: pair $Z$ and $-Z$ to exploit negative correlation.
-- **Control Variates**: $\\hat{Y}_{\\text{CV}} = Y - b^*(C - \\mu_C)$ with $b^* = \\text{Cov}(Y,C)/\\text{Var}(C)$ cuts variance by $(1 - \\rho^2)$ (e.g., Geometric Asian control for Arithmetic Asian!).
+- **Control Variates**: $\\hat{Y}_{\\text{CV}} = Y - b^*(C - \\mu_C)$ with $b^* = \\text{Cov}(Y,C)/\\text{Var}(C)$ reduces variance to $(1 - \\rho^2)\\text{Var}(Y)$ (e.g., Geometric Asian control for Arithmetic Asian!).
 - **Importance Sampling**: shift drift toward rare deep-OTM payoff regions and reweight by likelihood ratio.`,
         example: {
           title: 'Control Variate Variance Reduction for an Arithmetic Asian Call',

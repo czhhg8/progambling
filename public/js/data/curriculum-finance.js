@@ -20,16 +20,16 @@ export const FINANCE_MODULES = [
     sections: [
       {
         heading: '1. Theory of Interest, Compounding, Annuities & Perpetuities',
-        body: `Compare simple interest $A(t) = P(1 + rt)$, discrete compounding $P(1 + r/m)^{mt}$, and continuous compounding $Pe^{rt}$.
+        body: `Contrast **compounding** (growing present value $PV$ into future value $FV$ over time $t$ at rate $r$) vs **discounting** (bringing future value $FV$ back to $PV$): simple interest $FV = PV(1 + rt)$, discrete compounding $FV = PV(1 + r/m)^{mt}$, continuous compounding $FV = PV\\,e^{rt}$ ($+rt$), and continuous discounting $PV = FV\\,e^{-rt}$ ($-rt$).
 - **Present Value of Annuity** ($n$ level payments $C$ at rate $i$): $PV = C \\frac{1 - (1+i)^{-n}}{i}$.
 - **Perpetuity**: $PV = C / i$ (growing perpetuity at $g < i$: $PV = C / (i - g)$).
 - **Internal Rate of Return (IRR)**: discount rate $y$ setting $\\text{NPV}(y) = \\sum_{k=0}^n c_k (1+y)^{-k} = 0$.`
       },
       {
         heading: '2. Bonds, Yield-to-Maturity, Duration & Term Structure',
-        body: `A coupon bond with face $F$, coupon $c$, maturity $T$, and YTM $y$ has price $P = \\sum_{k=1}^n c e^{-y t_k} + F e^{-y T}$.
+        body: `A coupon bond with face $F$, coupon $c$, maturity $T$, and continuously compounded YTM $y$ has price $B = \\sum_{k=1}^n c e^{-y t_k} + F e^{-y T} = \\sum_{k=1}^n CF_k e^{-y t_k}$ (where $CF_k$ is total cash flow at $t_k$).
 - **Spot Rate $r(T)$** vs **Forward Rate $f(T_1, T_2)$**: $e^{r(T_2)T_2} = e^{r(T_1)T_1} e^{f(T_1, T_2)(T_2 - T_1)}$.
-- **Macaulay Duration** $D = \\frac{1}{P}\\sum t_k c_k e^{-y t_k}$ measures first-order sensitivity $\\frac{\\Delta P}{P} \\approx -D\\,\\Delta y$.`
+- **Duration & Convexity**: Macaulay Duration $D_{\\text{Mac}} = \\frac{1}{B}\\sum_{k=1}^n t_k CF_k e^{-y t_k}$; under discrete compounding ($m$ periods/yr), Modified Duration is $D_{\\text{mod}} = \\frac{D_{\\text{Mac}}}{1 + y/m}$ (equals $D_{\\text{Mac}}$ for continuous $y$). With Convexity $C_{\\text{bond}} = \\frac{1}{B}\\frac{d^2 B}{dy^2}$, $\\frac{\\Delta B}{B} \\approx -D_{\\text{mod}}\\,\\Delta y + \\frac{1}{2}C_{\\text{bond}}(\\Delta y)^2$.`
       },
       {
         heading: '3. Forwards, Futures & Short-Selling Mechanics',
@@ -59,7 +59,7 @@ With continuous dividend yield $q$: $C - P = S_0 e^{-qT} - K e^{-rT}$. Any viola
         heading: '6. Introductory Risk, Return & Portfolio Diversification',
         body: `For two risky assets with weights $w_1, w_2$ ($w_1+w_2=1$) and correlation $\\rho \\in [-1, 1]$:
 $$\\sigma_p^2 = w_1^2\\sigma_1^2 + w_2^2\\sigma_2^2 + 2w_1 w_2 \\rho \\sigma_1 \\sigma_2$$
-Whenever $\\rho < 1$, diversification strictly reduces portfolio volatility below the weighted average $w_1\\sigma_1 + w_2\\sigma_2$.`
+Whenever $\\rho < 1$ (with $w_1, w_2 > 0$), diversification strictly reduces portfolio volatility below the weighted average $w_1\\sigma_1 + w_2\\sigma_2$.`
       }
     ],
     pitfalls: [
@@ -116,7 +116,7 @@ $$\\mathbb{E}[r_i] = r_f + \\beta_i(\\mathbb{E}[r_m] - r_f), \\qquad \\beta_i = 
       {
         heading: '5. Multi-Factor Models (APT / Fama-French) & Kelly Sizing',
         body: `**Arbitrage Pricing Theory (APT)** and **Fama-French 5-Factor + Momentum** generalize CAPM to systematic risk premia (Market, Size, Value, Profitability, Investment, Momentum), isolating true idiosyncratic **alpha** ($\\alpha_i$).
-Maximizing log utility $\\mathbb{E}[\\ln W_T]$ gives the **Kelly Criterion** ($f^* = \\frac{pb-q}{b}$ binary, $f^* = \\frac{\\mu - r}{\\sigma^2}$ continuous; Half-Kelly achieves 75% growth with 25% variance).`
+Maximizing log utility $\\mathbb{E}[\\ln W_T]$ gives the **Kelly Criterion** ($f^* = \\frac{pb-q}{b}$ binary with win prob $p$, $q = 1-p$, net odds $b$; $f^* = \\frac{\\mu - r}{\\sigma^2}$ continuous; Half-Kelly achieves 75% of excess log-growth with 25% variance).`
       },
       {
         heading: '6. Discrete-Time Binomial Option Pricing & Risk-Neutral Valuation',
@@ -187,7 +187,7 @@ Optimal position size: $N^* = h^*\\frac{Q_A}{Q_F} = 0.68 \\times \\frac{2{,}000{
       },
       {
         heading: '5. Market Microstructure, LOB Imbalance & Optimal Execution',
-        body: `Limit Order Book (LOB) Price-Time Priority, bid-ask spread, volume-weighted microprice $P_{\\text{micro}} = I P_a + (1-I)P_b$, adverse selection (Glosten-Milgrom), Square-Root Market Impact $\\Delta P \\approx Y\\sigma\\sqrt{Q/V}$, and **TWAP / VWAP / Almgren-Chriss** execution slicing.`
+        body: `Limit Order Book (LOB) Price-Time Priority, bid-ask spread, volume-weighted microprice $P_{\\text{micro}} = I P_a + (1-I)P_b$ with imbalance $I = \\frac{V_b}{V_b + V_a}$, adverse selection (Glosten-Milgrom), Square-Root Market Impact $\\frac{\\Delta P}{P} \\approx Y\\sigma\\sqrt{Q/V}$, and **TWAP / VWAP / Almgren-Chriss** execution slicing.`
       },
       {
         heading: '6. Value-at-Risk (VaR), Expected Shortfall (CVaR) & Backtesting',
@@ -290,8 +290,8 @@ where $d_{1,2} = \\frac{\\ln(S_0^{(1)}/S_0^{(2)}) \\pm \\frac{1}{2}\\sigma_Z^2 T
       },
       {
         heading: '2. Black-Scholes Closed-Form Formulas & Exact Greeks',
-        body: `For a European Call ($\\tau = T - t$): $C = S\\Phi(d_1) - Ke^{-r\\tau}\\Phi(d_2)$ with $d_{1,2} = \\frac{\\ln(S/K) + (r \\pm \\frac{1}{2}\\sigma^2)\\tau}{\\sigma\\sqrt{\\tau}}$.
-Using $S\\phi(d_1) = Ke^{-r\\tau}\\phi(d_2)$ yields exact analytical Greeks: $\\Delta = \\Phi(d_1)$, $\\Gamma = \\frac{\\phi(d_1)}{S\\sigma\\sqrt{\\tau}}$, $\\mathcal{V} = S\\phi(d_1)\\sqrt{\\tau}$, $\\Theta$, and $\\rho$.`,
+        body: `For European Call $C$ and Put $P$ ($\\tau = T - t$, no dividends): $C = S\\Phi(d_1) - Ke^{-r\\tau}\\Phi(d_2)$ and $P = Ke^{-r\\tau}\\Phi(-d_2) - S\\Phi(-d_1)$, with $d_{1,2} = \\frac{\\ln(S/K) + (r \\pm \\frac{1}{2}\\sigma^2)\\tau}{\\sigma\\sqrt{\\tau}}$.
+Using $S\\phi(d_1) = Ke^{-r\\tau}\\phi(d_2)$ yields exact analytical Greeks: $\\Delta_C = \\Phi(d_1)$ ($\\Delta_P = \\Phi(d_1) - 1$), $\\Gamma = \\frac{\\phi(d_1)}{S\\sigma\\sqrt{\\tau}}$, $\\mathcal{V} = S\\phi(d_1)\\sqrt{\\tau}$, $\\Theta_C = -\\frac{S\\phi(d_1)\\sigma}{2\\sqrt{\\tau}} - rKe^{-r\\tau}\\Phi(d_2)$, and $\\rho_C = K\\tau e^{-r\\tau}\\Phi(d_2)$.`,
         example: {
           title: 'QF4103 Exam Classic: Proving Call Delta Equals $\\Phi(d_1)$',
           problem: 'Differentiate $C(S, t) = S\\Phi(d_1) - Ke^{-r\\tau}\\Phi(d_2)$ with respect to $S$ and prove rigorously that the $\\frac{\\partial d_1}{\\partial S}$ and $\\frac{\\partial d_2}{\\partial S}$ terms cancel identically.',
@@ -302,7 +302,7 @@ Since $d_2 = d_1 - \\sigma\\sqrt{\\tau}$, we have $\\frac{\\phi(d_2)}{\\phi(d_1)
       },
       {
         heading: '3. Dynamic Delta-Gamma Hedging & Volatility Trading',
-        body: `Continuously delta-hedging an option bought at implied vol $\\sigma_{\\text{imp}}$ while underlying realizes $\\sigma_{\\text{real}}$ yields hedged P&L $\\approx \\frac{1}{2}\\Gamma S^2(\\sigma_{\\text{real}}^2 - \\sigma_{\\text{imp}}^2)\\Delta t$. Discrete rebalancing introduces **hedging error variance** scaling as $O(\\sqrt{\\Delta t})$.`,
+        body: `Continuously delta-hedging an option bought at implied vol $\\sigma_{\\text{imp}}$ while underlying realizes $\\sigma_{\\text{real}}$ yields hedged P&L $\\approx \\frac{1}{2}\\Gamma S^2(\\sigma_{\\text{real}}^2 - \\sigma_{\\text{imp}}^2)\\Delta t$. Discrete rebalancing introduces **hedging error standard deviation** scaling as $O(\\sqrt{\\Delta t})$ (hedging error variance scales as $O(\\Delta t)$).`,
         example: {
           title: 'QF4103 Exam Classic: Constructing a Delta-Gamma-Neutral Hedge',
           problem: 'An option book has $\\Delta_P = -450$ and $\\Gamma_P = -2{,}000$. A liquid traded call has $\\Delta_C = 0.50$ and $\\Gamma_C = 2.50$. Find the option and stock positions $(n_C, n_S)$ required for simultaneous Delta- and Gamma-neutrality.',
@@ -389,7 +389,7 @@ $$\\theta = -\\ln(1 + \\lambda) = -\\ln(0.935) \\approx 0.0672\\text{ day}^{-1},
       },
       {
         heading: '6. Systematic Alpha Blending, Momentum & Deflated Sharpe',
-        body: `Combine lowly correlated time-series signals (CTA trend following, cross-sectional momentum, pairs mean-reversion, carry, VRP). Guard against multiple-testing overfitting using Lo’s Sharpe SE $\\sqrt{(1 + \\frac{1}{2}\\text{SR}^2)/T}$ and Bailey & López de Prado’s **Deflated Sharpe Ratio (DSR)**.`
+        body: `Combine lowly correlated time-series signals (CTA trend following, cross-sectional momentum, pairs mean-reversion, carry, VRP). Guard against multiple-testing overfitting using Lo’s Sharpe SE $\\sqrt{(1 + \\frac{1}{2}\\text{SR}^2)/T}$ (for $T$ i.i.d. annual periods) and Bailey & López de Prado’s **Deflated Sharpe Ratio (DSR)**.`
       }
     ],
     pitfalls: [

@@ -43,7 +43,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 6, marks: 9, topic: 'Maclaurin Series & Implicit Differentiation',
-        prompt: `Given that $y = e^{\\sin x}$:\n(a) [5m] Show that $\\frac{dy}{dx} = y\\cos x$, differentiate twice more to find $y(0), y'(0), y''(0), y'''(0)$, and write the Maclaurin expansion of $e^{\\sin x}$ up to the term in $x^3$.\n(b) [4m] Hence find the Maclaurin series of $\\frac{e^{\\sin x}}{1 - x}$ up to $x^3$, and use it to estimate $\\int_0^{0.2} \\frac{e^{\\sin x}}{1 - x}\\,dx$ to 4 decimal places.`,
+        prompt: `Given that $y = e^{\\sin x}$:\n(a) [5m] Show that $\\frac{dy}{dx} = y\\cos x$, and hence obtain the Maclaurin expansion of $e^{\\sin x}$ up to and including the term in $x^3$.\n(b) [4m] Hence find the Maclaurin series of $\\frac{e^{\\sin x}}{1 - x}$ up to $x^3$, and use it to estimate $\\int_0^{0.2} \\frac{e^{\\sin x}}{1 - x}\\,dx$ to 4 decimal places.`,
         solution: `(a) $y(0) = 1$; $y' = y\\cos x \\implies y'(0) = 1$; $y'' = y'\\cos x - y\\sin x \\implies y''(0) = 1$; $y''' = y''\\cos x - 2y'\\sin x - y\\cos x \\implies y'''(0) = 1 - 0 - 1 = 0$. Hence $e^{\\sin x} = 1 + x + \\frac{1}{2}x^2 + 0\\cdot x^3 + \\dots$.\n(b) $(1 + x + \\frac{1}{2}x^2)(1 + x + x^2 + x^3) = 1 + 2x + \\frac{5}{2}x^2 + \\frac{5}{2}x^3 + \\dots$. Integrating on $[0, 0.2]$: $[x + x^2 + \\frac{5}{6}x^3 + \\frac{5}{8}x^4]_0^{0.2} = 0.2 + 0.04 + 0.00667 + 0.001 = 0.2477$.`
       },
       {
@@ -120,7 +120,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 8, marks: 8, topic: 'Stats: Binomial Distribution & Mode',
-        prompt: `A random variable $X \\sim B(n, p)$ satisfies $\\mathbb{E}(X) = 12$ and $\\text{Var}(X) = 7.2$.\n(a) [4m] Determine $n$ and $p$.\n(b) [4m] Find the mode of $X$ algebraically using $\\frac{P(X = k)}{P(X = k - 1)} \\ge 1$, and compute $P(X \\ge 15)$ to 4 s.f.`,
+        prompt: `A random variable $X \\sim B(n, p)$ satisfies $\\mathbb{E}(X) = 12$ and $\\text{Var}(X) = 7.2$.\n(a) [4m] Determine $n$ and $p$.\n(b) [4m] Find the mode of $X$ algebraically, and compute $P(X \\ge 15)$ to 4 s.f.`,
         solution: `(a) $1 - p = \\frac{7.2}{12} = 0.6 \\implies p = 0.4$, $n = \\frac{12}{0.4} = 30$.\n(b) $\\frac{(31 - k)(0.4)}{k(0.6)} \\ge 1 \\implies 12.4 - 0.4k \\ge 0.6k \\implies k \\le 12.4 \\implies$ mode $= 12$. $P(X \\ge 15) = 1 - P(X \\le 14) \\approx 0.1754$.`
       },
       {
@@ -130,7 +130,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 10, marks: 9, topic: 'Stats: Hypothesis Testing & Central Limit Theorem',
-        prompt: `A manufacturer claims its batteries have mean lifetime $\\mu = 500$ hours. A random sample of $n = 64$ batteries yields $\\sum(x - 500) = -384$ and $\\sum(x - 500)^2 = 16500$.\n(a) [4m] Compute unbiased estimates of the population mean and variance.\n(b) [5m] Perform a hypothesis test at the $1\\%$ significance level to determine whether the mean lifetime is less than $500$ hours, finding the $p$-value and explaining why the Central Limit Theorem is required.`,
+        prompt: `A manufacturer claims its batteries have mean lifetime $\\mu = 500$ hours. A random sample of $n = 64$ batteries yields $\\sum(x - 500) = -384$ and $\\sum(x - 500)^2 = 16500$.\n(a) [4m] Compute unbiased estimates of the population mean and variance.\n(b) [5m] Perform a hypothesis test at the $1\\%$ significance level to determine whether the mean lifetime is less than $500$ hours, finding the $p$-value and justifying any assumptions or theorems required.`,
         solution: `(a) $\\bar{x} = 500 - \\frac{384}{64} = 494$; $s^2 = \\frac{1}{63}\\!\\left(16500 - \\frac{(-384)^2}{64}\\right) = \\frac{14196}{63} \\approx 225.33$.\n(b) $H_0: \\mu = 500, H_1: \\mu < 500$. $z = \\frac{494 - 500}{\\sqrt{225.333/64}} \\approx -3.198$; $p\\text{-value} \\approx 0.000692 < 0.01 \\implies$ reject $H_0$. CLT is needed because the population distribution is unknown and $n = 64$ is large.`
       },
       {
@@ -152,7 +152,7 @@ export const ALEVEL_EXAMS_SET2 = {
     questions: [
       {
         num: 1, marks: 9, topic: 'Complex Numbers: Binomial Trigonometric Sums',
-        prompt: `(a) [5m] By expanding $(1 + e^{i\\theta})^n$ and factoring out $e^{i\\theta/2}$, prove that $\\sum_{k=0}^n \\binom{n}{k}\\cos(k\\theta) = 2^n \\cos^n\\!\\left(\\frac{\\theta}{2}\\right)\\cos\\!\\left(\\frac{n\\theta}{2}\\right)$ and state the corresponding formula for $\\sum_{k=0}^n \\binom{n}{k}\\sin(k\\theta)$.\n(b) [4m] Hence compute the exact value of $\\sum_{k=0}^{12} \\binom{12}{k}\\cos\\!\\left(\\frac{k\\pi}{3}\\right)$.`,
+        prompt: `(a) [5m] Prove that $\\sum_{k=0}^n \\binom{n}{k}\\cos(k\\theta) = 2^n \\cos^n\\!\\left(\\frac{\\theta}{2}\\right)\\cos\\!\\left(\\frac{n\\theta}{2}\\right)$ for all $n \\in \\mathbb{Z}^+$ and $\\theta \\in \\mathbb{R}$, and state the corresponding closed-form formula for $\\sum_{k=0}^n \\binom{n}{k}\\sin(k\\theta)$.\n(b) [4m] Hence compute the exact value of $\\sum_{k=0}^{12} \\binom{12}{k}\\cos\\!\\left(\\frac{k\\pi}{3}\\right)$.`,
         solution: `(a) $(1 + e^{i\\theta})^n = e^{in\\theta/2}(e^{-i\\theta/2} + e^{i\\theta/2})^n = (2\\cos(\\theta/2))^n e^{in\\theta/2}$. Taking real and imaginary parts yields the cosine sum and $2^n\\cos^n(\\theta/2)\\sin(n\\theta/2)$.\n(b) Set $n = 12, \\theta = \\frac{\\pi}{3}$: $(2\\cos\\frac{\\pi}{6})^{12}\\cos(2\\pi) = (\\sqrt{3})^{12}\\cdot 1 = 3^6 = 729$.`
       },
       {
@@ -162,12 +162,12 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 3, marks: 10, topic: 'Cylindrical Shells & Surface Area of Revolution',
-        prompt: `(a) [5m] Use the method of cylindrical shells to find the exact volume generated when the region under $y = \\sin x$ ($0 \\le x \\le \\pi$) is rotated $2\\pi$ radians about the $y$-axis.\n(b) [5m] Find the exact curved surface area generated when the arc $y = \\cosh x$ ($0 \\le x \\le 1$) is rotated $2\\pi$ radians about the $x$-axis.`,
+        prompt: `(a) [5m] Find the exact volume generated when the region bounded by $y = \\sin x$ ($0 \\le x \\le \\pi$) and the $x$-axis is rotated $2\\pi$ radians about the $y$-axis.\n(b) [5m] Find the exact curved surface area generated when the arc $y = \\cosh x$ ($0 \\le x \\le 1$) is rotated $2\\pi$ radians about the $x$-axis.`,
         solution: `(a) $V = 2\\pi\\int_0^\\pi x\\sin x\\,dx = 2\\pi\\left[-x\\cos x + \\sin x\\right]_0^\\pi = 2\\pi^2$.\n(b) $1 + (y')^2 = 1 + \\sinh^2 x = \\cosh^2 x \\implies S = 2\\pi\\int_0^1 \\cosh^2 x\\,dx = \\pi\\int_0^1 (1 + \\cosh 2x)\\,dx = \\pi\\!\\left(1 + \\frac{\\sinh 2}{2}\\right)$.`
       },
       {
         num: 4, marks: 10, topic: '2-Variable Calculus: Polar Chain Rule & Directional Derivative',
-        prompt: `(a) [5m] Let $z = f(x, y)$ be differentiable and $x = r\\cos\\theta, y = r\\sin\\theta$. Prove via the multivariable chain rule that $\\left(\\frac{\\partial z}{\\partial x}\\right)^2 + \\left(\\frac{\\partial z}{\\partial y}\\right)^2 = \\left(\\frac{\\partial z}{\\partial r}\\right)^2 + \\frac{1}{r^2}\\left(\\frac{\\partial z}{\\partial \\theta}\\right)^2$.\n(b) [5m] For $f(x, y) = x^2 y - y^3$, find the equation of the tangent plane at $(2, 1, 3)$ and the directional derivative at $(2, 1)$ in the direction of $(3, -4)$.`,
+        prompt: `(a) [5m] Let $z = f(x, y)$ be differentiable and $x = r\\cos\\theta, y = r\\sin\\theta$. Prove that $\\left(\\frac{\\partial z}{\\partial x}\\right)^2 + \\left(\\frac{\\partial z}{\\partial y}\\right)^2 = \\left(\\frac{\\partial z}{\\partial r}\\right)^2 + \\frac{1}{r^2}\\left(\\frac{\\partial z}{\\partial \\theta}\\right)^2$.\n(b) [5m] For $f(x, y) = x^2 y - y^3$, find the equation of the tangent plane at $(2, 1, 3)$ and the directional derivative at $(2, 1)$ in the direction of $(3, -4)$.`,
         solution: `(a) $z_r = z_x\\cos\\theta + z_y\\sin\\theta$ and $\\frac{1}{r}z_\\theta = -z_x\\sin\\theta + z_y\\cos\\theta$. Squaring and adding cancels cross terms to give $z_x^2 + z_y^2$.\n(b) $f_x(2, 1) = 4, f_y(2, 1) = 1 \\implies$ tangent plane $4x + y - z = 6$. Unit direction $\\hat{\\mathbf{u}} = (\\frac{3}{5}, -\\frac{4}{5}) \\implies D_{\\hat{\\mathbf{u}}} f = \\frac{12 - 4}{5} = \\frac{8}{5}$.`
       },
       {
@@ -182,7 +182,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 7, marks: 10, topic: 'Matrices: Cayley-Hamilton & Matrix Powers',
-        prompt: `Let $A = \\begin{pmatrix} 4 & -2 \\\\ 1 & 1 \\end{pmatrix}$.\n(a) [4m] Find the characteristic polynomial of $A$, verify the Cayley-Hamilton theorem directly, and express $A^{-1}$ as a linear combination of $A$ and $I$.\n(b) [6m] By writing $\\lambda^n = q(\\lambda)(\\lambda - 2)(\\lambda - 3) + a_n\\lambda + b_n$, find an explicit closed form for $A^n$ ($n \\in \\mathbb{Z}^+$) without inverting an eigenvector matrix.`,
+        prompt: `Let $A = \\begin{pmatrix} 4 & -2 \\\\ 1 & 1 \\end{pmatrix}$.\n(a) [4m] Find the characteristic polynomial of $A$, verify the Cayley-Hamilton theorem directly, and express $A^{-1}$ as a linear combination of $A$ and $I$.\n(b) [6m] Hence find an explicit closed form for $A^n$ ($n \\in \\mathbb{Z}^+$) without computing or inverting an eigenvector matrix.`,
         solution: `(a) $p(\\lambda) = \\lambda^2 - 5\\lambda + 6$. Direct check: $A^2 = \\begin{pmatrix} 14 & -10 \\\\ 5 & -1 \\end{pmatrix} = 5A - 6I$. $A^{-1} = \\frac{1}{6}(5I - A) = \\frac{1}{6}\\begin{pmatrix} 1 & 2 \\\\ -1 & 4 \\end{pmatrix}$.\n(b) Setting $\\lambda = 2, 3$: $a_n = 3^n - 2^n$, $b_n = 3\\cdot 2^n - 2\\cdot 3^n$. By Cayley-Hamilton, $A^n = a_n A + b_n I = \\begin{pmatrix} 2\\cdot 3^n - 2^n & -2(3^n - 2^n) \\\\ 3^n - 2^n & 2\\cdot 2^n - 3^n \\end{pmatrix}$.`
       },
       {
@@ -219,12 +219,12 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 2, marks: 10, topic: 'Pure: Matrix Induction & Non-Diagonalisability',
-        prompt: `Let $M = \\begin{pmatrix} 1 & 1 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 1 \\end{pmatrix}$.\n(a) [6m] Prove by mathematical induction that $M^n = \\begin{pmatrix} 1 & n & \\frac{n(n-1)}{2} \\\\ 0 & 1 & n \\\\ 0 & 0 & 1 \\end{pmatrix}$ for all $n \\in \\mathbb{Z}^+$.\n(b) [4m] Explain rigorously why $M$ is not diagonalisable over $\\mathbb{R}$ even though all its eigenvalues are real.`,
+        prompt: `Let $M = \\begin{pmatrix} 1 & 1 & 0 \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 1 \\end{pmatrix}$.\n(a) [6m] Prove that $M^n = \\begin{pmatrix} 1 & n & \\frac{n(n-1)}{2} \\\\ 0 & 1 & n \\\\ 0 & 0 & 1 \\end{pmatrix}$ for all $n \\in \\mathbb{Z}^+$.\n(b) [4m] Explain rigorously why $M$ is not diagonalisable over $\\mathbb{R}$ even though all its eigenvalues are real.`,
         solution: `(a) Base $n = 1$ holds. Assuming true for $k$, $M^{k+1} = M^k M$ has $(1, 2)$ entry $k + 1$, $(2, 3)$ entry $k + 1$, and $(1, 3)$ entry $k + \\frac{k(k-1)}{2} = \\frac{k(k+1)}{2}$.\n(b) Only eigenvalue is $\\lambda = 1$ (algebraic multiplicity 3), but $\\text{Null}(M - I) = \\text{Span}\\{(1, 0, 0)^\\top\\}$ has dimension $1 < 3$, so no basis of 3 eigenvectors exists.`
       },
       {
         num: 3, marks: 10, topic: 'Pure: 2-Variable Stationary Points & Global Extrema',
-        prompt: `Let $f(x, y) = x^3 + y^3 - 3xy$.\n(a) [6m] Find all stationary points of $f$ and classify each using the Hessian discriminant $D = f_{xx}f_{yy} - f_{xy}^2$.\n(b) [4m] Determine, with rigorous justification, whether $f$ attains a global minimum on $\\mathbb{R}^2$.`,
+        prompt: `Let $f(x, y) = x^3 + y^3 - 3xy$.\n(a) [6m] Find all stationary points of $f$ and classify each of them.\n(b) [4m] Determine, with rigorous justification, whether $f$ attains a global minimum on $\\mathbb{R}^2$.`,
         solution: `(a) $f_x = 3x^2 - 3y = 0, f_y = 3y^2 - 3x = 0 \\implies (0, 0)$ and $(1, 1)$. $D = 36xy - 9$. At $(0, 0)$: $D = -9 < 0$ (saddle). At $(1, 1)$: $D = 27 > 0, f_{xx} = 6 > 0$ (local min, $f(1, 1) = -1$).\n(b) No global minimum: along $y = 0$, $f(x, 0) = x^3 \\to -\\infty$ as $x \\to -\\infty$.`
       },
       {
@@ -239,7 +239,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 6, marks: 9, topic: 'Stats: Poisson Conditioning & Geometric Distribution',
-        prompt: `(a) [4m] Requests arrive at a server as a Poisson process of rate $2.5$/min. Given that exactly 4 requests arrived in a 2-minute interval, find the exact probability that 3 of them arrived in the first minute.\n(b) [5m] A fair 6-sided die is rolled repeatedly until the first 6 appears ($N \\sim \\text{Geo}(1/6)$). Find $\\mathbb{E}(N)$, $\\text{Var}(N)$, and the exact probability that $N$ is even.`,
+        prompt: `(a) [4m] Requests arrive at a server independently and singly at a constant average rate of $2.5$ per minute. Given that exactly 4 requests arrived in a 2-minute interval, find the exact probability that 3 of them arrived in the first minute.\n(b) [5m] A fair 6-sided die is rolled repeatedly until the first 6 appears, and $N$ denotes the total number of rolls required. Find $\\mathbb{E}(N)$, $\\text{Var}(N)$, and the exact probability that $N$ is even.`,
         solution: `(a) $X, Y \\sim \\text{Po}(2.5)$ independent $\\implies X \\mid (X + Y = 4) \\sim B(4, 0.5) \\implies \\binom{4}{3}(0.5)^4 = \\frac{1}{4}$.\n(b) $\\mathbb{E}(N) = 6$, $\\text{Var}(N) = \\frac{5/6}{1/36} = 30$. $P(N\\text{ even}) = \\sum_{k=1}^\\infty (\\frac{5}{6})^{2k-1}\\frac{1}{6} = \\frac{5/36}{1 - 25/36} = \\frac{5}{11}$.`
       },
       {
@@ -249,17 +249,17 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 8, marks: 10, topic: 'Stats: Two-Sample Pooled t-Test & Confidence Interval',
-        prompt: `Two algorithms $A$ and $B$ are timed on independent tasks (assume Normal with equal variances): $n_A = 8, \\bar{x}_A = 42.5, s_A^2 = 14.0$; $n_B = 10, \\bar{x}_B = 38.0, s_B^2 = 18.0$.\n(a) [4m] Compute the pooled variance estimate $s_p^2$ and state the degrees of freedom.\n(b) [6m] Test $H_0: \\mu_A = \\mu_B$ against $H_1: \\mu_A \\neq \\mu_B$ at the $5\\%$ significance level ($t_{16, 0.025} = 2.120$), and construct a $95\\%$ confidence interval for $\\mu_A - \\mu_B$.`,
+        prompt: `Two algorithms $A$ and $B$ are timed on independent tasks (assume Normal with equal variances): $n_A = 8, \\bar{x}_A = 42.5, s_A^2 = 14.0$; $n_B = 10, \\bar{x}_B = 38.0, s_B^2 = 18.0$.\n(a) [4m] Compute an unbiased estimate of the common population variance and state the associated degrees of freedom.\n(b) [6m] Carry out an appropriate test of $H_0: \\mu_A = \\mu_B$ against $H_1: \\mu_A \\neq \\mu_B$ at the $5\\%$ significance level, and construct a $95\\%$ confidence interval for $\\mu_A - \\mu_B$.`,
         solution: `(a) $s_p^2 = \\frac{7(14.0) + 9(18.0)}{16} = \\frac{260}{16} = 16.25$, $\\text{df} = 16$.\n(b) $SE = \\sqrt{16.25(\\frac{1}{8} + \\frac{1}{10})} \\approx 1.9121$; $t = \\frac{4.5}{1.9121} \\approx 2.353 > 2.120 \\implies$ reject $H_0$. $95\\%$ CI: $4.5 \\pm 2.120(1.9121) = [0.446, 8.554]$.`
       },
       {
         num: 9, marks: 10, topic: 'Stats: Chi-Squared Test of Independence',
-        prompt: `A survey of 100 students records Preferred Study Mode (Video, Textbook, Practice) by Stream: Science $[24, 12, 24]$ (total 60); Arts $[16, 18, 6]$ (total 40).\n(a) [6m] Compute the expected frequencies, degrees of freedom, and $\\chi^2$ test statistic, and test independence at the $1\\%$ significance level ($\\chi^2_{2, 0.01} = 9.210$).\n(b) [4m] Identify which cells contribute most to $\\chi^2$, and state the minimum expected-frequency rule for the test's validity.`,
+        prompt: `A survey of 100 students records Preferred Study Mode (Video, Textbook, Practice) by Stream: Science $[24, 12, 24]$ (total 60); Arts $[16, 18, 6]$ (total 40).\n(a) [6m] Carry out an appropriate statistical test at the $1\\%$ significance level to determine whether preferred study mode is independent of stream, showing the expected frequencies, degrees of freedom, and test statistic.\n(b) [4m] Identify which cells contribute most to the test statistic, and state the minimum expected-frequency condition required for the test's validity.`,
         solution: `(a) Expected: Science $[24, 18, 18]$, Arts $[16, 12, 12]$. $\\text{df} = (2-1)(3-1) = 2$. $\\chi^2 = 0 + 2 + 2 + 0 + 3 + 3 = 10.0 > 9.210 \\implies$ reject $H_0$ (evidence of association).\n(b) Arts-Textbook and Arts-Practice each contribute $3.0$. Validity requires all expected counts $E_{ij} \\ge 5$ (otherwise merge categories).`
       },
       {
         num: 10, marks: 11, topic: 'Stats: Sign Test vs Wilcoxon Signed-Rank (Zero & Ties)',
-        prompt: `Ten patients record blood pressure drops after a dietary intervention: $+5, -2, +8, 0, +4, +11, -3, +4, +9, +1$.\n(a) [3m] Explain how the zero observation is handled in both the Sign Test and the Wilcoxon Signed-Rank Test.\n(b) [4m] Perform a 1-tail Sign Test of $H_0: m = 0$ vs $H_1: m > 0$ at $5\\%$ significance.\n(c) [4m] Perform a 1-tail Wilcoxon Signed-Rank Test at $5\\%$ significance (critical $T \\le 8$), showing clearly how tied ranks are assigned.`,
+        prompt: `Ten patients record blood pressure drops after a dietary intervention: $+5, -2, +8, 0, +4, +11, -3, +4, +9, +1$.\n(a) [3m] Explain how the zero observation should be handled when conducting non-parametric tests for the population median $m = 0$.\n(b) [4m] Without assuming symmetry of the underlying distribution, carry out an appropriate 1-tail test of $H_0: m = 0$ against $H_1: m > 0$ at the $5\\%$ significance level.\n(c) [4m] Now assuming the underlying distribution is symmetric (not necessarily Normal), carry out a more powerful 1-tail non-parametric test at the $5\\%$ significance level, showing clearly how tied values are handled.`,
         solution: `(a) Discard the zero observation, reducing effective sample size to $n = 9$ in both tests.\n(b) 7 positive out of 9: $P(B(9, 0.5) \\ge 7) = \\frac{36 + 9 + 1}{512} \\approx 0.0898 > 0.05 \\implies$ do not reject $H_0$.\n(c) Signed ranks of magnitudes: $+1(1), -2(2), -3(3), +4(4.5), +4(4.5), +5(6), +8(7), +9(8), +11(9)$. Negative rank sum $T^- = 2 + 3 = 5 \\le 8 \\implies$ REJECT $H_0$.`
       }
     ]
@@ -281,7 +281,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 2, marks: 9, topic: 'Strong Induction & Algebraic Integers',
-        prompt: `Let $a_n = (3 + \\sqrt{5})^n + (3 - \\sqrt{5})^n$ for $n \\in \\mathbb{Z}^+$.\n(a) [5m] Prove that $a_{n+2} = 6a_{n+1} - 4a_n$, and hence prove by strong induction that $a_n$ is an integer divisible by $2^n$ for all $n \\ge 1$.\n(b) [4m] Deduce that $\\lfloor (3 + \\sqrt{5})^n \\rfloor$ is an odd integer for every $n \\ge 1$.`,
+        prompt: `Let $a_n = (3 + \\sqrt{5})^n + (3 - \\sqrt{5})^n$ for $n \\in \\mathbb{Z}^+$.\n(a) [5m] Prove that $a_{n+2} = 6a_{n+1} - 4a_n$, and hence prove that $a_n$ is an integer divisible by $2^n$ for all $n \\ge 1$.\n(b) [4m] Deduce that $\\lfloor (3 + \\sqrt{5})^n \\rfloor$ is an odd integer for every $n \\ge 1$.`,
         solution: `(a) $3 \\pm \\sqrt{5}$ are roots of $t^2 - 6t + 4 = 0 \\implies a_{n+2} = 6a_{n+1} - 4a_n$. Base: $a_1 = 6$ ($2^1 \\mid 6$), $a_2 = 28$ ($2^2 \\mid 28$). Step: $2^{k+1} \\mid a_{k+1}$ and $2^k \\mid a_k \\implies 2^{k+2} \\mid (6a_{k+1} - 4a_k)$.\n(b) Since $0 < 3 - \\sqrt{5} < 1$, $0 < (3 - \\sqrt{5})^n < 1$, so $\\lfloor (3 + \\sqrt{5})^n \\rfloor = a_n - 1$, which is odd since $2 \\mid a_n$.`
       },
       {
@@ -333,7 +333,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 2, marks: 10, topic: 'Graph Theory: Handshaking & Mantel Theorem',
-        prompt: `(a) [4m] Prove that in any finite simple graph, the number of vertices of odd degree is even.\n(b) [6m] Prove by induction on $n$ that a simple graph on $n$ vertices containing no triangle ($K_3$) has at most $\\lfloor n^2/4 \\rfloor$ edges.`,
+        prompt: `(a) [4m] Prove that in any finite simple graph, the number of vertices of odd degree is even.\n(b) [6m] Prove that a simple graph on $n$ vertices containing no triangle ($K_3$) has at most $\\lfloor n^2/4 \\rfloor$ edges.`,
         solution: `(a) $\\sum_v \\deg(v) = 2|E|$ is even, so the sum of odd degrees is even, requiring an even number of odd-degree vertices.\n(b) Base $n = 1, 2$ clear. For $n \\ge 3$, if $|E| > 0$, pick edge $uv$. No triangle $\\implies$ each vertex in $V\\setminus\\{u, v\\}$ connects to at most one of $u, v$ ($\\le n - 2$ edges). By IH, $V\\setminus\\{u, v\\}$ has $\\le \\lfloor(n-2)^2/4\\rfloor$ edges. Total $\\le 1 + (n-2) + \\lfloor(n-2)^2/4\\rfloor = \\lfloor n^2/4 \\rfloor$.`
       },
       {
@@ -343,7 +343,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 4, marks: 10, topic: 'Coloring Invariant & Tromino Tiling',
-        prompt: `(a) [5m] Prove that a $10 \\times 10$ chessboard cannot be tiled by $1 \\times 4$ tetrominoes.\n(b) [5m] Prove by induction on $n$ that any $2^n \\times 2^n$ board with one arbitrary square removed can be tiled by L-shaped trominoes.`,
+        prompt: `(a) [5m] Prove that a $10 \\times 10$ chessboard cannot be tiled by $1 \\times 4$ tetrominoes.\n(b) [5m] Prove that any $2^n \\times 2^n$ board with one arbitrary square removed can be tiled by L-shaped trominoes.`,
         solution: `(a) Partition the $10\\times 10$ board into $5\\times 5 = 25$ blocks of $2\\times 2$ colored in a checkerboard pattern: 13 black blocks (52 cells) and 12 white blocks (48 cells). Every $1\\times 4$ tile covers 2 black and 2 white cells, contradicting $52 \\neq 48$.\n(b) Base $n = 1$ is one L-tromino. Divide $2^{n+1}\\times 2^{n+1}$ into four $2^n\\times 2^n$ quadrants; place one L-tromino at the centre covering one corner of each of the 3 intact quadrants, then tile all 4 quadrants by IH.`
       },
       {
@@ -358,7 +358,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 7, marks: 10, topic: 'Recursive Sequences & Trigonometric Closed Form',
-        prompt: `Define $(a_n)$ by $a_1 = 1$ and $a_{n+1} = \\sqrt{2 + a_n}$ for $n \\ge 1$.\n(a) [4m] Prove by induction that $a_n < 2$ and $a_n < a_{n+1}$ for all $n \\ge 1$.\n(b) [3m] Prove that $\\lim_{n\\to\\infty} a_n$ exists and determine its exact value.\n(c) [3m] Prove by induction that $a_n = 2\\cos\\!\\left(\\frac{\\pi}{3\\cdot 2^{n-1}}\\right)$ for all $n \\ge 1$.`,
+        prompt: `Define $(a_n)$ by $a_1 = 1$ and $a_{n+1} = \\sqrt{2 + a_n}$ for $n \\ge 1$.\n(a) [4m] Prove that $a_n < 2$ and $a_n < a_{n+1}$ for all $n \\ge 1$.\n(b) [3m] Prove that $\\lim_{n\\to\\infty} a_n$ exists and determine its exact value.\n(c) [3m] Prove that $a_n = 2\\cos\\!\\left(\\frac{\\pi}{3\\cdot 2^{n-1}}\\right)$ for all $n \\ge 1$.`,
         solution: `(a) $a_1 = 1 < 2$; if $a_k < 2$, $a_{k+1} = \\sqrt{2 + a_k} < 2$. $a_{n+1}^2 - a_n^2 = (2 - a_n)(1 + a_n) > 0 \\implies a_{n+1} > a_n$.\n(b) Monotone increasing and bounded above $\\implies$ limit $L$ exists; $L = \\sqrt{2 + L}, L > 0 \\implies L = 2$.\n(c) Base $n = 1$: $2\\cos(\\pi/3) = 1$. Step: $\\sqrt{2 + 2\\cos\\theta} = 2\\cos(\\theta/2)$ for $\\theta \\in (0, \\pi)$.`
       },
       {
@@ -368,12 +368,12 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 9, marks: 10, topic: 'Inclusion-Exclusion & Surjective Functions',
-        prompt: `(a) [6m] Use the Principle of Inclusion-Exclusion to prove that the number of surjective functions from an $m$-element set to an $n$-element set ($m \\ge n$) is $\\sum_{k=0}^n (-1)^k \\binom{n}{k}(n - k)^m$.\n(b) [4m] Hence compute the number of ways to distribute 5 distinct prizes to 3 distinct students so every student receives at least one prize, and explain why the sum equals $0$ when $m < n$.`,
+        prompt: `(a) [6m] Prove that the number of surjective functions from an $m$-element set to an $n$-element set ($m \\ge n$) is $\\sum_{k=0}^n (-1)^k \\binom{n}{k}(n - k)^m$.\n(b) [4m] Hence compute the number of ways to distribute 5 distinct prizes to 3 distinct students so every student receives at least one prize, and explain why the sum equals $0$ when $m < n$.`,
         solution: `(a) Total functions $n^m$. Let $A_i$ be functions omitting element $i$; $|A_{i_1}\\cap\\dots\\cap A_{i_k}| = (n-k)^m$. PIE gives $|(\\bigcup A_i)^c| = \\sum_{k=0}^n (-1)^k \\binom{n}{k}(n-k)^m$.\n(b) $3^5 - 3(2^5) + 3(1^5) = 243 - 96 + 3 = 150$. When $m < n$, no surjection exists, so the formula counts $0$.`
       },
       {
         num: 10, marks: 10, topic: 'Rolle Theorem & Exact Root Counting',
-        prompt: `(a) [5m] Prove using Rolle's Theorem that if a twice-differentiable function $f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f''(x) > 0$ for all $x \\in \\mathbb{R}$, then $f(x) = 0$ has at most two real roots.\n(b) [5m] Hence determine the exact number of real roots of $e^x = 3x + 1$, rigorously justifying both existence and upper bound.`,
+        prompt: `(a) [5m] Prove that if a twice-differentiable function $f: \\mathbb{R} \\to \\mathbb{R}$ satisfies $f''(x) > 0$ for all $x \\in \\mathbb{R}$, then $f(x) = 0$ has at most two real roots.\n(b) [5m] Hence determine the exact number of real roots of $e^x = 3x + 1$, rigorously justifying both existence and upper bound.`,
         solution: `(a) Suppose 3 roots $x_1 < x_2 < x_3$. By Rolle's Theorem, $f'$ has roots $c_1 \\in (x_1, x_2)$ and $c_2 \\in (x_2, x_3)$; applying Rolle's Theorem to $f'$ gives $d \\in (c_1, c_2)$ with $f''(d) = 0$, contradicting $f'' > 0$.\n(b) Let $f(x) = e^x - 3x - 1$: $f''(x) = e^x > 0 \\implies$ at most 2 roots. $f(0) = 0$ is one root; $f(1) = e - 4 < 0$ and $f(2) = e^2 - 7 > 0 \\implies$ by IVT a second root lies in $(1, 2)$. Hence exactly 2 real roots.`
       }
     ]
