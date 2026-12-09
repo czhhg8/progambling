@@ -13,7 +13,7 @@ import { MODULE_TRY_EXAMPLES as NUS_TRY_EXAMPLES } from '../data/module-examples
 import { ALEVEL_TRY_EXAMPLES } from '../data/module-examples-alevel.js';
 import { OLYMPIAD_TRY_EXAMPLES } from '../data/module-examples-olympiad.js';
 import { MODULE_GLOSSARY } from '../data/module-glossary.js';
-import { mountMathLab } from './math-labs.js';
+import { mountMathLab, unmountMathLab } from './math-labs.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES, ...OLYMPIAD_TRY_EXAMPLES };
 
@@ -63,6 +63,12 @@ function findPrereqModule(prereqText) {
   return hit ? hit.mod : null;
 }
 
+const SAFE_IMG_DATA_URL_RE = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/;
+
+export function isSafeImageDataUrl(url) {
+  return typeof url === 'string' && SAFE_IMG_DATA_URL_RE.test(url);
+}
+
 export function escapeHtml(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -72,68 +78,158 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+function extractInlineMath(str, stashMath) {
+  let out = '';
+  let i = 0;
+  const n = str.length;
+  while (i < n) {
+    if (str[i] === '\\' && i + 1 < n && str[i + 1] === '$') {
+      out += '\\$';
+      i += 2;
+      continue;
+    }
+    if (str[i] === '$') {
+      // Skip unclosed $$ so second $ is not parsed as inline math
+      if (str[i + 1] === '$') {
+        out += '$$';
+        i += 2;
+        continue;
+      }
+      // Opening $ cannot be followed by whitespace or newline
+      if (i + 1 >= n || /\s/.test(str[i + 1])) {
+        out += '$';
+        i++;
+        continue;
+      }
+      // Search for matching closing $ on the same line
+      let close = -1;
+      for (let j = i + 1; j < n; j++) {
+        if (str[j] === '\n') break;
+        if (str[j] === '\\' && j + 1 < n) {
+          j++;
+          continue;
+        }
+        if (str[j] === '$') {
+          if (str[j + 1] === '$') {
+            j++;
+            continue;
+          }
+          if (!/\s/.test(str[j - 1])) {
+            close = j;
+            break;
+          }
+        }
+      }
+      if (close !== -1) {
+        const inner = str.slice(i + 1, close);
+        // Heuristic: avoid matching currency like "$100 and sell at $120"
+        const looksLikeCurrency =
+          /^\d/.test(inner) && /\s/.test(inner) && close + 1 < n && /\d/.test(str[close + 1]);
+        if (!looksLikeCurrency) {
+          out += stashMath(str.slice(i, close + 1));
+          i = close + 1;
+          continue;
+        }
+      }
+      out += '$';
+      i++;
+      continue;
+    }
+    out += str[i];
+    i++;
+  }
+  return out;
+}
+
 export function formatRichText(text) {
   if (!text) return '';
   const escBasic = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const phPrefix = `\uE000PG${Math.random().toString(36).slice(2, 7)}_`;
+  const phMap = new Map();
+  const makePh = (kind, htmlVal) => {
+    const key = `${phPrefix}${kind}_${phMap.size}\uE001`;
+    phMap.set(key, htmlVal);
+    return key;
+  };
 
-  // 1. Extract fenced code blocks
-  const codeBlocks = [];
-  let safe = String(text).replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
-    const idx = codeBlocks.length;
-    codeBlocks.push(`<pre class="code-block"><code class="lang-${lang || 'text'}">${escBasic(code)}</code></pre>`);
-    return `@@CODEBLOCK_${idx}@@`;
+  // Normalize CRLF -> LF
+  let safe = String(text).replace(/\r\n?/g, '\n');
+
+  // 1. Extract fenced code blocks (supports any language label & CRLF)
+  safe = safe.replace(/```([^\n`]*)\n([\s\S]*?)```/g, (_, rawLang, code) => {
+    const lang = String(rawLang || '').trim().replace(/[^a-z0-9_-]/gi, '') || 'text';
+    return makePh('CB', `<pre class="code-block"><code class="lang-${lang}">${escBasic(code)}</code></pre>`);
   });
 
   // 2. Extract inline code spans before math so $ inside code doesn't interfere
-  const inlineCodes = [];
   safe = safe.replace(/`([^`\n]+)`/g, (_, code) => {
-    const idx = inlineCodes.length;
-    inlineCodes.push(`<code class="inline-code">${escBasic(code)}</code>`);
-    return `@@INLINECODE_${idx}@@`;
+    return makePh('IC', `<code class="inline-code">${escBasic(code)}</code>`);
   });
 
   // 3. Extract LaTeX math spans so markdown bold/italic (*) and <br/> never shatter KaTeX
-  const mathSpans = [];
-  const stashMath = (m) => {
-    const idx = mathSpans.length;
-    mathSpans.push(escBasic(m));
-    return `@@MATH_${idx}@@`;
-  };
+  const stashMath = (m) => makePh('M', escBasic(m));
   safe = safe.replace(/\$\$[\s\S]+?\$\$/g, stashMath);
   safe = safe.replace(/\\\[[\s\S]+?\\\]/g, stashMath);
   safe = safe.replace(/\\\([\s\S]+?\\\)/g, stashMath);
-  safe = safe.replace(/(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$/g, stashMath);
+  safe = extractInlineMath(safe, stashMath);
 
   // 4. Escape HTML on remaining prose
   safe = escBasic(safe);
 
-  // 5. Bold & italic on prose only
-  safe = safe.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
-  safe = safe.replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  // 5. Bold & italic on prose only (require non-whitespace inside delimiters so "2 * 3 * 4" stays intact)
+  safe = safe.replace(/\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g, '<strong>$1</strong>');
+  safe = safe.replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, '$1<em>$2</em>');
 
   // 6. Paragraphs & bullet lists
-  const blocks = safe.split(/\n\n+/);
+  const singleCbRe = new RegExp(`^${phPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}CB_\\d+\\uE001$`);
+  const blocks = safe.split(/\n\n+/).filter((blk) => blk.trim() !== '');
   const html = blocks
     .map((blk) => {
+      const trimmed = blk.trim();
+      if (singleCbRe.test(trimmed)) return trimmed;
       const lines = blk.split('\n');
-      if (lines.every((l) => /^(\s*[-•]\s+|\s*\d+\.\s+)/.test(l.trim()) || l.trim() === '')) {
-        const isOrdered = /^\s*\d+\./.test(lines[0].trim());
-        const items = lines
-          .filter((l) => l.trim())
+      const nonEmptyLines = lines.filter((l) => l.trim() !== '');
+      if (nonEmptyLines.length && nonEmptyLines.every((l) => /^(\s*[-•]\s+|\s*\d+\.\s+)/.test(l.trim()))) {
+        const isOrdered = /^\s*\d+\./.test(nonEmptyLines[0].trim());
+        const items = nonEmptyLines
           .map((l) => `<li>${l.trim().replace(/^([-•]|\d+\.)\s+/, '')}</li>`)
           .join('');
         return isOrdered ? `<ol class="lesson-list">${items}</ol>` : `<ul class="lesson-list">${items}</ul>`;
       }
-      if (blk.trim().startsWith('@@CODEBLOCK_')) return blk.trim();
       return `<p>${blk.replace(/\n/g, '<br/>')}</p>`;
     })
     .join('');
 
-  // 7. Restore placeholders
-  return html
-    .replace(/@@MATH_(\d+)@@/g, (_, i) => mathSpans[Number(i)])
-    .replace(/@@INLINECODE_(\d+)@@/g, (_, i) => inlineCodes[Number(i)])
-    .replace(/@@CODEBLOCK_(\d+)@@/g, (_, i) => codeBlocks[Number(i)]);
+  // 7. Restore all placeholders in a single pass
+  if (!phMap.size) return html;
+  const restoreRe = new RegExp(`${phPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:M|IC|CB)_\\d+\\uE001`, 'g');
+  return html.replace(restoreRe, (tok) => phMap.get(tok) ?? tok);
+}
+
+function truncateHeadingKeepingMath(heading, maxLen = 28) {
+  const clean = String(heading || '').replace(/^\d+\.\s*/, '').trim();
+  if (clean.length <= maxLen) return clean;
+  let out = '';
+  let i = 0;
+  const n = clean.length;
+  while (i < n && out.length < maxLen) {
+    if (clean[i] === '$') {
+      const end = clean.indexOf('$', i + 1);
+      if (end !== -1) {
+        const token = clean.slice(i, end + 1);
+        if (out.length + token.length <= maxLen + 14 || out.trim().length < 10) {
+          out += token;
+          i = end + 1;
+          continue;
+        }
+        break;
+      }
+    }
+    out += clean[i];
+    i++;
+  }
+  const trimmed = out.trimEnd();
+  return i < n ? `${trimmed}…` : trimmed;
 }
 
 export function renderMathInElementSafe(el) {
@@ -185,6 +281,7 @@ function renderModuleListHtml(filtered, activeModId, completed) {
 }
 
 export function renderCurriculumView(container, state, callbacks) {
+  unmountMathLab();
   const prevList = container.querySelector('.module-list');
   if (prevList) savedSidebarScrollTop = prevList.scrollTop;
 
@@ -225,15 +322,15 @@ export function renderCurriculumView(container, state, callbacks) {
 
   // Build quick jump TOC chips for active module
   const tocChips = [];
-  if (activeMod.eli5) tocChips.push({ href: '#sec-eli5', label: '🧒 Intuition' });
-  if (MODULE_GLOSSARY[activeMod.id]?.length) tocChips.push({ href: '#sec-glossary', label: '📖 Symbols' });
+  if (activeMod.eli5) tocChips.push({ target: 'sec-eli5', label: '🧒 Intuition' });
+  if (MODULE_GLOSSARY[activeMod.id]?.length) tocChips.push({ target: 'sec-glossary', label: '📖 Symbols' });
   activeMod.sections.forEach((sec, i) => {
-    const shortTitle = sec.heading.replace(/^\d+\.\s*/, '').slice(0, 26);
-    tocChips.push({ href: `#sec-topic-${i}`, label: `${i + 1}. ${shortTitle}${sec.heading.length > 28 ? '…' : ''}` });
+    const shortTitle = truncateHeadingKeepingMath(sec.heading, 26);
+    tocChips.push({ target: `sec-topic-${i}`, label: `${i + 1}. ${shortTitle}` });
   });
-  if (MODULE_TRY_EXAMPLES[activeMod.id]?.length) tocChips.push({ href: '#sec-tryit', label: '✏️ Try-It' });
-  if (activeMod.pitfalls?.length) tocChips.push({ href: '#sec-pitfalls', label: '⚠️ Pitfalls' });
-  tocChips.push({ href: '#sec-notes', label: '📝 Notes' });
+  if (MODULE_TRY_EXAMPLES[activeMod.id]?.length) tocChips.push({ target: 'sec-tryit', label: '✏️ Try-It' });
+  if (activeMod.pitfalls?.length) tocChips.push({ target: 'sec-pitfalls', label: '⚠️ Pitfalls' });
+  tocChips.push({ target: 'sec-notes', label: '📝 Notes' });
 
   container.innerHTML = `
     <div class="academy-layout">
@@ -296,7 +393,7 @@ export function renderCurriculumView(container, state, callbacks) {
 
         <nav class="lesson-toc" id="lessonToc" aria-label="Jump to section">
           <span class="muted" style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em">Jump:</span>
-          ${tocChips.map((c) => `<a class="toc-chip" href="${c.href}">${escapeHtml(c.label)}</a>`).join('')}
+          ${tocChips.map((c) => `<button type="button" class="toc-chip" data-scroll-target="${c.target}">${escapeHtml(c.label)}</button>`).join('')}
         </nav>
 
         ${activeMod.labId ? `<div id="embeddedLabHost" class="embedded-lab-host"></div>` : ''}
@@ -387,7 +484,8 @@ export function renderCurriculumView(container, state, callbacks) {
                       ${(() => {
                         const hwKey = `try-${activeMod.id}-${exIdx}`;
                         const hw = state.handwrittenAnswers?.[hwKey];
-                        if (!hw?.imageDataUrl) return '';
+                        if (!isSafeImageDataUrl(hw?.imageDataUrl)) return '';
+                        const safeImg = escapeHtml(hw.imageDataUrl);
                         return `
                           <div class="hw-attached-card">
                             <div class="hw-attached-head">
@@ -395,11 +493,11 @@ export function renderCurriculumView(container, state, callbacks) {
                               <div class="hw-attached-actions">
                                 <button type="button" class="btn btn-xs btn-outline" data-stylus-try-idx="${exIdx}">✏️ Edit</button>
                                 <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${hwKey}">📋 Copy Image</button>
-                                <a class="btn btn-xs btn-ghost" href="${hw.imageDataUrl}" download="${hwKey}.png">⬇ PNG</a>
+                                <a class="btn btn-xs btn-ghost" href="${safeImg}" download="${hwKey}.png">⬇ PNG</a>
                                 <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${hwKey}" title="Remove handwritten answer">🗑</button>
                               </div>
                             </div>
-                            <img src="${hw.imageDataUrl}" alt="My handwritten attempt" class="hw-preview-img" data-stylus-try-idx="${exIdx}" title="Click to keep writing" />
+                            <img src="${safeImg}" alt="My handwritten attempt" class="hw-preview-img" data-stylus-try-idx="${exIdx}" title="Click to keep writing" />
                           </div>`;
                       })()}
                       <details class="example-solution">
@@ -550,14 +648,21 @@ export function renderCurriculumView(container, state, callbacks) {
     callbacks.openExamForModule(activeMod);
   });
 
+  container.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.scrollTarget);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   container.querySelector('#btnBackToTop')?.addEventListener('click', () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   container.querySelector('#moduleNotesInput')?.addEventListener('input', (e) => {
-    callbacks.saveModuleNote(activeMod.id, e.target.value);
+    const ok = callbacks.saveModuleNote(activeMod.id, e.target.value);
     const st = container.querySelector('#moduleNoteStatus');
-    if (st) st.textContent = '✓ Saved';
+    if (st) st.textContent = ok === false ? '⚠ Storage full (not saved)' : '✓ Saved';
   });
 
   container.querySelectorAll('[data-stylus-try-idx]').forEach((el) => {

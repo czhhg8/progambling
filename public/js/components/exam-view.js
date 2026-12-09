@@ -9,7 +9,7 @@ import { FM_H3_TOPIC_EXAMS } from '../data/exams-topics-fm-h3.js';
 import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
 import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
-import { ALL_MODULES, escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
 export const ALL_EXAMS = {
@@ -158,10 +158,18 @@ function gradeForPaper(tot, totalMarks, pillar) {
   return scoreToNusGrade(pct);
 }
 
+const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
+
 function parseIntegerAnswer(raw) {
-  const cleaned = String(raw || '').trim().replace(/[,\s]+/g, '');
+  const cleaned = String(raw ?? '').trim().replace(/[,\s]+/g, '');
   if (!/^\+?\d+$/.test(cleaned)) return null;
-  return Number(cleaned);
+  return cleaned.replace(/^\+/, '').replace(/^0+(?=\d)/, '');
+}
+
+function isIntegerAnswerCorrect(raw, expected) {
+  const parsed = parseIntegerAnswer(raw);
+  const exp = parseIntegerAnswer(expected);
+  return parsed !== null && exp !== null && parsed === exp;
 }
 
 function fmtClock(sec) {
@@ -186,25 +194,43 @@ export function renderExamView(container, state, callbacks) {
   if (prevList) savedExamSidebarScrollTop = prevList.scrollTop;
 
   const catalog = buildExamCatalog();
-  const examId = ALL_EXAMS[state.selectedExamId] ? state.selectedExamId : catalog[0].id;
+  const examId = hasOwn(ALL_EXAMS, state.selectedExamId) ? state.selectedExamId : catalog[0].id;
   const exam = ALL_EXAMS[examId];
   const examMeta = catalog.find((c) => c.id === examId) || catalog[0];
   const records = state.examRecords || {};
   const curRec = records[examId] || { answers: {}, scores: {}, revealed: {} };
 
-  const getExamTotal = (rec) => {
-    if (!rec || !rec.scores) return null;
-    const vals = Object.values(rec.scores).filter(
-      (v) => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v))
-    );
-    if (!vals.length) return null;
-    return vals.reduce((a, b) => a + Number(b), 0);
+  const getValidScore = (rec, q, answerOnly) => {
+    const raw = rec?.scores?.[q.num];
+    if (raw === '' || raw === null || raw === undefined || typeof raw === 'boolean') return null;
+    if (typeof raw === 'string' && raw.trim() === '') return null;
+    const num = Number(raw);
+    if (!Number.isFinite(num)) return null;
+    const clamped = Math.max(0, Math.min(q.marks, num));
+    return answerOnly ? Math.round(clamped) : Math.round(clamped * 100) / 100;
+  };
+
+  const getExamTotal = (rec, examObj = exam) => {
+    if (!rec || !rec.scores || !examObj?.questions) return null;
+    let sum = 0;
+    let count = 0;
+    for (const q of examObj.questions) {
+      const val = getValidScore(rec, q, Boolean(examObj.answerOnly));
+      if (val !== null) {
+        sum += val;
+        count += 1;
+      }
+    }
+    if (!count) return null;
+    return Math.round(sum * 100) / 100;
   };
 
   const countGradedPapers = () =>
-    Object.keys(state.examRecords || {}).filter((id) => ALL_EXAMS[id] && getExamTotal(state.examRecords[id]) !== null).length;
+    Object.keys(state.examRecords || {}).filter(
+      (id) => hasOwn(ALL_EXAMS, id) && getExamTotal(state.examRecords[id], ALL_EXAMS[id]) !== null
+    ).length;
 
-  const curTotal = getExamTotal(curRec);
+  const curTotal = getExamTotal(curRec, exam);
   const curGrade = curTotal !== null ? gradeForPaper(curTotal, exam.totalMarks, examMeta.pillar) : null;
   const allRevealed = exam.questions.length > 0 && exam.questions.every((q) => Boolean(curRec.revealed?.[q.num]));
   const search = (state.examSearch || '').toLowerCase().trim();
@@ -272,7 +298,7 @@ export function renderExamView(container, state, callbacks) {
         <div class="module-list" id="examModuleList">
           ${filteredCatalog
             .map((item) => {
-              const tot = getExamTotal(records[item.id]);
+              const tot = getExamTotal(records[item.id], ALL_EXAMS[item.id]);
               const g = tot !== null ? gradeForPaper(tot, item.totalMarks, item.pillar) : null;
               return `
               <button class="module-item ${item.id === examId ? 'active' : ''}" data-exam-id="${item.id}">
@@ -331,10 +357,10 @@ export function renderExamView(container, state, callbacks) {
                   <span class="muted mono" id="r1AnsweredStat" style="font-size:11.5px;margin-right:4px">${r1AnsweredCount}/${exam.questions.length} Answered:</span>
                   ${exam.questions
                     .map((q) => {
-                      const sc = curRec.scores?.[q.num];
-                      const hasAns = String(curRec.answers?.[q.num] || '').trim() !== '';
+                      const sc = getValidScore(curRec, q, true);
+                      const hasAns = String(curRec.answers?.[q.num] ?? '').trim() !== '';
                       const cls = sc === 1 ? 'good' : sc === 0 ? 'low' : hasAns ? 'answered' : '';
-                      return `<a class="r1-q-chip ${cls}" href="#exam-q-${q.num}" data-r1-chip="${q.num}">Q${q.num}</a>`;
+                      return `<button type="button" class="r1-q-chip ${cls}" data-scroll-target="exam-q-${q.num}" data-r1-chip="${q.num}">Q${q.num}</button>`;
                     })
                     .join('')}
                 </div>`
@@ -345,8 +371,9 @@ export function renderExamView(container, state, callbacks) {
         <div class="exam-questions-list">
           ${exam.questions
             .map((q) => {
-              const ans = curRec.answers?.[q.num] || '';
-              const sc = curRec.scores?.[q.num] ?? '';
+              const ans = String(curRec.answers?.[q.num] ?? '');
+              const scVal = getValidScore(curRec, q, Boolean(exam.answerOnly));
+              const sc = scVal === null ? '' : scVal;
               const rev = Boolean(curRec.revealed?.[q.num]);
               return `
               <section class="exam-q-card" id="exam-q-${q.num}">
@@ -380,7 +407,8 @@ export function renderExamView(container, state, callbacks) {
                 ${(() => {
                   const hwKey = `exam-${examId}-q${q.num}`;
                   const hw = state.handwrittenAnswers?.[hwKey];
-                  if (!hw?.imageDataUrl) return '';
+                  if (!isSafeImageDataUrl(hw?.imageDataUrl)) return '';
+                  const safeImg = escapeHtml(hw.imageDataUrl);
                   return `
                     <div class="hw-attached-card">
                       <div class="hw-attached-head">
@@ -388,11 +416,11 @@ export function renderExamView(container, state, callbacks) {
                         <div class="hw-attached-actions">
                           <button type="button" class="btn btn-xs btn-outline" data-exam-stylus="${q.num}">✏️ Edit</button>
                           <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${hwKey}">📋 Copy Image</button>
-                          <a class="btn btn-xs btn-ghost" href="${hw.imageDataUrl}" download="${hwKey}.png">⬇ PNG</a>
+                          <a class="btn btn-xs btn-ghost" href="${safeImg}" download="${hwKey}.png">⬇ PNG</a>
                           <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${hwKey}">🗑</button>
                         </div>
                       </div>
-                      <img src="${hw.imageDataUrl}" alt="Handwritten solution Q${q.num}" class="hw-preview-img" data-exam-stylus="${q.num}" title="Click to keep writing" />
+                      <img src="${safeImg}" alt="Handwritten solution Q${q.num}" class="hw-preview-img" data-exam-stylus="${q.num}" title="Click to keep writing" />
                     </div>`;
                 })()}
 
@@ -406,7 +434,7 @@ export function renderExamView(container, state, callbacks) {
                   </div>
                   <label class="exam-mark-input">
                     <span class="muted">My Score:</span>
-                    <input type="number" min="0" max="${q.marks}" step="${exam.answerOnly ? '1' : '0.5'}" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${sc}" placeholder="0" />
+                    <input type="number" min="0" max="${q.marks}" step="${exam.answerOnly ? '1' : '0.5'}" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${escapeHtml(sc)}" placeholder="0" />
                     <span class="mono muted">/ ${q.marks}</span>
                   </label>
                 </div>
@@ -439,7 +467,7 @@ export function renderExamView(container, state, callbacks) {
   // Helper to sync all live score indicators in-place (header, sidebar pill, graded counter, R1 badge & jump chip)
   function syncLiveScoreUi(qNumUpdated) {
     const rec = state.examRecords?.[examId] || { answers: {}, scores: {} };
-    const updatedTot = getExamTotal(rec);
+    const updatedTot = getExamTotal(rec, exam);
     const totEl = document.getElementById('examTotalDisplay');
     const pillEl = document.getElementById('examGradePill');
     const gradedEl = document.getElementById('examGradedCounter');
@@ -472,8 +500,9 @@ export function renderExamView(container, state, callbacks) {
       gradedEl.textContent = `${countGradedPapers()} / ${catalog.length} Graded`;
     }
     if (exam.answerOnly && qNumUpdated !== undefined) {
-      const scVal = rec.scores?.[qNumUpdated];
-      const hasAns = String(rec.answers?.[qNumUpdated] || '').trim() !== '';
+      const qObj = exam.questions.find((x) => x.num === qNumUpdated);
+      const scVal = qObj ? getValidScore(rec, qObj, true) : null;
+      const hasAns = String(rec.answers?.[qNumUpdated] ?? '').trim() !== '';
       const badgeHost = container.querySelector(`[data-int-badge="${qNumUpdated}"]`);
       if (badgeHost) {
         badgeHost.innerHTML =
@@ -485,13 +514,13 @@ export function renderExamView(container, state, callbacks) {
       }
       const scoreInp = container.querySelector(`[data-exam-score="${qNumUpdated}"]`);
       if (scoreInp && document.activeElement !== scoreInp) {
-        scoreInp.value = scVal ?? '';
+        scoreInp.value = scVal === null ? '' : String(scVal);
       }
       const chip = container.querySelector(`[data-r1-chip="${qNumUpdated}"]`);
       if (chip) {
         chip.className = `r1-q-chip ${scVal === 1 ? 'good' : scVal === 0 ? 'low' : hasAns ? 'answered' : ''}`;
       }
-      const ansCount = exam.questions.filter((q) => String(rec.answers?.[q.num] || '').trim() !== '').length;
+      const ansCount = exam.questions.filter((q) => String(rec.answers?.[q.num] ?? '').trim() !== '').length;
       const statEl = document.getElementById('r1AnsweredStat');
       if (statEl) statEl.textContent = `${ansCount}/${exam.questions.length} Answered:`;
       const autoBtn = document.getElementById('btnAutoGradeAll');
@@ -502,17 +531,21 @@ export function renderExamView(container, state, callbacks) {
   function checkSingleInteger(qNum) {
     const qObj = exam.questions.find((x) => x.num === qNum);
     if (!qObj) return;
-    const raw = String(state.examRecords?.[examId]?.answers?.[qNum] || '').trim();
+    const raw = String(state.examRecords?.[examId]?.answers?.[qNum] ?? '').trim();
     if (!raw) {
+      callbacks.saveExamField(examId, 'scores', qNum, '', false);
+      syncLiveScoreUi(qNum);
       callbacks.showToast?.(`Type an integer answer for Q${qNum} first.`, 'info');
       return;
     }
     const parsed = parseIntegerAnswer(raw);
     if (parsed === null) {
+      callbacks.saveExamField(examId, 'scores', qNum, '', false);
+      syncLiveScoreUi(qNum);
       callbacks.showToast?.(`Q${qNum}: Enter a non-negative integer (e.g. 42).`, 'error');
       return;
     }
-    const isCorrect = parsed === Number(qObj.integerAnswer);
+    const isCorrect = isIntegerAnswerCorrect(raw, qObj.integerAnswer);
     callbacks.saveExamField(examId, 'scores', qNum, isCorrect ? 1 : 0, false);
     syncLiveScoreUi(qNum);
     callbacks.showToast?.(
@@ -540,11 +573,18 @@ export function renderExamView(container, state, callbacks) {
     callbacks.updateState({ examSearch: e.target.value }, { preserveFocusId: 'examSearchInput' });
   });
 
+  container.querySelectorAll('[data-scroll-target]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.scrollTarget);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
   container.querySelectorAll('[data-exam-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       stopExamTimer();
       const targetId = btn.dataset.examId;
-      const targetEx = ALL_EXAMS[targetId];
+      const targetEx = hasOwn(ALL_EXAMS, targetId) ? ALL_EXAMS[targetId] : null;
       callbacks.updateState({
         selectedExamId: targetId,
         examTimerExamId: targetId,
@@ -600,12 +640,17 @@ export function renderExamView(container, state, callbacks) {
     callbacks.updateState({ examTimerRunning: false, examTimerSec: defaultTimerSec, examTimerExamId: examId });
   });
 
-  // Answer auto-save (+ Enter key to check integer answers)
+  // Answer auto-save (+ Enter key to check integer answers; clears stale R1 score on edit)
   container.querySelectorAll('[data-exam-ans]').forEach((ta) => {
     const qNum = Number(ta.dataset.examAns);
     ta.addEventListener('input', (e) => {
       callbacks.saveExamField(examId, 'answers', qNum, e.target.value);
-      if (exam.answerOnly) syncLiveScoreUi(qNum);
+      if (exam.answerOnly) {
+        if (state.examRecords?.[examId]?.scores?.[qNum] !== undefined) {
+          callbacks.saveExamField(examId, 'scores', qNum, '', false);
+        }
+        syncLiveScoreUi(qNum);
+      }
     });
     if (exam.answerOnly) {
       ta.addEventListener('keydown', (e) => {
@@ -623,11 +668,19 @@ export function renderExamView(container, state, callbacks) {
       const qNum = Number(inp.dataset.examScore);
       const qObj = exam.questions.find((x) => x.num === qNum);
       const maxM = qObj ? qObj.marks : 20;
+      const rawStr = String(e.target.value ?? '').trim();
       let val = '';
-      if (e.target.value !== '') {
-        val = Math.max(0, Math.min(maxM, Number(e.target.value)));
-        if (Number(e.target.value) !== val) {
-          e.target.value = String(val);
+      if (rawStr !== '') {
+        const parsed = Number(rawStr);
+        if (!Number.isFinite(parsed)) {
+          e.target.value = '';
+          val = '';
+        } else {
+          const clamped = Math.max(0, Math.min(maxM, parsed));
+          val = exam.answerOnly ? Math.round(clamped) : Math.round(clamped * 100) / 100;
+          if (parsed !== val) {
+            e.target.value = String(val);
+          }
         }
       }
       callbacks.saveExamField(examId, 'scores', qNum, val);
@@ -640,29 +693,67 @@ export function renderExamView(container, state, callbacks) {
     btn.addEventListener('click', () => checkSingleInteger(Number(btn.dataset.checkIntQ)));
   });
 
-  // Auto-grade answered integer questions (leaves blank questions ungraded)
+  // Auto-grade answered integer questions (leaves blank/invalid questions ungraded; batched persist)
   container.querySelector('#btnAutoGradeAll')?.addEventListener('click', () => {
     let answered = 0;
     let correct = 0;
+    const invalidQs = [];
+    const batchScores = {};
+    const updatedQNums = [];
+
     exam.questions.forEach((q) => {
-      const raw = String(state.examRecords?.[examId]?.answers?.[q.num] || '').trim();
-      if (!raw) return;
-      answered += 1;
+      const raw = String(state.examRecords?.[examId]?.answers?.[q.num] ?? '').trim();
+      if (!raw) {
+        if (state.examRecords?.[examId]?.scores?.[q.num] !== undefined) {
+          batchScores[q.num] = '';
+          updatedQNums.push(q.num);
+        }
+        return;
+      }
       const parsed = parseIntegerAnswer(raw);
-      const ok = parsed !== null && parsed === Number(q.integerAnswer);
+      if (parsed === null) {
+        invalidQs.push(q.num);
+        batchScores[q.num] = '';
+        updatedQNums.push(q.num);
+        return;
+      }
+      answered += 1;
+      const ok = isIntegerAnswerCorrect(raw, q.integerAnswer);
       if (ok) correct += 1;
-      callbacks.saveExamField(examId, 'scores', q.num, ok ? 1 : 0, false);
-      syncLiveScoreUi(q.num);
+      batchScores[q.num] = ok ? 1 : 0;
+      updatedQNums.push(q.num);
     });
-    if (answered === 0) {
+
+    if (updatedQNums.length) {
+      if (typeof callbacks.saveExamFieldsBatch === 'function') {
+        callbacks.saveExamFieldsBatch(examId, 'scores', batchScores);
+      } else {
+        for (const [qNum, val] of Object.entries(batchScores)) {
+          callbacks.saveExamField(examId, 'scores', Number(qNum), val, false);
+        }
+      }
+      updatedQNums.forEach((qNum) => syncLiveScoreUi(qNum));
+    }
+
+    if (answered === 0 && invalidQs.length === 0) {
       callbacks.showToast?.('Enter at least one integer answer before checking.', 'info');
       return;
     }
-    const blank = exam.questions.length - answered;
-    const blankNote = blank > 0 ? ` (${blank} unanswered left ungraded)` : '';
+    if (answered === 0 && invalidQs.length > 0) {
+      callbacks.showToast?.(
+        `Invalid non-integer input on Q${invalidQs.join(', Q')} — enter non-negative integers only.`,
+        'error'
+      );
+      return;
+    }
+    const blank = exam.questions.length - answered - invalidQs.length;
+    const notes = [];
+    if (blank > 0) notes.push(`${blank} unanswered left ungraded`);
+    if (invalidQs.length > 0) notes.push(`invalid format skipped on Q${invalidQs.join(', Q')}`);
+    const suffix = notes.length ? ` (${notes.join('; ')})` : '';
     callbacks.showToast?.(
-      `Graded ${exam.code}: ${correct} / ${answered} answered correct${blankNote}`,
-      'success'
+      `Graded ${exam.code}: ${correct} / ${answered} answered correct${suffix}`,
+      invalidQs.length ? 'info' : 'success'
     );
   });
 
@@ -727,7 +818,7 @@ export function renderExamView(container, state, callbacks) {
       const hwKey = `exam-${examId}-q${q.num}`;
       const hasHw = Boolean(state.handwrittenAnswers?.[hwKey]?.imageDataUrl);
       const ans = [
-        (state.examRecords?.[examId]?.answers?.[q.num] || '').trim(),
+        String(state.examRecords?.[examId]?.answers?.[q.num] ?? '').trim(),
         hasHw ? '(My handwritten working is attached as an image — please grade the attached image!)' : ''
       ]
         .filter(Boolean)
@@ -747,7 +838,7 @@ export function renderExamView(container, state, callbacks) {
     const body = exam.questions
       .map(
         (q) =>
-          `=== Question ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] (${q.topic}) ===\n${q.prompt}\n\nReference Solution:\n${q.solution}\n\nMy Answer:\n${(rec.answers?.[q.num] || '').trim() || '(Unanswered / See attached photo)'}`
+          `=== Question ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] (${q.topic}) ===\n${q.prompt}\n\nReference Solution:\n${q.solution}\n\nMy Answer:\n${String(rec.answers?.[q.num] ?? '').trim() || '(Unanswered / See attached photo)'}`
       )
       .join('\n\n');
     const role = getAiRole();

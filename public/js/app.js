@@ -1,35 +1,148 @@
 // Main Application Controller for "Professional Gambling"
-import { ALL_MODULES, renderCurriculumView } from './components/curriculum-view.js';
+import { ALL_MODULES, isSafeImageDataUrl, renderCurriculumView } from './components/curriculum-view.js';
 import { renderQuizView } from './components/quiz-view.js';
 import { ALL_EXAMS, renderExamView, stopExamTimer } from './components/exam-view.js';
-import { renderFormulaSheetView } from './components/formula-sheet-view.js';
+import { renderFormulaSheetView, clearFlashcardKeyHandler } from './components/formula-sheet-view.js';
+import { unmountMathLab } from './components/math-labs.js';
 import { openScratchpad } from './components/scratchpad-view.js';
+import { openNotebook } from './components/notebook-view.js';
+import { sanitizeStrokes } from './data/notebook-store.js';
 
 const STORAGE_KEY = 'pg_quant_academy_v1';
+const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 let lastQuotaToastAt = 0;
+
+const isPlainObj = (v) => Boolean(v && typeof v === 'object' && !Array.isArray(v));
+const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
+
+function sanitizeBoolMap(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (v) out[k] = true;
+  }
+  return out;
+}
+
+function sanitizeStringMap(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (typeof v === 'string') out[k] = v;
+  }
+  return out;
+}
+
+function sanitizeQuizAnswers(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k)) continue;
+    if (v === 'mastered' || (typeof v === 'number' && Number.isFinite(v))) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function sanitizeDrillResponses(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k) || !isPlainObj(v)) continue;
+    out[k] = {
+      text: typeof v.text === 'string' ? v.text : '',
+      showModel: Boolean(v.showModel)
+    };
+  }
+  return out;
+}
+
+function sanitizeExamRecords(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [examId, rec] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(examId) || !hasOwn(ALL_EXAMS, examId) || !isPlainObj(rec)) continue;
+    const exam = ALL_EXAMS[examId];
+    const qMap = new Map((exam.questions || []).map((q) => [String(q.num), q]));
+    const answers = {};
+    const scores = {};
+    const revealed = {};
+
+    if (isPlainObj(rec.answers)) {
+      for (const [qKey, val] of Object.entries(rec.answers)) {
+        if (!qMap.has(qKey)) continue;
+        if (typeof val === 'string') answers[qKey] = val;
+        else if (typeof val === 'number' && Number.isFinite(val)) answers[qKey] = String(val);
+      }
+    }
+    if (isPlainObj(rec.scores)) {
+      for (const [qKey, val] of Object.entries(rec.scores)) {
+        const q = qMap.get(qKey);
+        if (!q) continue;
+        if (val === '' || val === null || val === undefined || typeof val === 'boolean') continue;
+        if (typeof val === 'string' && val.trim() === '') continue;
+        const num = Number(val);
+        if (!Number.isFinite(num)) continue;
+        const clamped = Math.max(0, Math.min(q.marks, num));
+        scores[qKey] = exam.answerOnly ? Math.round(clamped) : Math.round(clamped * 100) / 100;
+      }
+    }
+    if (isPlainObj(rec.revealed)) {
+      for (const [qKey, val] of Object.entries(rec.revealed)) {
+        if (!qMap.has(qKey)) continue;
+        if (val) revealed[qKey] = true;
+      }
+    }
+    out[examId] = { answers, scores, revealed };
+  }
+  return out;
+}
+
+function sanitizeHandwrittenAnswers(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k) || !isPlainObj(v)) continue;
+    const strokes = sanitizeStrokes(v.strokes);
+    const imageDataUrl = isSafeImageDataUrl(v.imageDataUrl) ? v.imageDataUrl : undefined;
+    if (!strokes.length && !imageDataUrl) continue;
+    out[k] = {
+      strokes,
+      ...(imageDataUrl ? { imageDataUrl } : {}),
+      updatedAt: Number.isFinite(Number(v.updatedAt)) ? Number(v.updatedAt) : Date.now()
+    };
+  }
+  return out;
+}
 
 function loadSaved() {
   try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    return isPlainObj(parsed) ? parsed : {};
   } catch {
     return {};
   }
 }
 
-function persistState(partial) {
+function persistState(partial, { silent = false } = {}) {
   const cur = loadSaved();
   const next = { ...cur, ...partial };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
     return true;
   } catch {
-    const now = Date.now();
-    if (now - lastQuotaToastAt > 4000) {
-      lastQuotaToastAt = now;
-      showToast(
-        'Storage full! Export a JSON backup or delete old handwritten attachments to free space.',
-        'error'
-      );
+    if (!silent) {
+      const now = Date.now();
+      if (now - lastQuotaToastAt > 4000) {
+        lastQuotaToastAt = now;
+        showToast(
+          'Storage full! Export a JSON backup or delete old handwritten attachments to free space.',
+          'error'
+        );
+      }
     }
     return false;
   }
@@ -49,17 +162,26 @@ function getStorageUsageText() {
 }
 
 const saved = loadSaved();
+const defaultModuleId = ALL_MODULES[0].id;
+const validModuleIds = new Set(ALL_MODULES.map((m) => m.id));
+const firstExamId = Object.keys(ALL_EXAMS)[0] || defaultModuleId;
 
 const state = {
   activeTab: 'academy', // 'academy' | 'quiz' | 'exams' | 'formulas'
   academyFilter: 'all',
   academySearch: '',
-  selectedModuleId: saved.selectedModuleId || ALL_MODULES[0].id,
-  completedModules: saved.completedModules || {},
-  moduleNotes: saved.moduleNotes || {},
-  knownFormulas: saved.knownFormulas || {},
-  examRecords: saved.examRecords || {},
-  selectedExamId: saved.selectedExamId || ALL_MODULES[0].id,
+  selectedModuleId:
+    typeof saved.selectedModuleId === 'string' && validModuleIds.has(saved.selectedModuleId)
+      ? saved.selectedModuleId
+      : defaultModuleId,
+  completedModules: sanitizeBoolMap(saved.completedModules),
+  moduleNotes: sanitizeStringMap(saved.moduleNotes),
+  knownFormulas: sanitizeBoolMap(saved.knownFormulas),
+  examRecords: sanitizeExamRecords(saved.examRecords),
+  selectedExamId:
+    typeof saved.selectedExamId === 'string' && hasOwn(ALL_EXAMS, saved.selectedExamId)
+      ? saved.selectedExamId
+      : firstExamId,
   examSearch: '',
   examTimerSec: undefined,
   examTimerRunning: false,
@@ -71,15 +193,17 @@ const state = {
   flashcardFlipped: false,
   quizMode: 'drill',
   selectedWorkedId: 'wp-ito-gbm',
-  workedNotes: saved.workedNotes || {},
+  workedNotes: sanitizeStringMap(saved.workedNotes),
   showRefSol: false,
   drillFilter: 'all',
   quizCourseFilter: '',
-  quizAnswers: saved.quizAnswers || {},
-  drillResponses: saved.drillResponses || {},
-  handwrittenAnswers: saved.handwrittenAnswers || {},
-  scratchpadTheme: saved.scratchpadTheme || 'light',
-  scratchpadPaper: saved.scratchpadPaper || 'grid'
+  quizAnswers: sanitizeQuizAnswers(saved.quizAnswers),
+  drillResponses: sanitizeDrillResponses(saved.drillResponses),
+  handwrittenAnswers: sanitizeHandwrittenAnswers(saved.handwrittenAnswers),
+  scratchpadTheme: saved.scratchpadTheme === 'dark' ? 'dark' : 'light',
+  scratchpadPaper: ['grid', 'dots', 'ruled', 'blank'].includes(saved.scratchpadPaper)
+    ? saved.scratchpadPaper
+    : 'grid'
 };
 
 function showToast(message, type = 'info') {
@@ -96,7 +220,10 @@ function showToast(message, type = 'info') {
 }
 
 async function dataUrlToPngBlob(dataUrl) {
-  if (dataUrl.startsWith('data:image/png')) {
+  if (!isSafeImageDataUrl(dataUrl)) {
+    throw new Error('Unsafe image data URL');
+  }
+  if (dataUrl.startsWith('data:image/png;base64,')) {
     return (await fetch(dataUrl)).blob();
   }
   return new Promise((resolve, reject) => {
@@ -105,7 +232,12 @@ async function dataUrlToPngBlob(dataUrl) {
       const c = document.createElement('canvas');
       c.width = img.naturalWidth || img.width;
       c.height = img.naturalHeight || img.height;
-      c.getContext('2d').drawImage(img, 0, 0);
+      const ctx = c.getContext('2d');
+      if (!ctx) {
+        reject(new Error('Canvas context unavailable'));
+        return;
+      }
+      ctx.drawImage(img, 0, 0);
       c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/png');
     };
     img.onerror = reject;
@@ -115,6 +247,15 @@ async function dataUrlToPngBlob(dataUrl) {
 
 const callbacks = {
   updateState(patch, opts = {}) {
+    let prevSelStart = null;
+    let prevSelEnd = null;
+    if (opts.preserveFocusId) {
+      const prevInp = document.getElementById(opts.preserveFocusId);
+      if (prevInp && typeof prevInp.selectionStart === 'number') {
+        prevSelStart = prevInp.selectionStart;
+        prevSelEnd = typeof prevInp.selectionEnd === 'number' ? prevInp.selectionEnd : prevSelStart;
+      }
+    }
     Object.assign(state, patch);
     if (patch.selectedModuleId) persistState({ selectedModuleId: state.selectedModuleId });
     if (patch.selectedExamId) persistState({ selectedExamId: state.selectedExamId });
@@ -126,19 +267,27 @@ const callbacks = {
       if (inp) {
         inp.focus();
         const len = inp.value?.length || 0;
-        inp.setSelectionRange?.(len, len);
+        const start = prevSelStart !== null ? Math.min(prevSelStart, len) : len;
+        const end = prevSelEnd !== null ? Math.min(prevSelEnd, len) : len;
+        inp.setSelectionRange?.(start, end);
       }
     }
   },
   toggleModuleComplete(modId, opts = {}) {
-    state.completedModules[modId] = !state.completedModules[modId];
-    persistState({ completedModules: state.completedModules });
+    const prev = Boolean(state.completedModules[modId]);
+    state.completedModules[modId] = !prev;
+    const ok = persistState({ completedModules: state.completedModules });
+    if (!ok) {
+      state.completedModules[modId] = prev;
+      return false;
+    }
     showToast(
       state.completedModules[modId] ? 'Module marked complete! +100 Quant XP' : 'Module marked incomplete.',
       'success'
     );
     updateHeaderStats();
     if (!opts.skipRerender) renderActiveView();
+    return true;
   },
   recordQuizAnswer(qid, optionIdx) {
     state.quizAnswers[qid] = optionIdx;
@@ -146,14 +295,15 @@ const callbacks = {
     renderActiveView();
   },
   saveDrillResponse(qid, text) {
-    if (!state.drillResponses) state.drillResponses = {};
-    state.drillResponses[qid] = { ...(state.drillResponses[qid] || {}), text };
-    persistState({ drillResponses: state.drillResponses });
+    if (!isPlainObj(state.drillResponses)) state.drillResponses = {};
+    const cur = isPlainObj(state.drillResponses[qid]) ? state.drillResponses[qid] : {};
+    state.drillResponses[qid] = { ...cur, text: String(text ?? '') };
+    return persistState({ drillResponses: state.drillResponses });
   },
   saveWorkedNote(wpId, text) {
-    if (!state.workedNotes) state.workedNotes = {};
-    state.workedNotes[wpId] = text;
-    persistState({ workedNotes: state.workedNotes });
+    if (!isPlainObj(state.workedNotes)) state.workedNotes = {};
+    state.workedNotes[wpId] = String(text ?? '');
+    return persistState({ workedNotes: state.workedNotes });
   },
   resetQuizAnswers() {
     state.quizAnswers = {};
@@ -177,37 +327,69 @@ const callbacks = {
     stopExamTimer();
     const isTopicExam = ['h2math', 'h2fm', 'h3math', 'olympiad'].includes(mod.pillar);
     const targetExamId = isTopicExam ? `${mod.id}-a` : mod.id;
-    const targetEx = ALL_EXAMS[targetExamId];
-    state.selectedExamId = targetExamId;
+    const targetEx = hasOwn(ALL_EXAMS, targetExamId) ? ALL_EXAMS[targetExamId] : null;
+    state.selectedExamId = targetEx ? targetExamId : firstExamId;
     state.examFilter = isTopicExam ? mod.pillar : 'nus';
     state.examTypeFilter = 'all';
     state.examSearch = '';
     state.examTimerRunning = false;
+    state.examTimerExamId = state.selectedExamId;
     state.examTimerSec = ((targetEx && targetEx.durationMins) || (isTopicExam ? 90 : 120)) * 60;
-    persistState({ selectedExamId: targetExamId });
+    persistState({ selectedExamId: state.selectedExamId });
     setTab('exams');
   },
   saveExamField(examId, field, qNum, value, rerender = false) {
-    if (!state.examRecords[examId]) state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
-    if (!state.examRecords[examId][field]) state.examRecords[examId][field] = {};
-    state.examRecords[examId][field][qNum] = value;
-    persistState({ examRecords: state.examRecords });
+    if (!hasOwn(ALL_EXAMS, examId)) return false;
+    if (!isPlainObj(state.examRecords[examId])) {
+      state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
+    }
+    if (!isPlainObj(state.examRecords[examId][field])) {
+      state.examRecords[examId][field] = {};
+    }
+    if (value === '' || value === undefined || value === null) {
+      delete state.examRecords[examId][field][qNum];
+    } else {
+      state.examRecords[examId][field][qNum] = value;
+    }
+    const ok = persistState({ examRecords: state.examRecords });
     if (rerender) renderActiveView();
+    return ok;
+  },
+  saveExamFieldsBatch(examId, field, entriesObj) {
+    if (!hasOwn(ALL_EXAMS, examId) || !isPlainObj(entriesObj)) return false;
+    if (!isPlainObj(state.examRecords[examId])) {
+      state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
+    }
+    if (!isPlainObj(state.examRecords[examId][field])) {
+      state.examRecords[examId][field] = {};
+    }
+    for (const [qNum, value] of Object.entries(entriesObj)) {
+      if (value === '' || value === undefined || value === null) {
+        delete state.examRecords[examId][field][qNum];
+      } else {
+        state.examRecords[examId][field][qNum] = value;
+      }
+    }
+    return persistState({ examRecords: state.examRecords });
   },
   setExamRevealedAll(examId, revealedObj) {
-    if (!state.examRecords[examId]) state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
-    state.examRecords[examId].revealed = revealedObj;
+    if (!hasOwn(ALL_EXAMS, examId)) return;
+    if (!isPlainObj(state.examRecords[examId])) {
+      state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
+    }
+    state.examRecords[examId].revealed = isPlainObj(revealedObj) ? revealedObj : {};
     persistState({ examRecords: state.examRecords });
     renderActiveView();
   },
   clearExamRecord(examId) {
+    if (!hasOwn(ALL_EXAMS, examId)) return;
     state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
     persistState({ examRecords: state.examRecords });
     renderActiveView();
   },
   saveModuleNote(modId, text) {
-    state.moduleNotes[modId] = text;
-    persistState({ moduleNotes: state.moduleNotes });
+    state.moduleNotes[modId] = String(text ?? '');
+    return persistState({ moduleNotes: state.moduleNotes });
   },
   toggleFormulaKnown(id) {
     state.knownFormulas[id] = !state.knownFormulas[id];
@@ -258,13 +440,15 @@ const callbacks = {
           if (live) {
             delete state.handwrittenAnswers[key];
             persistState({ handwrittenAnswers: state.handwrittenAnswers });
+          }
+          if (live || dirty) {
             renderActiveView();
           }
           return;
         }
         if (dirty && live?.imageDataUrl && typeof getPreviewDataUrl === 'function') {
           const refreshed = getPreviewDataUrl();
-          if (refreshed) {
+          if (refreshed && isSafeImageDataUrl(refreshed)) {
             state.handwrittenAnswers[key] = {
               ...live,
               strokes,
@@ -277,6 +461,7 @@ const callbacks = {
         }
       },
       onAttach({ strokes, imageDataUrl }) {
+        if (!isSafeImageDataUrl(imageDataUrl)) return false;
         state.handwrittenAnswers[key] = {
           strokes,
           imageDataUrl,
@@ -296,7 +481,7 @@ const callbacks = {
   },
   async copyHandwrittenImage(key) {
     const dataUrl = state.handwrittenAnswers[key]?.imageDataUrl;
-    if (!dataUrl) return;
+    if (!isSafeImageDataUrl(dataUrl)) return;
     try {
       const blob = await dataUrlToPngBlob(dataUrl);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
@@ -324,6 +509,12 @@ function setTab(tab) {
   if (state.activeTab === 'exams' && tab !== 'exams') {
     stopExamTimer();
     state.examTimerRunning = false;
+  }
+  if (state.activeTab === 'academy' && tab !== 'academy') {
+    unmountMathLab();
+  }
+  if (state.activeTab === 'formulas' && tab !== 'formulas') {
+    clearFlashcardKeyHandler();
   }
   state.activeTab = tab;
   document.querySelectorAll('.nav-tab').forEach((b) => {
@@ -364,11 +555,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnOpenBlankPage')?.addEventListener('click', () => {
-    callbacks.openScratchpadFor({
-      key: 'free-blank-page',
-      title: 'Infinite Blank Page (OneNote Mode)',
-      prompt: '',
-      attachMode: false
+    openNotebook({
+      legacyStrokes: state.handwrittenAnswers?.['free-blank-page']?.strokes || [],
+      showToast
     });
   });
 
@@ -433,44 +622,45 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!window.confirm('Import this backup? This will replace your current local progress for any included sections.')) {
         return;
       }
-      if (isPlainObj(parsed.completedModules)) state.completedModules = parsed.completedModules;
-      if (isPlainObj(parsed.quizAnswers)) state.quizAnswers = parsed.quizAnswers;
-      if (isPlainObj(parsed.drillResponses)) state.drillResponses = parsed.drillResponses;
-      if (isPlainObj(parsed.workedNotes)) state.workedNotes = parsed.workedNotes;
-      if (isPlainObj(parsed.moduleNotes)) state.moduleNotes = parsed.moduleNotes;
-      if (isPlainObj(parsed.knownFormulas)) state.knownFormulas = parsed.knownFormulas;
-      if (isPlainObj(parsed.examRecords)) state.examRecords = parsed.examRecords;
-      if (isPlainObj(parsed.handwrittenAnswers)) state.handwrittenAnswers = parsed.handwrittenAnswers;
-      if (typeof parsed.selectedModuleId === 'string') state.selectedModuleId = parsed.selectedModuleId;
-      if (typeof parsed.selectedExamId === 'string') state.selectedExamId = parsed.selectedExamId;
+      const nextPatch = {};
+      if (isPlainObj(parsed.completedModules)) nextPatch.completedModules = sanitizeBoolMap(parsed.completedModules);
+      if (isPlainObj(parsed.quizAnswers)) nextPatch.quizAnswers = sanitizeQuizAnswers(parsed.quizAnswers);
+      if (isPlainObj(parsed.drillResponses)) nextPatch.drillResponses = sanitizeDrillResponses(parsed.drillResponses);
+      if (isPlainObj(parsed.workedNotes)) nextPatch.workedNotes = sanitizeStringMap(parsed.workedNotes);
+      if (isPlainObj(parsed.moduleNotes)) nextPatch.moduleNotes = sanitizeStringMap(parsed.moduleNotes);
+      if (isPlainObj(parsed.knownFormulas)) nextPatch.knownFormulas = sanitizeBoolMap(parsed.knownFormulas);
+      if (isPlainObj(parsed.examRecords)) nextPatch.examRecords = sanitizeExamRecords(parsed.examRecords);
+      if (isPlainObj(parsed.handwrittenAnswers)) {
+        nextPatch.handwrittenAnswers = sanitizeHandwrittenAnswers(parsed.handwrittenAnswers);
+      }
+      if (typeof parsed.selectedModuleId === 'string' && validModuleIds.has(parsed.selectedModuleId)) {
+        nextPatch.selectedModuleId = parsed.selectedModuleId;
+      }
+      if (typeof parsed.selectedExamId === 'string' && hasOwn(ALL_EXAMS, parsed.selectedExamId)) {
+        nextPatch.selectedExamId = parsed.selectedExamId;
+      }
       if (parsed.scratchpadTheme === 'light' || parsed.scratchpadTheme === 'dark') {
-        state.scratchpadTheme = parsed.scratchpadTheme;
+        nextPatch.scratchpadTheme = parsed.scratchpadTheme;
       }
       if (['grid', 'dots', 'ruled', 'blank'].includes(parsed.scratchpadPaper)) {
-        state.scratchpadPaper = parsed.scratchpadPaper;
+        nextPatch.scratchpadPaper = parsed.scratchpadPaper;
       }
-      const ok = persistState({
-        completedModules: state.completedModules,
-        quizAnswers: state.quizAnswers,
-        drillResponses: state.drillResponses,
-        workedNotes: state.workedNotes,
-        moduleNotes: state.moduleNotes,
-        knownFormulas: state.knownFormulas,
-        examRecords: state.examRecords,
-        handwrittenAnswers: state.handwrittenAnswers,
-        selectedModuleId: state.selectedModuleId,
-        selectedExamId: state.selectedExamId,
-        scratchpadTheme: state.scratchpadTheme,
-        scratchpadPaper: state.scratchpadPaper
-      });
+
+      const ok = persistState(nextPatch, { silent: true });
+      if (!ok) {
+        showToast('Import failed: localStorage quota exceeded. Export or delete old handwritten attachments first.', 'error');
+        return;
+      }
+
+      stopExamTimer();
+      state.examTimerRunning = false;
+      state.examTimerSec = undefined;
+      state.examTimerExamId = undefined;
+      Object.assign(state, nextPatch);
       updateHeaderStats();
       renderActiveView();
       closeSettingsModal();
-      if (ok) {
-        showToast('Study progress imported successfully!', 'success');
-      } else {
-        showToast('Imported into memory, but localStorage quota was exceeded — export or trim attachments.', 'error');
-      }
+      showToast('Study progress imported successfully!', 'success');
     } catch {
       showToast('Invalid backup JSON file.', 'error');
     } finally {

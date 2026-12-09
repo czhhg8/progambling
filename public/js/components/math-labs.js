@@ -26,47 +26,83 @@ function normCdf(x) {
 }
 
 export function blackScholes(S, K, T, r, sigma) {
-  const safeT = Math.max(T, 1e-6);
-  const safeSig = Math.max(sigma, 1e-6);
+  const safeS = Math.max(Number.isFinite(Number(S)) ? Number(S) : 100, 1e-6);
+  const safeK = Math.max(Number.isFinite(Number(K)) ? Number(K) : 100, 1e-6);
+  const safeT = Math.max(Number.isFinite(Number(T)) ? Number(T) : 1e-6, 1e-6);
+  const safeSig = Math.max(Number.isFinite(Number(sigma)) ? Number(sigma) : 1e-6, 1e-6);
+  const safeR = Number.isFinite(Number(r)) ? Number(r) : 0;
   const sqrtT = Math.sqrt(safeT);
-  const d1 = (Math.log(S / K) + (r + 0.5 * safeSig * safeSig) * safeT) / (safeSig * sqrtT);
+  const d1 = (Math.log(safeS / safeK) + (safeR + 0.5 * safeSig * safeSig) * safeT) / (safeSig * sqrtT);
   const d2 = d1 - safeSig * sqrtT;
-  const call = S * normCdf(d1) - K * Math.exp(-r * safeT) * normCdf(d2);
-  const put = K * Math.exp(-r * safeT) * normCdf(-d2) - S * normCdf(-d1);
+  const call = safeS * normCdf(d1) - safeK * Math.exp(-safeR * safeT) * normCdf(d2);
+  const put = safeK * Math.exp(-safeR * safeT) * normCdf(-d2) - safeS * normCdf(-d1);
   const deltaCall = normCdf(d1);
   const deltaPut = deltaCall - 1;
-  const gamma = normPdf(d1) / (S * safeSig * sqrtT);
-  const vega = (S * normPdf(d1) * sqrtT) / 100; // per 1% vol change
-  const thetaCall = (-(S * normPdf(d1) * safeSig) / (2 * sqrtT) - r * K * Math.exp(-r * safeT) * normCdf(d2)) / 365;
+  const gamma = normPdf(d1) / (safeS * safeSig * sqrtT);
+  const vega = (safeS * normPdf(d1) * sqrtT) / 100; // per 1% vol change
+  const thetaCall = (-(safeS * normPdf(d1) * safeSig) / (2 * sqrtT) - safeR * safeK * Math.exp(-safeR * safeT) * normCdf(d2)) / 365;
   return { call, put, deltaCall, deltaPut, gamma, vega, thetaCall, d1, d2 };
 }
 
 function setupCanvas(canvas) {
-  const dpr = window.devicePixelRatio || 1;
+  if (!canvas || !canvas.isConnected) return null;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const rect = canvas.getBoundingClientRect();
   const w = Math.max(rect.width || 620, 320);
   const h = Math.max(rect.height || 240, 200);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
-  const ctx = canvas.getContext('2d');
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   return { ctx, w, h };
 }
 
-function attachLabResize(canvas, draw) {
+let activeLabCleanup = null;
+
+export function unmountMathLab() {
+  if (typeof activeLabCleanup === 'function') {
+    activeLabCleanup();
+    activeLabCleanup = null;
+  }
+}
+
+function attachLabLifecycle(canvas, redrawOnly) {
+  let ro = null;
+  let rafId = null;
+  const schedule = () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      rafId = null;
+      if (!canvas.isConnected) return;
+      redrawOnly();
+    });
+  };
   if (typeof ResizeObserver === 'function') {
-    const ro = new ResizeObserver(() => {
+    ro = new ResizeObserver(() => {
       if (!canvas.isConnected) {
         ro.disconnect();
         return;
       }
-      draw();
+      schedule();
     });
     ro.observe(canvas);
   }
+  schedule();
+  activeLabCleanup = () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    if (ro) {
+      ro.disconnect();
+      ro = null;
+    }
+  };
 }
 
 export function mountMathLab(container, labId) {
+  unmountMathLab();
   if (!container) return;
   if (labId === 'sde-lab') renderSdeLab(container);
   else if (labId === 'kelly-lab') renderKellyLab(container);
@@ -113,11 +149,16 @@ function renderSdeLab(container) {
   const canvas = container.querySelector('#labSdeCanvas');
   const readout = container.querySelector('#labSdeReadout');
 
-  const draw = () => {
+  let cachedSde = null;
+
+  const simulate = () => {
     const mode = typeEl.value;
-    const mu = parseFloat(muEl.value);
-    const sig = parseFloat(sigEl.value);
-    const theta = parseFloat(thetaEl.value);
+    const rawMu = parseFloat(muEl.value);
+    const mu = Number.isFinite(rawMu) ? rawMu : 0.1;
+    const rawSig = parseFloat(sigEl.value);
+    const sig = Math.max(Number.isFinite(rawSig) ? rawSig : 0.3, 0.001);
+    const rawTheta = parseFloat(thetaEl.value);
+    const theta = Math.max(Number.isFinite(rawTheta) ? rawTheta : 3.0, 0.01);
     const isOu = mode === 'ou';
     muEl.disabled = isOu;
     thetaEl.disabled = !isOu;
@@ -128,9 +169,6 @@ function renderSdeLab(container) {
     container.querySelector('#labSdeMuVal').textContent = mode === 'gbm' ? `${(mu * 100).toFixed(0)}%` : `100 (fixed)`;
     container.querySelector('#labSdeSigVal').textContent = `${(sig * 100).toFixed(0)}%`;
     container.querySelector('#labSdeThetaVal').textContent = isOu ? theta.toFixed(1) : 'N/A';
-
-    const { ctx, w, h } = setupCanvas(canvas);
-    ctx.clearRect(0, 0, w, h);
 
     const steps = 252;
     const dt = 1 / 252;
@@ -155,6 +193,20 @@ function renderSdeLab(container) {
       }
       paths.push(arr);
     }
+    cachedSde = { mode, mu, sig, theta, steps, paths, minY, maxY };
+    paint();
+  };
+
+  const paint = () => {
+    if (!cachedSde) {
+      simulate();
+      return;
+    }
+    const surface = setupCanvas(canvas);
+    if (!surface) return;
+    const { ctx, w, h } = surface;
+    const { mode, mu, sig, theta, steps, paths, minY, maxY } = cachedSde;
+    ctx.clearRect(0, 0, w, h);
 
     const pad = { l: 48, r: 16, t: 16, b: 26 };
     const spanY = Math.max(maxY - minY, 1);
@@ -216,10 +268,9 @@ function renderSdeLab(container) {
     }
   };
 
-  [typeEl, muEl, sigEl, thetaEl].forEach((el) => el.addEventListener('input', draw));
-  container.querySelector('#labSdeRerun').addEventListener('click', draw);
-  attachLabResize(canvas, draw);
-  requestAnimationFrame(draw);
+  [typeEl, muEl, sigEl, thetaEl].forEach((el) => el.addEventListener('input', simulate));
+  container.querySelector('#labSdeRerun').addEventListener('click', simulate);
+  attachLabLifecycle(canvas, paint);
 }
 
 function renderKellyLab(container) {
@@ -250,24 +301,31 @@ function renderKellyLab(container) {
   const readout = container.querySelector('#labKelReadout');
 
   const draw = () => {
-    const mu = parseFloat(muEl.value) / 100;
-    const sig = parseFloat(sigEl.value) / 100;
+    const rawMu = parseFloat(muEl.value);
+    const rawSig = parseFloat(sigEl.value);
+    const mu = Math.max(Number.isFinite(rawMu) ? rawMu / 100 : 0.12, 1e-4);
+    const sig = Math.max(Number.isFinite(rawSig) ? rawSig / 100 : 0.2, 0.01);
     container.querySelector('#labKelMuVal').textContent = `${(mu * 100).toFixed(0)}%`;
     container.querySelector('#labKelSigVal').textContent = `${(sig * 100).toFixed(0)}%`;
 
     const fStar = mu / (sig * sig);
-    const maxF = Math.max(fStar * 2.4, 2);
+    const maxF = Math.max(fStar * 2.4, 0.05);
     const g = (f) => f * mu - 0.5 * f * f * sig * sig;
     const gMax = g(fStar);
     const gMin = g(maxF);
 
-    const { ctx, w, h } = setupCanvas(canvas);
+    const surface = setupCanvas(canvas);
+    if (!surface) return;
+    const { ctx, w, h } = surface;
     ctx.clearRect(0, 0, w, h);
-    const pad = { l: 52, r: 20, t: 18, b: 30 };
-    const yLo = Math.min(gMin, -gMax * 0.4);
-    const yHi = gMax * 1.25;
+    ctx.font = '11px JetBrains Mono, monospace';
+    const gMaxLabel = `${(gMax * 100).toFixed(gMax < 0.01 ? 2 : 1)}%`;
+    const pad = { l: Math.max(54, Math.ceil(ctx.measureText(gMaxLabel).width) + 14), r: 20, t: 22, b: 30 };
+    const yLo = Math.min(gMin, -Math.max(gMax, 1e-5) * 0.45);
+    const yHi = Math.max(gMax * 1.28, yLo + 1e-5);
+    const ySpan = Math.max(yHi - yLo, 1e-6);
     const xMap = (f) => pad.l + (f / maxF) * (w - pad.l - pad.r);
-    const yMap = (val) => pad.t + (1 - (val - yLo) / (yHi - yLo)) * (h - pad.t - pad.b);
+    const yMap = (val) => pad.t + (1 - (val - yLo) / ySpan) * (h - pad.t - pad.b);
 
     // Zero line
     ctx.strokeStyle = 'rgba(255,255,255,0.18)';
@@ -295,8 +353,7 @@ function renderKellyLab(container) {
       { f: fStar, label: `Full Kelly (${fStar.toFixed(2)}x)`, color: '#f59e0b' },
       { f: fStar * 2, label: `2× Kelly (0% growth)`, color: '#f43f5e' }
     ];
-    ctx.font = '11px JetBrains Mono, monospace';
-    const compactX = xMap(fStar * 2) - xMap(fStar * 0.5) < 220;
+    const compactX = xMap(fStar * 2) - xMap(fStar * 0.5) < 240;
     marks.forEach((m, idx) => {
       const x = xMap(m.f);
       const y = yMap(g(m.f));
@@ -304,15 +361,22 @@ function renderKellyLab(container) {
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI * 2);
       ctx.fill();
-      const labelX = Math.max(pad.l + 4, Math.min(x - 24, w - 145));
+      const labelW = ctx.measureText(m.label).width;
+      const labelX = Math.max(pad.l + 4, Math.min(x - labelW / 2, w - labelW - 8));
       const yOffset = compactX ? (idx === 0 ? 16 : idx === 1 ? -10 : 18) : -10;
       ctx.fillText(m.label, labelX, Math.max(pad.t + 10, Math.min(h - pad.b - 4, y + yOffset)));
     });
 
     ctx.fillStyle = '#8b98a9';
-    ctx.fillText('0%', 12, yMap(0) + 4);
-    ctx.fillText(`${(gMax * 100).toFixed(1)}%`, 8, yMap(gMax) + 4);
-    ctx.fillText('Leverage / Bet Fraction f →', w / 2 - 75, h - 8);
+    const yZero = yMap(0);
+    const yPeak = yMap(gMax);
+    ctx.fillText('0%', 8, yZero + 4);
+    if (Math.abs(yZero - yPeak) >= 14) {
+      ctx.fillText(gMaxLabel, 8, yPeak + 4);
+    } else {
+      ctx.fillText(gMaxLabel, 8, Math.max(12, yPeak - 8));
+    }
+    ctx.fillText('Leverage / Bet Fraction f →', Math.max(pad.l, w / 2 - 75), h - 8);
 
     readout.innerHTML = `<span>Full Kelly <i>f</i>*: <strong>${fStar.toFixed(2)}×</strong> (Growth: +${(gMax * 100).toFixed(2)}%)</span>
       <span>Half-Kelly: <strong>${(fStar * 0.5).toFixed(2)}×</strong> (Growth: +${(g(fStar * 0.5) * 100).toFixed(2)}%, 75% of max, ¼ var)</span>
@@ -320,8 +384,7 @@ function renderKellyLab(container) {
   };
 
   [muEl, sigEl].forEach((el) => el.addEventListener('input', draw));
-  attachLabResize(canvas, draw);
-  requestAnimationFrame(draw);
+  attachLabLifecycle(canvas, draw);
 }
 
 function renderBsLab(container) {
@@ -372,7 +435,9 @@ function renderBsLab(container) {
     container.querySelector('#labBsTVal').textContent = `${T.toFixed(2)}y`;
 
     const res = blackScholes(S, K, T, r, sig);
-    const { ctx, w, h } = setupCanvas(canvas);
+    const surface = setupCanvas(canvas);
+    if (!surface) return;
+    const { ctx, w, h } = surface;
     ctx.clearRect(0, 0, w, h);
     const pad = { l: 48, r: 16, t: 16, b: 26 };
 
@@ -427,8 +492,7 @@ function renderBsLab(container) {
   };
 
   [sEl, kEl, sigEl, tEl].forEach((el) => el.addEventListener('input', draw));
-  attachLabResize(canvas, draw);
-  requestAnimationFrame(draw);
+  attachLabLifecycle(canvas, draw);
 }
 
 function renderMcLab(container) {
@@ -449,7 +513,9 @@ function renderMcLab(container) {
   const canvas = container.querySelector('#labMcCanvas');
   const readout = container.querySelector('#labMcReadout');
 
-  const draw = () => {
+  let cachedMc = null;
+
+  const simulate = () => {
     const S0 = 100, K = 100, r = 0.04, sig = 0.25, T = 1.0;
     const exact = blackScholes(S0, K, T, r, sig).call;
     const N = 10000;
@@ -477,15 +543,27 @@ function renderMcLab(container) {
         antiCurve.push(sumAnti / i);
       }
     }
+    cachedMc = { exact, stdCurve, antiCurve, checkpoints };
+    paint();
+  };
 
-    const { ctx, w, h } = setupCanvas(canvas);
+  const paint = () => {
+    if (!cachedMc) {
+      simulate();
+      return;
+    }
+    const surface = setupCanvas(canvas);
+    if (!surface) return;
+    const { ctx, w, h } = surface;
+    const { exact, stdCurve, antiCurve, checkpoints } = cachedMc;
     ctx.clearRect(0, 0, w, h);
     const pad = { l: 50, r: 16, t: 18, b: 26 };
     const all = [...stdCurve, ...antiCurve, exact];
     const minY = Math.min(...all) - 0.3;
     const maxY = Math.max(...all) + 0.3;
+    const ySpan = Math.max(maxY - minY, 1e-6);
     const xMap = (idx) => pad.l + (idx / (checkpoints - 1)) * (w - pad.l - pad.r);
-    const yMap = (v) => pad.t + (1 - (v - minY) / (maxY - minY)) * (h - pad.t - pad.b);
+    const yMap = (v) => pad.t + (1 - (v - minY) / ySpan) * (h - pad.t - pad.b);
 
     // Exact line
     ctx.strokeStyle = '#f59e0b';
@@ -521,7 +599,6 @@ function renderMcLab(container) {
       <span>Antithetic MC: <strong>$${lastAnti.toFixed(4)}</strong> (Err: ${Math.abs(lastAnti - exact).toFixed(4)})</span>`;
   };
 
-  container.querySelector('#labMcRun').addEventListener('click', draw);
-  attachLabResize(canvas, draw);
-  requestAnimationFrame(draw);
+  container.querySelector('#labMcRun').addEventListener('click', simulate);
+  attachLabLifecycle(canvas, paint);
 }

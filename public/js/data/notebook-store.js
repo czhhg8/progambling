@@ -1,0 +1,326 @@
+// IndexedDB Storage for Unlimited OneNote-Style Stylus Notebook (Sections + Infinite Pages)
+// Uses IndexedDB (hundreds of MB quota on iPadOS/Android/Desktop) so users can save unlimited pages.
+
+const DB_NAME = 'pg_onenote_notebook_v1';
+const DB_VERSION = 1;
+const STORE_META = 'meta';
+const STORE_PAGES = 'pages';
+
+export const SECTION_COLORS = [
+  '#10b981', // Emerald
+  '#38bdf8', // Sky
+  '#facc15', // Gold
+  '#c084fc', // Violet
+  '#fb7185', // Rose
+  '#fb923c'  // Amber
+];
+
+const DEFAULT_SECTIONS = [
+  { id: 'sec-quick', name: 'Quick Notes', color: '#10b981', createdAt: 1 },
+  { id: 'sec-alevel', name: 'H2 / H2 FM / H3', color: '#38bdf8', createdAt: 2 },
+  { id: 'sec-olympiad', name: 'Olympiad', color: '#facc15', createdAt: 3 },
+  { id: 'sec-nus', name: 'NUS Math & QF', color: '#c084fc', createdAt: 4 }
+];
+
+const HEX_COLOR_RE = /^#[0-9a-f]{3,8}$/i;
+const VALID_PAPER_STYLES = ['grid', 'dots', 'ruled', 'blank'];
+
+export function sanitizeHexColor(c, fallback = SECTION_COLORS[0]) {
+  return typeof c === 'string' && HEX_COLOR_RE.test(c.trim()) ? c.trim() : fallback;
+}
+
+export function sanitizeStrokes(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const st of raw) {
+    if (!st || typeof st !== 'object' || !Array.isArray(st.points)) continue;
+    const pts = [];
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const pt of st.points) {
+      if (!pt || typeof pt !== 'object') continue;
+      const x = Number(pt.x);
+      const y = Number(pt.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+      const rawP = pt.p === undefined ? 0.5 : Number(pt.p);
+      const p = Number.isFinite(rawP) ? Math.max(0.05, Math.min(1, rawP)) : 0.5;
+      pts.push({ x, y, p });
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    if (!pts.length) continue;
+    const rawSize = Number(st.size);
+    const size = Number.isFinite(rawSize) && rawSize > 0 ? Math.max(0.5, Math.min(40, rawSize)) : 3.8;
+    const clean = {
+      tool: st.tool === 'highlighter' ? 'highlighter' : 'pen',
+      size,
+      points: pts,
+      bbox: { minX, minY, maxX, maxY }
+    };
+    if (Number.isInteger(st.colorIdx) && st.colorIdx >= 0 && st.colorIdx <= 5) {
+      clean.colorIdx = st.colorIdx;
+    }
+    if (typeof st.color === 'string' && HEX_COLOR_RE.test(st.color.trim())) {
+      clean.color = st.color.trim();
+    }
+    out.push(clean);
+  }
+  return out;
+}
+
+function sanitizeSection(s, idx = 0) {
+  if (!s || typeof s !== 'object') return null;
+  const id = typeof s.id === 'string' ? s.id.trim().slice(0, 80) : '';
+  const name = typeof s.name === 'string' ? s.name.trim().slice(0, 80) : '';
+  if (!id || !name) return null;
+  return {
+    id,
+    name,
+    color: sanitizeHexColor(s.color, SECTION_COLORS[idx % SECTION_COLORS.length]),
+    createdAt: Number.isFinite(Number(s.createdAt)) ? Number(s.createdAt) : Date.now()
+  };
+}
+
+function sanitizePage(p, validSecIds, fallbackSecId) {
+  if (!p || typeof p !== 'object') return null;
+  const id = typeof p.id === 'string' ? p.id.trim().slice(0, 100) : '';
+  if (!id) return null;
+  const rawSecId = typeof p.sectionId === 'string' ? p.sectionId.trim() : '';
+  const sectionId = validSecIds.has(rawSecId) ? rawSecId : fallbackSecId;
+  if (!sectionId) return null;
+  const rawTitle = typeof p.title === 'string' ? p.title.trim().slice(0, 120) : '';
+  const now = Date.now();
+  return {
+    id,
+    sectionId,
+    title: rawTitle || 'Untitled Page',
+    strokes: sanitizeStrokes(p.strokes),
+    paperTheme: p.paperTheme === 'dark' ? 'dark' : 'light',
+    paperStyle: VALID_PAPER_STYLES.includes(p.paperStyle) ? p.paperStyle : 'grid',
+    createdAt: Number.isFinite(Number(p.createdAt)) ? Number(p.createdAt) : now,
+    updatedAt: Number.isFinite(Number(p.updatedAt)) ? Number(p.updatedAt) : now
+  };
+}
+
+let dbPromise = null;
+
+function openDb() {
+  if (dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      dbPromise = null;
+      reject(new Error('IndexedDB unavailable'));
+      return;
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_META)) {
+        db.createObjectStore(STORE_META, { keyPath: 'key' });
+      }
+      if (!db.objectStoreNames.contains(STORE_PAGES)) {
+        const ps = db.createObjectStore(STORE_PAGES, { keyPath: 'id' });
+        ps.createIndex('sectionId', 'sectionId', { unique: false });
+      }
+    };
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => {
+        dbPromise = null;
+      };
+      db.onversionchange = () => {
+        try {
+          db.close();
+        } catch {}
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      dbPromise = null;
+      reject(req.error || new Error('Failed to open IndexedDB'));
+    };
+    req.onblocked = () => {
+      dbPromise = null;
+      reject(new Error('IndexedDB open blocked by another tab'));
+    };
+  });
+  return dbPromise;
+}
+
+function idbReq(request) {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+}
+
+function uid(prefix) {
+  return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export async function loadNotebookIndex(legacyStrokes = []) {
+  const db = await openDb();
+  const tx = db.transaction([STORE_META, STORE_PAGES], 'readwrite');
+  const metaStore = tx.objectStore(STORE_META);
+  const pageStore = tx.objectStore(STORE_PAGES);
+
+  let secRec = await idbReq(metaStore.get('sections'));
+  let rawSections = Array.isArray(secRec?.value) ? secRec.value : [];
+  let sections = rawSections.map((s, idx) => sanitizeSection(s, idx)).filter(Boolean);
+  if (!sections.length) {
+    sections = DEFAULT_SECTIONS.map((s) => ({ ...s }));
+    await idbReq(metaStore.put({ key: 'sections', value: sections }));
+  }
+
+  let allPages = await idbReq(pageStore.getAll());
+  if (!Array.isArray(allPages)) allPages = [];
+  if (!allPages.length) {
+    const firstPage = {
+      id: uid('page'),
+      sectionId: sections[0].id,
+      title: 'Untitled Page 1',
+      strokes: sanitizeStrokes(legacyStrokes),
+      paperTheme: 'light',
+      paperStyle: 'grid',
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+    await idbReq(pageStore.put(firstPage));
+    allPages = [firstPage];
+  }
+
+  const validSecIds = new Set(sections.map((s) => s.id));
+  const fallbackSecId = sections[0].id;
+
+  // Return lightweight metadata list + active page strokes loaded on demand
+  const pageMetas = allPages
+    .filter((p) => p && typeof p.id === 'string' && p.id.trim())
+    .map((p) => ({
+      id: p.id,
+      sectionId: typeof p.sectionId === 'string' && validSecIds.has(p.sectionId) ? p.sectionId : fallbackSecId,
+      title: typeof p.title === 'string' && p.title.trim() ? p.title.trim().slice(0, 120) : 'Untitled Page',
+      strokeCount: Array.isArray(p.strokes) ? p.strokes.length : 0,
+      paperTheme: p.paperTheme === 'dark' ? 'dark' : 'light',
+      paperStyle: VALID_PAPER_STYLES.includes(p.paperStyle) ? p.paperStyle : 'grid',
+      createdAt: Number.isFinite(Number(p.createdAt)) ? Number(p.createdAt) : 0,
+      updatedAt: Number.isFinite(Number(p.updatedAt)) ? Number(p.updatedAt) : 0
+    }))
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+
+  return { sections, pageMetas };
+}
+
+export async function saveSections(sections) {
+  const db = await openDb();
+  const tx = db.transaction(STORE_META, 'readwrite');
+  await idbReq(tx.objectStore(STORE_META).put({ key: 'sections', value: sections }));
+}
+
+export async function getPage(pageId) {
+  const db = await openDb();
+  const tx = db.transaction(STORE_PAGES, 'readonly');
+  const page = await idbReq(tx.objectStore(STORE_PAGES).get(pageId));
+  if (!page || typeof page !== 'object') return null;
+  return {
+    ...page,
+    title: typeof page.title === 'string' && page.title.trim() ? page.title.trim().slice(0, 120) : 'Untitled Page',
+    strokes: sanitizeStrokes(page.strokes),
+    paperTheme: page.paperTheme === 'dark' ? 'dark' : 'light',
+    paperStyle: VALID_PAPER_STYLES.includes(page.paperStyle) ? page.paperStyle : 'grid'
+  };
+}
+
+export async function savePage(pageObj) {
+  const db = await openDb();
+  const tx = db.transaction(STORE_PAGES, 'readwrite');
+  const next = {
+    ...pageObj,
+    updatedAt: Date.now()
+  };
+  await idbReq(tx.objectStore(STORE_PAGES).put(next));
+  return next;
+}
+
+export async function createPage(sectionId, title, paperTheme = 'light', paperStyle = 'grid') {
+  const page = {
+    id: uid('page'),
+    sectionId,
+    title: title || 'Untitled Page',
+    strokes: [],
+    paperTheme,
+    paperStyle,
+    createdAt: Date.now(),
+    updatedAt: Date.now()
+  };
+  return savePage(page);
+}
+
+export async function deletePage(pageId) {
+  const db = await openDb();
+  const tx = db.transaction(STORE_PAGES, 'readwrite');
+  await idbReq(tx.objectStore(STORE_PAGES).delete(pageId));
+}
+
+export async function deleteSectionAndPages(sectionId, remainingSections) {
+  const db = await openDb();
+  const tx = db.transaction([STORE_META, STORE_PAGES], 'readwrite');
+  const pageStore = tx.objectStore(STORE_PAGES);
+  const all = await idbReq(pageStore.getAll());
+  for (const p of all) {
+    if (p.sectionId === sectionId) {
+      await idbReq(pageStore.delete(p.id));
+    }
+  }
+  await idbReq(tx.objectStore(STORE_META).put({ key: 'sections', value: remainingSections }));
+}
+
+export async function exportFullNotebookJson() {
+  const db = await openDb();
+  const tx = db.transaction([STORE_META, STORE_PAGES], 'readonly');
+  const secRec = await idbReq(tx.objectStore(STORE_META).get('sections'));
+  const pages = await idbReq(tx.objectStore(STORE_PAGES).getAll());
+  return {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    sections: secRec?.value || DEFAULT_SECTIONS,
+    pages
+  };
+}
+
+export async function importFullNotebookJson(parsed) {
+  if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.sections) || !Array.isArray(parsed.pages)) {
+    throw new Error('Invalid notebook backup file');
+  }
+  const db = await openDb();
+  const tx = db.transaction([STORE_META, STORE_PAGES], 'readwrite');
+  const metaStore = tx.objectStore(STORE_META);
+  const pageStore = tx.objectStore(STORE_PAGES);
+
+  const existingSecRec = await idbReq(metaStore.get('sections'));
+  const baseSections = Array.isArray(existingSecRec?.value)
+    ? existingSecRec.value.map((s, idx) => sanitizeSection(s, idx)).filter(Boolean)
+    : [];
+  const mergedSections = baseSections.length ? [...baseSections] : DEFAULT_SECTIONS.map((s) => ({ ...s }));
+  const secIds = new Set(mergedSections.map((s) => s.id));
+  for (let i = 0; i < parsed.sections.length; i++) {
+    const cleanSec = sanitizeSection(parsed.sections[i], mergedSections.length + i);
+    if (cleanSec && !secIds.has(cleanSec.id)) {
+      mergedSections.push(cleanSec);
+      secIds.add(cleanSec.id);
+    }
+  }
+  await idbReq(metaStore.put({ key: 'sections', value: mergedSections }));
+
+  const fallbackSecId = mergedSections[0]?.id || DEFAULT_SECTIONS[0].id;
+  let importedCount = 0;
+  for (const rawPage of parsed.pages) {
+    const cleanPage = sanitizePage(rawPage, secIds, fallbackSecId);
+    if (cleanPage) {
+      await idbReq(pageStore.put(cleanPage));
+      importedCount++;
+    }
+  }
+  return importedCount;
+}

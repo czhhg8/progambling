@@ -60,7 +60,7 @@ export const FORMULA_CARDS = [
 
 let activeFlashcardKeyHandler = null;
 
-function clearFlashcardKeyHandler() {
+export function clearFlashcardKeyHandler() {
   if (activeFlashcardKeyHandler) {
     window.removeEventListener('keydown', activeFlashcardKeyHandler);
     activeFlashcardKeyHandler = null;
@@ -92,7 +92,7 @@ export function renderFormulaSheetView(container, state, callbacks) {
   }
 
   const knownCount = FORMULA_CARDS.filter((c) => known[c.id]).length;
-  const idx = Math.min(state.flashcardIdx || 0, Math.max(0, filtered.length - 1));
+  const idx = Math.max(0, Math.min(Number(state.flashcardIdx) || 0, Math.max(0, filtered.length - 1)));
   const curCard = filtered[idx] || null;
   const flipped = Boolean(state.flashcardFlipped);
 
@@ -118,7 +118,7 @@ export function renderFormulaSheetView(container, state, callbacks) {
             <button class="btn btn-xs ${unmasteredOnly ? 'btn-primary' : 'btn-outline'}" id="fcToggleUnmastered" type="button">
               ${unmasteredOnly ? '✓ Unmastered Only' : 'Unmastered Only'}
             </button>
-            ${viewMode === 'flashcards' ? `<button class="btn btn-xs btn-outline" id="fcShuffle" type="button">🔀 Shuffle</button>` : ''}
+            ${viewMode === 'flashcards' ? `<button class="btn btn-xs btn-outline" id="fcShuffle" type="button" ${filtered.length <= 1 ? 'disabled' : ''}>🔀 Shuffle</button>` : ''}
             <input type="search" id="formulaSearchInput" class="input-dark input-sm" placeholder="Filter formulas (Ito, Kelly, LTE, Maclaurin...)" value="${escapeHtml(state.formulaSearch || '')}" />
           </div>
         </div>
@@ -177,6 +177,7 @@ export function renderFormulaSheetView(container, state, callbacks) {
     callbacks.updateState({ formulaUnmasteredOnly: !unmasteredOnly, flashcardIdx: 0, flashcardFlipped: false })
   );
   container.querySelector('#fcShuffle')?.addEventListener('click', () => {
+    if (filtered.length <= 1) return;
     const ids = FORMULA_CARDS.map((c) => c.id);
     for (let i = ids.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
@@ -208,7 +209,13 @@ export function renderFormulaSheetView(container, state, callbacks) {
     };
     const doGotIt = () => {
       callbacks.setFormulaKnown(curCard.id, true);
-      goNext();
+      if (unmasteredOnly) {
+        const nextLen = Math.max(0, filtered.length - 1);
+        const nextIdx = nextLen > 0 ? Math.min(idx, nextLen - 1) : 0;
+        callbacks.updateState({ flashcardIdx: nextIdx, flashcardFlipped: false });
+      } else {
+        goNext();
+      }
     };
 
     container.querySelector('#flashcardBox')?.addEventListener('click', doFlip);
@@ -223,10 +230,21 @@ export function renderFormulaSheetView(container, state, callbacks) {
         clearFlashcardKeyHandler();
         return;
       }
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (document.getElementById('scratchpadOverlay')?.classList.contains('open')) return;
       if (document.getElementById('aiSettingsModal')?.classList.contains('open')) return;
       const tag = (e.target?.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (
+        tag === 'input' ||
+        tag === 'textarea' ||
+        tag === 'select' ||
+        tag === 'button' ||
+        tag === 'a' ||
+        tag === 'summary' ||
+        e.target?.isContentEditable
+      ) {
+        return;
+      }
 
       if (e.code === 'Space') {
         e.preventDefault();

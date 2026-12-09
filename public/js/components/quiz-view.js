@@ -1,6 +1,6 @@
 // Quiz Studio & Worked-Answer Bank (Zero in-app AI — includes "Copy for Free AI" on every question)
 import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
-import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
@@ -44,9 +44,9 @@ export function renderQuizView(container, state, callbacks) {
   const courseFilter = state.quizCourseFilter || '';
   const matchesCourse = (code) => {
     if (!courseFilter) return true;
-    const normA = code.toLowerCase();
-    const normB = courseFilter.toLowerCase();
-    return normA === normB || normA.includes(normB) || normB.includes(normA);
+    const tokensA = String(code || '').split('/').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    const tokensB = String(courseFilter || '').split('/').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    return tokensA.some((t) => tokensB.includes(t));
   };
   const drillList = OPEN_ENDED_DRILLS.filter(
     (q) => (drillFilter === 'all' || q.pillar === drillFilter) && matchesCourse(q.moduleCode)
@@ -54,7 +54,7 @@ export function renderQuizView(container, state, callbacks) {
   const matchingWorked = WORKED_PROBLEMS.find((p) => courseFilter && matchesCourse(p.moduleCode));
   const drillResponses = state.drillResponses || {};
   const workedNotes = state.workedNotes || {};
-  const currentWorkedNote = workedNotes[selectedProblem.id] || '';
+  const currentWorkedNote = String(workedNotes[selectedProblem.id] ?? '');
   const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
 
   container.innerHTML = `
@@ -106,19 +106,21 @@ export function renderQuizView(container, state, callbacks) {
 }
 
 function renderHandwrittenPreview(key, hw) {
-  if (!hw?.imageDataUrl) return '';
+  if (!isSafeImageDataUrl(hw?.imageDataUrl)) return '';
+  const safeImg = escapeHtml(hw.imageDataUrl);
+  const safeKey = escapeHtml(key);
   return `
     <div class="hw-attached-card">
       <div class="hw-attached-head">
         <span class="hw-attached-badge">✍️ Attached Handwritten Answer</span>
         <div class="hw-attached-actions">
-          <button type="button" class="btn btn-xs btn-outline" data-hw-edit="${key}">✏️ Edit</button>
-          <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${key}">📋 Copy Image</button>
-          <a class="btn btn-xs btn-ghost" href="${hw.imageDataUrl}" download="${key}.png">⬇ PNG</a>
-          <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${key}">🗑</button>
+          <button type="button" class="btn btn-xs btn-outline" data-hw-edit="${safeKey}">✏️ Edit</button>
+          <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${safeKey}">📋 Copy Image</button>
+          <a class="btn btn-xs btn-ghost" href="${safeImg}" download="${safeKey}.png">⬇ PNG</a>
+          <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${safeKey}">🗑</button>
         </div>
       </div>
-      <img src="${hw.imageDataUrl}" alt="Handwritten solution" class="hw-preview-img" data-hw-edit="${key}" title="Click to keep writing" />
+      <img src="${safeImg}" alt="Handwritten solution" class="hw-preview-img" data-hw-edit="${safeKey}" title="Click to keep writing" />
     </div>
   `;
 }
@@ -271,7 +273,7 @@ function bindWorkedBankEvents(container, state, selectedProblem, callbacks) {
   container.querySelector('#btnCopyForFreeAi')?.addEventListener('click', () => {
     const hwKey = `worked-${selectedProblem.id}`;
     const hasHw = Boolean(state.handwrittenAnswers?.[hwKey]?.imageDataUrl);
-    const typed = (state.workedNotes?.[selectedProblem.id] || '').trim();
+    const typed = String(state.workedNotes?.[selectedProblem.id] ?? '').trim();
     const studentWork = [
       typed,
       hasHw ? '(My handwritten working is attached as an image — please grade the attached image!)' : ''
@@ -461,7 +463,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
       const q = OPEN_ENDED_DRILLS.find((x) => x.id === qid);
       if (!q) return;
       const hasHw = Boolean(state.handwrittenAnswers?.[`drill-${q.id}`]?.imageDataUrl);
-      const typed = (state.drillResponses[qid]?.text || '').trim();
+      const typed = String(state.drillResponses[qid]?.text ?? '').trim();
       const studentWork = [
         typed,
         hasHw ? '(My handwritten working is attached as an image — please grade the attached image!)' : ''

@@ -1,5 +1,7 @@
 // OneNote-Style Infinite Stylus Canvas (Palm Rejection, Pressure Ink, Infinite Pan/Zoom, Compact & Hi-Res Export)
 import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { closeNotebook } from './notebook-view.js';
+import { sanitizeStrokes } from '../data/notebook-store.js';
 
 const INK_COLORS_DARK = [
   { id: 'primary', hex: '#f8fafc', label: 'Chalk White' },
@@ -54,15 +56,14 @@ export function closeScratchpad() {
 }
 
 export function openScratchpad(opts) {
+  closeNotebook();
   closeScratchpad();
 
   const host = document.getElementById('scratchpadOverlay');
   if (!host) return;
 
-  // Deep-clone initial strokes so Undo/Redo never mutates caller state unexpectedly
-  let strokes = Array.isArray(opts.initialStrokes)
-    ? JSON.parse(JSON.stringify(opts.initialStrokes))
-    : [];
+  // Deep-clone and sanitize initial strokes so Undo/Redo never mutates caller state unexpectedly
+  let strokes = sanitizeStrokes(opts.initialStrokes);
   const undoStack = []; // each entry: { before: Stroke[], after: Stroke[] }
   const redoStack = [];
   let dirty = false;
@@ -263,6 +264,11 @@ export function openScratchpad(opts) {
   }
 
   function drawBackground() {
+    if (!Number.isFinite(camX) || !Number.isFinite(camY) || !Number.isFinite(zoom) || zoom <= 0) {
+      camX = 0;
+      camY = 0;
+      zoom = 1;
+    }
     const isLight = paperTheme === 'light';
     ctx.fillStyle = isLight ? '#ffffff' : '#0b1220';
     ctx.fillRect(0, 0, viewW, viewH);
@@ -277,15 +283,21 @@ export function openScratchpad(opts) {
     const botRight = screenToWorld(viewW, viewH);
     const startX = Math.floor(topLeft.x / step) * step;
     const startY = Math.floor(topLeft.y / step) * step;
+    const xCount = Math.min(400, Math.max(0, Math.ceil((botRight.x - startX) / step) + 1));
+    const yCount = Math.min(400, Math.max(0, Math.ceil((botRight.y - startY) / step) + 1));
 
     ctx.save();
     if (paperStyle === 'dots') {
       ctx.fillStyle = isLight ? 'rgba(100, 116, 139, 0.35)' : 'rgba(148, 163, 184, 0.25)';
       const r = Math.max(1, Math.min(2, 1.3 * zoom));
-      for (let x = startX; x <= botRight.x; x += step) {
+      for (let ix = 0; ix < xCount; ix++) {
+        const x = startX + ix * step;
         const sx = (x - camX) * zoom + viewW / 2;
-        for (let y = startY; y <= botRight.y; y += step) {
+        if (sx < -4 || sx > viewW + 4) continue;
+        for (let iy = 0; iy < yCount; iy++) {
+          const y = startY + iy * step;
           const sy = (y - camY) * zoom + viewH / 2;
+          if (sy < -4 || sy > viewH + 4) continue;
           ctx.fillRect(sx - r / 2, sy - r / 2, r, r);
         }
       }
@@ -293,7 +305,8 @@ export function openScratchpad(opts) {
       ctx.strokeStyle = isLight ? 'rgba(59, 130, 246, 0.18)' : 'rgba(148, 163, 184, 0.13)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let y = startY; y <= botRight.y; y += step) {
+      for (let iy = 0; iy < yCount; iy++) {
+        const y = startY + iy * step;
         const sy = Math.round((y - camY) * zoom + viewH / 2) + 0.5;
         ctx.moveTo(0, sy);
         ctx.lineTo(viewW, sy);
@@ -303,12 +316,14 @@ export function openScratchpad(opts) {
       ctx.strokeStyle = isLight ? 'rgba(148, 163, 184, 0.24)' : 'rgba(148, 163, 184, 0.11)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      for (let x = startX; x <= botRight.x; x += step) {
+      for (let ix = 0; ix < xCount; ix++) {
+        const x = startX + ix * step;
         const sx = Math.round((x - camX) * zoom + viewW / 2) + 0.5;
         ctx.moveTo(sx, 0);
         ctx.lineTo(sx, viewH);
       }
-      for (let y = startY; y <= botRight.y; y += step) {
+      for (let iy = 0; iy < yCount; iy++) {
+        const y = startY + iy * step;
         const sy = Math.round((y - camY) * zoom + viewH / 2) + 0.5;
         ctx.moveTo(0, sy);
         ctx.lineTo(viewW, sy);
@@ -319,8 +334,8 @@ export function openScratchpad(opts) {
   }
 
   function renderStroke(targetCtx, st, mapPt, scale, theme = paperTheme) {
-    const pts = st.points;
-    if (!pts || !pts.length) return;
+    const pts = st?.points;
+    if (!Array.isArray(pts) || !pts.length) return;
     const strokeColor = resolveStrokeColor(st, theme);
     targetCtx.save();
     targetCtx.lineCap = 'round';
@@ -328,6 +343,15 @@ export function openScratchpad(opts) {
 
     if (st.tool === 'highlighter') {
       targetCtx.globalAlpha = 0.28;
+      if (pts.length === 1) {
+        const p0 = mapPt(pts[0].x, pts[0].y);
+        targetCtx.fillStyle = strokeColor;
+        targetCtx.beginPath();
+        targetCtx.arc(p0.x, p0.y, Math.max(1, st.size * 2.25 * scale), 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.restore();
+        return;
+      }
       targetCtx.strokeStyle = strokeColor;
       targetCtx.lineWidth = st.size * 4.5 * scale;
       targetCtx.beginPath();
@@ -357,6 +381,8 @@ export function openScratchpad(opts) {
       return;
     }
 
+    let lastMidX = 0;
+    let lastMidY = 0;
     for (let i = 1; i < pts.length; i++) {
       const pPrev = mapPt(pts[i - 1].x, pts[i - 1].y);
       const pCur = mapPt(pts[i].x, pts[i].y);
@@ -375,7 +401,16 @@ export function openScratchpad(opts) {
       targetCtx.moveTo(prevMid.x, prevMid.y);
       targetCtx.quadraticCurveTo(pPrev.x, pPrev.y, midX, midY);
       targetCtx.stroke();
+      lastMidX = midX;
+      lastMidY = midY;
     }
+    const pEnd = mapPt(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    const endPressure = pts[pts.length - 1].p ?? 0.5;
+    targetCtx.lineWidth = Math.max(0.9, st.size * (0.48 + 0.9 * endPressure) * scale);
+    targetCtx.beginPath();
+    targetCtx.moveTo(lastMidX, lastMidY);
+    targetCtx.lineTo(pEnd.x, pEnd.y);
+    targetCtx.stroke();
     targetCtx.restore();
   }
 
@@ -406,13 +441,16 @@ export function openScratchpad(opts) {
   }
 
   function computeBBox(pts) {
+    if (!Array.isArray(pts) || !pts.length) return null;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const p of pts) {
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
       if (p.x < minX) minX = p.x;
       if (p.y < minY) minY = p.y;
       if (p.x > maxX) maxX = p.x;
       if (p.y > maxY) maxY = p.y;
     }
+    if (!Number.isFinite(minX)) return null;
     return { minX: round1(minX), minY: round1(minY), maxX: round1(maxX), maxY: round1(maxY) };
   }
 
@@ -423,7 +461,9 @@ export function openScratchpad(opts) {
     const r2 = radius * radius;
     const beforeLen = strokes.length;
     strokes = strokes.filter((st) => {
-      if (st.bbox) {
+      const pts = st?.points;
+      if (!Array.isArray(pts) || !pts.length) return false;
+      if (st.bbox && Number.isFinite(st.bbox.minX)) {
         if (
           wx < st.bbox.minX - radius ||
           wx > st.bbox.maxX + radius ||
@@ -433,7 +473,6 @@ export function openScratchpad(opts) {
           return true;
         }
       }
-      const pts = st.points;
       if (pts.length === 1) {
         const dx = pts[0].x - wx;
         const dy = pts[0].y - wy;
@@ -470,20 +509,29 @@ export function openScratchpad(opts) {
 
   function onPointerDown(e) {
     e.preventDefault();
-    canvas.setPointerCapture?.(e.pointerId);
+    try {
+      canvas.setPointerCapture?.(e.pointerId);
+    } catch {}
     const { sx, sy } = getCanvasCoords(e);
 
     if (e.pointerType === 'touch') {
       activeTouches.set(e.pointerId, { x: sx, y: sy });
-      if (activeTouches.size === 2) {
+      if (activeTouches.size >= 2) {
+        if (isTailErasing && eraseBeforeSnapshot && eraseBeforeSnapshot.length !== strokes.length) {
+          pushCommand(eraseBeforeSnapshot, [...strokes]);
+          opts.onSaveDraft?.(strokes);
+        }
         activeStroke = null;
         drawPointerId = null;
         panPointerId = null;
         eraseBeforeSnapshot = null;
-        const [a, b] = [...activeTouches.values()];
-        pinchStartDist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-        pinchStartZoom = zoom;
-        pinchWorldMid = screenToWorld((a.x + b.x) / 2, (a.y + b.y) / 2);
+        isTailErasing = false;
+        if (activeTouches.size === 2) {
+          const [a, b] = [...activeTouches.values()];
+          pinchStartDist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+          pinchStartZoom = zoom;
+          pinchWorldMid = screenToWorld((a.x + b.x) / 2, (a.y + b.y) / 2);
+        }
         return;
       }
     }
@@ -557,7 +605,8 @@ export function openScratchpad(opts) {
 
     if (drawPointerId !== e.pointerId) return;
 
-    const evList = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
+    const rawCoalesced = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+    const evList = rawCoalesced && rawCoalesced.length ? rawCoalesced : [e];
     for (const ev of evList) {
       const c = getCanvasCoords(ev);
       const w = screenToWorld(c.sx, c.sy);
@@ -637,20 +686,21 @@ export function openScratchpad(opts) {
   }
 
   function fitAllInk() {
-    if (!strokes.length) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const st of strokes) {
+      const b = st?.bbox && Number.isFinite(st.bbox.minX) ? st.bbox : computeBBox(st?.points);
+      if (!b) continue;
+      if (b.minX < minX) minX = b.minX;
+      if (b.minY < minY) minY = b.minY;
+      if (b.maxX > maxX) maxX = b.maxX;
+      if (b.maxY > maxY) maxY = b.maxY;
+    }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) {
       camX = 0;
       camY = 0;
       zoom = 1;
       scheduleRender();
       return;
-    }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const st of strokes) {
-      const b = st.bbox || computeBBox(st.points);
-      if (b.minX < minX) minX = b.minX;
-      if (b.minY < minY) minY = b.minY;
-      if (b.maxX > maxX) maxX = b.maxX;
-      if (b.maxY > maxY) maxY = b.maxY;
     }
     const pad = 60;
     const w = Math.max(120, maxX - minX + pad * 2);
@@ -665,21 +715,24 @@ export function openScratchpad(opts) {
     if (!strokes.length) return null;
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const st of strokes) {
-      const b = st.bbox || computeBBox(st.points);
+      const b = st?.bbox && Number.isFinite(st.bbox.minX) ? st.bbox : computeBBox(st?.points);
+      if (!b) continue;
       if (b.minX < minX) minX = b.minX;
       if (b.minY < minY) minY = b.minY;
       if (b.maxX > maxX) maxX = b.maxX;
       if (b.maxY > maxY) maxY = b.maxY;
     }
+    if (!Number.isFinite(minX) || !Number.isFinite(minY)) return null;
     const pad = 36;
     const worldW = Math.max(240, maxX - minX + pad * 2);
     const worldH = Math.max(140, maxY - minY + pad * 2);
     const maxDim = compact ? 1280 : 2000;
     const scale = Math.min(compact ? 1.5 : 2, maxDim / Math.max(worldW, worldH));
     const outCanvas = document.createElement('canvas');
-    outCanvas.width = Math.round(worldW * scale);
-    outCanvas.height = Math.round(worldH * scale);
+    outCanvas.width = Math.max(1, Math.round(worldW * scale));
+    outCanvas.height = Math.max(1, Math.round(worldH * scale));
     const octx = outCanvas.getContext('2d');
+    if (!octx) return null;
 
     octx.fillStyle = paperTheme === 'light' ? '#ffffff' : '#0b1220';
     octx.fillRect(0, 0, outCanvas.width, outCanvas.height);
@@ -692,9 +745,10 @@ export function openScratchpad(opts) {
     }
     if (compact) {
       const webp = outCanvas.toDataURL('image/webp', 0.82);
-      if (webp.startsWith('data:image/webp')) return webp;
+      if (webp && webp.startsWith('data:image/webp;base64,')) return webp;
     }
-    return outCanvas.toDataURL('image/png');
+    const png = outCanvas.toDataURL('image/png');
+    return png && png.startsWith('data:image/png;base64,') ? png : null;
   }
 
   async function copyPngToClipboard() {
@@ -726,8 +780,18 @@ export function openScratchpad(opts) {
     opts.showToast?.('Downloaded handwritten PNG!', 'success');
   }
 
+  function cancelActiveInteraction() {
+    activeStroke = null;
+    drawPointerId = null;
+    panPointerId = null;
+    isTailErasing = false;
+    eraseBeforeSnapshot = null;
+  }
+
   function handleClose() {
-    opts.onSaveDraft?.(strokes);
+    if (strokes.length > 0) {
+      opts.onSaveDraft?.(strokes);
+    }
     opts.onClose?.({
       strokes,
       dirty,
@@ -737,6 +801,8 @@ export function openScratchpad(opts) {
   }
 
   function onKeyDown(e) {
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
     if (e.code === 'Space' && !e.repeat) {
       spaceHeld = true;
       canvas.style.cursor = 'grab';
@@ -759,8 +825,18 @@ export function openScratchpad(opts) {
     }
   }
 
+  function onWindowBlur() {
+    spaceHeld = false;
+    activeTouches.clear();
+    pinchStartDist = null;
+    pinchWorldMid = null;
+    cancelActiveInteraction();
+    canvas.style.cursor = tool === 'pan' ? 'grab' : tool === 'eraser' ? 'cell' : 'crosshair';
+  }
+
   function doUndo() {
     if (!undoStack.length) return;
+    cancelActiveInteraction();
     const cmd = undoStack.pop();
     redoStack.push(cmd);
     strokes = [...cmd.before];
@@ -771,6 +847,7 @@ export function openScratchpad(opts) {
 
   function doRedo() {
     if (!redoStack.length) return;
+    cancelActiveInteraction();
     const cmd = redoStack.pop();
     undoStack.push(cmd);
     strokes = [...cmd.after];
@@ -876,11 +953,13 @@ export function openScratchpad(opts) {
   canvas.addEventListener('pointermove', onPointerMove);
   canvas.addEventListener('pointerup', finishPointer);
   canvas.addEventListener('pointercancel', finishPointer);
+  canvas.addEventListener('lostpointercapture', finishPointer);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   canvas.addEventListener('wheel', onWheel, { passive: false });
   window.addEventListener('resize', resizeCanvas);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
+  window.addEventListener('blur', onWindowBlur);
 
   let resizeObs = null;
   if (typeof ResizeObserver === 'function') {
@@ -894,6 +973,7 @@ export function openScratchpad(opts) {
     window.removeEventListener('resize', resizeCanvas);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
+    window.removeEventListener('blur', onWindowBlur);
   };
 
   renderSwatches();
