@@ -181,7 +181,7 @@ const callbacks = {
     state.selectedExamId = targetExamId;
     state.examFilter = isTopicExam ? mod.pillar : 'nus';
     state.examTypeFilter = 'all';
-    state.examSearch = mod.code.split('/')[0].trim();
+    state.examSearch = '';
     state.examTimerRunning = false;
     state.examTimerSec = ((targetEx && targetEx.durationMins) || (isTopicExam ? 90 : 120)) * 60;
     persistState({ selectedExamId: targetExamId });
