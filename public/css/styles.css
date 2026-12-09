@@ -64,10 +64,11 @@ html, body {
   top: 0;
   z-index: 40;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 12px 22px;
+  gap: 10px 16px;
+  padding: max(12px, env(safe-area-inset-top)) 22px 12px;
   background: rgba(9, 13, 20, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
@@ -415,6 +416,7 @@ html, body {
 .pillar-h2math { background: rgba(20, 184, 166, 0.16); color: #2dd4bf; }
 .pillar-h2fm { background: rgba(249, 115, 22, 0.16); color: #fb923c; }
 .pillar-h3math { background: rgba(236, 72, 153, 0.16); color: #f472b6; }
+.pillar-olympiad { background: rgba(234, 179, 8, 0.18); color: #facc15; }
 
 /* ELI5 Intuition-First Callout Card */
 .eli5-card {
@@ -669,7 +671,7 @@ html, body {
 
 .try-examples-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
 
@@ -717,7 +719,9 @@ html, body {
 
 .lesson-footer-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   margin-top: 24px;
   padding-top: 18px;
@@ -1770,6 +1774,8 @@ html, body {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px 12px;
+  overflow-x: auto;
+  max-width: 100%;
 }
 
 .flashcard-stage {
@@ -1807,7 +1813,7 @@ html, body {
   margin-bottom: 14px;
 }
 .flashcard-box.flipped .fc-side-label { color: var(--emerald); }
-.fc-content { font-size: 16px; color: var(--text-strong); width: 100%; }
+.fc-content { font-size: 16px; color: var(--text-strong); width: 100%; overflow-x: auto; max-width: 100%; }
 
 .flashcard-actions {
   display: flex;
@@ -2049,11 +2055,84 @@ html, body {
 .toast-info { border-left: 3px solid var(--sky); }
 .toast.fade-out { opacity: 0; }
 
+/* KaTeX overflow safety */
+.katex-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  max-width: 100%;
+  padding: 2px 0;
+}
+
+/* Lesson Quick-Jump TOC & R1 Q1..Q25 Status Bar */
+.lesson-toc,
+.r1-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin: 0 0 18px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.r1-jump-bar {
+  margin: 14px 0 0;
+}
+.toc-chip,
+.r1-q-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: all 0.12s ease;
+}
+.toc-chip:hover,
+.r1-q-chip:hover {
+  color: var(--text-strong);
+  border-color: var(--sky);
+}
+.r1-q-chip {
+  font-family: var(--font-mono);
+  padding: 2px 7px;
+}
+.r1-q-chip.answered {
+  color: var(--sky);
+  border-color: rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.1);
+}
+.r1-q-chip.good {
+  color: var(--emerald);
+  border-color: rgba(16, 185, 129, 0.5);
+  background: var(--emerald-dim);
+}
+.r1-q-chip.low {
+  color: var(--crimson);
+  border-color: rgba(244, 63, 94, 0.5);
+  background: var(--crimson-dim);
+}
+
 /* Responsive */
 @media (max-width: 1180px) {
   .sim-main-grid { grid-template-columns: 1fr; }
   .academy-layout, .grader-grid, .algo-grid { grid-template-columns: 1fr; }
   .academy-sidebar { position: static; max-height: none; }
+  .academy-sidebar .module-list { max-height: 280px; overflow-y: auto; }
+}
+@media (max-width: 960px) {
+  .topbar { padding: max(10px, env(safe-area-inset-top)) 14px 10px; gap: 8px 12px; }
+  .main-nav { order: 3; width: 100%; overflow-x: auto; justify-content: flex-start; }
+  .nav-tab { white-space: nowrap; padding: 7px 11px; font-size: 12.5px; }
+  .topbar-right { flex-wrap: wrap; gap: 6px; }
+}
+@media (max-width: 720px) {
+  .lesson-pane { padding: 16px 14px; }
 }
 
 
@@ -2084,8 +2163,8 @@ html, body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 8px 14px;
+  gap: 6px 10px;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
   background: var(--surface);
   border-bottom: 1px solid var(--border-strong);
   z-index: 4;
@@ -2180,8 +2259,8 @@ html, body {
 }
 
 .sp-swatch {
-  width: 20px;
-  height: 20px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.25);
   cursor: pointer;

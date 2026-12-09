@@ -53,6 +53,19 @@ function setupCanvas(canvas) {
   return { ctx, w, h };
 }
 
+function attachLabResize(canvas, draw) {
+  if (typeof ResizeObserver === 'function') {
+    const ro = new ResizeObserver(() => {
+      if (!canvas.isConnected) {
+        ro.disconnect();
+        return;
+      }
+      draw();
+    });
+    ro.observe(canvas);
+  }
+}
+
 export function mountMathLab(container, labId) {
   if (!container) return;
   if (labId === 'sde-lab') renderSdeLab(container);
@@ -78,13 +91,13 @@ function renderSdeLab(container) {
             <option value="ou">Ornstein-Uhlenbeck (Mean-Reverting)</option>
           </select>
         </label>
-        <label>Drift μ / Mean: <strong id="labSdeMuVal">0.10</strong>
+        <label id="labSdeMuWrap">Drift μ / Mean: <strong id="labSdeMuVal">0.10</strong>
           <input type="range" id="labSdeMu" min="-0.30" max="0.40" step="0.02" value="0.10" />
         </label>
         <label>Volatility σ: <strong id="labSdeSigVal">0.30</strong>
           <input type="range" id="labSdeSig" min="0.05" max="0.90" step="0.05" value="0.30" />
         </label>
-        <label>OU Speed θ: <strong id="labSdeThetaVal">3.0</strong>
+        <label id="labSdeThetaWrap">OU Speed θ: <strong id="labSdeThetaVal">3.0</strong>
           <input type="range" id="labSdeTheta" min="0.5" max="10" step="0.5" value="3.0" />
         </label>
       </div>
@@ -105,9 +118,16 @@ function renderSdeLab(container) {
     const mu = parseFloat(muEl.value);
     const sig = parseFloat(sigEl.value);
     const theta = parseFloat(thetaEl.value);
-    container.querySelector('#labSdeMuVal').textContent = mode === 'gbm' ? `${(mu * 100).toFixed(0)}%` : `100`;
+    const isOu = mode === 'ou';
+    muEl.disabled = isOu;
+    thetaEl.disabled = !isOu;
+    const muWrap = container.querySelector('#labSdeMuWrap');
+    const thetaWrap = container.querySelector('#labSdeThetaWrap');
+    if (muWrap) muWrap.style.opacity = isOu ? '0.45' : '1';
+    if (thetaWrap) thetaWrap.style.opacity = !isOu ? '0.45' : '1';
+    container.querySelector('#labSdeMuVal').textContent = mode === 'gbm' ? `${(mu * 100).toFixed(0)}%` : `100 (fixed)`;
     container.querySelector('#labSdeSigVal').textContent = `${(sig * 100).toFixed(0)}%`;
-    container.querySelector('#labSdeThetaVal').textContent = theta.toFixed(1);
+    container.querySelector('#labSdeThetaVal').textContent = isOu ? theta.toFixed(1) : 'N/A';
 
     const { ctx, w, h } = setupCanvas(canvas);
     ctx.clearRect(0, 0, w, h);
@@ -187,17 +207,18 @@ function renderSdeLab(container) {
       const medianDrift = (mu - 0.5 * sig * sig) * 100;
       readout.innerHTML = `<span>Itô Volatility Drag: <strong>−${(0.5 * sig * sig * 100).toFixed(2)}%/yr</strong></span>
         <span>Median Log-Growth: <strong>${medianDrift >= 0 ? '+' : ''}${medianDrift.toFixed(2)}%/yr</strong></span>
-        <span>Sample Mean Terminal $S_1$: <strong>${avgFinal.toFixed(2)}</strong></span>`;
+        <span>Sample Mean Terminal <i>S</i><sub>1</sub>: <strong>${avgFinal.toFixed(2)}</strong></span>`;
     } else {
       const halfLifeDays = (Math.log(2) / theta) * 252;
       readout.innerHTML = `<span>Equilibrium Mean: <strong>100.0</strong> (Start: 120.0)</span>
-        <span>Half-Life $t_{1/2}$: <strong>${halfLifeDays.toFixed(1)} trading days</strong></span>
+        <span>Half-Life <i>t</i><sub>1/2</sub>: <strong>${halfLifeDays.toFixed(1)} trading days</strong></span>
         <span>Sample Terminal Mean: <strong>${avgFinal.toFixed(2)}</strong></span>`;
     }
   };
 
   [typeEl, muEl, sigEl, thetaEl].forEach((el) => el.addEventListener('input', draw));
   container.querySelector('#labSdeRerun').addEventListener('click', draw);
+  attachLabResize(canvas, draw);
   requestAnimationFrame(draw);
 }
 
@@ -275,14 +296,17 @@ function renderKellyLab(container) {
       { f: fStar * 2, label: `2× Kelly (0% growth)`, color: '#f43f5e' }
     ];
     ctx.font = '11px JetBrains Mono, monospace';
-    marks.forEach((m) => {
+    const compactX = xMap(fStar * 2) - xMap(fStar * 0.5) < 220;
+    marks.forEach((m, idx) => {
       const x = xMap(m.f);
       const y = yMap(g(m.f));
       ctx.fillStyle = m.color;
       ctx.beginPath();
       ctx.arc(x, y, 5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillText(m.label, Math.min(x - 24, w - 135), y - 10);
+      const labelX = Math.max(pad.l + 4, Math.min(x - 24, w - 145));
+      const yOffset = compactX ? (idx === 0 ? 16 : idx === 1 ? -10 : 18) : -10;
+      ctx.fillText(m.label, labelX, Math.max(pad.t + 10, Math.min(h - pad.b - 4, y + yOffset)));
     });
 
     ctx.fillStyle = '#8b98a9';
@@ -290,12 +314,13 @@ function renderKellyLab(container) {
     ctx.fillText(`${(gMax * 100).toFixed(1)}%`, 8, yMap(gMax) + 4);
     ctx.fillText('Leverage / Bet Fraction f →', w / 2 - 75, h - 8);
 
-    readout.innerHTML = `<span>Full Kelly $f^*$: <strong>${fStar.toFixed(2)}×</strong> (Growth: +${(gMax * 100).toFixed(2)}%)</span>
+    readout.innerHTML = `<span>Full Kelly <i>f</i>*: <strong>${fStar.toFixed(2)}×</strong> (Growth: +${(gMax * 100).toFixed(2)}%)</span>
       <span>Half-Kelly: <strong>${(fStar * 0.5).toFixed(2)}×</strong> (Growth: +${(g(fStar * 0.5) * 100).toFixed(2)}%, 75% of max, ¼ var)</span>
-      <span>Overbet Threshold ($2f^*$): <strong>${(fStar * 2).toFixed(2)}×</strong></span>`;
+      <span>Overbet Threshold (2<i>f</i>*): <strong>${(fStar * 2).toFixed(2)}×</strong></span>`;
   };
 
   [muEl, sigEl].forEach((el) => el.addEventListener('input', draw));
+  attachLabResize(canvas, draw);
   requestAnimationFrame(draw);
 }
 
@@ -402,6 +427,7 @@ function renderBsLab(container) {
   };
 
   [sEl, kEl, sigEl, tEl].forEach((el) => el.addEventListener('input', draw));
+  attachLabResize(canvas, draw);
   requestAnimationFrame(draw);
 }
 
@@ -496,5 +522,6 @@ function renderMcLab(container) {
   };
 
   container.querySelector('#labMcRun').addEventListener('click', draw);
+  attachLabResize(canvas, draw);
   requestAnimationFrame(draw);
 }

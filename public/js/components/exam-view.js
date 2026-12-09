@@ -1,4 +1,4 @@
-// Comprehensive Final Exam Hall (108 Papers: 50 NUS Module Finals + 12 Full-Syllabus A-Level Papers + 46 Topic Mastery Exams)
+// Comprehensive Final Exam Hall (128 Papers: 50 NUS Module Finals + 12 Full-Syllabus A-Level Papers + 46 Topic Mastery Exams + 20 Olympiad Papers)
 import { MATH_EXAMS } from '../data/exams-math.js';
 import { QF_COMP_EXAMS } from '../data/exams-qf-comp.js';
 import { NUS_EXAMS_SET2 } from '../data/exams-nus-set2.js';
@@ -6,7 +6,10 @@ import { ALEVEL_EXAMS } from '../data/exams-alevel.js';
 import { ALEVEL_EXAMS_SET2 } from '../data/exams-alevel-set2.js';
 import { H2_TOPIC_EXAMS } from '../data/exams-topics-h2.js';
 import { FM_H3_TOPIC_EXAMS } from '../data/exams-topics-fm-h3.js';
-import { ALL_MODULES, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
+import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
+import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
+import { ALL_MODULES, escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
 export const ALL_EXAMS = {
@@ -16,15 +19,18 @@ export const ALL_EXAMS = {
   ...ALEVEL_EXAMS,
   ...ALEVEL_EXAMS_SET2,
   ...H2_TOPIC_EXAMS,
-  ...FM_H3_TOPIC_EXAMS
+  ...FM_H3_TOPIC_EXAMS,
+  ...OLYMPIAD_R1_EXAMS,
+  ...OLYMPIAD_R2_EXAMS,
+  ...OLYMPIAD_EXAMS
 };
 
-const ALEVEL_PILLARS = new Set(['h2math', 'h2fm', 'h3math']);
+const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
 function buildExamCatalog() {
   const nusList = [];
   for (const m of ALL_MODULES) {
-    if (ALEVEL_PILLARS.has(m.pillar)) continue;
+    if (NON_NUS_PILLARS.has(m.pillar)) continue;
     const exA = ALL_EXAMS[m.id];
     if (exA) {
       nusList.push({
@@ -35,7 +41,9 @@ function buildExamCatalog() {
         totalMarks: exA.totalMarks,
         durationMins: exA.durationMins,
         qCount: exA.questions.length,
+        isNus: true,
         isALevel: false,
+        isOlympiad: false,
         examType: 'module'
       });
     }
@@ -49,7 +57,9 @@ function buildExamCatalog() {
         totalMarks: exB.totalMarks,
         durationMins: exB.durationMins,
         qCount: exB.questions.length,
+        isNus: true,
         isALevel: false,
+        isOlympiad: false,
         examType: 'module'
       });
     }
@@ -63,7 +73,9 @@ function buildExamCatalog() {
     totalMarks: ex.totalMarks,
     durationMins: ex.durationMins,
     qCount: ex.questions.length,
+    isNus: false,
     isALevel: true,
+    isOlympiad: false,
     examType: 'syllabus'
   }));
 
@@ -75,11 +87,47 @@ function buildExamCatalog() {
     totalMarks: ex.totalMarks,
     durationMins: ex.durationMins,
     qCount: ex.questions.length,
+    isNus: false,
     isALevel: true,
+    isOlympiad: false,
     examType: 'topic'
   }));
 
-  return [...syllabusList, ...topicList, ...nusList];
+  const olyFullList = [
+    ...Object.values(OLYMPIAD_R1_EXAMS),
+    ...Object.values(OLYMPIAD_R2_EXAMS),
+    ...Object.values(OLYMPIAD_EXAMS).filter((ex) => ex.examType === 'syllabus')
+  ].map((ex) => ({
+    id: ex.moduleId,
+    code: ex.code,
+    title: ex.title,
+    pillar: ex.pillar,
+    totalMarks: ex.totalMarks,
+    durationMins: ex.durationMins,
+    qCount: ex.questions.length,
+    isNus: false,
+    isALevel: false,
+    isOlympiad: true,
+    examType: 'syllabus'
+  }));
+
+  const olyTopicList = Object.entries(OLYMPIAD_EXAMS)
+    .filter(([, ex]) => ex.examType === 'topic')
+    .map(([key, ex]) => ({
+      id: key,
+      code: ex.code,
+      title: ex.title,
+      pillar: ex.pillar,
+      totalMarks: ex.totalMarks,
+      durationMins: ex.durationMins,
+      qCount: ex.questions.length,
+      isNus: false,
+      isALevel: false,
+      isOlympiad: true,
+      examType: 'topic'
+    }));
+
+  return [...syllabusList, ...topicList, ...olyFullList, ...olyTopicList, ...nusList];
 }
 
 export function scoreToNusGrade(score) {
@@ -96,6 +144,26 @@ export function scoreToNusGrade(score) {
   return { grade: 'F', cls: 'low' };
 }
 
+export function scoreToOlympiadBand(pct) {
+  if (pct >= 72) return { grade: '🥇 Gold', cls: 'good' };
+  if (pct >= 52) return { grade: '🥈 Silver', cls: 'good' };
+  if (pct >= 32) return { grade: '🥉 Bronze', cls: 'mid' };
+  if (pct >= 20) return { grade: '🏅 HM', cls: 'mid' };
+  return { grade: `${Math.round(pct)}%`, cls: 'low' };
+}
+
+function gradeForPaper(tot, totalMarks, pillar) {
+  const pct = (tot / (totalMarks || 100)) * 100;
+  if (pillar === 'olympiad') return scoreToOlympiadBand(pct);
+  return scoreToNusGrade(pct);
+}
+
+function parseIntegerAnswer(raw) {
+  const cleaned = String(raw || '').trim().replace(/[,\s]+/g, '');
+  if (!/^\+?\d+$/.test(cleaned)) return null;
+  return Number(cleaned);
+}
+
 function fmtClock(sec) {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -104,6 +172,7 @@ function fmtClock(sec) {
 }
 
 let examTimerInterval = null;
+let savedExamSidebarScrollTop = 0;
 
 export function stopExamTimer() {
   if (examTimerInterval) {
@@ -113,46 +182,67 @@ export function stopExamTimer() {
 }
 
 export function renderExamView(container, state, callbacks) {
+  const prevList = container.querySelector('.module-list');
+  if (prevList) savedExamSidebarScrollTop = prevList.scrollTop;
+
   const catalog = buildExamCatalog();
   const examId = ALL_EXAMS[state.selectedExamId] ? state.selectedExamId : catalog[0].id;
   const exam = ALL_EXAMS[examId];
   const examMeta = catalog.find((c) => c.id === examId) || catalog[0];
-  const records = state.examRecords || {}; // examId -> { answers: {1:..}, scores: {1:..}, revealed: {1:..} }
+  const records = state.examRecords || {};
   const curRec = records[examId] || { answers: {}, scores: {}, revealed: {} };
 
   const getExamTotal = (rec) => {
     if (!rec || !rec.scores) return null;
-    const vals = Object.values(rec.scores).filter((v) => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v)));
+    const vals = Object.values(rec.scores).filter(
+      (v) => v !== '' && v !== null && v !== undefined && !Number.isNaN(Number(v))
+    );
     if (!vals.length) return null;
     return vals.reduce((a, b) => a + Number(b), 0);
   };
 
-  const gradeFor = (tot, totalMarks) => scoreToNusGrade((tot / (totalMarks || 100)) * 100);
+  const countGradedPapers = () =>
+    Object.keys(state.examRecords || {}).filter((id) => ALL_EXAMS[id] && getExamTotal(state.examRecords[id]) !== null).length;
 
   const curTotal = getExamTotal(curRec);
-  const curGrade = curTotal !== null ? gradeFor(curTotal, exam.totalMarks) : null;
+  const curGrade = curTotal !== null ? gradeForPaper(curTotal, exam.totalMarks, examMeta.pillar) : null;
+  const allRevealed = exam.questions.length > 0 && exam.questions.every((q) => Boolean(curRec.revealed?.[q.num]));
   const search = (state.examSearch || '').toLowerCase().trim();
   const examFilter = state.examFilter || 'all';
-  const examTypeFilter = state.examTypeFilter || 'all'; // 'all' | 'syllabus' | 'topic' | 'module'
+  const examTypeFilter = state.examTypeFilter || 'all';
 
   const filteredCatalog = catalog.filter((item) => {
-    if (examFilter === 'nus' && item.isALevel) return false;
-    if (['h2math', 'h2fm', 'h3math'].includes(examFilter) && item.pillar !== examFilter) return false;
+    if (examFilter === 'nus' && !item.isNus) return false;
+    if (['h2math', 'h2fm', 'h3math', 'olympiad'].includes(examFilter) && item.pillar !== examFilter) return false;
     if (examTypeFilter !== 'all' && item.examType !== examTypeFilter) return false;
     if (!search) return true;
     return `${item.code} ${item.title}`.toLowerCase().includes(search);
   });
 
   const defaultTimerSec = (exam.durationMins || 120) * 60;
-  if (state.examTimerSec === undefined) state.examTimerSec = defaultTimerSec;
+  if (state.examTimerSec === undefined || state.examTimerExamId !== examId) {
+    state.examTimerSec = defaultTimerSec;
+    state.examTimerExamId = examId;
+  }
 
-  const nusCount = catalog.filter((c) => !c.isALevel).length;
+  const nusCount = catalog.filter((c) => c.isNus).length;
   const h2mCount = catalog.filter((c) => c.pillar === 'h2math').length;
   const h2fCount = catalog.filter((c) => c.pillar === 'h2fm').length;
   const h3Count = catalog.filter((c) => c.pillar === 'h3math').length;
+  const olyCount = catalog.filter((c) => c.pillar === 'olympiad').length;
   const sylCount = catalog.filter((c) => c.examType === 'syllabus').length;
   const topCount = catalog.filter((c) => c.examType === 'topic').length;
   const modCount = catalog.filter((c) => c.examType === 'module').length;
+
+  const r1AnsweredCount = exam.answerOnly
+    ? exam.questions.filter((q) => String(curRec.answers?.[q.num] || '').trim() !== '').length
+    : 0;
+
+  const getAiRole = () => {
+    if (examMeta.isOlympiad) return 'International Mathematical Olympiad & SMO Coach';
+    if (examMeta.isALevel) return 'Singapore GCE A-Level H2/H3 Mathematics Examiner';
+    return 'NUS Mathematics & Quantitative Finance Professor';
+  };
 
   container.innerHTML = `
     <div class="academy-layout">
@@ -160,13 +250,14 @@ export function renderExamView(container, state, callbacks) {
         <div class="progress-card">
           <div class="progress-row">
             <span class="label-caps">Final Exam Hall</span>
-            <strong class="mono">${Object.keys(records).filter((id) => ALL_EXAMS[id] && getExamTotal(records[id]) !== null).length} / ${catalog.length} Graded</strong>
+            <strong class="mono" id="examGradedCounter">${countGradedPapers()} / ${catalog.length} Graded</strong>
           </div>
           <div class="pillar-pills">
             <button class="pill ${examFilter === 'all' ? 'active' : ''}" data-efilter="all">All (${catalog.length})</button>
             <button class="pill ${examFilter === 'h2math' ? 'active' : ''}" data-efilter="h2math">H2 Math (${h2mCount})</button>
             <button class="pill ${examFilter === 'h2fm' ? 'active' : ''}" data-efilter="h2fm">H2 FM (${h2fCount})</button>
             <button class="pill ${examFilter === 'h3math' ? 'active' : ''}" data-efilter="h3math">H3 Math (${h3Count})</button>
+            <button class="pill ${examFilter === 'olympiad' ? 'active' : ''}" data-efilter="olympiad">Olympiad (${olyCount})</button>
             <button class="pill ${examFilter === 'nus' ? 'active' : ''}" data-efilter="nus">NUS (${nusCount})</button>
           </div>
           <div class="pillar-pills">
@@ -175,36 +266,40 @@ export function renderExamView(container, state, callbacks) {
             <button class="pill ${examTypeFilter === 'topic' ? 'active' : ''}" data-etype="topic">By Topic (${topCount})</button>
             <button class="pill ${examTypeFilter === 'module' ? 'active' : ''}" data-etype="module">NUS Modules (${modCount})</button>
           </div>
-          <input type="search" id="examSearchInput" class="input-dark" placeholder="Filter exam (MA2108, QF3103, 9758-6.5, 9649, 9820...)" value="${state.examSearch || ''}" />
+          <input type="search" id="examSearchInput" class="input-dark" placeholder="Filter exam (SMO, OLY, 9758, 9649, 9820, MA2108, QF3103...)" value="${escapeHtml(state.examSearch || '')}" />
         </div>
 
-        <div class="module-list">
+        <div class="module-list" id="examModuleList">
           ${filteredCatalog
             .map((item) => {
               const tot = getExamTotal(records[item.id]);
-              const g = tot !== null ? gradeFor(tot, item.totalMarks) : null;
+              const g = tot !== null ? gradeForPaper(tot, item.totalMarks, item.pillar) : null;
               return `
               <button class="module-item ${item.id === examId ? 'active' : ''}" data-exam-id="${item.id}">
                 <div class="module-item-top">
                   <span class="mod-code pillar-${item.pillar}">${item.code}</span>
                   <span class="mod-meta">${item.qCount} Qs · ${item.totalMarks}m</span>
-                  ${g ? `<span class="score-pill ${g.cls}" style="margin-left:auto">${tot}/${item.totalMarks} (${g.grade})</span>` : ''}
+                  <span class="score-pill ${g ? g.cls : ''}" data-sidebar-score="${item.id}" style="margin-left:auto;${g ? '' : 'display:none'}">${g ? `${tot}/${item.totalMarks} (${g.grade})` : ''}</span>
                 </div>
                 <div class="module-item-title">${item.title}</div>
               </button>`;
             })
-            .join('')}
+            .join('') || '<div class="empty-note">No exams match your current filter. Try clearing search or switching category.</div>'}
         </div>
       </aside>
 
       <article class="lesson-pane" id="examPane">
         <div class="exam-paper-header">
           <div class="exam-banner-top">
-            <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
+            <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isOlympiad ? `OLYMPIAD · ${exam.code}` : examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
             <span class="difficulty-tag">Total: ${exam.totalMarks} Marks · ${exam.durationMins} Minutes</span>
           </div>
           <h2><span class="title-course-code">${exam.code}</span> ${exam.title}</h2>
-          <p class="muted">Answer ALL ${exam.questions.length} questions (${exam.questions.map((q) => `Q${q.num}: ${q.marks}m`).join(' · ')} = <strong>${exam.totalMarks} Marks</strong>). Show all proofs, derivations, and working clearly.</p>
+          <p class="muted">${
+            exam.answerOnly
+              ? `Answer ALL ${exam.questions.length} short-answer questions (<strong>1 mark each = ${exam.totalMarks} Marks</strong>). <strong>Answer-only:</strong> each correct non-negative integer earns 1 mark (no partial credit). Press <kbd>Enter</kbd> to check a question.`
+              : `Answer ALL ${exam.questions.length} questions (${exam.questions.map((q) => `Q${q.num}: ${q.marks}m`).join(' · ')} = <strong>${exam.totalMarks} Marks</strong>). Show all proofs, derivations, and working clearly.`
+          }</p>
 
           <div class="exam-toolbar">
             <div class="exam-timer-box">
@@ -223,11 +318,28 @@ export function renderExamView(container, state, callbacks) {
             </div>
 
             <div class="exam-toolbar-actions">
+              ${exam.answerOnly ? `<button class="btn btn-sm btn-success" id="btnAutoGradeAll">✓ Check Answered (${r1AnsweredCount}/${exam.questions.length})</button>` : ''}
               <button class="btn btn-sm btn-primary" id="btnCopyFullExam">📋 Copy Full Exam for Free AI</button>
-              <button class="btn btn-sm btn-outline" id="btnRevealAllSol">Reveal All Solutions</button>
+              <button class="btn btn-sm btn-outline" id="btnRevealAllSol">${allRevealed ? 'Hide All Solutions' : 'Reveal All Solutions'}</button>
               <button class="btn btn-sm btn-ghost" id="btnClearExam">Clear Paper</button>
             </div>
           </div>
+
+          ${
+            exam.answerOnly
+              ? `<div class="r1-jump-bar" id="r1JumpBar">
+                  <span class="muted mono" id="r1AnsweredStat" style="font-size:11.5px;margin-right:4px">${r1AnsweredCount}/${exam.questions.length} Answered:</span>
+                  ${exam.questions
+                    .map((q) => {
+                      const sc = curRec.scores?.[q.num];
+                      const hasAns = String(curRec.answers?.[q.num] || '').trim() !== '';
+                      const cls = sc === 1 ? 'good' : sc === 0 ? 'low' : hasAns ? 'answered' : '';
+                      return `<a class="r1-q-chip ${cls}" href="#exam-q-${q.num}" data-r1-chip="${q.num}">Q${q.num}</a>`;
+                    })
+                    .join('')}
+                </div>`
+              : ''
+          }
         </div>
 
         <div class="exam-questions-list">
@@ -237,22 +349,33 @@ export function renderExamView(container, state, callbacks) {
               const sc = curRec.scores?.[q.num] ?? '';
               const rev = Boolean(curRec.revealed?.[q.num]);
               return `
-              <section class="exam-q-card">
+              <section class="exam-q-card" id="exam-q-${q.num}">
                 <div class="exam-q-head">
                   <div class="course-badge-row">
                     <span class="mod-code pillar-${examMeta.pillar}">Question ${q.num}</span>
                   </div>
-                  <span class="marks-badge mono">[${q.marks} Marks]</span>
+                  <span class="marks-badge mono">[${q.marks} ${q.marks === 1 ? 'Mark · Integer Only' : 'Marks'}]</span>
                 </div>
 
                 <div class="lesson-prose exam-q-prompt">${formatRichText(q.prompt)}</div>
 
-                <textarea
-                  class="input-dark open-answer-box"
-                  data-exam-ans="${q.num}"
-                  rows="5"
-                  placeholder="Write your full working, proofs, and answers for Question ${q.num} here (supports LaTeX $...$ / $$...$$)..."
-                >${ans}</textarea>
+                ${
+                  exam.answerOnly
+                    ? `<div class="exam-int-row" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 12px">
+                        <label style="display:inline-flex;align-items:center;gap:8px">
+                          <span class="muted" style="font-size:12px;font-weight:600">Integer Answer:</span>
+                          <input type="text" inputmode="numeric" class="input-dark mono" style="width:140px" data-exam-ans="${q.num}" value="${escapeHtml(ans)}" placeholder="e.g. 42" />
+                        </label>
+                        <button type="button" class="btn btn-sm btn-success" data-check-int-q="${q.num}">✓ Check Answer</button>
+                        <span data-int-badge="${q.num}">${sc === 1 ? '<span class="score-pill good">1/1 ✓ Correct</span>' : sc === 0 ? '<span class="score-pill low">0/1 ✗ Incorrect</span>' : ''}</span>
+                      </div>`
+                    : `<textarea
+                        class="input-dark open-answer-box"
+                        data-exam-ans="${q.num}"
+                        rows="5"
+                        placeholder="Write your full working, proofs, and answers for Question ${q.num} here (supports LaTeX $...$ / $$...$$)..."
+                      >${escapeHtml(ans)}</textarea>`
+                }
 
                 ${(() => {
                   const hwKey = `exam-${examId}-q${q.num}`;
@@ -283,7 +406,7 @@ export function renderExamView(container, state, callbacks) {
                   </div>
                   <label class="exam-mark-input">
                     <span class="muted">My Score:</span>
-                    <input type="number" min="0" max="${q.marks}" step="0.5" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${sc}" placeholder="0" />
+                    <input type="number" min="0" max="${q.marks}" step="${exam.answerOnly ? '1' : '0.5'}" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${sc}" placeholder="0" />
                     <span class="mono muted">/ ${q.marks}</span>
                   </label>
                 </div>
@@ -291,7 +414,7 @@ export function renderExamView(container, state, callbacks) {
                 ${
                   rev
                     ? `<div class="drill-explain">
-                        <div class="model-head">📘 Marking Scheme & Solution — Question ${q.num} (${q.marks} Marks · ${q.topic})</div>
+                        <div class="model-head">📘 Marking Scheme & Solution — Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'} · ${q.topic})${exam.answerOnly && q.integerAnswer !== undefined ? ` · Answer: ${q.integerAnswer}` : ''}</div>
                         <div class="lesson-prose">${formatRichText(q.solution)}</div>
                       </div>`
                     : ''
@@ -304,15 +427,111 @@ export function renderExamView(container, state, callbacks) {
     </div>
   `;
 
+  // Restore & track sidebar scroll
+  const examListEl = container.querySelector('#examModuleList');
+  if (examListEl) {
+    examListEl.scrollTop = savedExamSidebarScrollTop;
+    examListEl.addEventListener('scroll', () => {
+      savedExamSidebarScrollTop = examListEl.scrollTop;
+    });
+  }
+
+  // Helper to sync all live score indicators in-place (header, sidebar pill, graded counter, R1 badge & jump chip)
+  function syncLiveScoreUi(qNumUpdated) {
+    const rec = state.examRecords?.[examId] || { answers: {}, scores: {} };
+    const updatedTot = getExamTotal(rec);
+    const totEl = document.getElementById('examTotalDisplay');
+    const pillEl = document.getElementById('examGradePill');
+    const gradedEl = document.getElementById('examGradedCounter');
+    const sidePill = container.querySelector(`[data-sidebar-score="${examId}"]`);
+
+    if (totEl) {
+      totEl.textContent = updatedTot !== null ? `${updatedTot} / ${exam.totalMarks}` : `— / ${exam.totalMarks}`;
+    }
+    const g = updatedTot !== null ? gradeForPaper(updatedTot, exam.totalMarks, examMeta.pillar) : null;
+    if (pillEl) {
+      if (g) {
+        pillEl.textContent = g.grade;
+        pillEl.className = `score-pill ${g.cls}`;
+      } else {
+        pillEl.textContent = 'Ungraded';
+        pillEl.className = 'score-pill';
+      }
+    }
+    if (sidePill) {
+      if (g) {
+        sidePill.textContent = `${updatedTot}/${exam.totalMarks} (${g.grade})`;
+        sidePill.className = `score-pill ${g.cls}`;
+        sidePill.style.display = '';
+      } else {
+        sidePill.textContent = '';
+        sidePill.style.display = 'none';
+      }
+    }
+    if (gradedEl) {
+      gradedEl.textContent = `${countGradedPapers()} / ${catalog.length} Graded`;
+    }
+    if (exam.answerOnly && qNumUpdated !== undefined) {
+      const scVal = rec.scores?.[qNumUpdated];
+      const hasAns = String(rec.answers?.[qNumUpdated] || '').trim() !== '';
+      const badgeHost = container.querySelector(`[data-int-badge="${qNumUpdated}"]`);
+      if (badgeHost) {
+        badgeHost.innerHTML =
+          scVal === 1
+            ? '<span class="score-pill good">1/1 ✓ Correct</span>'
+            : scVal === 0
+              ? '<span class="score-pill low">0/1 ✗ Incorrect</span>'
+              : '';
+      }
+      const scoreInp = container.querySelector(`[data-exam-score="${qNumUpdated}"]`);
+      if (scoreInp && document.activeElement !== scoreInp) {
+        scoreInp.value = scVal ?? '';
+      }
+      const chip = container.querySelector(`[data-r1-chip="${qNumUpdated}"]`);
+      if (chip) {
+        chip.className = `r1-q-chip ${scVal === 1 ? 'good' : scVal === 0 ? 'low' : hasAns ? 'answered' : ''}`;
+      }
+      const ansCount = exam.questions.filter((q) => String(rec.answers?.[q.num] || '').trim() !== '').length;
+      const statEl = document.getElementById('r1AnsweredStat');
+      if (statEl) statEl.textContent = `${ansCount}/${exam.questions.length} Answered:`;
+      const autoBtn = document.getElementById('btnAutoGradeAll');
+      if (autoBtn) autoBtn.textContent = `✓ Check Answered (${ansCount}/${exam.questions.length})`;
+    }
+  }
+
+  function checkSingleInteger(qNum) {
+    const qObj = exam.questions.find((x) => x.num === qNum);
+    if (!qObj) return;
+    const raw = String(state.examRecords?.[examId]?.answers?.[qNum] || '').trim();
+    if (!raw) {
+      callbacks.showToast?.(`Type an integer answer for Q${qNum} first.`, 'info');
+      return;
+    }
+    const parsed = parseIntegerAnswer(raw);
+    if (parsed === null) {
+      callbacks.showToast?.(`Q${qNum}: Enter a non-negative integer (e.g. 42).`, 'error');
+      return;
+    }
+    const isCorrect = parsed === Number(qObj.integerAnswer);
+    callbacks.saveExamField(examId, 'scores', qNum, isCorrect ? 1 : 0, false);
+    syncLiveScoreUi(qNum);
+    callbacks.showToast?.(
+      isCorrect ? `Q${qNum}: Correct! +1 mark` : `Q${qNum}: Incorrect (0 marks)`,
+      isCorrect ? 'success' : 'error'
+    );
+  }
+
   // Bind events
   container.querySelectorAll('.pill[data-efilter]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      savedExamSidebarScrollTop = 0;
       callbacks.updateState({ examFilter: btn.dataset.efilter });
     });
   });
 
   container.querySelectorAll('.pill[data-etype]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      savedExamSidebarScrollTop = 0;
       callbacks.updateState({ examTypeFilter: btn.dataset.etype });
     });
   });
@@ -324,9 +543,11 @@ export function renderExamView(container, state, callbacks) {
   container.querySelectorAll('[data-exam-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       stopExamTimer();
-      const targetEx = ALL_EXAMS[btn.dataset.examId];
+      const targetId = btn.dataset.examId;
+      const targetEx = ALL_EXAMS[targetId];
       callbacks.updateState({
-        selectedExamId: btn.dataset.examId,
+        selectedExamId: targetId,
+        examTimerExamId: targetId,
         examTimerRunning: false,
         examTimerSec: ((targetEx && targetEx.durationMins) || 120) * 60
       });
@@ -336,6 +557,7 @@ export function renderExamView(container, state, callbacks) {
           const top = pane.getBoundingClientRect().top + window.scrollY - 76;
           window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
         }
+        document.querySelector('#examModuleList .module-item.active')?.scrollIntoView({ block: 'nearest' });
       });
     });
   });
@@ -346,6 +568,9 @@ export function renderExamView(container, state, callbacks) {
       stopExamTimer();
       callbacks.updateState({ examTimerRunning: false });
     } else {
+      if ((state.examTimerSec || 0) <= 0) {
+        state.examTimerSec = defaultTimerSec;
+      }
       state.examTimerRunning = true;
       stopExamTimer();
       examTimerInterval = setInterval(() => {
@@ -355,7 +580,15 @@ export function renderExamView(container, state, callbacks) {
         if (state.examTimerSec <= 0) {
           stopExamTimer();
           state.examTimerRunning = false;
-          callbacks.showToast?.('Time is up! Review your 100-mark paper or copy for Free AI grading.', 'info');
+          const toggleBtn = document.getElementById('btnToggleExamTimer');
+          if (toggleBtn) {
+            toggleBtn.textContent = '▶ Start';
+            toggleBtn.className = 'btn btn-xs btn-outline';
+          }
+          callbacks.showToast?.(
+            `Time is up! Review your ${exam.totalMarks}-mark paper or copy for Free AI grading.`,
+            'info'
+          );
         }
       }, 1000);
       callbacks.updateState({ examTimerRunning: true });
@@ -364,14 +597,24 @@ export function renderExamView(container, state, callbacks) {
 
   container.querySelector('#btnResetExamTimer')?.addEventListener('click', () => {
     stopExamTimer();
-    callbacks.updateState({ examTimerRunning: false, examTimerSec: defaultTimerSec });
+    callbacks.updateState({ examTimerRunning: false, examTimerSec: defaultTimerSec, examTimerExamId: examId });
   });
 
-  // Answer auto-save
+  // Answer auto-save (+ Enter key to check integer answers)
   container.querySelectorAll('[data-exam-ans]').forEach((ta) => {
+    const qNum = Number(ta.dataset.examAns);
     ta.addEventListener('input', (e) => {
-      callbacks.saveExamField(examId, 'answers', Number(ta.dataset.examAns), e.target.value);
+      callbacks.saveExamField(examId, 'answers', qNum, e.target.value);
+      if (exam.answerOnly) syncLiveScoreUi(qNum);
     });
+    if (exam.answerOnly) {
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkSingleInteger(qNum);
+        }
+      });
+    }
   });
 
   // Self-score live update
@@ -380,23 +623,47 @@ export function renderExamView(container, state, callbacks) {
       const qNum = Number(inp.dataset.examScore);
       const qObj = exam.questions.find((x) => x.num === qNum);
       const maxM = qObj ? qObj.marks : 20;
-      const val = e.target.value === '' ? '' : Math.max(0, Math.min(maxM, Number(e.target.value)));
-      callbacks.saveExamField(examId, 'scores', qNum, val);
-      const updatedTot = getExamTotal(state.examRecords?.[examId]);
-      const totEl = document.getElementById('examTotalDisplay');
-      const pillEl = document.getElementById('examGradePill');
-      if (totEl) totEl.textContent = updatedTot !== null ? `${updatedTot} / ${exam.totalMarks}` : `— / ${exam.totalMarks}`;
-      if (pillEl) {
-        if (updatedTot !== null) {
-          const g = gradeFor(updatedTot, exam.totalMarks);
-          pillEl.textContent = g.grade;
-          pillEl.className = `score-pill ${g.cls}`;
-        } else {
-          pillEl.textContent = 'Ungraded';
-          pillEl.className = 'score-pill';
+      let val = '';
+      if (e.target.value !== '') {
+        val = Math.max(0, Math.min(maxM, Number(e.target.value)));
+        if (Number(e.target.value) !== val) {
+          e.target.value = String(val);
         }
       }
+      callbacks.saveExamField(examId, 'scores', qNum, val);
+      syncLiveScoreUi(qNum);
     });
+  });
+
+  // Auto-check single integer question (answerOnly papers: strictly 1 or 0 marks)
+  container.querySelectorAll('[data-check-int-q]').forEach((btn) => {
+    btn.addEventListener('click', () => checkSingleInteger(Number(btn.dataset.checkIntQ)));
+  });
+
+  // Auto-grade answered integer questions (leaves blank questions ungraded)
+  container.querySelector('#btnAutoGradeAll')?.addEventListener('click', () => {
+    let answered = 0;
+    let correct = 0;
+    exam.questions.forEach((q) => {
+      const raw = String(state.examRecords?.[examId]?.answers?.[q.num] || '').trim();
+      if (!raw) return;
+      answered += 1;
+      const parsed = parseIntegerAnswer(raw);
+      const ok = parsed !== null && parsed === Number(q.integerAnswer);
+      if (ok) correct += 1;
+      callbacks.saveExamField(examId, 'scores', q.num, ok ? 1 : 0, false);
+      syncLiveScoreUi(q.num);
+    });
+    if (answered === 0) {
+      callbacks.showToast?.('Enter at least one integer answer before checking.', 'info');
+      return;
+    }
+    const blank = exam.questions.length - answered;
+    const blankNote = blank > 0 ? ` (${blank} unanswered left ungraded)` : '';
+    callbacks.showToast?.(
+      `Graded ${exam.code}: ${correct} / ${answered} answered correct${blankNote}`,
+      'success'
+    );
   });
 
   // Reveal single / all solutions
@@ -409,12 +676,23 @@ export function renderExamView(container, state, callbacks) {
   });
 
   container.querySelector('#btnRevealAllSol')?.addEventListener('click', () => {
+    if (allRevealed) {
+      callbacks.setExamRevealedAll(examId, {});
+      callbacks.showToast?.('Hid all marking schemes.', 'info');
+      return;
+    }
+    if (!window.confirm(`Reveal marking schemes & solutions for all ${exam.questions.length} questions in ${exam.code}?`)) {
+      return;
+    }
     const allRev = {};
     exam.questions.forEach((q) => (allRev[q.num] = true));
     callbacks.setExamRevealedAll(examId, allRev);
   });
 
   container.querySelector('#btnClearExam')?.addEventListener('click', () => {
+    if (!window.confirm(`Clear all typed answers, scores, and revealed solutions for ${exam.code}?`)) {
+      return;
+    }
     callbacks.clearExamRecord(examId);
     callbacks.showToast?.(`Cleared ${exam.code} exam paper.`, 'info');
   });
@@ -454,10 +732,11 @@ export function renderExamView(container, state, callbacks) {
       ]
         .filter(Boolean)
         .join('\n\n');
-      const role = examMeta.isALevel
-        ? 'Singapore GCE A-Level H2/H3 Mathematics & Olympiad Examiner'
-        : 'NUS Mathematics & Quantitative Finance Professor';
-      const text = `You are a rigorous ${role} grading Question ${q.num} (${q.marks} Marks) of the ${exam.code} (${exam.title}) Examination.\n\nQuestion ${q.num} [${q.marks} Marks] — ${q.topic}:\n${q.prompt}\n\nOfficial Marking Scheme / Solution (for verification):\n${q.solution}\n\nMy Working / Answer:\n${ans || '(See my attached handwritten photo!)'}\n\nPlease grade my working out of ${q.marks} marks with part-by-part marks, point out any errors, and explain clearly using LaTeX.`;
+      const role = getAiRole();
+      const closingInstruction = exam.answerOnly
+        ? `This is a 1-mark answer-only integer question (official integer answer: ${q.integerAnswer}). Please verify my answer and working, point out any errors, and explain the cleanest solution using LaTeX.`
+        : `Please grade my working out of ${q.marks} marks with part-by-part marks, point out any errors, and explain clearly using LaTeX.`;
+      const text = `You are a rigorous ${role} grading Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}) of the ${exam.code} (${exam.title}) Examination.\n\nQuestion ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] — ${q.topic}:\n${q.prompt}\n\nOfficial Marking Scheme / Solution (for verification):\n${q.solution}\n\nMy Working / Answer:\n${ans || '(See my attached handwritten photo!)'}\n\n${closingInstruction}`;
       copyPromptWithToast(text, callbacks.showToast);
     });
   });
@@ -468,13 +747,11 @@ export function renderExamView(container, state, callbacks) {
     const body = exam.questions
       .map(
         (q) =>
-          `=== Question ${q.num} [${q.marks} Marks] (${q.topic}) ===\n${q.prompt}\n\nReference Solution:\n${q.solution}\n\nMy Answer:\n${(rec.answers?.[q.num] || '').trim() || '(Unanswered / See attached photo)'}`
+          `=== Question ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] (${q.topic}) ===\n${q.prompt}\n\nReference Solution:\n${q.solution}\n\nMy Answer:\n${(rec.answers?.[q.num] || '').trim() || '(Unanswered / See attached photo)'}`
       )
       .join('\n\n');
-    const role = examMeta.isALevel
-      ? 'Singapore GCE A-Level H2/H3 Mathematics & Olympiad Examiner'
-      : 'NUS Mathematics & Quantitative Finance Professor';
-    const fullPrompt = `You are a rigorous ${role} grading my complete ${exam.totalMarks}-Mark Examination for ${exam.code} (${exam.title}).\n\nPlease award marks for each question according to its bracketed mark weight, compute my total score out of ${exam.totalMarks}, assign an overall grade, and give concise feedback on every mistake.\n\n${body}`;
+    const role = getAiRole();
+    const fullPrompt = `You are a rigorous ${role} grading my complete ${exam.totalMarks}-Mark Examination for ${exam.code} (${exam.title}).\n\nPlease award marks for each question according to its bracketed mark weight, compute my total score out of ${exam.totalMarks}, assign an overall ${examMeta.isOlympiad ? 'Olympiad award band' : 'grade'}, and give concise feedback on every mistake.\n\n${body}`;
     copyPromptWithToast(fullPrompt, callbacks.showToast);
   });
 

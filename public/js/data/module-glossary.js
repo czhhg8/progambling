@@ -176,6 +176,45 @@ export const MODULE_GLOSSARY = {
   ],
 
   // =========================================================================
+  // STAGE 3.5: OLYMPIAD MATHEMATICS (SMO OPEN / IMO / PUTNAM)
+  // =========================================================================
+  'oly-nt': [
+    { symbol: '$\\phi(n),\\; \\text{ord}_m(a)$', meaning: '**Euler’s totient** $\\phi(n)$ (count of integers in $[1,n]$ coprime to $n$) and **multiplicative order** $\\text{ord}_m(a)$ (least $k \\ge 1$ with $a^k \\equiv 1 \\pmod m$).' },
+    { symbol: '$v_p(n)$ / LTE', meaning: '**$p$-adic valuation** $v_p(n)$ (highest power of prime $p$ dividing $n$) and the **Lifting the Exponent (LTE) Lemma** computing $v_p(x^n \\pm y^n)$.' },
+    { symbol: '$\\left(\\frac{a}{p}\\right)$', meaning: '**Legendre symbol**: $+1$ if $a$ is a non-zero quadratic residue mod odd prime $p$, $-1$ if non-residue, $0$ if $p \\mid a$.' },
+    { symbol: 'CRT', meaning: '**Chinese Remainder Theorem**: simultaneous congruences modulo pairwise coprime moduli have a unique solution modulo their product.' }
+  ],
+
+  'oly-alg': [
+    { symbol: 'Cauchy’s FE', meaning: 'Additive **functional equation** $f(x + y) = f(x) + f(y)$; forces $f(x) = cx$ under continuity, monotonicity, or local boundedness.' },
+    { symbol: '$\\mathbb{Z}[x]$', meaning: 'Ring of polynomials with integer coefficients; satisfies the key divisibility property $(a - b) \\mid (P(a) - P(b))$.' },
+    { symbol: 'Hölder / Schur / Smoothing', meaning: 'Sharp Olympiad inequality tools: **Hölder’s** $(\\sum a_i^p)^{1/p}(\\sum b_i^q)^{1/q} \\ge \\sum a_i b_i$, **Schur’s**, and **Tangent-Line / Smoothing**.' }
+  ],
+
+  'oly-comb': [
+    { symbol: '$R(s, t)$', meaning: '**Ramsey number**: minimum $N$ such that every 2-coloring of edges of $K_N$ contains a red $K_s$ or blue $K_t$ (e.g., $R(3,3) = 6$).' },
+    { symbol: 'Turán / Hall’s Marriage', meaning: '**Turán’s theorem** (max edges in $K_{r+1}$-free graphs) and **Hall’s theorem** (exact condition for a perfect matching in a bipartite graph).' },
+    { symbol: 'Probabilistic Method', meaning: 'Proving a combinatorial object exists by showing a random construction has strictly positive probability (or $\\mathbb{E}[X] \\ge c$).' }
+  ],
+
+  'oly-geo': [
+    { symbol: 'Power of a Point / Radical Axis', meaning: 'Product $PA \\cdot PB = PO^2 - R^2$ is invariant across secants; the **radical axis** is the line of points with equal power to two circles.' },
+    { symbol: 'Spiral Similarity / Homothety', meaning: 'Composition of rotation and dilation about a centre; **homothety** scales figures from a point while preserving parallel lines.' },
+    { symbol: 'Inversion', meaning: 'Circle reflection mapping $P \\mapsto P\'$ on ray $OP$ with $OP \\cdot OP\' = R^2$, swapping circles through $O$ with straight lines.' }
+  ],
+
+  'oly-rare': [
+    { symbol: 'Vieta Jumping', meaning: 'Descent technique on a quadratic Diophantine equation: fix one variable, treat the other as a root of a quadratic, and jump to a strictly smaller root via Vieta’s formulas.' },
+    { symbol: 'Pick’s Theorem', meaning: 'Area of any simple lattice polygon equals $I + \\frac{B}{2} - 1$ ($I$ interior lattice points, $B$ boundary lattice points).' },
+    { symbol: 'Nim-sum ($\\oplus$) / Strategy Stealing', meaning: 'Bitwise XOR **Nim-sum** classifying losing positions ($0$) in impartial games; **strategy stealing** proves Player 1 wins without explicitly constructing the winning strategy.' }
+  ],
+
+  'oly-smo': [
+    { symbol: 'Hermite’s Identity', meaning: '$\\sum_{k=0}^{n-1} \\left\\lfloor x + \\frac{k}{n} \\right\\rfloor = \\lfloor nx \\rfloor$ — collapses Olympiad floor sums cleanly.' },
+    { symbol: 'Telescoping product / sum', meaning: 'Rewriting $a_k$ as $f(k) - f(k+1)$ or $f(k)/f(k+1)$ so all interior terms cancel.' }
+  ],
+
+  // =========================================================================
   // STAGE 4: NUS MATHEMATICS, STATS, COMPUTING & QUANTITATIVE FINANCE
   // =========================================================================
   'nus-ma1100': [

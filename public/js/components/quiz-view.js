@@ -1,13 +1,18 @@
 // Quiz Studio & Worked-Answer Bank (Zero in-app AI — includes "Copy for Free AI" on every question)
 import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
-import { formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+
+const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
 export function buildCopyForFreeAiPrompt({ code, title, question, rubric, officialSolution, studentWork, pillar }) {
+  const isOly = pillar === 'olympiad';
   const isALevel = ['h2math', 'h2fm', 'h3math'].includes(pillar);
-  const roleLine = isALevel
-    ? 'You are a rigorous Singapore GCE A-Level H2/H3 Mathematics & Olympiad Examiner.'
-    : 'You are a rigorous NUS Mathematics & Quantitative Finance Professor.';
-  const codeLabel = code ? (isALevel ? `[${code}] ` : `[NUS ${code}] `) : '';
+  const roleLine = isOly
+    ? 'You are a rigorous International Mathematical Olympiad & SMO Coach.'
+    : isALevel
+      ? 'You are a rigorous Singapore GCE A-Level H2/H3 Mathematics Examiner.'
+      : 'You are a rigorous NUS Mathematics & Quantitative Finance Professor.';
+  const codeLabel = code ? (isOly || isALevel || code === 'CUSTOM' ? `[${code}] ` : `[NUS ${code}] `) : '';
   return `${roleLine} Please grade my worked solution out of 10 step-by-step (or review my draft/question and give targeted hints if incomplete).
 
 Course / Problem: ${codeLabel}${title || 'Quantitative Practice Question'}
@@ -48,6 +53,8 @@ export function renderQuizView(container, state, callbacks) {
   );
   const matchingWorked = WORKED_PROBLEMS.find((p) => courseFilter && matchesCourse(p.moduleCode));
   const drillResponses = state.drillResponses || {};
+  const workedNotes = state.workedNotes || {};
+  const currentWorkedNote = workedNotes[selectedProblem.id] || '';
   const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
 
   container.innerHTML = `
@@ -55,7 +62,7 @@ export function renderQuizView(container, state, callbacks) {
       <div class="subtab-bar">
         <div class="subtab-group">
           <button class="subtab ${mode === 'drill' ? 'active' : ''}" data-qmode="drill">
-            ✍️ Open-Ended NUS Course Quizzes (${masteredCount}/${OPEN_ENDED_DRILLS.length} Mastered)
+            ✍️ Open-Ended Course Quizzes (${masteredCount}/${OPEN_ENDED_DRILLS.length} Mastered)
           </button>
           <button class="subtab ${mode === 'grader' ? 'active' : ''}" data-qmode="grader">
             📘 Exam Worked Derivations (${WORKED_PROBLEMS.length})
@@ -67,7 +74,7 @@ export function renderQuizView(container, state, callbacks) {
         mode === 'grader'
           ? renderWorkedBankMarkup({
               selectedProblem,
-              studentNotes: state.studentNotes || '',
+              studentNotes: currentWorkedNote,
               showRefSol: Boolean(state.showRefSol),
               showDraftPreview: Boolean(state.showDraftPreview),
               handwritten: state.handwrittenAnswers?.[`worked-${selectedProblem.id}`]
@@ -116,13 +123,21 @@ function renderHandwrittenPreview(key, hw) {
   `;
 }
 
+function formatCodeBadge(pillar, code) {
+  if (NON_NUS_PILLARS.has(pillar) || String(code || '').toUpperCase() === 'CUSTOM') {
+    return code;
+  }
+  return `NUS ${code}`;
+}
+
 function renderWorkedBankMarkup({ selectedProblem, studentNotes, showRefSol, showDraftPreview, handwritten }) {
   const hwKey = `worked-${selectedProblem.id}`;
+  const codeBadge = formatCodeBadge(selectedProblem.pillar, selectedProblem.moduleCode);
   return `
     <div class="grader-grid">
       <aside class="problem-sidebar">
         <div class="sidebar-head">
-          <h4>NUS Exam Worked Bank</h4>
+          <h4>Exam Worked Bank</h4>
           <span class="muted">Type working or solve on paper, then copy for free AI</span>
         </div>
         <div class="problem-list">
@@ -142,7 +157,7 @@ function renderWorkedBankMarkup({ selectedProblem, studentNotes, showRefSol, sho
       <section class="grader-main">
         <div class="problem-card">
           <div class="lesson-hero-top">
-            <span class="pillar-tag pillar-${selectedProblem.pillar}">NUS ${selectedProblem.moduleCode}${selectedProblem.courseName ? ` · ${selectedProblem.courseName}` : ''}</span>
+            <span class="pillar-tag pillar-${selectedProblem.pillar}">${codeBadge}${selectedProblem.courseName ? ` · ${selectedProblem.courseName}` : ''}</span>
             <span class="difficulty-tag">${selectedProblem.difficulty}</span>
           </div>
           <h3>${selectedProblem.title}</h3>
@@ -152,12 +167,12 @@ function renderWorkedBankMarkup({ selectedProblem, studentNotes, showRefSol, sho
         <div class="upload-card">
           <div class="notes-row" style="margin-top:0">
             <div class="notes-label-bar">
-              <label class="label-caps" for="studentNotesInput">Your Working / Answer / Query (Supports LaTeX $...$ / $$...$$)</label>
+              <label class="label-caps" for="studentNotesInput">Your Working / Answer / Query (Auto-saved · Supports LaTeX $...$ / $$...$$)</label>
               <button class="btn btn-xs btn-ghost" id="btnToggleDraftPreview" type="button">
                 ${showDraftPreview ? 'Hide Math Preview' : 'Preview LaTeX'}
               </button>
             </div>
-            <textarea id="studentNotesInput" class="input-dark" rows="6" placeholder="Type your derivation, draft answer, or question here (or leave blank if pasting with a handwritten photo into free ChatGPT / Gemini / Claude)...">${studentNotes}</textarea>
+            <textarea id="studentNotesInput" class="input-dark" rows="6" placeholder="Type your derivation, draft answer, or question here (or leave blank if pasting with a handwritten photo into free ChatGPT / Gemini / Claude)...">${escapeHtml(studentNotes)}</textarea>
             ${
               showDraftPreview
                 ? `<div class="draft-preview-box lesson-prose" id="draftMathPreview">${studentNotes.trim() ? formatRichText(studentNotes) : '<span class="muted">Type LaTeX math above to preview it rendered here.</span>'}</div>`
@@ -208,11 +223,12 @@ function bindWorkedBankEvents(container, state, selectedProblem, callbacks) {
   });
 
   container.querySelector('#studentNotesInput')?.addEventListener('input', (e) => {
-    state.studentNotes = e.target.value;
+    const val = e.target.value;
+    callbacks.saveWorkedNote(selectedProblem.id, val);
     const prev = container.querySelector('#draftMathPreview');
     if (prev) {
-      prev.innerHTML = state.studentNotes.trim()
-        ? formatRichText(state.studentNotes)
+      prev.innerHTML = val.trim()
+        ? formatRichText(val)
         : '<span class="muted">Type LaTeX math above to preview it rendered here.</span>';
       renderMathInElementSafe(prev);
     }
@@ -255,7 +271,7 @@ function bindWorkedBankEvents(container, state, selectedProblem, callbacks) {
   container.querySelector('#btnCopyForFreeAi')?.addEventListener('click', () => {
     const hwKey = `worked-${selectedProblem.id}`;
     const hasHw = Boolean(state.handwrittenAnswers?.[hwKey]?.imageDataUrl);
-    const typed = (state.studentNotes || '').trim();
+    const typed = (state.workedNotes?.[selectedProblem.id] || '').trim();
     const studentWork = [
       typed,
       hasHw ? '(My handwritten working is attached as an image — please grade the attached image!)' : ''
@@ -275,20 +291,35 @@ function bindWorkedBankEvents(container, state, selectedProblem, callbacks) {
   });
 }
 
+function inferBannerPillar(courseFilter, drillList) {
+  if (drillList[0]?.pillar) return drillList[0].pillar;
+  const cf = String(courseFilter || '').toUpperCase();
+  if (cf.includes('9758')) return 'h2math';
+  if (cf.includes('9649')) return 'h2fm';
+  if (cf.includes('9820')) return 'h3math';
+  if (cf.includes('OLY') || cf.includes('SMO')) return 'olympiad';
+  if (cf.startsWith('MA') || cf.startsWith('ST')) return 'math';
+  if (cf.startsWith('CS') || cf.startsWith('DSA')) return 'computing';
+  return 'finance';
+}
+
 function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matchingWorked, drillResponses, masteryMap, handwrittenAnswers }) {
+  const bannerPillar = courseFilter ? inferBannerPillar(courseFilter, drillList) : 'finance';
+  const bannerBadge = formatCodeBadge(bannerPillar, courseFilter);
+
   return `
     <div class="drill-container">
       ${
         courseFilter
           ? `<div class="course-filter-banner">
               <div>
-                <span class="mod-code pillar-finance">NUS ${courseFilter}</span>
-                <strong>Showing practice quizzes for ${courseFilter}</strong>
+                <span class="mod-code pillar-${bannerPillar}">${escapeHtml(bannerBadge)}</span>
+                <strong>Showing practice quizzes for ${escapeHtml(courseFilter)}</strong>
               </div>
               <div class="course-filter-actions">
                 ${
                   matchingWorked
-                    ? `<button class="btn btn-sm btn-outline" data-jump-worked="${matchingWorked.id}">Also Open ${courseFilter} Exam Derivation →</button>`
+                    ? `<button class="btn btn-sm btn-outline" data-jump-worked="${matchingWorked.id}">Also Open ${escapeHtml(courseFilter)} Exam Derivation →</button>`
                     : ''
                 }
                 <button class="btn btn-sm btn-ghost" id="btnClearCourseFilter">Show All ${OPEN_ENDED_DRILLS.length} Questions</button>
@@ -302,6 +333,7 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
           <button class="pill ${drillFilter === 'h2math' && !courseFilter ? 'active' : ''}" data-dfilter="h2math">H2 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2math').length})</button>
           <button class="pill ${drillFilter === 'h2fm' && !courseFilter ? 'active' : ''}" data-dfilter="h2fm">H2 FM (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2fm').length})</button>
           <button class="pill ${drillFilter === 'h3math' && !courseFilter ? 'active' : ''}" data-dfilter="h3math">H3 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h3math').length})</button>
+          <button class="pill ${drillFilter === 'olympiad' && !courseFilter ? 'active' : ''}" data-dfilter="olympiad">Olympiad (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'olympiad').length})</button>
           <button class="pill ${drillFilter === 'math' && !courseFilter ? 'active' : ''}" data-dfilter="math">NUS Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'math').length})</button>
           <button class="pill ${drillFilter === 'finance' && !courseFilter ? 'active' : ''}" data-dfilter="finance">NUS QF (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'finance').length})</button>
           <button class="pill ${drillFilter === 'computing' && !courseFilter ? 'active' : ''}" data-dfilter="computing">Computing (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'computing').length})</button>
@@ -318,7 +350,7 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
             <div class="drill-card open-drill-card ${isMastered ? 'is-correct' : ''}">
               <div class="drill-q-head">
                 <div class="course-badge-row">
-                  <span class="mod-code pillar-${q.pillar}">${['h2math', 'h2fm', 'h3math'].includes(q.pillar) ? q.moduleCode : `NUS ${q.moduleCode}`}</span>
+                  <span class="mod-code pillar-${q.pillar}">${formatCodeBadge(q.pillar, q.moduleCode)}</span>
                 </div>
                 <span class="muted">Q${idx + 1} · Open-Ended Working Required</span>
               </div>
@@ -329,8 +361,8 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                 class="input-dark open-answer-box"
                 data-answer-qid="${q.id}"
                 rows="4"
-                placeholder="Write your working, proof, draft answer, or question here — then click 'Copy for Free AI' to paste into ChatGPT / Gemini / Claude..."
-              >${resp.text || ''}</textarea>
+                placeholder="Write your working, proof, draft answer, or question here (auto-saved locally) — then click 'Copy for Free AI' to paste into ChatGPT / Gemini / Claude..."
+              >${escapeHtml(resp.text || '')}</textarea>
 
               ${renderHandwrittenPreview(`drill-${q.id}`, handwrittenAnswers[`drill-${q.id}`])}
 
@@ -354,13 +386,13 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                   ? `<div class="drill-explain">
                       <div class="model-head">📘 Model Working & Explanation (${q.moduleCode})</div>
                       <div class="lesson-prose">${formatRichText(q.modelSolution)}</div>
-                      <div class="rubric-mini"><strong>Rubric:</strong> ${q.rubric}</div>
+                      <div class="rubric-mini lesson-prose"><strong>Rubric:</strong> ${formatRichText(q.rubric)}</div>
                     </div>`
                   : ''
               }
             </div>`;
           })
-          .join('')}
+          .join('') || '<div class="empty-note">No practice questions match this filter. Click "Show All" to browse the full bank.</div>'}
       </div>
     </div>
   `;
@@ -386,8 +418,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
 
   container.querySelectorAll('[data-answer-qid]').forEach((ta) => {
     ta.addEventListener('input', (e) => {
-      const qid = ta.dataset.answerQid;
-      state.drillResponses[qid] = { ...(state.drillResponses[qid] || {}), text: e.target.value };
+      callbacks.saveDrillResponse(ta.dataset.answerQid, e.target.value);
     });
   });
 
@@ -468,6 +499,15 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
   });
 
   container.querySelector('#btnResetDrill')?.addEventListener('click', () => {
+    const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
+    if (masteredCount === 0) {
+      callbacks.showToast?.('No mastered questions to reset.', 'info');
+      return;
+    }
+    if (!window.confirm(`Reset mastery checkmarks across all ${masteredCount} mastered quiz questions?`)) {
+      return;
+    }
     callbacks.resetQuizAnswers();
+    callbacks.showToast?.('Quiz mastery reset.', 'info');
   });
 }

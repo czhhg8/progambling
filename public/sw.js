@@ -1,5 +1,11 @@
 // Offline Service Worker for Professional Gambling PWA (iPadOS / iOS / Android / Desktop)
-const CACHE_NAME = 'pg-academy-v10';
+const CACHE_NAME = 'pg-academy-v14';
+
+const EXTERNAL_ASSETS = [
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js',
+  'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js'
+];
 
 const CORE_ASSETS = [
   './',
@@ -20,25 +26,37 @@ const CORE_ASSETS = [
   './js/data/curriculum-finance.js',
   './js/data/curriculum-computing.js',
   './js/data/curriculum-alevel.js',
+  './js/data/curriculum-olympiad.js',
   './js/data/module-examples.js',
   './js/data/module-examples-alevel.js',
+  './js/data/module-examples-olympiad.js',
   './js/data/module-glossary.js',
   './js/data/quizzes.js',
   './js/data/quizzes-extra-math.js',
   './js/data/quizzes-extra-qf-comp.js',
   './js/data/quizzes-alevel.js',
+  './js/data/quizzes-olympiad.js',
   './js/data/exams-math.js',
   './js/data/exams-qf-comp.js',
   './js/data/exams-nus-set2.js',
   './js/data/exams-alevel.js',
   './js/data/exams-alevel-set2.js',
   './js/data/exams-topics-h2.js',
-  './js/data/exams-topics-fm-h3.js'
+  './js/data/exams-topics-fm-h3.js',
+  './js/data/exams-olympiad.js',
+  './js/data/exams-olympiad-r1.js',
+  './js/data/exams-olympiad-r2.js'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      .then(async (cache) => {
+        await cache.addAll(CORE_ASSETS);
+        await Promise.allSettled(EXTERNAL_ASSETS.map((url) => cache.add(url)));
+      })
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -51,21 +69,30 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Stale-while-revalidate: instant offline load, silently refreshes in background when online
+// Network-first with offline cache fallback: always gets the latest updates when online,
+// and seamlessly serves the full cached app when offline.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  // Do not cache large binary APK downloads
+  if (reqUrl.pathname.startsWith('/download/') || reqUrl.pathname.endsWith('.apk')) return;
+
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.status === 200) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.status === 200 && (resp.type === 'basic' || resp.type === 'cors')) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return resp;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return undefined;
+      })
   );
 });

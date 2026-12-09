@@ -1,11 +1,12 @@
 // Main Application Controller for "Professional Gambling"
 import { ALL_MODULES, renderCurriculumView } from './components/curriculum-view.js';
 import { renderQuizView } from './components/quiz-view.js';
-import { renderExamView, stopExamTimer } from './components/exam-view.js';
+import { ALL_EXAMS, renderExamView, stopExamTimer } from './components/exam-view.js';
 import { renderFormulaSheetView } from './components/formula-sheet-view.js';
 import { openScratchpad } from './components/scratchpad-view.js';
 
 const STORAGE_KEY = 'pg_quant_academy_v1';
+let lastQuotaToastAt = 0;
 
 function loadSaved() {
   try {
@@ -20,15 +21,37 @@ function persistState(partial) {
   const next = { ...cur, ...partial };
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    return true;
   } catch {
-    // ignore storage quota
+    const now = Date.now();
+    if (now - lastQuotaToastAt > 4000) {
+      lastQuotaToastAt = now;
+      showToast(
+        'Storage full! Export a JSON backup or delete old handwritten attachments to free space.',
+        'error'
+      );
+    }
+    return false;
+  }
+}
+
+function getStorageUsageText() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || '';
+    const kb = (raw.length * 2) / 1024; // UTF-16 bytes in localStorage
+    const mb = kb / 1024;
+    const hwCount = Object.keys(state.handwrittenAnswers || {}).length;
+    const sizeStr = mb >= 1 ? `${mb.toFixed(2)} MB` : `${kb.toFixed(0)} KB`;
+    return `Local storage used: ~${sizeStr} (~5 MB browser limit) · ${hwCount} handwritten page${hwCount === 1 ? '' : 's'} saved`;
+  } catch {
+    return '';
   }
 }
 
 const saved = loadSaved();
 
 const state = {
-  activeTab: 'academy', // 'academy' | 'quiz' | 'simulator'
+  activeTab: 'academy', // 'academy' | 'quiz' | 'exams' | 'formulas'
   academyFilter: 'all',
   academySearch: '',
   selectedModuleId: saved.selectedModuleId || ALL_MODULES[0].id,
@@ -38,21 +61,25 @@ const state = {
   examRecords: saved.examRecords || {},
   selectedExamId: saved.selectedExamId || ALL_MODULES[0].id,
   examSearch: '',
-  examTimerSec: 120 * 60,
+  examTimerSec: undefined,
   examTimerRunning: false,
   formulaMode: 'sheet',
   formulaFilter: 'all',
   formulaSearch: '',
+  formulaUnmasteredOnly: false,
   flashcardIdx: 0,
   flashcardFlipped: false,
   quizMode: 'drill',
   selectedWorkedId: 'wp-ito-gbm',
-  studentNotes: '',
+  workedNotes: saved.workedNotes || {},
   showRefSol: false,
   drillFilter: 'all',
   quizCourseFilter: '',
   quizAnswers: saved.quizAnswers || {},
-  handwrittenAnswers: saved.handwrittenAnswers || {}
+  drillResponses: saved.drillResponses || {},
+  handwrittenAnswers: saved.handwrittenAnswers || {},
+  scratchpadTheme: saved.scratchpadTheme || 'light',
+  scratchpadPaper: saved.scratchpadPaper || 'grid'
 };
 
 function showToast(message, type = 'info') {
@@ -68,11 +95,32 @@ function showToast(message, type = 'info') {
   }, 3400);
 }
 
+async function dataUrlToPngBlob(dataUrl) {
+  if (dataUrl.startsWith('data:image/png')) {
+    return (await fetch(dataUrl)).blob();
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/png');
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
 const callbacks = {
   updateState(patch, opts = {}) {
     Object.assign(state, patch);
     if (patch.selectedModuleId) persistState({ selectedModuleId: state.selectedModuleId });
-    renderActiveView();
+    if (patch.selectedExamId) persistState({ selectedExamId: state.selectedExamId });
+    if (!opts.skipRerender) {
+      renderActiveView();
+    }
     if (opts.preserveFocusId) {
       const inp = document.getElementById(opts.preserveFocusId);
       if (inp) {
@@ -82,7 +130,7 @@ const callbacks = {
       }
     }
   },
-  toggleModuleComplete(modId) {
+  toggleModuleComplete(modId, opts = {}) {
     state.completedModules[modId] = !state.completedModules[modId];
     persistState({ completedModules: state.completedModules });
     showToast(
@@ -90,12 +138,22 @@ const callbacks = {
       'success'
     );
     updateHeaderStats();
-    renderActiveView();
+    if (!opts.skipRerender) renderActiveView();
   },
   recordQuizAnswer(qid, optionIdx) {
     state.quizAnswers[qid] = optionIdx;
     persistState({ quizAnswers: state.quizAnswers });
     renderActiveView();
+  },
+  saveDrillResponse(qid, text) {
+    if (!state.drillResponses) state.drillResponses = {};
+    state.drillResponses[qid] = { ...(state.drillResponses[qid] || {}), text };
+    persistState({ drillResponses: state.drillResponses });
+  },
+  saveWorkedNote(wpId, text) {
+    if (!state.workedNotes) state.workedNotes = {};
+    state.workedNotes[wpId] = text;
+    persistState({ workedNotes: state.workedNotes });
   },
   resetQuizAnswers() {
     state.quizAnswers = {};
@@ -117,14 +175,15 @@ const callbacks = {
   },
   openExamForModule(mod) {
     stopExamTimer();
-    const isALevel = ['h2math', 'h2fm', 'h3math'].includes(mod.pillar);
-    const targetExamId = isALevel ? `${mod.id}-a` : mod.id;
+    const isTopicExam = ['h2math', 'h2fm', 'h3math', 'olympiad'].includes(mod.pillar);
+    const targetExamId = isTopicExam ? `${mod.id}-a` : mod.id;
+    const targetEx = ALL_EXAMS[targetExamId];
     state.selectedExamId = targetExamId;
-    state.examFilter = isALevel ? mod.pillar : 'nus';
+    state.examFilter = isTopicExam ? mod.pillar : 'nus';
     state.examTypeFilter = 'all';
     state.examSearch = mod.code.split('/')[0].trim();
     state.examTimerRunning = false;
-    state.examTimerSec = (isALevel ? 90 : 120) * 60;
+    state.examTimerSec = ((targetEx && targetEx.durationMins) || (isTopicExam ? 90 : 120)) * 60;
     persistState({ selectedExamId: targetExamId });
     setTab('exams');
   },
@@ -163,21 +222,59 @@ const callbacks = {
     showToast(msg, type);
   },
   openScratchpadFor({ key, title, prompt, attachMode = true }) {
-    const existing = state.handwrittenAnswers[key] || {};
+    const initial = state.handwrittenAnswers[key] || {};
     openScratchpad({
       id: key,
       title,
       prompt,
       attachMode,
-      initialStrokes: existing.strokes || [],
+      initialStrokes: initial.strokes || [],
+      initialPaperTheme: state.scratchpadTheme || 'light',
+      initialPaperStyle: state.scratchpadPaper || 'grid',
       showToast,
+      onPrefsChange({ paperTheme, paperStyle }) {
+        state.scratchpadTheme = paperTheme;
+        state.scratchpadPaper = paperStyle;
+        persistState({ scratchpadTheme: paperTheme, scratchpadPaper: paperStyle });
+      },
       onSaveDraft(strokes) {
-        if (!strokes.length && !existing.imageDataUrl) return;
+        const live = state.handwrittenAnswers[key];
+        if (!strokes.length) {
+          if (live) {
+            delete state.handwrittenAnswers[key];
+            persistState({ handwrittenAnswers: state.handwrittenAnswers });
+          }
+          return;
+        }
         state.handwrittenAnswers[key] = {
-          ...(state.handwrittenAnswers[key] || {}),
+          ...(live || {}),
           strokes
         };
         persistState({ handwrittenAnswers: state.handwrittenAnswers });
+      },
+      onClose({ strokes, dirty, getPreviewDataUrl }) {
+        const live = state.handwrittenAnswers[key];
+        if (!strokes.length) {
+          if (live) {
+            delete state.handwrittenAnswers[key];
+            persistState({ handwrittenAnswers: state.handwrittenAnswers });
+            renderActiveView();
+          }
+          return;
+        }
+        if (dirty && live?.imageDataUrl && typeof getPreviewDataUrl === 'function') {
+          const refreshed = getPreviewDataUrl();
+          if (refreshed) {
+            state.handwrittenAnswers[key] = {
+              ...live,
+              strokes,
+              imageDataUrl: refreshed,
+              updatedAt: Date.now()
+            };
+            persistState({ handwrittenAnswers: state.handwrittenAnswers });
+            renderActiveView();
+          }
+        }
       },
       onAttach({ strokes, imageDataUrl }) {
         state.handwrittenAnswers[key] = {
@@ -185,8 +282,9 @@ const callbacks = {
           imageDataUrl,
           updatedAt: Date.now()
         };
-        persistState({ handwrittenAnswers: state.handwrittenAnswers });
+        const ok = persistState({ handwrittenAnswers: state.handwrittenAnswers });
         renderActiveView();
+        return ok;
       }
     });
   },
@@ -200,7 +298,7 @@ const callbacks = {
     const dataUrl = state.handwrittenAnswers[key]?.imageDataUrl;
     if (!dataUrl) return;
     try {
-      const blob = await (await fetch(dataUrl)).blob();
+      const blob = await dataUrlToPngBlob(dataUrl);
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
       showToast('Handwritten image copied! Paste into Gemini / ChatGPT / Claude.', 'success');
     } catch {
@@ -208,7 +306,7 @@ const callbacks = {
       a.href = dataUrl;
       a.download = `${key.replace(/[^a-z0-9-_]/gi, '_')}.png`;
       a.click();
-      showToast('Saved handwritten PNG file.', 'info');
+      showToast('Saved handwritten image file.', 'info');
     }
   },
   openSettingsModal() {
@@ -250,6 +348,8 @@ function renderActiveView() {
 }
 
 function openSettingsModal() {
+  const usageEl = document.getElementById('storageUsageInfo');
+  if (usageEl) usageEl.textContent = getStorageUsageText();
   document.getElementById('aiSettingsModal')?.classList.add('open');
 }
 
@@ -277,18 +377,37 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('aiSettingsModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'aiSettingsModal') closeSettingsModal();
   });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && document.getElementById('aiSettingsModal')?.classList.contains('open')) {
+      closeSettingsModal();
+    }
+  });
 
   document.getElementById('btnExportBackup')?.addEventListener('click', () => {
-    const data = loadSaved();
-    // Exclude raw API keys from exported study backup for safety
-    const safeBackup = { ...data };
-    if (safeBackup.aiConfig) safeBackup.aiConfig = { ...safeBackup.aiConfig, apiKey: '' };
+    const safeBackup = {
+      version: 2,
+      exportedAt: new Date().toISOString(),
+      selectedModuleId: state.selectedModuleId,
+      selectedExamId: state.selectedExamId,
+      completedModules: state.completedModules,
+      quizAnswers: state.quizAnswers,
+      drillResponses: state.drillResponses,
+      workedNotes: state.workedNotes,
+      moduleNotes: state.moduleNotes,
+      knownFormulas: state.knownFormulas,
+      examRecords: state.examRecords,
+      handwrittenAnswers: state.handwrittenAnswers,
+      scratchpadTheme: state.scratchpadTheme,
+      scratchpadPaper: state.scratchpadPaper
+    };
     const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = `professional-gambling-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    showToast('Study progress backup exported (API key excluded for safety).', 'success');
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    showToast('Study progress backup exported!', 'success');
   });
 
   document.getElementById('importBackupInput')?.addEventListener('change', async (e) => {
@@ -296,28 +415,66 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!f) return;
     try {
       const parsed = JSON.parse(await f.text());
-      if (parsed.completedModules) state.completedModules = parsed.completedModules;
-      if (parsed.quizAnswers) state.quizAnswers = parsed.quizAnswers;
-      if (parsed.gradingHistory) state.gradingHistory = parsed.gradingHistory;
-      if (parsed.moduleNotes) state.moduleNotes = parsed.moduleNotes;
-      if (parsed.knownFormulas) state.knownFormulas = parsed.knownFormulas;
-      if (parsed.examRecords) state.examRecords = parsed.examRecords;
-      if (parsed.handwrittenAnswers) state.handwrittenAnswers = parsed.handwrittenAnswers;
-      persistState({
+      const isPlainObj = (v) => v && typeof v === 'object' && !Array.isArray(v);
+      const validKeys = [
+        'completedModules',
+        'quizAnswers',
+        'drillResponses',
+        'workedNotes',
+        'moduleNotes',
+        'knownFormulas',
+        'examRecords',
+        'handwrittenAnswers'
+      ];
+      if (!isPlainObj(parsed) || !validKeys.some((k) => k in parsed)) {
+        showToast('Invalid backup file: no recognized study progress fields found.', 'error');
+        return;
+      }
+      if (!window.confirm('Import this backup? This will replace your current local progress for any included sections.')) {
+        return;
+      }
+      if (isPlainObj(parsed.completedModules)) state.completedModules = parsed.completedModules;
+      if (isPlainObj(parsed.quizAnswers)) state.quizAnswers = parsed.quizAnswers;
+      if (isPlainObj(parsed.drillResponses)) state.drillResponses = parsed.drillResponses;
+      if (isPlainObj(parsed.workedNotes)) state.workedNotes = parsed.workedNotes;
+      if (isPlainObj(parsed.moduleNotes)) state.moduleNotes = parsed.moduleNotes;
+      if (isPlainObj(parsed.knownFormulas)) state.knownFormulas = parsed.knownFormulas;
+      if (isPlainObj(parsed.examRecords)) state.examRecords = parsed.examRecords;
+      if (isPlainObj(parsed.handwrittenAnswers)) state.handwrittenAnswers = parsed.handwrittenAnswers;
+      if (typeof parsed.selectedModuleId === 'string') state.selectedModuleId = parsed.selectedModuleId;
+      if (typeof parsed.selectedExamId === 'string') state.selectedExamId = parsed.selectedExamId;
+      if (parsed.scratchpadTheme === 'light' || parsed.scratchpadTheme === 'dark') {
+        state.scratchpadTheme = parsed.scratchpadTheme;
+      }
+      if (['grid', 'dots', 'ruled', 'blank'].includes(parsed.scratchpadPaper)) {
+        state.scratchpadPaper = parsed.scratchpadPaper;
+      }
+      const ok = persistState({
         completedModules: state.completedModules,
         quizAnswers: state.quizAnswers,
-        gradingHistory: state.gradingHistory,
+        drillResponses: state.drillResponses,
+        workedNotes: state.workedNotes,
         moduleNotes: state.moduleNotes,
         knownFormulas: state.knownFormulas,
         examRecords: state.examRecords,
-        handwrittenAnswers: state.handwrittenAnswers
+        handwrittenAnswers: state.handwrittenAnswers,
+        selectedModuleId: state.selectedModuleId,
+        selectedExamId: state.selectedExamId,
+        scratchpadTheme: state.scratchpadTheme,
+        scratchpadPaper: state.scratchpadPaper
       });
       updateHeaderStats();
       renderActiveView();
       closeSettingsModal();
-      showToast('Study progress imported successfully!', 'success');
+      if (ok) {
+        showToast('Study progress imported successfully!', 'success');
+      } else {
+        showToast('Imported into memory, but localStorage quota was exceeded — export or trim attachments.', 'error');
+      }
     } catch {
       showToast('Invalid backup JSON file.', 'error');
+    } finally {
+      e.target.value = '';
     }
   });
 
@@ -327,7 +484,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const dlBtn = document.getElementById('btnDownloadApk');
     if (dlBtn) dlBtn.style.display = 'none';
   }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  const canRegisterSw =
+    location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if ('serviceWorker' in navigator && canRegisterSw) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
   updateHeaderStats();

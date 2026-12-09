@@ -3,6 +3,7 @@
 import { EXTRA_MATH_DRILLS } from './quizzes-extra-math.js';
 import { EXTRA_QF_COMP_DRILLS } from './quizzes-extra-qf-comp.js';
 import { ALEVEL_DRILLS } from './quizzes-alevel.js';
+import { OLYMPIAD_DRILLS } from './quizzes-olympiad.js';
 
 const BASE_OPEN_ENDED_DRILLS = [
   {
@@ -387,7 +388,7 @@ export const OPEN_ENDED_DRILLS = (() => {
     return 0;
   });
 
-  return [...alevelSorted, ...nusSorted];
+  return [...alevelSorted, ...OLYMPIAD_DRILLS, ...nusSorted];
 })();
 
 // Keep backwards-compatible export alias just in case
