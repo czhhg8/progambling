@@ -319,38 +319,66 @@ export const QF_COMP_EXAMS = {
     questions: [
       {
         num: 1,
-        marks: 20,
+        marks: 11,
         topic: 'Floating-Point & Conditioning',
-        prompt: `(a) [10m] Explain catastrophic cancellation and rewrite $f(x) = \\frac{1 - \\cos x}{x^2}$ into a stable form for $x \\approx 0$.\n(b) [10m] For $A = \\begin{pmatrix}1 & 1 \\\\ 1 & 1.001\\end{pmatrix}$, compute $\\kappa_\\infty(A) = \\|A\\|_\\infty \\|A^{-1}\\|_\\infty$.`,
-        solution: `(a) Use $1 - \\cos x = 2\\sin^2(x/2) \\implies f(x) = \\frac{2\\sin^2(x/2)}{x^2}$.\n(b) $\\|A\\|_\\infty = 2.001$; $A^{-1} = 1000\\begin{pmatrix}1.001&-1\\\\-1&1\\end{pmatrix} \\implies \\|A^{-1}\\|_\\infty = 2001 \\implies \\kappa_\\infty(A) \\approx 4004$.`
+        prompt: `(a) [5m] Explain catastrophic cancellation and rewrite $f(x) = \\frac{1 - \\cos x}{x^2}$ into a stable form for $x \\approx 0$.\n(b) [6m] For $A = \\begin{pmatrix}1 & 1 \\\\ 1 & 1.001\\end{pmatrix}$, compute $\\kappa_\\infty(A) = \\|A\\|_\\infty \\|A^{-1}\\|_\\infty$.`,
+        solution: `(a) [5m] Subtracting two nearly equal floating-point numbers ($1$ and $\\cos x$ for $x \\approx 0$) cancels leading significant digits. Using $1 - \\cos x = 2\\sin^2(x/2)$ gives $f(x) = \\frac{2\\sin^2(x/2)}{x^2}$, avoiding subtraction.\n(b) [6m] $\\|A\\|_\\infty = 2.001$; $A^{-1} = 1000\\begin{pmatrix}1.001&-1\\\\-1&1\\end{pmatrix} \\implies \\|A^{-1}\\|_\\infty = 2001 \\implies \\kappa_\\infty(A) = 4004.001 \\approx 4004$.`
       },
       {
         num: 2,
-        marks: 20,
+        marks: 11,
         topic: 'Root-Finding Convergence',
-        prompt: `(a) [12m] Prove quadratic convergence of Newton-Raphson near a simple root $x^*$ ($f'(x^*) \\neq 0$).\n(b) [8m] Show $g(x) = \\frac{1}{2}(x + 3/x)$ satisfies $|g'(x^*)| = 0$ at $x^* = \\sqrt{3}$ and explain what that implies for convergence order.`,
-        solution: `(a) Expand $0 = f(x^*) = f(x_k) - f'(x_k)e_k + \\frac{1}{2}f''(\\xi)e_k^2 \\implies e_{k+1} = \\frac{f''(\\xi)}{2f'(x_k)}e_k^2$.\n(b) $g'(x) = \\frac{1}{2}(1 - 3/x^2) \\implies g'(\\sqrt{3}) = 0$, guaranteeing at least quadratic convergence.`
+        prompt: `(a) [6m] Prove quadratic convergence of Newton-Raphson near a simple root $x^*$ ($f'(x^*) \\neq 0$).\n(b) [5m] Show $g(x) = \\frac{1}{2}(x + 3/x)$ satisfies $|g'(x^*)| = 0$ at $x^* = \\sqrt{3}$ and explain what that implies for convergence order.`,
+        solution: `(a) [6m] Expand $0 = f(x^*) = f(x_k) - f'(x_k)e_k + \\frac{1}{2}f''(\\xi)e_k^2 \\implies e_{k+1} = \\frac{f''(\\xi)}{2f'(x_k)}e_k^2$.\n(b) [5m] $g'(x) = \\frac{1}{2}(1 - 3/x^2) \\implies g'(\\sqrt{3}) = 0$ (while $g''(\\sqrt{3}) = \\frac{1}{\\sqrt{3}} \\neq 0$), guaranteeing local quadratic convergence.`
       },
       {
         num: 3,
-        marks: 20,
+        marks: 12,
         topic: 'LU & Cholesky Factorizations',
-        prompt: `(a) [10m] Compute the $PA = LU$ factorization with partial pivoting of $A = \\begin{pmatrix} 0 & 2 & 1 \\\\ 2 & 4 & -2 \\\\ 1 & 3 & 1 \\end{pmatrix}$.\n(b) [10m] Compute the Cholesky factor $L$ of $B = \\begin{pmatrix} 4 & 2 & -2 \\\\ 2 & 10 & 2 \\\\ -2 & 2 & 5 \\end{pmatrix}$.`,
-        solution: `(a) Swap rows 1 & 2, eliminate col 1 ($m_{21}=0, m_{31}=1/2$), eliminate col 2 ($m_{32}=1/2$) cleanly.\n(b) $L = \\begin{pmatrix}2&0&0\\\\1&3&0\\\\-1&1&\\sqrt{3}\\end{pmatrix}$.`
+        prompt: `(a) [6m] Compute the $PA = LU$ factorization with partial pivoting of $A = \\begin{pmatrix} 0 & 2 & 1 \\\\ 2 & 4 & -2 \\\\ 1 & 3 & 1 \\end{pmatrix}$.\n(b) [6m] Compute the Cholesky factor $L$ of $B = \\begin{pmatrix} 4 & 2 & -2 \\\\ 2 & 10 & 2 \\\\ -2 & 2 & 5 \\end{pmatrix}$.`,
+        solution: `(a) [6m] Swap rows 1 & 2 ($P$ swaps $R_1, R_2$), eliminate col 1 ($m_{21}=0, m_{31}=1/2$), eliminate col 2 ($m_{32}=1/2$), giving $L = \\begin{pmatrix}1&0&0\\\\0&1&0\\\\1/2&1/2&1\\end{pmatrix}$, $U = \\begin{pmatrix}2&4&-2\\\\0&2&1\\\\0&0&3/2\\end{pmatrix}$.\n(b) [6m] $L = \\begin{pmatrix}2&0&0\\\\1&3&0\\\\-1&1&\\sqrt{3}\\end{pmatrix}$ (verify $LL^\\top = B$).`
       },
       {
         num: 4,
-        marks: 20,
+        marks: 12,
         topic: 'Iterative Solvers & Splines',
-        prompt: `(a) [10m] Write the Jacobi and Gauss-Seidel iteration matrices for $A = \\begin{pmatrix}4 & 1 \\\\ 1 & 3\\end{pmatrix}$ and verify both converge by computing $\\rho(T)$.\n(b) [10m] State the conditions defining a Natural Cubic Spline through $n+1$ knots and explain why it defeats Runge’s phenomenon.`,
-        solution: `(a) $\\rho(T_J) = 1/\\sqrt{12} \\approx 0.289 < 1$, $\\rho(T_{GS}) = 1/12 \\approx 0.083 < 1$ (faster!).\n(b) Piecewise cubics matching $C^0, C^1, C^2$ at interior knots with $S''(x_0)=S''(x_n)=0$; low local degree avoids global oscillation.`
+        prompt: `(a) [6m] Write the Jacobi and Gauss-Seidel iteration matrices for $A = \\begin{pmatrix}4 & 1 \\\\ 1 & 3\\end{pmatrix}$ and verify both converge by computing $\\rho(T)$.\n(b) [6m] State the conditions defining a Natural Cubic Spline through $n+1$ knots and explain why it defeats Runge’s phenomenon.`,
+        solution: `(a) [6m] $T_J = \\begin{pmatrix}0&-1/4\\\\-1/3&0\\end{pmatrix}$ has $\\rho(T_J) = 1/\\sqrt{12} \\approx 0.289 < 1$; $T_{GS} = \\begin{pmatrix}0&-1/4\\\\0&1/12\\end{pmatrix}$ has $\\rho(T_{GS}) = 1/12 \\approx 0.083 < 1$ (faster).\n(b) [6m] Piecewise cubics interpolating all $n+1$ knots, matching $C^0, C^1, C^2$ continuity at all interior knots with natural boundary conditions $S''(x_0) = S''(x_n) = 0$; low local degree avoids high-degree global boundary oscillation.`
       },
       {
         num: 5,
-        marks: 20,
+        marks: 12,
         topic: 'Quadrature & ODE Solvers',
-        prompt: `(a) [10m] Derive the 2-point Gaussian Quadrature rule $\\int_{-1}^1 f(x)\\,dx \\approx w_1 f(x_1) + w_2 f(x_2)$ exact for all degree $\\le 3$ polynomials.\n(b) [10m] Derive the stability region of Forward Euler on $y' = \\lambda y$ ($\\lambda < 0$) and state the max stable step size $h$.`,
-        solution: `(a) Match $1, x, x^2, x^3$: $w_1 = w_2 = 1$, $x_{1,2} = \\pm 1/\\sqrt{3}$.\n(b) $y_{n+1} = (1 + h\\lambda)y_n$ is stable iff $|1 + h\\lambda| \\le 1 \\iff h \\le 2/|\\lambda|$.`
+        prompt: `(a) [6m] Derive the 2-point Gaussian Quadrature rule $\\int_{-1}^1 f(x)\\,dx \\approx w_1 f(x_1) + w_2 f(x_2)$ exact for all degree $\\le 3$ polynomials.\n(b) [6m] Derive the stability region of Forward Euler on $y' = \\lambda y$ ($\\lambda < 0$) and state the max stable step size $h$.`,
+        solution: `(a) [6m] Match $1, x, x^2, x^3$: $w_1 + w_2 = 2$, $w_1 x_1 + w_2 x_2 = 0$, $w_1 x_1^2 + w_2 x_2^2 = 2/3$, $w_1 x_1^3 + w_2 x_2^3 = 0 \\implies w_1 = w_2 = 1$, $x_{1,2} = \\pm 1/\\sqrt{3}$.\n(b) [6m] $y_{n+1} = (1 + h\\lambda)y_n$ is stable iff $|1 + h\\lambda| \\le 1$; for real $\\lambda < 0$, this requires $h \\le 2/|\\lambda|$.`
+      },
+      {
+        num: 6,
+        marks: 11,
+        topic: 'Bisection, Fixed-Point Contraction & Secant Method',
+        prompt: `(a) [4m] The Bisection method is applied to a continuous function $f$ on $[1, 3]$ with $f(1)f(3) < 0$. Find the minimum number of iterations $n$ required to guarantee $|x_n - r| \\le 10^{-6}$.\n(b) [4m] For the fixed-point iteration $x_{n+1} = \\cos(x_n / 2)$ on $[0, 1]$, prove that a unique fixed point $x^* \\in [0, 1]$ exists and that $(x_n)$ converges to $x^*$ for every $x_0 \\in [0, 1]$.\n(c) [3m] Compare the Secant method and Newton’s method in terms of order of convergence and function/derivative evaluations per step.`,
+        solution: `(a) [4m] After $n$ bisections, the interval width is $\\frac{3-1}{2^n} = 2^{1-n}$ (midpoint error $\\le 2^{-n}$). Requiring $\\frac{b-a}{2^n} = 2^{1-n} \\le 10^{-6} \\implies n \\ge 1 + 6\\log_2 10 \\approx 20.93$, so $n = 21$ iterations (or $n = 20$ if measuring from the $n$-th midpoint $2^{-n} \\le 10^{-6}$).\n(b) [4m] $g(x) = \\cos(x/2)$ is decreasing on $[0, 1]$, mapping $[0, 1]$ into $[\\cos(1/2), 1] \\subset [0, 1]$. Also $|g'(x)| = \\frac{1}{2}\\sin(x/2) \\le \\frac{1}{2}\\sin(1/2) < \\frac{1}{2} < 1$. By the Banach Contraction Principle, $g$ has a unique fixed point $x^* \\in [0, 1]$ and $x_n \\to x^*$ for all $x_0 \\in [0, 1]$.\n(c) [3m] Newton’s method has quadratic order $p = 2$ but requires evaluating both $f(x_n)$ and $f'(x_n)$ (2 evaluations/step). The Secant method has superlinear order $p = \\frac{1+\\sqrt{5}}{2} \\approx 1.618$ and needs only 1 new evaluation $f(x_n)$ per step (no derivative required).`
+      },
+      {
+        num: 7,
+        marks: 10,
+        topic: 'Newton Divided Differences & Interpolation Error',
+        prompt: `(a) [4m] Construct the unique interpolating polynomial $p_2(x)$ through $(0, 1)$, $(1, 3)$, and $(3, 13)$ using Newton’s divided differences, and simplify it to standard form.\n(b) [3m] A fourth point $(4, 21)$ is added. Update $p_2(x)$ to $p_3(x)$ using divided differences without recomputing the earlier table entries.\n(c) [3m] Bound $\\max_{x \\in [0, 1]} |e^x - q_2(x)|$ where $q_2$ interpolates $e^x$ at $x_0 = 0$, $x_1 = \\frac{1}{2}$, and $x_2 = 1$.`,
+        solution: `(a) [4m] $f[0,1] = 2$, $f[1,3] = 5$, $f[0,1,3] = \\frac{5-2}{3} = 1$. Thus $p_2(x) = 1 + 2x + 1\\cdot x(x-1) = x^2 + x + 1$.\n(b) [3m] $f[3,4] = 8$, $f[1,3,4] = \\frac{8-5}{3} = 1$, $f[0,1,3,4] = \\frac{1-1}{4} = 0$. Hence $p_3(x) = p_2(x) + 0\\cdot x(x-1)(x-3) = x^2 + x + 1$.\n(c) [3m] $|e^x - q_2(x)| \\le \\frac{e^1}{3!} \\max_{x\\in[0,1]} |x(x-\\frac{1}{2})(x-1)|$. Setting $u = x - \\frac{1}{2} \\in [-\\frac{1}{2}, \\frac{1}{2}]$, $|u(u^2 - \\frac{1}{4})|$ is maximized at $u = \\pm \\frac{1}{2\\sqrt{3}}$ with value $\\frac{1}{12\\sqrt{3}}$. Thus error $\\le \\frac{e}{72\\sqrt{3}} \\approx 0.0218$.`
+      },
+      {
+        num: 8,
+        marks: 11,
+        topic: 'Finite Differences & Composite Simpson’s Rule',
+        prompt: `(a) [4m] Using Taylor expansions, derive the 3-point forward difference formula $f'(x) \\approx \\frac{-3f(x) + 4f(x+h) - f(x+2h)}{2h}$ and determine its leading truncation error.\n(b) [4m] State the composite Simpson’s rule $S_{2m}(f)$ on $[a, b]$ with $2m$ equal subintervals ($h = \\frac{b-a}{2m}$) and its global error formula.\n(c) [3m] Find the smallest even integer $2m$ such that composite Simpson’s rule approximates $\\int_0^2 e^x\\,dx$ with absolute error at most $10^{-4}$.`,
+        solution: `(a) [4m] $4f(x+h) - f(x+2h) - 3f(x) = 2hf'(x) - \\frac{2}{3}h^3 f'''(x) + O(h^4)$. Dividing by $2h$ gives $f'(x) - \\frac{h^2}{3}f'''(x) + O(h^3)$, so the formula is $O(h^2)$ with leading error $+\\frac{h^2}{3}f'''(x)$.\n(b) [4m] $S_{2m}(f) = \\frac{h}{3}\\left[f(x_0) + 4\\sum_{j=1}^m f(x_{2j-1}) + 2\\sum_{j=1}^{m-1} f(x_{2j}) + f(x_{2m})\\right]$, with error $-\\frac{b-a}{180}h^4 f^{(4)}(\\xi)$ for some $\\xi \\in (a, b)$.\n(c) [3m] $\\max_{[0,2]} |f^{(4)}(x)| = e^2$. Error $\\le \\frac{2}{180}h^4 e^2 = \\frac{e^2}{90 m^4} \\le 10^{-4} \\implies m^4 \\ge \\frac{10^4 e^2}{90} \\approx 821.01 \\implies m \\ge 6$, so $2m = 12$ subintervals.`
+      },
+      {
+        num: 9,
+        marks: 10,
+        topic: 'Matrix Norms, Gerschgorin Circles & Power Method',
+        prompt: `(a) [4m] Prove that $\\rho(A) \\le \\|A\\|$ for every induced operator norm $\\|\\cdot\\|$, and prove Gerschgorin’s Circle Theorem for $A \\in M_n(\\mathbb{C})$.\n(b) [3m] State the Power Method algorithm for approximating the dominant eigenvalue $\\lambda_1$ ($|\\lambda_1| > |\\lambda_2| \\ge \\dots \\ge |\\lambda_n|$) of a diagonalizable matrix $A$, and state its asymptotic rate of convergence.\n(c) [3m] Explain how the Shifted Inverse Power Method computes the eigenvalue of $A$ closest to a target shift $\\mu$ without explicitly computing $(A - \\mu I)^{-1}$.`,
+        solution: `(a) [4m] If $A\\mathbf{v} = \\lambda\\mathbf{v}$ ($\\mathbf{v} \\neq \\mathbf{0}$), $|\\lambda|\\|\\mathbf{v}\\| = \\|A\\mathbf{v}\\| \\le \\|A\\|\\|\\mathbf{v}\\| \\implies |\\lambda| \\le \\|A\\|$, hence $\\rho(A) \\le \\|A\\|$. For Gerschgorin, choose index $i$ with $|v_i| = \\|\\mathbf{v}\\|_\\infty > 0$: from $(\\lambda - a_{ii})v_i = \\sum_{j\\neq i} a_{ij}v_j$, dividing by $v_i$ yields $|\\lambda - a_{ii}| \\le \\sum_{j\\neq i} |a_{ij}|$.\n(b) [3m] Starting from $\\mathbf{q}^{(0)}$ ($\\|\\mathbf{q}^{(0)}\\| = 1$), iterate $\\mathbf{z}^{(k)} = A\\mathbf{q}^{(k-1)}$, $\\mathbf{q}^{(k)} = \\mathbf{z}^{(k)}/\\|\\mathbf{z}^{(k)}\\|$, and Rayleigh quotient $\\mu^{(k)} = (\\mathbf{q}^{(k)})^\\top A\\mathbf{q}^{(k)}$. Convergence is linear at rate $|\\lambda_2 / \\lambda_1|$ per step.\n(c) [3m] Apply the Power Method to $(A - \\mu I)^{-1}$, whose dominant eigenvalue is $(\\lambda_k - \\mu)^{-1}$ for the eigenvalue $\\lambda_k$ closest to $\\mu$. Precompute $P(A - \\mu I) = LU$ once and solve $(A - \\mu I)\\mathbf{z}^{(k)} = \\mathbf{q}^{(k-1)}$ via $O(n^2)$ forward/back substitution at each step.`
       }
     ]
   },

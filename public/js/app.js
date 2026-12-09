@@ -6,6 +6,12 @@ import { renderFormulaSheetView, clearFlashcardKeyHandler } from './components/f
 import { unmountMathLab } from './components/math-labs.js';
 import { openScratchpad } from './components/scratchpad-view.js';
 import { openNotebook } from './components/notebook-view.js';
+import {
+  ALL_PHYSICS_MODULES,
+  ALL_PHYSICS_TESTS,
+  renderPhysicsView,
+  stopPhysicsTimer
+} from './components/physics-view.js';
 import { sanitizeStrokes } from './data/notebook-store.js';
 
 const STORAGE_KEY = 'pg_quant_academy_v1';
@@ -118,6 +124,57 @@ function sanitizeHandwrittenAnswers(raw) {
   return out;
 }
 
+function sanitizePhysicsMcqRecords(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [paperId, rec] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(paperId) || !hasOwn(ALL_PHYSICS_TESTS, paperId) || !isPlainObj(rec)) continue;
+    const choices = {};
+    if (isPlainObj(rec.choices)) {
+      for (const [qKey, val] of Object.entries(rec.choices)) {
+        const n = Number(val);
+        if (Number.isInteger(n) && n >= 0 && n <= 3) choices[qKey] = n;
+      }
+    }
+    out[paperId] = { choices, submitted: Boolean(rec.submitted) };
+  }
+  return out;
+}
+
+function sanitizePhysicsTestRecords(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [testId, rec] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(testId) || !hasOwn(ALL_PHYSICS_TESTS, testId) || !isPlainObj(rec)) continue;
+    const test = ALL_PHYSICS_TESTS[testId];
+    const qMap = new Map((test.questions || []).map((q) => [String(q.num), q]));
+    const answers = {};
+    const scores = {};
+    const revealed = {};
+    if (isPlainObj(rec.answers)) {
+      for (const [qKey, val] of Object.entries(rec.answers)) {
+        if (qMap.has(qKey) && typeof val === 'string') answers[qKey] = val;
+      }
+    }
+    if (isPlainObj(rec.scores)) {
+      for (const [qKey, val] of Object.entries(rec.scores)) {
+        const q = qMap.get(qKey);
+        if (!q || val === '' || val === null || val === undefined || typeof val === 'boolean') continue;
+        const n = Number(val);
+        if (!Number.isFinite(n)) continue;
+        scores[qKey] = Math.round(Math.max(0, Math.min(q.marks, n)) * 100) / 100;
+      }
+    }
+    if (isPlainObj(rec.revealed)) {
+      for (const [qKey, val] of Object.entries(rec.revealed)) {
+        if (qMap.has(qKey) && val) revealed[qKey] = true;
+      }
+    }
+    out[testId] = { answers, scores, revealed };
+  }
+  return out;
+}
+
 function loadSaved() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -203,7 +260,36 @@ const state = {
   scratchpadTheme: saved.scratchpadTheme === 'dark' ? 'dark' : 'light',
   scratchpadPaper: ['grid', 'dots', 'ruled', 'blank'].includes(saved.scratchpadPaper)
     ? saved.scratchpadPaper
-    : 'grid'
+    : 'grid',
+  // Physics is Easy (H2 Physics 9478)
+  physicsSubtab: 'learn',
+  physicsSectionFilter: 'all',
+  physicsSearch: '',
+  physicsSelectedTopicId:
+    typeof saved.physicsSelectedTopicId === 'string' &&
+    ALL_PHYSICS_MODULES.some((m) => m.id === saved.physicsSelectedTopicId)
+      ? saved.physicsSelectedTopicId
+      : ALL_PHYSICS_MODULES[0]?.id,
+  physicsCompleted: sanitizeBoolMap(saved.physicsCompleted),
+  physicsNotes: sanitizeStringMap(saved.physicsNotes),
+  physicsTryRevealed: {},
+  physicsPracticeSection: 'all',
+  physicsPracticeTopic: 'all',
+  physicsPracticeMastered: sanitizeBoolMap(saved.physicsPracticeMastered),
+  physicsPracticeResponses: sanitizeDrillResponses(saved.physicsPracticeResponses),
+  physicsSelectedTestId:
+    typeof saved.physicsSelectedTestId === 'string' && hasOwn(ALL_PHYSICS_TESTS, saved.physicsSelectedTestId)
+      ? saved.physicsSelectedTestId
+      : Object.keys(ALL_PHYSICS_TESTS)[0],
+  physicsMcqRecords: sanitizePhysicsMcqRecords(saved.physicsMcqRecords),
+  physicsTestRecords: sanitizePhysicsTestRecords(saved.physicsTestRecords),
+  physicsTimerSec: undefined,
+  physicsTimerRunning: false,
+  physicsTimerTestId: undefined,
+  physicsFormulaMode: 'sheet',
+  physicsFormulaSection: 'all',
+  physicsDefIdx: 0,
+  physicsDefFlipped: false
 };
 
 function showToast(message, type = 'info') {
@@ -259,6 +345,8 @@ const callbacks = {
     Object.assign(state, patch);
     if (patch.selectedModuleId) persistState({ selectedModuleId: state.selectedModuleId });
     if (patch.selectedExamId) persistState({ selectedExamId: state.selectedExamId });
+    if (patch.physicsSelectedTopicId) persistState({ physicsSelectedTopicId: state.physicsSelectedTopicId });
+    if (patch.physicsSelectedTestId) persistState({ physicsSelectedTestId: state.physicsSelectedTestId });
     if (!opts.skipRerender) {
       renderActiveView();
     }
@@ -496,6 +584,93 @@ const callbacks = {
   },
   openSettingsModal() {
     openSettingsModal();
+  },
+  togglePhysicsTopicComplete(topicId) {
+    const prev = Boolean(state.physicsCompleted[topicId]);
+    state.physicsCompleted[topicId] = !prev;
+    if (!persistState({ physicsCompleted: state.physicsCompleted })) {
+      state.physicsCompleted[topicId] = prev;
+      return;
+    }
+    showToast(state.physicsCompleted[topicId] ? 'Physics topic completed! ⚡' : 'Topic marked incomplete.', 'success');
+    renderActiveView();
+  },
+  savePhysicsNote(topicId, text) {
+    state.physicsNotes[topicId] = String(text ?? '');
+    persistState({ physicsNotes: state.physicsNotes });
+  },
+  togglePhysicsPracticeMastered(qid) {
+    const prev = Boolean(state.physicsPracticeMastered[qid]);
+    state.physicsPracticeMastered[qid] = !prev;
+    if (!persistState({ physicsPracticeMastered: state.physicsPracticeMastered })) {
+      state.physicsPracticeMastered[qid] = prev;
+      return;
+    }
+    renderActiveView();
+  },
+  savePhysicsPracticeResponse(qid, patch, rerender = false) {
+    if (!isPlainObj(state.physicsPracticeResponses)) state.physicsPracticeResponses = {};
+    const cur = isPlainObj(state.physicsPracticeResponses[qid]) ? state.physicsPracticeResponses[qid] : {};
+    state.physicsPracticeResponses[qid] = { ...cur, ...patch };
+    persistState({ physicsPracticeResponses: state.physicsPracticeResponses });
+    if (rerender) renderActiveView();
+  },
+  setPhysicsMcqChoice(paperId, qNum, optIdx) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, paperId)) return;
+    if (!isPlainObj(state.physicsMcqRecords[paperId])) {
+      state.physicsMcqRecords[paperId] = { choices: {}, submitted: false };
+    }
+    state.physicsMcqRecords[paperId].choices[String(qNum)] = optIdx;
+    persistState({ physicsMcqRecords: state.physicsMcqRecords });
+    renderActiveView();
+  },
+  submitPhysicsMcq(paperId) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, paperId)) return;
+    if (!isPlainObj(state.physicsMcqRecords[paperId])) {
+      state.physicsMcqRecords[paperId] = { choices: {}, submitted: false };
+    }
+    state.physicsMcqRecords[paperId].submitted = true;
+    persistState({ physicsMcqRecords: state.physicsMcqRecords });
+    showToast('Paper 1 graded! Scroll down to review every explanation.', 'success');
+    renderActiveView();
+  },
+  resetPhysicsMcq(paperId) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, paperId)) return;
+    state.physicsMcqRecords[paperId] = { choices: {}, submitted: false };
+    persistState({ physicsMcqRecords: state.physicsMcqRecords });
+    renderActiveView();
+  },
+  savePhysicsTestField(testId, field, qNum, value, rerender = false) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, testId)) return false;
+    if (!isPlainObj(state.physicsTestRecords[testId])) {
+      state.physicsTestRecords[testId] = { answers: {}, scores: {}, revealed: {} };
+    }
+    if (!isPlainObj(state.physicsTestRecords[testId][field])) {
+      state.physicsTestRecords[testId][field] = {};
+    }
+    if (value === '' || value === undefined || value === null) {
+      delete state.physicsTestRecords[testId][field][String(qNum)];
+    } else {
+      state.physicsTestRecords[testId][field][String(qNum)] = value;
+    }
+    const ok = persistState({ physicsTestRecords: state.physicsTestRecords });
+    if (rerender) renderActiveView();
+    return ok;
+  },
+  setPhysicsTestRevealedAll(testId, revealedObj) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, testId)) return;
+    if (!isPlainObj(state.physicsTestRecords[testId])) {
+      state.physicsTestRecords[testId] = { answers: {}, scores: {}, revealed: {} };
+    }
+    state.physicsTestRecords[testId].revealed = isPlainObj(revealedObj) ? revealedObj : {};
+    persistState({ physicsTestRecords: state.physicsTestRecords });
+    renderActiveView();
+  },
+  clearPhysicsTestRecord(testId) {
+    if (!hasOwn(ALL_PHYSICS_TESTS, testId)) return;
+    state.physicsTestRecords[testId] = { answers: {}, scores: {}, revealed: {} };
+    persistState({ physicsTestRecords: state.physicsTestRecords });
+    renderActiveView();
   }
 };
 
@@ -516,6 +691,10 @@ function setTab(tab) {
   if (state.activeTab === 'formulas' && tab !== 'formulas') {
     clearFlashcardKeyHandler();
   }
+  if (state.activeTab === 'physics' && tab !== 'physics') {
+    stopPhysicsTimer();
+    state.physicsTimerRunning = false;
+  }
   state.activeTab = tab;
   document.querySelectorAll('.nav-tab').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === tab);
@@ -535,6 +714,8 @@ function renderActiveView() {
     renderExamView(root, state, callbacks);
   } else if (state.activeTab === 'formulas') {
     renderFormulaSheetView(root, state, callbacks);
+  } else if (state.activeTab === 'physics') {
+    renderPhysicsView(root, state, callbacks);
   }
 }
 
@@ -587,7 +768,13 @@ document.addEventListener('DOMContentLoaded', () => {
       examRecords: state.examRecords,
       handwrittenAnswers: state.handwrittenAnswers,
       scratchpadTheme: state.scratchpadTheme,
-      scratchpadPaper: state.scratchpadPaper
+      scratchpadPaper: state.scratchpadPaper,
+      physicsCompleted: state.physicsCompleted,
+      physicsNotes: state.physicsNotes,
+      physicsPracticeMastered: state.physicsPracticeMastered,
+      physicsPracticeResponses: state.physicsPracticeResponses,
+      physicsMcqRecords: state.physicsMcqRecords,
+      physicsTestRecords: state.physicsTestRecords
     };
     const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -613,7 +800,10 @@ document.addEventListener('DOMContentLoaded', () => {
         'moduleNotes',
         'knownFormulas',
         'examRecords',
-        'handwrittenAnswers'
+        'handwrittenAnswers',
+        'physicsCompleted',
+        'physicsMcqRecords',
+        'physicsTestRecords'
       ];
       if (!isPlainObj(parsed) || !validKeys.some((k) => k in parsed)) {
         showToast('Invalid backup file: no recognized study progress fields found.', 'error');
@@ -644,6 +834,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (['grid', 'dots', 'ruled', 'blank'].includes(parsed.scratchpadPaper)) {
         nextPatch.scratchpadPaper = parsed.scratchpadPaper;
+      }
+      if (isPlainObj(parsed.physicsCompleted)) nextPatch.physicsCompleted = sanitizeBoolMap(parsed.physicsCompleted);
+      if (isPlainObj(parsed.physicsNotes)) nextPatch.physicsNotes = sanitizeStringMap(parsed.physicsNotes);
+      if (isPlainObj(parsed.physicsPracticeMastered)) {
+        nextPatch.physicsPracticeMastered = sanitizeBoolMap(parsed.physicsPracticeMastered);
+      }
+      if (isPlainObj(parsed.physicsPracticeResponses)) {
+        nextPatch.physicsPracticeResponses = sanitizeDrillResponses(parsed.physicsPracticeResponses);
+      }
+      if (isPlainObj(parsed.physicsMcqRecords)) {
+        nextPatch.physicsMcqRecords = sanitizePhysicsMcqRecords(parsed.physicsMcqRecords);
+      }
+      if (isPlainObj(parsed.physicsTestRecords)) {
+        nextPatch.physicsTestRecords = sanitizePhysicsTestRecords(parsed.physicsTestRecords);
       }
 
       const ok = persistState(nextPatch, { silent: true });
