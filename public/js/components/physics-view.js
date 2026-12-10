@@ -68,7 +68,11 @@ function fmtClock(sec) {
 }
 
 function buildPhysicsAiPrompt({ code, title, question, rubric, officialSolution, studentWork }) {
-  return `You are a rigorous Singapore GCE A-Level H2 Physics (Syllabus 9478) Examiner. Please mark my working step-by-step against SEAB 9478 marking standards (checking significant figures, SI units, exact definition phrasing, and physical reasoning), or give clear hints if my draft is incomplete.
+  return `You are a rigorous Singapore GCE A-Level H2 Physics (Syllabus 9478) Examiner. Please mark my working step-by-step against SEAB 9478 marking standards, or give clear hints if my draft is incomplete.
+
+SEAB H2 Physics (9478) Marking Conventions (MUST FOLLOW):
+- First Law of Thermodynamics uses ΔU = Q + W where W is work done ON the gas (W = -pΔV for isobaric expansion). Do NOT penalize for using ΔU = Q + W instead of Q - W.
+- Check SI units, 2–3 s.f. consistency, 1 s.f. absolute uncertainty matched to decimal places, exact definition phrasing, and SEAB command words.
 
 Topic / Paper: [${code || '9478'}] ${title || 'H2 Physics Practice'}
 

@@ -11,7 +11,7 @@ import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
 import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
-import { copyPromptWithToast } from './quiz-view.js';
+import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
 
 export const ALL_EXAMS = {
   ...MATH_EXAMS,
@@ -960,10 +960,11 @@ export function renderExamView(container, state, callbacks) {
         .filter(Boolean)
         .join('\n\n');
       const role = getAiRole();
+      const syllabusBlock = examMeta.isALevel ? `\n\n${SEAB_ALEVEL_MATH_RULES}` : '';
       const closingInstruction = exam.answerOnly
         ? `This is a 1-mark answer-only integer question (official integer answer: ${q.integerAnswer}). Please verify my answer and working, point out any errors, and explain the cleanest solution using LaTeX.`
         : `Please grade my working out of ${q.marks} marks with part-by-part marks, point out any errors, and explain clearly using LaTeX.`;
-      const text = `You are a rigorous ${role} grading Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}) of the ${exam.code} (${exam.title}) Examination.\n\nQuestion ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] — ${q.topic}:\n${q.prompt}\n\nOfficial Marking Scheme / Solution (for verification):\n${q.solution}\n\nMy Working / Answer:\n${ans || '(See my attached handwritten photo!)'}\n\n${closingInstruction}`;
+      const text = `You are a rigorous ${role} grading Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}) of the ${exam.code} (${exam.title}) Examination.${syllabusBlock}\n\nQuestion ${q.num} [${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}] — ${q.topic}:\n${q.prompt}\n\nOfficial Marking Scheme / Solution (for verification):\n${q.solution}\n\nMy Working / Answer:\n${ans || '(See my attached handwritten photo!)'}\n\n${closingInstruction}`;
       copyPromptWithToast(text, callbacks.showToast);
     });
   });
@@ -978,7 +979,8 @@ export function renderExamView(container, state, callbacks) {
       )
       .join('\n\n');
     const role = getAiRole();
-    const fullPrompt = `You are a rigorous ${role} grading my complete ${exam.totalMarks}-Mark Examination for ${exam.code} (${exam.title}).\n\nPlease award marks for each question according to its bracketed mark weight, compute my total score out of ${exam.totalMarks}, assign an overall ${examMeta.isOlympiad ? 'Olympiad award band' : 'grade'}, and give concise feedback on every mistake.\n\n${body}`;
+    const syllabusBlock = examMeta.isALevel ? `\n\n${SEAB_ALEVEL_MATH_RULES}` : '';
+    const fullPrompt = `You are a rigorous ${role} grading my complete ${exam.totalMarks}-Mark Examination for ${exam.code} (${exam.title}).${syllabusBlock}\n\nPlease award marks for each question according to its bracketed mark weight, compute my total score out of ${exam.totalMarks}, assign an overall ${examMeta.isOlympiad ? 'Olympiad award band' : 'grade'}, and give concise feedback on every mistake.\n\n${body}`;
     copyPromptWithToast(fullPrompt, callbacks.showToast);
   });
 

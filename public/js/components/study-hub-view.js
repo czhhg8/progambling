@@ -5,7 +5,7 @@ import { OPEN_ENDED_DRILLS } from '../data/quizzes.js';
 import { ALL_PHYSICS_MODULES, ALL_PHYSICS_TESTS } from './physics-view.js';
 import { PHYSICS_PRACTICE_QUESTIONS } from '../data/physics-practice.js';
 import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
-import { copyPromptWithToast } from './quiz-view.js';
+import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
 import {
   ALL_TRACKABLE_TOPICS,
   TRACKER_PILLARS,
@@ -1828,8 +1828,15 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
       const q = questions.find((x) => String(x.num) === String(btn.dataset.mdCopy));
       if (!q) return;
       const draft = drill.answers?.[q.num] || '(Handwritten / no typed draft)';
+      const isALevelMath = ['h2math', 'h2fm', 'h3math'].includes(q.pillar);
+      const syllabusRuleLine = q.isPhysics
+        ? 'Follow Singapore SEAB H2 Physics (9478) marking conventions (including First Law ΔU = Q + W where W is work done ON the gas, SI units, and 2–3 s.f.).'
+        : isALevelMath
+          ? SEAB_ALEVEL_MATH_RULES
+          : '';
       const text = [
         `Grade my 20-Min Mixed Drill solution rigorously (Question ${q.num}, ${q.marks} marks).`,
+        ...(syllabusRuleLine ? ['', syllabusRuleLine] : []),
         '',
         'PROBLEM:',
         q.prompt,

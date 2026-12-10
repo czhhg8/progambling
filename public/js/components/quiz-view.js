@@ -6,6 +6,12 @@ import { getProgressiveHint } from '../data/hints-rubrics.js';
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
+export const SEAB_ALEVEL_MATH_RULES = `SEAB GCE A-Level Math (9758 / 9649 / 9820) Marking Conventions (MUST FOLLOW):
+- Reciprocal graphs y = 1/f(x): A vertical asymptote x = a of y = f(x) becomes a standard x-intercept (a, 0) drawn as a closed/solid point. Do NOT deduct marks for showing (a, 0) as a closed point or x-intercept instead of an open hole (also accept an open hole if labelled (a, 0)).
+- Numerical answers: Accept exact forms or 3 significant figures (1 decimal place for angles in degrees) unless "exact" is requested.
+- Graphing Calculator (GC) & MF26/MF27: Accept GC numerical values and standard MF26/MF27 formula-list results unless "algebraically", "without using a calculator", or "exact" is specified.
+- Accept any mathematically equivalent valid method, vector equation form, or valid transformation sequence.`;
+
 export function buildCopyForFreeAiPrompt({ code, title, question, rubric, officialSolution, studentWork, pillar }) {
   const isOly = pillar === 'olympiad';
   const isALevel = ['h2math', 'h2fm', 'h3math'].includes(pillar);
@@ -15,7 +21,8 @@ export function buildCopyForFreeAiPrompt({ code, title, question, rubric, offici
       ? 'You are a rigorous Singapore GCE A-Level H2/H3 Mathematics Examiner.'
       : 'You are a rigorous NUS Mathematics & Quantitative Finance Professor.';
   const codeLabel = code ? (isOly || isALevel || code === 'CUSTOM' ? `[${code}] ` : `[NUS ${code}] `) : '';
-  return `${roleLine} Please grade my worked solution out of 10 step-by-step (or review my draft/question and give targeted hints if incomplete).
+  const syllabusBlock = isALevel ? `\n\n${SEAB_ALEVEL_MATH_RULES}` : '';
+  return `${roleLine} Please grade my worked solution out of 10 step-by-step (or review my draft/question and give targeted hints if incomplete).${syllabusBlock}
 
 Course / Problem: ${codeLabel}${title || 'Quantitative Practice Question'}
 
