@@ -1652,6 +1652,8 @@ const MATH_BUILDERS = {
   'fm-9649-mvc': buildMathMvcContours,
 };
 
+import { EXTRA_MATH_DIAGRAMS, EXTRA_PHYSICS_DIAGRAMS } from './svg-diagrams-extra.js';
+
 export function getPhysicsDiagramSvg(topicId) {
   const fn = PHYSICS_BUILDERS[topicId];
   return fn ? fn() : null;
@@ -1660,4 +1662,22 @@ export function getPhysicsDiagramSvg(topicId) {
 export function getMathDiagramSvg(moduleId) {
   const fn = MATH_BUILDERS[moduleId];
   return fn ? fn() : null;
+}
+
+export function getPhysicsDiagramsForTopic(topicId) {
+  const out = [];
+  const base = getPhysicsDiagramSvg(topicId);
+  if (base) out.push(base);
+  const extra = EXTRA_PHYSICS_DIAGRAMS[topicId];
+  if (Array.isArray(extra)) out.push(...extra);
+  return out;
+}
+
+export function getMathDiagramsForModule(moduleId) {
+  const out = [];
+  const base = getMathDiagramSvg(moduleId);
+  if (base) out.push(base);
+  const extra = EXTRA_MATH_DIAGRAMS[moduleId];
+  if (Array.isArray(extra)) out.push(...extra);
+  return out;
 }

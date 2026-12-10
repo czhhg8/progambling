@@ -16,7 +16,7 @@ import { MODULE_GLOSSARY } from '../data/module-glossary.js';
 import { NUANCES_ALEVEL_OLY } from '../data/module-nuances-alevel-oly.js';
 import { NUANCES_NUS } from '../data/module-nuances-nus.js';
 import { ACTIVE_RECALL_CHECKS } from '../data/active-recall.js';
-import { getMathDiagramSvg } from './svg-diagrams.js';
+import { getMathDiagramsForModule } from './svg-diagrams.js';
 import { mountMathLab, unmountMathLab } from './math-labs.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES, ...OLYMPIAD_TRY_EXAMPLES };
@@ -72,6 +72,27 @@ const SAFE_IMG_DATA_URL_RE = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]
 
 export function isSafeImageDataUrl(url) {
   return typeof url === 'string' && SAFE_IMG_DATA_URL_RE.test(url);
+}
+
+export function findBestSectionIndex(sections, text) {
+  if (!Array.isArray(sections) || sections.length === 0) return -1;
+  const words = (String(text || '').toLowerCase().match(/[a-z]{4,}/g) || []);
+  let bestIdx = 0;
+  let bestScore = -1;
+  sections.forEach((s, idx) => {
+    const headSet = new Set(String(s.heading || '').toLowerCase().match(/[a-z]{4,}/g) || []);
+    const bodySet = new Set(String(s.body || '').toLowerCase().match(/[a-z]{4,}/g) || []);
+    let sc = 0;
+    for (const w of words) {
+      if (headSet.has(w)) sc += 3;
+      else if (bodySet.has(w)) sc += 1;
+    }
+    if (sc > bestScore) {
+      bestScore = sc;
+      bestIdx = idx;
+    }
+  });
+  return bestIdx;
 }
 
 export function renderDiagramCard(diag) {
@@ -470,7 +491,7 @@ export function renderCurriculumView(container, state, callbacks) {
 
   // Build quick jump TOC chips for active module
   const tocChips = [];
-  if (activeMod.eli5) tocChips.push({ target: 'sec-eli5', label: '🧒 Intuition' });
+  if (activeMod.eli5) tocChips.push({ target: 'sec-eli5', label: '💡 Intuition' });
   if (MODULE_GLOSSARY[activeMod.id]?.length) tocChips.push({ target: 'sec-glossary', label: '📖 Symbols' });
   activeMod.sections.forEach((sec, i) => {
     const shortTitle = truncateHeadingKeepingMath(sec.heading, 26);
@@ -546,14 +567,11 @@ export function renderCurriculumView(container, state, callbacks) {
 
         ${activeMod.labId ? `<div id="embeddedLabHost" class="embedded-lab-host"></div>` : ''}
 
-        ${renderDiagramCard(getMathDiagramSvg(activeMod.id))}
-
         ${
           activeMod.eli5
             ? `<section class="eli5-card" id="sec-eli5">
                 <div class="eli5-head">
-                  <span class="eli5-badge">🧒 Explain Like I'm 5 — Intuition First</span>
-                  <span class="muted">Plain-English big picture before the formal notation below</span>
+                  <span class="eli5-badge">💡 Intuition</span>
                 </div>
                 <div class="lesson-prose">${formatRichText(activeMod.eli5)}</div>
               </section>`
@@ -565,7 +583,6 @@ export function renderCurriculumView(container, state, callbacks) {
             ? `<details class="glossary-card" id="sec-glossary" open>
                 <summary class="glossary-head">
                   <span class="glossary-badge">📖 New Symbols &amp; Terms Introduced Here (${MODULE_GLOSSARY[activeMod.id].length})</span>
-                  <span class="muted">Follows H2 Math → H2 FM → H3 Math → NUS progression (prior symbols omitted)</span>
                 </summary>
                 <div class="glossary-grid">
                   ${MODULE_GLOSSARY[activeMod.id]
@@ -584,8 +601,17 @@ export function renderCurriculumView(container, state, callbacks) {
 
         <div class="lesson-sections">
           ${(() => {
-            const modNuances = MODULE_NUANCES[activeMod.id] || [];
+            const modDiags = getMathDiagramsForModule(activeMod.id);
             const secCount = activeMod.sections.length;
+            const diagsBySec = Array.from({ length: secCount }, () => []);
+            modDiags.forEach((d) => {
+              const idx = findBestSectionIndex(
+                activeMod.sections,
+                `${d.matchHint || ''} ${d.title || ''} ${d.caption || ''}`
+              );
+              if (idx >= 0 && idx < secCount) diagsBySec[idx].push(d);
+            });
+            const modNuances = MODULE_NUANCES[activeMod.id] || [];
             const bySec = Array.from({ length: secCount }, () => []);
             if (secCount > 0 && modNuances.length > 0) {
               const secTokens = activeMod.sections.map((s) =>
@@ -617,6 +643,7 @@ export function renderCurriculumView(container, state, callbacks) {
             <section class="lesson-section" id="sec-topic-${secIdx}">
               <h3>${sec.heading}</h3>
               <div class="lesson-prose">${formatRichText(sec.body)}</div>
+              ${(diagsBySec[secIdx] || []).map((d) => renderDiagramCard(d)).join('')}
               ${
                 bySec[secIdx]?.length
                   ? bySec[secIdx]

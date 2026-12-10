@@ -14,11 +14,12 @@ import {
   formatRichText,
   isSafeImageDataUrl,
   renderMathInElementSafe,
+  findBestSectionIndex,
   renderDiagramCard,
   renderActiveRecallBox,
   bindActiveRecallHandlers
 } from './curriculum-view.js';
-import { getPhysicsDiagramSvg } from './svg-diagrams.js';
+import { getPhysicsDiagramsForTopic } from './svg-diagrams.js';
 import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
@@ -331,11 +332,9 @@ function renderLearnSubtab(body, state, callbacks) {
         </div>
 
         <div class="phys-intuition-card">
-          <div class="phys-card-kicker">💡 Why This Is Easy — Core Intuition</div>
+          <div class="phys-card-kicker">💡 Intuition</div>
           <div>${formatRichText(selected.intuition)}</div>
         </div>
-
-        ${renderDiagramCard(getPhysicsDiagramSvg(selected.id))}
 
         ${
           selected.definitions?.length
@@ -359,15 +358,28 @@ function renderLearnSubtab(body, state, callbacks) {
 
         <div class="lesson-section">
           <h3>🔬 Core Physics &amp; Derivations</h3>
-          ${(selected.concepts || [])
-            .map(
-              (c) => `
+          ${(() => {
+            const concepts = selected.concepts || [];
+            const physDiags = getPhysicsDiagramsForTopic(selected.id);
+            const diagsByConcept = Array.from({ length: concepts.length }, () => []);
+            physDiags.forEach((d) => {
+              const idx = findBestSectionIndex(
+                concepts,
+                `${d.matchHint || ''} ${d.title || ''} ${d.caption || ''}`
+              );
+              if (idx >= 0 && idx < concepts.length) diagsByConcept[idx].push(d);
+            });
+            return concepts
+              .map(
+                (c, cIdx) => `
             <div class="concept-card">
               <h4>${formatRichText(c.heading)}</h4>
               <div class="concept-body">${formatRichText(c.body)}</div>
+              ${(diagsByConcept[cIdx] || []).map((d) => renderDiagramCard(d)).join('')}
             </div>`
-            )
-            .join('')}
+              )
+              .join('');
+          })()}
         </div>
 
         ${
