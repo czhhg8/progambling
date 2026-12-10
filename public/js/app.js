@@ -381,6 +381,9 @@ const state = {
   flashcardIdx: 0,
   flashcardFlipped: false,
   quizMode: 'drill',
+  btCategoryFilter: 'all',
+  btDifficultyFilter: 'all',
+  btFocusId: '',
   selectedWorkedId: 'wp-ito-gbm',
   workedNotes: sanitizeStringMap(saved.workedNotes),
   showRefSol: false,
@@ -1085,6 +1088,15 @@ const callbacks = {
         state.physicsDefFlipped = true;
       }
       setTab('physics');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (target.type === 'brainteaser') {
+      state.quizMode = 'brainteasers';
+      state.btCategoryFilter = 'all';
+      state.btDifficultyFilter = 'all';
+      state.btFocusId = target.btId || '';
+      setTab('quiz');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }

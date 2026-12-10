@@ -5,6 +5,7 @@ import { FORMULA_CARDS } from './formula-sheet-view.js';
 import { ALL_PHYSICS_MODULES, ALL_PHYSICS_TESTS } from './physics-view.js';
 import { PHYSICS_FORMULA_SHEET, PHYSICS_DEFINITION_CARDS } from '../data/physics-practice.js';
 import { MODULE_GLOSSARY } from '../data/module-glossary.js';
+import { QUANT_BRAINTEASERS } from '../data/quant-brainteasers.js';
 import { getMathDiagramsForModule, getPhysicsDiagramsForTopic } from './svg-diagrams.js';
 
 const PILLAR_LABELS = {
@@ -24,7 +25,8 @@ const CATEGORIES = [
   { id: 'exam', label: 'Exams & Tests' },
   { id: 'formula', label: 'Formulas' },
   { id: 'definition', label: 'Definitions' },
-  { id: 'diagram', label: 'Diagrams' }
+  { id: 'diagram', label: 'Diagrams' },
+  { id: 'brainteaser', label: 'Brainteasers' }
 ];
 
 let _searchIndex = null;
@@ -193,6 +195,22 @@ function buildSearchIndex() {
       searchText: `${d.term} ${d.definition || ''} ${d.topic || ''} definition physics`.toLowerCase(),
       titleLower: d.term.toLowerCase(),
       jumpTarget: { type: 'phys-definitions', defIdx: i }
+    });
+  }
+
+  // 8. Quant Brainteasers & Game Theory Gym
+  for (const bt of QUANT_BRAINTEASERS) {
+    items.push({
+      id: `bt:${bt.id}`,
+      category: 'brainteaser',
+      badge: bt.code,
+      pillar: 'finance',
+      pillarLabel: bt.difficulty,
+      title: bt.title,
+      subtitle: `${bt.categoryLabel} · Quant Brainteaser`,
+      searchText: `${bt.code} ${bt.title} ${bt.categoryLabel} ${bt.question} brainteaser game theory quant interview`.toLowerCase(),
+      titleLower: `${bt.code} ${bt.title}`.toLowerCase(),
+      jumpTarget: { type: 'brainteaser', btId: bt.id }
     });
   }
 
@@ -366,7 +384,8 @@ function renderResults() {
     exam: '📝',
     formula: '🃏',
     definition: '📖',
-    diagram: '📊'
+    diagram: '📊',
+    brainteaser: '🎰'
   };
 
   listEl.innerHTML = results

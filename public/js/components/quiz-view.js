@@ -1,5 +1,6 @@
 // Quiz Studio & Worked-Answer Bank (Zero in-app AI — includes "Copy for Free AI" on every question)
 import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
+import { BRAINTEASER_CATEGORIES, QUANT_BRAINTEASERS } from '../data/quant-brainteasers.js';
 import { escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import { getProgressiveHint } from '../data/hints-rubrics.js';
 
@@ -57,6 +58,7 @@ export function renderQuizView(container, state, callbacks) {
   const workedNotes = state.workedNotes || {};
   const currentWorkedNote = String(workedNotes[selectedProblem.id] ?? '');
   const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
+  const btMasteredCount = QUANT_BRAINTEASERS.filter((b) => state.quizAnswers?.[b.id] === 'mastered').length;
 
   container.innerHTML = `
     <div class="quiz-shell">
@@ -67,6 +69,9 @@ export function renderQuizView(container, state, callbacks) {
           </button>
           <button class="subtab ${mode === 'grader' ? 'active' : ''}" data-qmode="grader">
             📘 Exam Worked Derivations (${WORKED_PROBLEMS.length})
+          </button>
+          <button class="subtab ${mode === 'brainteasers' ? 'active' : ''}" data-qmode="brainteasers">
+            🎰 Quant Brainteasers &amp; Game Theory (${btMasteredCount}/${QUANT_BRAINTEASERS.length})
           </button>
         </div>
       </div>
@@ -80,17 +85,27 @@ export function renderQuizView(container, state, callbacks) {
               showDraftPreview: Boolean(state.showDraftPreview),
               handwritten: state.handwrittenAnswers?.[`worked-${selectedProblem.id}`]
             })
-          : renderOpenEndedDrillMarkup({
-              drillList,
-              drillFilter,
-              courseFilter,
-              matchingWorked,
-              drillResponses,
-              masteryMap: state.quizAnswers || {},
-              handwrittenAnswers: state.handwrittenAnswers || {},
-              reviewFlags: state.reviewFlags || {},
-              shownHints: state.shownHints || {}
-            })
+          : mode === 'brainteasers'
+            ? renderBrainteasersMarkup({
+                catFilter: state.btCategoryFilter || 'all',
+                diffFilter: state.btDifficultyFilter || 'all',
+                selectedBtId: state.btFocusId || '',
+                drillResponses,
+                masteryMap: state.quizAnswers || {},
+                handwrittenAnswers: state.handwrittenAnswers || {},
+                shownHints: state.shownHints || {}
+              })
+            : renderOpenEndedDrillMarkup({
+                drillList,
+                drillFilter,
+                courseFilter,
+                matchingWorked,
+                drillResponses,
+                masteryMap: state.quizAnswers || {},
+                handwrittenAnswers: state.handwrittenAnswers || {},
+                reviewFlags: state.reviewFlags || {},
+                shownHints: state.shownHints || {}
+              })
       }
     </div>
   `;
@@ -101,6 +116,8 @@ export function renderQuizView(container, state, callbacks) {
 
   if (mode === 'grader') {
     bindWorkedBankEvents(container, state, selectedProblem, callbacks);
+  } else if (mode === 'brainteasers') {
+    bindBrainteasersEvents(container, state, callbacks);
   } else {
     bindOpenEndedDrillEvents(container, state, callbacks);
   }
@@ -563,5 +580,240 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
     }
     callbacks.resetQuizAnswers();
     callbacks.showToast?.('Quiz mastery reset.', 'info');
+  });
+}
+
+function renderBrainteasersMarkup({
+  catFilter,
+  diffFilter,
+  selectedBtId,
+  drillResponses,
+  masteryMap,
+  handwrittenAnswers,
+  shownHints
+}) {
+  const filtered = QUANT_BRAINTEASERS.filter((b) => {
+    if (selectedBtId) return b.id === selectedBtId;
+    if (catFilter !== 'all' && b.category !== catFilter) return false;
+    if (diffFilter !== 'all' && b.difficulty.toLowerCase() !== diffFilter) return false;
+    return true;
+  });
+
+  const masteredTotal = QUANT_BRAINTEASERS.filter((b) => masteryMap[b.id] === 'mastered').length;
+
+  return `
+    <div class="drill-shell">
+      <div class="drill-header-card">
+        <div>
+          <div class="label-caps" style="color:var(--emerald)">QUANT INTERVIEW &amp; GAME THEORY GYM</div>
+          <h2 style="margin:2px 0 4px">🎰 Quant Brainteasers &amp; Game Theory (${masteredTotal}/${QUANT_BRAINTEASERS.length} Mastered)</h2>
+          <p class="muted" style="margin:0;max-width:700px">
+            Classic Jane Street, Citadel, and Olympiad-style puzzles in optimal stopping, Markov waiting times, auctions, Kelly sizing, market making, and Bayesian paradoxes. Topic tags stay hidden until you reveal the solution!
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn btn-sm btn-primary" id="btnBtRandom">🎲 Random Unmastered</button>
+          ${
+            selectedBtId
+              ? `<button type="button" class="btn btn-sm btn-outline" id="btnBtShowAll">Show All (${QUANT_BRAINTEASERS.length})</button>`
+              : ''
+          }
+        </div>
+      </div>
+
+      <div class="filter-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div class="filter-pills">
+          ${BRAINTEASER_CATEGORIES.map((c) => {
+            const cnt =
+              c.id === 'all'
+                ? QUANT_BRAINTEASERS.length
+                : QUANT_BRAINTEASERS.filter((b) => b.category === c.id).length;
+            return `<button type="button" class="pill ${!selectedBtId && catFilter === c.id ? 'active' : ''}" data-bt-cat="${c.id}">${escapeHtml(c.id === 'all' ? 'All' : c.label)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+        <select id="selBtDiff" class="input-dark" style="width:auto">
+          <option value="all" ${diffFilter === 'all' ? 'selected' : ''}>All Difficulties</option>
+          <option value="classic" ${diffFilter === 'classic' ? 'selected' : ''}>Classic</option>
+          <option value="medium" ${diffFilter === 'medium' ? 'selected' : ''}>Medium</option>
+          <option value="hard" ${diffFilter === 'hard' ? 'selected' : ''}>Hard</option>
+        </select>
+      </div>
+
+      <div class="drill-list">
+        ${filtered
+          .map((bt) => {
+            const resp = drillResponses[bt.id] || { text: '', showModel: false };
+            const isMastered = masteryMap[bt.id] === 'mastered';
+            const hwKey = `bt-${bt.id}`;
+            const hw = handwrittenAnswers[hwKey];
+            const hintOn = Boolean(shownHints[`bt:${bt.id}`]);
+            const diffCls =
+              bt.difficulty === 'Hard' ? 'low' : bt.difficulty === 'Medium' ? 'mid' : 'good';
+
+            return `
+              <article class="drill-card ${isMastered ? 'mastered' : ''}" id="bt-card-${bt.id}">
+                <div class="drill-card-head">
+                  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                    <span class="mod-code pillar-finance mono">${escapeHtml(bt.code)}</span>
+                    <span class="score-pill ${diffCls} mono">${escapeHtml(bt.difficulty)}</span>
+                    <strong style="font-size:15px;color:var(--text-strong)">${escapeHtml(bt.title)}</strong>
+                    ${
+                      resp.showModel
+                        ? `<span class="pillar-tag pillar-computing">${escapeHtml(bt.categoryLabel)}</span>`
+                        : ''
+                    }
+                  </div>
+                  <button type="button" class="btn btn-xs ${isMastered ? 'btn-success' : 'btn-outline'}" data-bt-master="${bt.id}">
+                    ${isMastered ? '✓ Mastered' : 'Mark Mastered'}
+                  </button>
+                </div>
+
+                <div class="lesson-prose">${formatRichText(bt.question)}</div>
+
+                <div class="hint-box" data-bt-hint-box="${bt.id}" style="${hintOn ? '' : 'display:none'}">
+                  <strong>💡 Strategic Hint:</strong> ${formatRichText(bt.hint)}
+                </div>
+
+                <textarea
+                  class="input-dark"
+                  rows="3"
+                  data-bt-input="${bt.id}"
+                  placeholder="Write your derivation, expected value calculation, or strategy here (or use Stylus Scratchpad)..."
+                >${escapeHtml(resp.text || '')}</textarea>
+
+                ${renderHandwrittenPreview(hwKey, hw)}
+
+                <div class="drill-actions">
+                  <button type="button" class="btn btn-sm btn-primary" data-bt-sp="${bt.id}">✏️ Stylus Scratchpad</button>
+                  <button type="button" class="btn btn-sm btn-outline" data-bt-hint="${bt.id}">
+                    ${hintOn ? '💡 Hide Hint' : '💡 Hint'}
+                  </button>
+                  <button type="button" class="btn btn-sm btn-outline" data-bt-copy="${bt.id}">📋 Copy for Free AI</button>
+                  <button type="button" class="btn btn-sm ${resp.showModel ? 'btn-outline' : 'btn-primary'}" data-bt-model="${bt.id}">
+                    ${resp.showModel ? '🙈 Hide Solution' : '📘 Reveal Answer & Proof'}
+                  </button>
+                </div>
+
+                ${
+                  resp.showModel
+                    ? `<div class="model-solution-box">
+                        <div class="callout-tip" style="margin:0 0 10px"><strong>Answer Key:</strong> ${formatRichText(bt.answerKey)}</div>
+                        <div class="lesson-prose">${formatRichText(bt.modelSolution)}</div>
+                      </div>`
+                    : ''
+                }
+              </article>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+function bindBrainteasersEvents(container, state, callbacks) {
+  container.querySelectorAll('[data-bt-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      callbacks.updateState({ btCategoryFilter: btn.dataset.btCat, btFocusId: '' });
+    });
+  });
+
+  container.querySelector('#selBtDiff')?.addEventListener('change', (e) => {
+    callbacks.updateState({ btDifficultyFilter: e.target.value, btFocusId: '' });
+  });
+
+  container.querySelector('#btnBtShowAll')?.addEventListener('click', () => {
+    callbacks.updateState({ btFocusId: '' });
+  });
+
+  container.querySelector('#btnBtRandom')?.addEventListener('click', () => {
+    const unmastered = QUANT_BRAINTEASERS.filter((b) => state.quizAnswers?.[b.id] !== 'mastered');
+    const pool = unmastered.length ? unmastered : QUANT_BRAINTEASERS;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    if (picked) {
+      callbacks.updateState({ btFocusId: picked.id });
+    }
+  });
+
+  container.querySelectorAll('[data-bt-input]').forEach((ta) => {
+    ta.addEventListener('input', () => {
+      callbacks.saveDrillResponse?.(ta.dataset.btInput, ta.value);
+    });
+  });
+
+  container.querySelectorAll('[data-bt-sp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const bt = QUANT_BRAINTEASERS.find((x) => x.id === btn.dataset.btSp);
+      if (!bt) return;
+      callbacks.openScratchpadFor?.({
+        key: `bt-${bt.id}`,
+        title: `${bt.code} — ${bt.title}`,
+        prompt: bt.question,
+        attachMode: true
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-hw-edit]').forEach((el) => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.hwEdit;
+      const bt = QUANT_BRAINTEASERS.find((x) => `bt-${x.id}` === key);
+      if (!bt) return;
+      callbacks.openScratchpadFor?.({
+        key,
+        title: `${bt.code} — ${bt.title}`,
+        prompt: bt.question,
+        attachMode: true
+      });
+    });
+  });
+  container.querySelectorAll('[data-hw-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.copyHandwrittenImage?.(btn.dataset.hwCopy));
+  });
+  container.querySelectorAll('[data-hw-del]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.removeHandwrittenAnswer?.(btn.dataset.hwDel));
+  });
+
+  container.querySelectorAll('[data-bt-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.btHint;
+      if (!state.shownHints) state.shownHints = {};
+      const key = `bt:${id}`;
+      const next = !state.shownHints[key];
+      state.shownHints[key] = next;
+      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      const box = container.querySelector(`[data-bt-hint-box="${id}"]`);
+      if (box) {
+        box.style.display = next ? '' : 'none';
+        if (next) renderMathInElementSafe(box);
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-bt-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const bt = QUANT_BRAINTEASERS.find((x) => x.id === btn.dataset.btCopy);
+      if (!bt) return;
+      const draft = state.drillResponses?.[bt.id]?.text || '';
+      const prompt = `You are a Quantitative Trading Interviewer (Jane Street / Citadel style). Please evaluate my solution to this quant brainteaser step-by-step, check my intuition and rigor, and point out any subtle edge cases.\n\nPuzzle: [${bt.code}] ${bt.title}\n\nQuestion:\n${bt.question}\n\nReference Solution:\n${bt.modelSolution}\n\nMy Working / Answer:\n${draft || '(See my attached handwritten photo or guide me through it!)'}`;
+      copyPromptWithToast(prompt, callbacks.showToast);
+    });
+  });
+
+  container.querySelectorAll('[data-bt-model]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.btModel;
+      const cur = state.drillResponses?.[id] || {};
+      state.drillResponses[id] = { ...cur, showModel: !cur.showModel };
+      callbacks.updateState({ drillResponses: { ...state.drillResponses } });
+    });
+  });
+
+  container.querySelectorAll('[data-bt-master]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.btMaster;
+      const cur = state.quizAnswers?.[id] === 'mastered';
+      callbacks.recordQuizAnswer(id, cur ? null : 'mastered');
+    });
   });
 }
