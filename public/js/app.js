@@ -22,6 +22,8 @@ import {
 const STORAGE_KEY = 'pg_quant_academy_v1';
 const FORBIDDEN_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 let lastQuotaToastAt = 0;
+// Start loading IndexedDB mirror immediately at module evaluation so handwritten work is ready before first paint
+const earlyMirrorPromise = loadProgressMirror().catch(() => null);
 
 const isPlainObj = (v) => Boolean(v && typeof v === 'object' && !Array.isArray(v));
 const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
@@ -1018,14 +1020,11 @@ document.addEventListener('DOMContentLoaded', () => {
   if ('serviceWorker' in navigator && canRegisterSw) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
-  updateHeaderStats();
-  renderActiveView();
-
-  // Request persistent storage on tablets (prevents OS eviction) & hydrate/restore from IndexedDB mirror
+  // Request persistent storage on tablets (prevents OS eviction)
   navigator.storage?.persist?.().catch(() => {});
-  loadProgressMirror().then((mirror) => {
+
+  const applyMirror = (mirror) => {
     let changed = false;
-    // Migrate any legacy handwrittenAnswers out of localStorage into IndexedDB
     const hasLegacyHw = Object.keys(state.handwrittenAnswers || {}).length > 0;
     if (mirror && isPlainObj(mirror)) {
       if (isPlainObj(mirror.handwrittenAnswers)) {
@@ -1038,7 +1037,6 @@ document.addEventListener('DOMContentLoaded', () => {
           changed = true;
         }
       }
-      // If localStorage was cleared/evicted while IndexedDB mirror still has study progress, restore it!
       const localEmpty =
         Object.keys(state.completedModules).length === 0 &&
         Object.keys(state.examRecords).length === 0 &&
@@ -1104,9 +1102,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (hasLegacyHw || changed) {
       persistState(buildMirrorSnapshot(), { silent: true });
     }
-    if (changed) {
-      updateHeaderStats();
-      renderActiveView();
+    return changed;
+  };
+
+  // Wait up to 250ms for IndexedDB mirror BEFORE first render so handwritten work appears immediately on first paint!
+  let rendered = false;
+  const finishInitialRender = (mirror) => {
+    if (rendered) {
+      if (mirror && applyMirror(mirror)) {
+        updateHeaderStats();
+        renderActiveView();
+      }
+      return;
     }
+    rendered = true;
+    if (mirror) applyMirror(mirror);
+    updateHeaderStats();
+    renderActiveView();
+  };
+
+  const fallbackTimer = setTimeout(() => finishInitialRender(null), 250);
+  earlyMirrorPromise.then((mirror) => {
+    clearTimeout(fallbackTimer);
+    finishInitialRender(mirror);
   });
 });
