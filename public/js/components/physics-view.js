@@ -13,8 +13,13 @@ import {
   escapeHtml,
   formatRichText,
   isSafeImageDataUrl,
-  renderMathInElementSafe
+  renderMathInElementSafe,
+  renderDiagramCard,
+  renderActiveRecallBox,
+  bindActiveRecallHandlers
 } from './curriculum-view.js';
+import { getPhysicsDiagramSvg } from './svg-diagrams.js';
+import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
 export const ALL_PHYSICS_MODULES = [...PHYSICS_MODULES_PART1, ...PHYSICS_MODULES_PART2];
@@ -330,6 +335,8 @@ function renderLearnSubtab(body, state, callbacks) {
           <div>${formatRichText(selected.intuition)}</div>
         </div>
 
+        ${renderDiagramCard(getPhysicsDiagramSvg(selected.id))}
+
         ${
           selected.definitions?.length
             ? `
@@ -409,6 +416,8 @@ function renderLearnSubtab(body, state, callbacks) {
           </div>`
             : ''
         }
+
+        ${renderActiveRecallBox(selected.id, state)}
 
         ${
           selected.tryIt
@@ -518,6 +527,7 @@ function renderLearnSubtab(body, state, callbacks) {
     callbacks.savePhysicsNote(selected.id, e.target.value);
   });
   wireHandwrittenButtons(body, callbacks);
+  bindActiveRecallHandlers(body, selected.id, state);
 }
 
 // =========================================================================
@@ -559,8 +569,15 @@ function renderPracticeSubtab(body, state, callbacks) {
             const hwKey = `phys-pq-${q.id}`;
             const hw = state.handwrittenAnswers?.[hwKey];
             const showSol = Boolean(resp.showModel);
+            const flagKey = `phys-pq:${q.id}`;
+            const isFlagged = Boolean(state.reviewFlags?.[flagKey]);
+            const hintKey = `phys-pq:${q.id}`;
+            const hintShown = Boolean(state.shownHints?.[hintKey]);
             const topicObj = ALL_PHYSICS_MODULES.find((m) => m.id === q.topicId);
             const topicLabel = topicObj ? topicObj.title : q.topicCode;
+            const hintText = hintShown
+              ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: topicLabel, isPhysics: true })
+              : '';
             return `
               <article class="drill-card ${mastered ? 'mastered' : ''}">
                 <div class="drill-head">
@@ -569,17 +586,24 @@ function renderPracticeSubtab(body, state, callbacks) {
                     <span class="pillar-tag pillar-physics">${q.marks} Marks</span>
                     <strong>${escapeHtml(q.title)}</strong>
                   </div>
-                  <button class="btn btn-xs ${mastered ? 'btn-success' : 'btn-outline'}" data-pp-master="${escapeHtml(q.id)}" type="button">
-                    ${mastered ? '✓ Mastered' : 'Mark Mastered'}
-                  </button>
+                  <div class="btn-row">
+                    <button class="btn btn-xs ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-phys-flag="${escapeHtml(flagKey)}" type="button" title="Flag for Review & Radar">${isFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
+                    <button class="btn btn-xs ${mastered ? 'btn-success' : 'btn-outline'}" data-pp-master="${escapeHtml(q.id)}" type="button">
+                      ${mastered ? '✓ Mastered' : 'Mark Mastered'}
+                    </button>
+                  </div>
                 </div>
                 <div class="drill-prompt">${formatRichText(q.prompt)}</div>
                 <textarea class="input-dark" rows="5" data-pp-text="${escapeHtml(q.id)}" placeholder="Type your draft working, formula steps, or explanation here...">${escapeHtml(resp.text || '')}</textarea>
                 ${renderHandwrittenPreview(hw, hwKey, `data-pp-draw="${escapeHtml(q.id)}"`)}
                 <div class="btn-row" style="margin-top:8px">
                   <button class="btn btn-xs btn-outline" data-pp-draw="${escapeHtml(q.id)}" type="button">✏️ Stylus Scratchpad</button>
+                  <button class="btn btn-xs btn-outline" data-pp-hint="${escapeHtml(q.id)}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
                   <button class="btn btn-xs btn-outline" data-pp-ai="${escapeHtml(q.id)}" type="button">📋 Copy for Free AI</button>
                   <button class="btn btn-xs btn-primary" data-pp-sol="${escapeHtml(q.id)}" type="button">${showSol ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>
+                </div>
+                <div class="hint-box lesson-prose" data-pp-hint-box="${escapeHtml(q.id)}" ${hintShown ? '' : 'style="display:none"'}>
+                  ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
                 </div>
                 ${
                   showSol
@@ -648,6 +672,38 @@ function renderPracticeSubtab(body, state, callbacks) {
         callbacks.showToast
       );
     });
+  });
+  body.querySelectorAll('[data-pp-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.ppHint;
+      const q = PHYSICS_PRACTICE_QUESTIONS.find((x) => x.id === qid);
+      if (!q) return;
+      if (!state.shownHints) state.shownHints = {};
+      const key = `phys-pq:${qid}`;
+      const next = !state.shownHints[key];
+      state.shownHints[key] = next;
+      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      const box = body.querySelector(`[data-pp-hint-box="${qid}"]`);
+      if (box) {
+        if (next) {
+          const topicObj = ALL_PHYSICS_MODULES.find((m) => m.id === q.topicId);
+          const hintText = getProgressiveHint({
+            prompt: q.prompt,
+            solution: q.solution,
+            topic: topicObj ? topicObj.title : q.topicCode,
+            isPhysics: true
+          });
+          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.style.display = '';
+          renderMathInElementSafe(box);
+        } else {
+          box.style.display = 'none';
+        }
+      }
+    });
+  });
+  body.querySelectorAll('[data-phys-flag]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.toggleReviewFlag?.(btn.dataset.physFlag));
   });
   wireHandwrittenButtons(body, callbacks);
 }
@@ -845,6 +901,8 @@ function renderMcqPaper(pane, paper, state, callbacks) {
           const picked = choices[String(q.num)];
           const isCorrect = submitted && picked === q.answer;
           const isWrong = submitted && picked !== undefined && picked !== q.answer;
+          const mcqFlagKey = `phys-mcq:${paper.id}:q${q.num}`;
+          const mcqFlagged = Boolean(state.reviewFlags?.[mcqFlagKey]);
           return `
             <article class="drill-card ${isCorrect ? 'mastered' : ''} ${isWrong ? 'phys-mcq-wrong-card' : ''}">
               <div class="drill-head">
@@ -853,7 +911,10 @@ function renderMcqPaper(pane, paper, state, callbacks) {
                   <span class="pillar-tag pillar-physics">1 Mark</span>
                   ${submitted ? `<span class="muted" style="font-size:12px;margin-left:6px">${escapeHtml(q.topic)}</span>` : ''}
                 </div>
-                <button class="btn btn-xs btn-outline" data-mcq-ai="${q.num}" type="button">📋 Copy for Free AI</button>
+                <div class="btn-row">
+                  <button class="btn btn-xs ${mcqFlagged ? 'btn-flagged' : 'btn-ghost'}" data-phys-flag="${escapeHtml(mcqFlagKey)}" type="button" title="Flag for Review & Radar">${mcqFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
+                  <button class="btn btn-xs btn-outline" data-mcq-ai="${q.num}" type="button">📋 Copy for Free AI</button>
+                </div>
               </div>
               <div class="drill-prompt">${formatRichText(q.prompt)}</div>
               <div class="phys-mcq-options">
@@ -926,6 +987,9 @@ function renderMcqPaper(pane, paper, state, callbacks) {
       );
     });
   });
+  pane.querySelectorAll('[data-phys-flag]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.toggleReviewFlag?.(btn.dataset.physFlag));
+  });
 }
 
 function renderStructuredPaper(pane, test, state, callbacks) {
@@ -989,6 +1053,17 @@ function renderStructuredPaper(pane, test, state, callbacks) {
           const isRev = Boolean(rec.revealed?.[qKey]);
           const hwKey = `phys-test-${test.id}-q${q.num}`;
           const hw = state.handwrittenAnswers?.[hwKey];
+          const testFlagKey = `phys-test:${test.id}:q${q.num}`;
+          const testFlagged = Boolean(state.reviewFlags?.[testFlagKey]);
+          const testHintKey = `phys-test:${test.id}:q${q.num}`;
+          const testHintShown = Boolean(state.shownHints?.[testHintKey]);
+          const testHintText = testHintShown
+            ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: true })
+            : '';
+          const checkpoints = isRev
+            ? buildMarkingCheckpoints({ prompt: q.prompt, totalMarks: q.marks, answerOnly: false, isPhysics: true })
+            : [];
+          const checkedMap = state.m1a1Checks?.[testFlagKey] || {};
           const secBanner =
             test.sectionBChoice && q.num === 1
               ? `<div class="phys-section-divider">Section A — Compulsory Structured Questions (55 Marks)</div>`
@@ -1034,12 +1109,39 @@ function renderStructuredPaper(pane, test, state, callbacks) {
               ${renderHandwrittenPreview(hw, hwKey, `data-pt-draw="${q.num}"`)}
               <div class="btn-row" style="margin-top:8px">
                 <button class="btn btn-xs btn-outline" data-pt-draw="${q.num}" type="button">✏️ Stylus Scratchpad</button>
+                <button class="btn btn-xs btn-outline" data-pt-hint="${q.num}" type="button">${testHintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
+                <button class="btn btn-xs ${testFlagged ? 'btn-flagged' : 'btn-ghost'}" data-phys-flag="${escapeHtml(testFlagKey)}" type="button" title="Flag for Review & Radar">${testFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
                 <button class="btn btn-xs btn-outline" data-pt-ai="${q.num}" type="button">📋 Copy for Free AI</button>
                 <button class="btn btn-xs btn-primary" data-pt-rev="${q.num}" type="button">${isRev ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>
               </div>
+              <div class="hint-box lesson-prose" data-pt-hint-box="${q.num}" ${testHintShown ? '' : 'style="display:none"'}>
+                ${testHintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(testHintText)}` : ''}
+              </div>
               ${
                 isRev
-                  ? `<div class="model-solution"><strong>Official Mark Scheme:</strong><div>${formatRichText(q.solution)}</div></div>`
+                  ? `<div class="model-solution">
+                      <strong>Official Mark Scheme:</strong>
+                      <div>${formatRichText(q.solution)}</div>
+                      ${
+                        checkpoints.length
+                          ? `<div class="m1a1-checklist">
+                              <div class="m1a1-head">✓ M1 / A1 / B1 Self-Marking Checklist (auto-sums to Score)</div>
+                              <div class="m1a1-list">
+                                ${checkpoints
+                                  .map(
+                                    (cp) => `
+                                  <label class="m1a1-item">
+                                    <input type="checkbox" data-pt-cp-q="${q.num}" data-pt-cp-id="${escapeHtml(cp.id)}" data-pt-cp-marks="${cp.marks}" ${checkedMap[cp.id] ? 'checked' : ''} />
+                                    <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
+                                    <span>${escapeHtml(cp.label)}</span>
+                                  </label>`
+                                  )
+                                  .join('')}
+                              </div>
+                            </div>`
+                          : ''
+                      }
+                    </div>`
                   : ''
               }
             </article>
@@ -1128,6 +1230,54 @@ function renderStructuredPaper(pane, test, state, callbacks) {
         }),
         callbacks.showToast
       );
+    });
+  });
+  pane.querySelectorAll('[data-pt-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qNum = btn.dataset.ptHint;
+      const q = test.questions.find((x) => String(x.num) === qNum);
+      if (!q) return;
+      if (!state.shownHints) state.shownHints = {};
+      const key = `phys-test:${test.id}:q${q.num}`;
+      const next = !state.shownHints[key];
+      state.shownHints[key] = next;
+      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      const box = pane.querySelector(`[data-pt-hint-box="${qNum}"]`);
+      if (box) {
+        if (next) {
+          const hintText = getProgressiveHint({
+            prompt: q.prompt,
+            solution: q.solution,
+            topic: q.topic,
+            isPhysics: true
+          });
+          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.style.display = '';
+          renderMathInElementSafe(box);
+        } else {
+          box.style.display = 'none';
+        }
+      }
+    });
+  });
+  pane.querySelectorAll('[data-phys-flag]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.toggleReviewFlag?.(btn.dataset.physFlag));
+  });
+  pane.querySelectorAll('[data-pt-cp-q]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const qNum = chk.dataset.ptCpQ;
+      const cpId = chk.dataset.ptCpId;
+      const qKey = `phys-test:${test.id}:q${qNum}`;
+      if (!state.m1a1Checks) state.m1a1Checks = {};
+      if (!state.m1a1Checks[qKey]) state.m1a1Checks[qKey] = {};
+      state.m1a1Checks[qKey][cpId] = chk.checked;
+      let sum = 0;
+      pane.querySelectorAll(`[data-pt-cp-q="${qNum}"]`).forEach((box) => {
+        if (box.checked) sum += Number(box.dataset.ptCpMarks) || 0;
+      });
+      const q = test.questions.find((x) => String(x.num) === qNum);
+      const clamped = Math.round(Math.max(0, Math.min(q ? q.marks : 100, sum)) * 100) / 100;
+      callbacks.savePhysicsTestField(test.id, 'scores', qNum, clamped, true);
     });
   });
   wireHandwrittenButtons(pane, callbacks);

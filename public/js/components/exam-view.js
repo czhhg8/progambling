@@ -10,6 +10,7 @@ import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
 import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
 import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
+import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
 export const ALL_EXAMS = {
@@ -402,6 +403,18 @@ export function renderExamView(container, state, callbacks) {
               const scVal = getValidScore(curRec, q, Boolean(exam.answerOnly));
               const sc = scVal === null ? '' : scVal;
               const rev = Boolean(curRec.revealed?.[q.num]);
+              const flagKey = `exam:${examId}:q${q.num}`;
+              const isFlagged = Boolean(state.reviewFlags?.[flagKey]);
+              const hintKey = `exam:${examId}:q${q.num}`;
+              const hintShown = Boolean(state.shownHints?.[hintKey]);
+              const hintText = hintShown
+                ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: false })
+                : '';
+              const checkpoints =
+                rev && !exam.answerOnly
+                  ? buildMarkingCheckpoints({ prompt: q.prompt, totalMarks: q.marks, answerOnly: false, isPhysics: false })
+                  : [];
+              const checkedMap = state.m1a1Checks?.[flagKey] || {};
               return `
               <section class="exam-q-card" id="exam-q-${q.num}">
                 <div class="exam-q-head">
@@ -454,6 +467,8 @@ export function renderExamView(container, state, callbacks) {
                 <div class="exam-q-footer">
                   <div class="exam-q-btns">
                     <button class="btn btn-sm btn-primary" data-exam-stylus="${q.num}" type="button">✏️ Write with Stylus</button>
+                    <button class="btn btn-sm btn-outline" data-exam-hint="${q.num}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
+                    <button class="btn btn-sm ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-exam-flag="${escapeHtml(flagKey)}" type="button" title="Flag for Review & Radar">${isFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
                     <button class="btn btn-sm btn-outline" data-copy-exam-q="${q.num}">📋 Copy for Free AI</button>
                     <button class="btn btn-sm btn-outline" data-toggle-exam-sol="${q.num}">
                       ${rev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme & Solution'}
@@ -466,11 +481,34 @@ export function renderExamView(container, state, callbacks) {
                   </label>
                 </div>
 
+                <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintShown ? '' : 'style="display:none"'}>
+                  ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
+                </div>
+
                 ${
                   rev
                     ? `<div class="drill-explain">
                         <div class="model-head">📘 Marking Scheme & Solution — Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'} · ${q.topic})${exam.answerOnly && q.integerAnswer !== undefined ? ` · Answer: ${q.integerAnswer}` : ''}</div>
                         <div class="lesson-prose">${formatRichText(q.solution)}</div>
+                        ${
+                          checkpoints.length
+                            ? `<div class="m1a1-checklist">
+                                <div class="m1a1-head">✓ M1 / A1 / B1 Self-Marking Checklist (auto-sums to My Score)</div>
+                                <div class="m1a1-list">
+                                  ${checkpoints
+                                    .map(
+                                      (cp) => `
+                                    <label class="m1a1-item">
+                                      <input type="checkbox" data-exam-cp-q="${q.num}" data-exam-cp-id="${escapeHtml(cp.id)}" data-exam-cp-marks="${cp.marks}" ${checkedMap[cp.id] ? 'checked' : ''} />
+                                      <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
+                                      <span>${escapeHtml(cp.label)}</span>
+                                    </label>`
+                                    )
+                                    .join('')}
+                                </div>
+                              </div>`
+                            : ''
+                        }
                       </div>`
                     : ''
                 }
@@ -882,6 +920,61 @@ export function renderExamView(container, state, callbacks) {
     const role = getAiRole();
     const fullPrompt = `You are a rigorous ${role} grading my complete ${exam.totalMarks}-Mark Examination for ${exam.code} (${exam.title}).\n\nPlease award marks for each question according to its bracketed mark weight, compute my total score out of ${exam.totalMarks}, assign an overall ${examMeta.isOlympiad ? 'Olympiad award band' : 'grade'}, and give concise feedback on every mistake.\n\n${body}`;
     copyPromptWithToast(fullPrompt, callbacks.showToast);
+  });
+
+  container.querySelectorAll('[data-exam-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qNum = Number(btn.dataset.examHint);
+      const q = exam.questions.find((x) => x.num === qNum);
+      if (!q) return;
+      if (!state.shownHints) state.shownHints = {};
+      const key = `exam:${examId}:q${qNum}`;
+      const next = !state.shownHints[key];
+      state.shownHints[key] = next;
+      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      const box = container.querySelector(`[data-exam-hint-box="${qNum}"]`);
+      if (box) {
+        if (next) {
+          const hintText = getProgressiveHint({
+            prompt: q.prompt,
+            solution: q.solution,
+            topic: q.topic,
+            isPhysics: false
+          });
+          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.style.display = '';
+          renderMathInElementSafe(box);
+        } else {
+          box.style.display = 'none';
+        }
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-exam-flag]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.toggleReviewFlag?.(btn.dataset.examFlag));
+  });
+
+  container.querySelectorAll('[data-exam-cp-q]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const qNum = Number(chk.dataset.examCpQ);
+      const cpId = chk.dataset.examCpId;
+      const qKey = `exam:${examId}:q${qNum}`;
+      if (!state.m1a1Checks) state.m1a1Checks = {};
+      if (!state.m1a1Checks[qKey]) state.m1a1Checks[qKey] = {};
+      state.m1a1Checks[qKey][cpId] = chk.checked;
+      let sum = 0;
+      container.querySelectorAll(`[data-exam-cp-q="${qNum}"]`).forEach((box) => {
+        if (box.checked) sum += Number(box.dataset.examCpMarks) || 0;
+      });
+      const qObj = exam.questions.find((x) => x.num === qNum);
+      const maxM = qObj ? qObj.marks : 20;
+      const clamped = Math.round(Math.max(0, Math.min(maxM, sum)) * 100) / 100;
+      const scoreInp = container.querySelector(`[data-exam-score="${qNum}"]`);
+      if (scoreInp) scoreInp.value = String(clamped);
+      callbacks.saveExamField(examId, 'scores', qNum, clamped, false);
+      syncLiveScoreUi(qNum);
+    });
   });
 
   renderMathInElementSafe(container.querySelector('#examPane'));

@@ -15,6 +15,8 @@ import { OLYMPIAD_TRY_EXAMPLES } from '../data/module-examples-olympiad.js';
 import { MODULE_GLOSSARY } from '../data/module-glossary.js';
 import { NUANCES_ALEVEL_OLY } from '../data/module-nuances-alevel-oly.js';
 import { NUANCES_NUS } from '../data/module-nuances-nus.js';
+import { ACTIVE_RECALL_CHECKS } from '../data/active-recall.js';
+import { getMathDiagramSvg } from './svg-diagrams.js';
 import { mountMathLab, unmountMathLab } from './math-labs.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES, ...OLYMPIAD_TRY_EXAMPLES };
@@ -70,6 +72,98 @@ const SAFE_IMG_DATA_URL_RE = /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]
 
 export function isSafeImageDataUrl(url) {
   return typeof url === 'string' && SAFE_IMG_DATA_URL_RE.test(url);
+}
+
+export function renderDiagramCard(diag) {
+  if (!diag || !diag.svg) return '';
+  return `
+    <section class="diagram-card">
+      <div class="diagram-head">
+        <span class="diagram-badge">📐 Visual Diagram</span>
+        <strong>${escapeHtml(diag.title || '')}</strong>
+      </div>
+      <div class="diagram-svg-wrap">${diag.svg}</div>
+      ${diag.caption ? `<p class="diagram-caption muted">${formatRichText(diag.caption)}</p>` : ''}
+    </section>
+  `;
+}
+
+export function renderActiveRecallBox(modId, state) {
+  const checks = ACTIVE_RECALL_CHECKS[modId];
+  if (!Array.isArray(checks) || !checks.length) return '';
+  const answers = state.activeRecallAnswers || {};
+  return `
+    <section class="ar-box" id="sec-active-recall">
+      <div class="ar-head">
+        <span class="ar-badge">🧠 Active Recall — True or False (Spot the Flaw)</span>
+        <span class="muted">Test your intuition before moving on</span>
+      </div>
+      <div class="ar-grid">
+        ${checks
+          .map((chk, idx) => {
+            const key = `${modId}:${idx}`;
+            const picked = answers[key]; // true | false | undefined
+            const answered = picked === true || picked === false;
+            const correct = answered && picked === Boolean(chk.isTrue);
+            return `
+              <div class="ar-card ${answered ? (correct ? 'ar-correct' : 'ar-wrong') : ''}" data-ar-card="${escapeHtml(key)}">
+                <div class="ar-stmt lesson-prose">${formatRichText(chk.statement)}</div>
+                <div class="ar-btns">
+                  <button type="button" class="btn btn-xs ${picked === true ? (correct ? 'btn-success' : 'btn-danger') : 'btn-outline'}" data-ar-pick="${escapeHtml(key)}" data-ar-val="true">✓ True</button>
+                  <button type="button" class="btn btn-xs ${picked === false ? (correct ? 'btn-success' : 'btn-danger') : 'btn-outline'}" data-ar-pick="${escapeHtml(key)}" data-ar-val="false">✗ False</button>
+                  ${answered ? `<span class="score-pill ${correct ? 'good' : 'low'}">${correct ? 'Correct!' : `Actually ${chk.isTrue ? 'True' : 'False'}`}</span>` : ''}
+                </div>
+                <div class="ar-explain lesson-prose" ${answered ? '' : 'style="display:none"'}>
+                  ${answered ? formatRichText(chk.explanation) : ''}
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
+  `;
+}
+
+export function bindActiveRecallHandlers(rootEl, modId, state) {
+  const checks = ACTIVE_RECALL_CHECKS[modId];
+  if (!Array.isArray(checks) || !checks.length || !rootEl) return;
+  if (!state.activeRecallAnswers) state.activeRecallAnswers = {};
+  rootEl.querySelectorAll('[data-ar-pick]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.arPick;
+      const val = btn.dataset.arVal === 'true';
+      const idx = Number(key.split(':').pop());
+      const chk = checks[idx];
+      if (!chk) return;
+      state.activeRecallAnswers[key] = val;
+      const correct = val === Boolean(chk.isTrue);
+      const card = rootEl.querySelector(`[data-ar-card="${key}"]`);
+      if (!card) return;
+      card.classList.toggle('ar-correct', correct);
+      card.classList.toggle('ar-wrong', !correct);
+      const btnsHost = card.querySelector('.ar-btns');
+      if (btnsHost) {
+        btnsHost.querySelectorAll('[data-ar-pick]').forEach((b) => {
+          const bVal = b.dataset.arVal === 'true';
+          b.className = `btn btn-xs ${bVal === val ? (correct ? 'btn-success' : 'btn-danger') : 'btn-outline'}`;
+        });
+        let pill = btnsHost.querySelector('.score-pill');
+        if (!pill) {
+          pill = document.createElement('span');
+          btnsHost.appendChild(pill);
+        }
+        pill.className = `score-pill ${correct ? 'good' : 'low'}`;
+        pill.textContent = correct ? 'Correct!' : `Actually ${chk.isTrue ? 'True' : 'False'}`;
+      }
+      const expEl = card.querySelector('.ar-explain');
+      if (expEl) {
+        expEl.style.display = '';
+        expEl.innerHTML = formatRichText(chk.explanation);
+        renderMathInElementSafe(expEl);
+      }
+    });
+  });
 }
 
 export function escapeHtml(str) {
@@ -452,6 +546,8 @@ export function renderCurriculumView(container, state, callbacks) {
 
         ${activeMod.labId ? `<div id="embeddedLabHost" class="embedded-lab-host"></div>` : ''}
 
+        ${renderDiagramCard(getMathDiagramSvg(activeMod.id))}
+
         ${
           activeMod.eli5
             ? `<section class="eli5-card" id="sec-eli5">
@@ -556,6 +652,8 @@ export function renderCurriculumView(container, state, callbacks) {
               .join('');
           })()}
         </div>
+
+        ${renderActiveRecallBox(activeMod.id, state)}
 
         ${
           MODULE_TRY_EXAMPLES[activeMod.id]?.length
@@ -806,5 +904,6 @@ export function renderCurriculumView(container, state, callbacks) {
     mountMathLab(container.querySelector('#embeddedLabHost'), activeMod.labId);
   }
 
+  bindActiveRecallHandlers(container, activeMod.id, state);
   renderMathInElementSafe(container);
 }

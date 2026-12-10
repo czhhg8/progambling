@@ -581,16 +581,5 @@ $$Y(b) = Y - b(C - \\mu_C)$$
     referenceSolution: `1. $\\mathbb{E}[Y(b)] = \\mathbb{E}[Y] - b(\\mu_C - \\mu_C) = \\theta$.
 2. $\\frac{d}{db}[\\text{Var}(Y) - 2b\\text{Cov}(Y,C) + b^2\\text{Var}(C)] = 0 \\implies b^* = \\frac{\\text{Cov}(Y,C)}{\\text{Var}(C)}$.
 3. $\\text{Var}(Y(b^*)) = (1 - \\rho^2)\\text{Var}(Y)$; at $\\rho = 0.95$, variance shrinks by $10.26\\times$.`
-  },
-  {
-    id: 'wp-custom',
-    pillar: 'math',
-    moduleCode: 'CUSTOM',
-    courseName: 'Any NUS Math / QF Course',
-    difficulty: 'Any',
-    title: 'Custom NUS Math / QF Past-Year Paper Grader',
-    prompt: `Upload a photo/screenshot OR type your worked solution for ANY NUS Math / QF tutorial, homework, or past-year exam problem (e.g., MA2001, MA2116, QF2104, QF3103, QF4103). Include the question statement in your written notes if it is not visible in the photo!`,
-    rubric: `Evaluate the NUS Math/QF problem shown in the image and/or notes for mathematical rigor, proof completeness, correct formulas, edge cases, and final answer.`,
-    referenceSolution: `Custom problem — the AI vision grader will independently solve and verify your uploaded derivation step-by-step.`
   }
 ];

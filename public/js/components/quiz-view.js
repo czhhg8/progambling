@@ -1,6 +1,7 @@
 // Quiz Studio & Worked-Answer Bank (Zero in-app AI — includes "Copy for Free AI" on every question)
 import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
 import { escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
+import { getProgressiveHint } from '../data/hints-rubrics.js';
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
@@ -86,7 +87,9 @@ export function renderQuizView(container, state, callbacks) {
               matchingWorked,
               drillResponses,
               masteryMap: state.quizAnswers || {},
-              handwrittenAnswers: state.handwrittenAnswers || {}
+              handwrittenAnswers: state.handwrittenAnswers || {},
+              reviewFlags: state.reviewFlags || {},
+              shownHints: state.shownHints || {}
             })
       }
     </div>
@@ -305,7 +308,7 @@ function inferBannerPillar(courseFilter, drillList) {
   return 'finance';
 }
 
-function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matchingWorked, drillResponses, masteryMap, handwrittenAnswers }) {
+function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matchingWorked, drillResponses, masteryMap, handwrittenAnswers, reviewFlags = {}, shownHints = {} }) {
   const bannerPillar = courseFilter ? inferBannerPillar(courseFilter, drillList) : 'finance';
   const bannerBadge = formatCodeBadge(bannerPillar, courseFilter);
 
@@ -348,6 +351,12 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
           .map((q, idx) => {
             const resp = drillResponses[q.id] || {};
             const isMastered = masteryMap[q.id] === 'mastered';
+            const flagKey = `drill:${q.id}`;
+            const isFlagged = Boolean(reviewFlags[flagKey]);
+            const hintShown = Boolean(shownHints[flagKey]);
+            const hintText = hintShown
+              ? getProgressiveHint({ prompt: q.question, solution: q.modelSolution, topic: q.courseName, isPhysics: false })
+              : '';
             return `
             <div class="drill-card open-drill-card ${isMastered ? 'is-correct' : ''}">
               <div class="drill-q-head">
@@ -372,6 +381,12 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                 <button class="btn btn-sm btn-primary" data-stylus-qid="${q.id}" type="button">
                   ✏️ Write with Stylus
                 </button>
+                <button class="btn btn-sm btn-outline" data-drill-hint="${q.id}" type="button">
+                  ${hintShown ? '💡 Hide Hint' : '💡 Hint'}
+                </button>
+                <button class="btn btn-sm ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-drill-flag="${escapeHtml(flagKey)}" type="button" title="Flag for Review & Radar">
+                  ${isFlagged ? '🚩 Flagged' : '🚩 Flag'}
+                </button>
                 <button class="btn btn-sm btn-outline" data-copy-ai-qid="${q.id}">
                   📋 Copy for Free AI
                 </button>
@@ -381,6 +396,10 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                 <button class="btn btn-sm ${isMastered ? 'btn-success' : 'btn-ghost'}" data-toggle-master="${q.id}">
                   ${isMastered ? '✓ Mastered' : 'Mark Mastered'}
                 </button>
+              </div>
+
+              <div class="hint-box lesson-prose" data-drill-hint-box="${q.id}" ${hintShown ? '' : 'style="display:none"'}>
+                ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
               </div>
 
               ${
@@ -481,6 +500,39 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
       });
       copyPromptWithToast(prompt, callbacks.showToast);
     });
+  });
+
+  container.querySelectorAll('[data-drill-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.drillHint;
+      const q = OPEN_ENDED_DRILLS.find((x) => x.id === qid);
+      if (!q) return;
+      if (!state.shownHints) state.shownHints = {};
+      const key = `drill:${qid}`;
+      const next = !state.shownHints[key];
+      state.shownHints[key] = next;
+      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      const box = container.querySelector(`[data-drill-hint-box="${qid}"]`);
+      if (box) {
+        if (next) {
+          const hintText = getProgressiveHint({
+            prompt: q.question,
+            solution: q.modelSolution,
+            topic: q.courseName,
+            isPhysics: false
+          });
+          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.style.display = '';
+          renderMathInElementSafe(box);
+        } else {
+          box.style.display = 'none';
+        }
+      }
+    });
+  });
+
+  container.querySelectorAll('[data-drill-flag]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.toggleReviewFlag?.(btn.dataset.drillFlag));
   });
 
   container.querySelectorAll('[data-toggle-model]').forEach((btn) => {
