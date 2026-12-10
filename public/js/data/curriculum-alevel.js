@@ -100,7 +100,7 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
         body: `Split sums via linearity $\\sum (\\alpha u_r + \\beta v_r) = \\alpha\\sum u_r + \\beta\\sum v_r$ and index shifts. Apply AP/GP directly to compound savings, loan amortization, and bouncing-ball total distance problems.`,
         example: {
           title: 'Monthly Compound Savings as a Geometric Series',
-          problem: 'A student deposits \\$200 at the start of each month into an account paying $0.5\\%$ compound interest per month. Find a closed-form expression for the total balance at the end of $n$ months.',
+          problem: 'A student deposits $\\$200$ at the start of each month into an account paying $0.5\\%$ compound interest per month. Find a closed-form expression for the total balance at the end of $n$ months.',
           solution: `The 1st deposit grows for $n$ months to $200(1.005)^n$, the 2nd to $200(1.005)^{n-1}$, down to the $n$th deposit $200(1.005)^1$. Summing this GP with first term $200(1.005)$ and ratio $1.005$: $S_n = 200(1.005)\\frac{1.005^n - 1}{1.005 - 1} = 40200(1.005^n - 1)$.`
         }
       }

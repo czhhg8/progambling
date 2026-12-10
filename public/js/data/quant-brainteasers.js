@@ -40,7 +40,7 @@ $$V_3 = \\frac{1}{6}(5 + 6) + \\frac{4}{6}(4.25) = \\frac{11}{6} + \\frac{17}{6}
     categoryLabel: 'Optimal Stopping & EV',
     difficulty: 'Hard',
     code: 'BT-02',
-    title: 'The 100-Sided Die with $1 Re-Roll Fee',
+    title: 'The 100-Sided Die with $\\$1$ Re-Roll Fee',
     question: `You play a game with a fair 100-sided die labelled $1, 2, \\dots, 100$. Each roll costs $\\$1$ (including the first roll). After any roll, you may either stop and collect the dollar value of the face showing, or pay $\\$1$ to roll again (as many times as you like).
 What is your optimal stopping threshold and the exact expected net profit of the game?`,
     hint: `Because the game is memoryless, the value $V$ of starting fresh is constant. You should stop on face $k$ if and only if $k \\ge V$, which means the expected *gain* from paying $\\$1$ to roll again equals $\\$1$ at the optimal $V$.`,
@@ -89,7 +89,7 @@ Maximize $P(x)$: $P'(x) = -\\ln x - 1 = 0 \\implies x^* = e^{-1} \\approx 0.3679
 1. Show that the expected payoff is infinite.
 2. Suppose instead a trader has initial wealth $W_0 = \\$0$ (no bankruptcy constraint) and logarithmic utility $U(w) = \\ln(w)$ on the payout alone — what certainty equivalent $C$ satisfies $\\ln C = \\mathbb{E}[\\ln(2^K)]$?`,
     hint: `For Part 2, $\\ln(2^K) = K\\ln 2$, and $K \\sim \\text{Geom}(1/2)$ has a very simple mean!`,
-    answerKey: `Part 1: $\\sum_{k=1}^\\infty 2^k \\cdot 2^{-k} = \\sum 1 = \\infty$. Part 2: $C = 4$ (\\$4).`,
+    answerKey: `Part 1: $\\sum_{k=1}^\\infty 2^k \\cdot 2^{-k} = \\sum 1 = \\infty$. Part 2: $C = 4$ ($\\$4$).`,
     modelSolution: `1. Since $P(K = k) = 2^{-k}$ for $k = 1, 2, \\dots$,
 $$\\mathbb{E}[2^K] = \\sum_{k=1}^{\\infty} 2^k \\cdot 2^{-k} = \\sum_{k=1}^{\\infty} 1 = +\\infty.$$
 2. Taking the expected log-payout:

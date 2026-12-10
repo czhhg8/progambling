@@ -80,7 +80,7 @@ Whenever $\\rho < 1$ (with $w_1, w_2 > 0$), diversification strictly reduces por
     prerequisites: ['QF1100', 'MA2001', 'MA2116'],
     labId: 'kelly-lab',
     eli5:
-      'Why shouldn’t you put all your eggs in one basket? Because if two baskets don’t drop at the exact same time, carrying BOTH is safer than carrying just one (**Markowitz diversification**)! **Expected Utility** explains why losing $100 hurts more than winning $100 feels good (risk aversion). **Kelly Sizing** tells you how much of your allowance to bet on a winning game so you grow fastest without ever going broke. And a **Binomial Tree** is a simple "price goes UP or DOWN" coin-flip game that secretly teaches us how to price options without even needing to guess whether the stock will go up!',
+      'Why shouldn’t you put all your eggs in one basket? Because if two baskets don’t drop at the exact same time, carrying BOTH is safer than carrying just one (**Markowitz diversification**)! **Expected Utility** explains why losing $\\$100$ hurts more than winning $\\$100$ feels good (risk aversion). **Kelly Sizing** tells you how much of your allowance to bet on a winning game so you grow fastest without ever going broke. And a **Binomial Tree** is a simple "price goes UP or DOWN" coin-flip game that secretly teaches us how to price options without even needing to guess whether the stock will go up!',
     summary:
       'Complete NUS QF2104 syllabus: advanced interest-rate term structures, expected utility & risk aversion, Markowitz mean-variance optimization, CAPM/APT, Kelly criterion, and discrete binomial option pricing.',
     sections: [

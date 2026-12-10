@@ -196,13 +196,13 @@ export function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function extractInlineMath(str, stashMath) {
+function extractInlineMath(str, stashMath, stashCurrency) {
   let out = '';
   let i = 0;
   const n = str.length;
   while (i < n) {
     if (str[i] === '\\' && i + 1 < n && str[i + 1] === '$') {
-      out += '\\$';
+      out += stashCurrency ? stashCurrency('<span class="katex-ignore">$</span>') : '\\$';
       i += 2;
       continue;
     }
@@ -248,6 +248,9 @@ function extractInlineMath(str, stashMath) {
           i = close + 1;
           continue;
         }
+        out += stashCurrency ? stashCurrency('<span class="katex-ignore">$</span>') : '$';
+        i++;
+        continue;
       }
       out += '$';
       i++;
@@ -286,10 +289,11 @@ export function formatRichText(text) {
 
   // 3. Extract LaTeX math spans so markdown bold/italic (*) and <br/> never shatter KaTeX
   const stashMath = (m) => makePh('M', escBasic(m));
+  const stashCurrency = (htmlSpan) => makePh('IC', htmlSpan);
   safe = safe.replace(/\$\$[\s\S]+?\$\$/g, stashMath);
   safe = safe.replace(/\\\[[\s\S]+?\\\]/g, stashMath);
   safe = safe.replace(/\\\([\s\S]+?\\\)/g, stashMath);
-  safe = extractInlineMath(safe, stashMath);
+  safe = extractInlineMath(safe, stashMath, stashCurrency);
 
   // 4. Escape HTML on remaining prose
   safe = escBasic(safe);
@@ -411,6 +415,7 @@ export function renderMathInElementSafe(el) {
         { left: '\\(', right: '\\)', display: false },
         { left: '\\[', right: '\\]', display: true }
       ],
+      ignoredClasses: ['katex-ignore'],
       throwOnError: false
     });
   } catch (_) {
