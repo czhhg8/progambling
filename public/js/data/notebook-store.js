@@ -214,7 +214,7 @@ export function sanitizeStrokes(raw) {
     const rawSize = Number(st.size);
     const size = Number.isFinite(rawSize) && rawSize > 0 ? Math.max(0.5, Math.min(40, rawSize)) : 3.8;
     const clean = {
-      tool: st.tool === 'highlighter' ? 'highlighter' : 'pen',
+      tool: st.tool === 'highlighter' ? 'highlighter' : st.tool === 'axes' ? 'axes' : 'pen',
       size,
       points: pts,
       bbox: { minX, minY, maxX, maxY }
@@ -228,6 +228,135 @@ export function sanitizeStrokes(raw) {
     out.push(clean);
   }
   return out;
+}
+
+export function finalizeAxesPoints(pts, zoom = 1) {
+  if (!Array.isArray(pts) || !pts.length) return [];
+  const p0 = pts[0];
+  const p1 = pts[pts.length - 1] || p0;
+  const minDrag = 18 / Math.max(0.15, zoom);
+  let minX = Math.min(p0.x, p1.x);
+  let maxX = Math.max(p0.x, p1.x);
+  let minY = Math.min(p0.y, p1.y);
+  let maxY = Math.max(p0.y, p1.y);
+  if (maxX - minX < minDrag && maxY - minY < minDrag) {
+    const halfW = 140 / Math.max(0.25, zoom);
+    const halfH = 110 / Math.max(0.25, zoom);
+    minX = Math.round((p0.x - halfW) * 10) / 10;
+    maxX = Math.round((p0.x + halfW) * 10) / 10;
+    minY = Math.round((p0.y - halfH) * 10) / 10;
+    maxY = Math.round((p0.y + halfH) * 10) / 10;
+  } else {
+    if (maxX - minX < 40 / Math.max(0.25, zoom)) {
+      const cx = (minX + maxX) / 2;
+      const hw = 100 / Math.max(0.25, zoom);
+      minX = Math.round((cx - hw) * 10) / 10;
+      maxX = Math.round((cx + hw) * 10) / 10;
+    }
+    if (maxY - minY < 40 / Math.max(0.25, zoom)) {
+      const cy = (minY + maxY) / 2;
+      const hh = 80 / Math.max(0.25, zoom);
+      minY = Math.round((cy - hh) * 10) / 10;
+      maxY = Math.round((cy + hh) * 10) / 10;
+    }
+  }
+  return [
+    { x: minX, y: minY, p: 0.5 },
+    { x: maxX, y: maxY, p: 0.5 }
+  ];
+}
+
+export function renderAxesStroke(targetCtx, st, mapPt, scale, strokeColor) {
+  const pts = st?.points;
+  if (!Array.isArray(pts) || !pts.length) return;
+  const p0 = pts[0];
+  const p1 = pts[pts.length - 1] || p0;
+  const minX = Math.min(p0.x, p1.x);
+  const maxX = Math.max(p0.x, p1.x);
+  const minY = Math.min(p0.y, p1.y);
+  const maxY = Math.max(p0.y, p1.y);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+
+  const left = mapPt(minX, cy);
+  const right = mapPt(maxX, cy);
+  const top = mapPt(cx, minY);
+  const bottom = mapPt(cx, maxY);
+  const origin = mapPt(cx, cy);
+
+  const lw = Math.max(1.2, (st.size || 3.8) * 0.65 * scale);
+  const arrowLen = Math.max(7, Math.min(16, lw * 4.2));
+  const arrowHalfW = arrowLen * 0.42;
+
+  targetCtx.save();
+  targetCtx.strokeStyle = strokeColor;
+  targetCtx.fillStyle = strokeColor;
+  targetCtx.lineWidth = lw;
+  targetCtx.lineCap = 'round';
+  targetCtx.lineJoin = 'round';
+
+  // Horizontal x-axis
+  targetCtx.beginPath();
+  targetCtx.moveTo(left.x, left.y);
+  targetCtx.lineTo(right.x, right.y);
+  // Vertical y-axis
+  targetCtx.moveTo(bottom.x, bottom.y);
+  targetCtx.lineTo(top.x, top.y);
+  targetCtx.stroke();
+
+  // Right arrowhead (x-axis)
+  if (right.x - left.x > arrowLen * 1.4) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(right.x, right.y);
+    targetCtx.lineTo(right.x - arrowLen, right.y - arrowHalfW);
+    targetCtx.lineTo(right.x - arrowLen, right.y + arrowHalfW);
+    targetCtx.closePath();
+    targetCtx.fill();
+  }
+
+  // Top arrowhead (y-axis)
+  if (bottom.y - top.y > arrowLen * 1.4) {
+    targetCtx.beginPath();
+    targetCtx.moveTo(top.x, top.y);
+    targetCtx.lineTo(top.x - arrowHalfW, top.y + arrowLen);
+    targetCtx.lineTo(top.x + arrowHalfW, top.y + arrowLen);
+    targetCtx.closePath();
+    targetCtx.fill();
+  }
+
+  // Labels: italic x, y, and origin O
+  const fontSize = Math.max(11, Math.min(26, 15 * scale));
+  targetCtx.font = `italic 600 ${fontSize.toFixed(1)}px Georgia, "Times New Roman", serif`;
+  targetCtx.textBaseline = 'middle';
+  targetCtx.textAlign = 'left';
+  targetCtx.fillText('x', right.x + Math.max(5, 6 * scale), right.y + Math.max(1, 2 * scale));
+  targetCtx.textAlign = 'left';
+  targetCtx.fillText('y', top.x + Math.max(6, 8 * scale), top.y + Math.max(3, 4 * scale));
+
+  if (right.x - left.x > 40 && bottom.y - top.y > 40) {
+    const oSize = Math.max(10, Math.min(20, 12.5 * scale));
+    targetCtx.font = `italic 500 ${oSize.toFixed(1)}px Georgia, "Times New Roman", serif`;
+    targetCtx.textAlign = 'right';
+    targetCtx.textBaseline = 'top';
+    targetCtx.fillText('O', origin.x - Math.max(4, 5 * scale), origin.y + Math.max(3, 4 * scale));
+  }
+
+  targetCtx.restore();
+}
+
+export function hitTestAxesStroke(st, wx, wy, r2, distSegSqFn) {
+  const pts = st?.points;
+  if (!Array.isArray(pts) || pts.length < 2) return false;
+  const minX = Math.min(pts[0].x, pts[1].x);
+  const maxX = Math.max(pts[0].x, pts[1].x);
+  const minY = Math.min(pts[0].y, pts[1].y);
+  const maxY = Math.max(pts[0].y, pts[1].y);
+  const cx = (minX + maxX) / 2;
+  const cy = (minY + maxY) / 2;
+  return (
+    distSegSqFn(wx, wy, minX, cy, maxX, cy) <= r2 ||
+    distSegSqFn(wx, wy, cx, minY, cx, maxY) <= r2
+  );
 }
 
 function sanitizeSection(s, idx = 0) {

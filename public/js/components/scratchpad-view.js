@@ -1,7 +1,15 @@
 // OneNote-Style Infinite Stylus Canvas (Palm Rejection, Pressure Ink, Infinite Pan/Zoom, Compact & Hi-Res Export)
 import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
 import { closeNotebook } from './notebook-view.js';
-import { sanitizeStrokes, loadStylusPrefs, saveStylusPrefs, copyOrShareImageDataUrl } from '../data/notebook-store.js';
+import {
+  sanitizeStrokes,
+  finalizeAxesPoints,
+  renderAxesStroke,
+  hitTestAxesStroke,
+  loadStylusPrefs,
+  saveStylusPrefs,
+  copyOrShareImageDataUrl
+} from '../data/notebook-store.js';
 
 const INK_COLORS_DARK = [
   { id: 'primary', hex: '#f8fafc', label: 'Chalk White' },
@@ -115,6 +123,7 @@ export function openScratchpad(opts) {
           <div class="sp-tool-group" role="group" aria-label="Drawing tools">
             <button type="button" class="sp-tool ${tool === 'pen' ? 'active' : ''}" data-sp-tool="pen" title="Stylus Pen">🖊 Pen</button>
             <button type="button" class="sp-tool ${tool === 'highlighter' ? 'active' : ''}" data-sp-tool="highlighter" title="Highlighter">🖍 Highlight</button>
+            <button type="button" class="sp-tool ${tool === 'axes' ? 'active' : ''}" data-sp-tool="axes" title="Drag (or tap) to draw straight x and y graph axes">📐 Axes</button>
             <button type="button" class="sp-tool ${tool === 'eraser' ? 'active' : ''}" data-sp-tool="eraser" title="Stroke Eraser">⌫ Erase</button>
             <button type="button" class="sp-tool ${tool === 'pan' ? 'active' : ''}" data-sp-tool="pan" title="Pan Hand Tool">✋ Pan</button>
           </div>
@@ -225,7 +234,7 @@ export function openScratchpad(opts) {
 
   function setTool(nextTool) {
     tool = nextTool;
-    saveStylusPrefs({ tool });
+    if (tool !== 'axes') saveStylusPrefs({ tool });
     host.querySelectorAll('[data-sp-tool]').forEach((b) => {
       b.classList.toggle('active', b.dataset.spTool === tool);
     });
@@ -345,8 +354,17 @@ export function openScratchpad(opts) {
     targetCtx.lineCap = 'round';
     targetCtx.lineJoin = 'round';
 
+    if (st.tool === 'axes') {
+      targetCtx.restore();
+      renderAxesStroke(targetCtx, st, mapPt, scale, strokeColor);
+      return;
+    }
+
     if (st.tool === 'highlighter') {
       targetCtx.globalAlpha = 0.28;
+      if (st.tool === 'axes') {
+        return !hitTestAxesStroke(st, wx, wy, r2, distSqPointToSegment);
+      }
       if (pts.length === 1) {
         const p0 = mapPt(pts[0].x, pts[0].y);
         targetCtx.fillStyle = strokeColor;
@@ -476,6 +494,9 @@ export function openScratchpad(opts) {
         ) {
           return true;
         }
+      }
+      if (st.tool === 'axes') {
+        return !hitTestAxesStroke(st, wx, wy, r2, distSqPointToSegment);
       }
       if (pts.length === 1) {
         const dx = pts[0].x - wx;
@@ -617,10 +638,14 @@ export function openScratchpad(opts) {
       if (isTailErasing) {
         eraseAtWorld(w.x, w.y);
       } else if (activeStroke) {
-        const last = activeStroke.points[activeStroke.points.length - 1];
-        if (!last || Math.hypot(w.x - last.x, w.y - last.y) >= 0.8 / zoom) {
-          const p = ev.pointerType === 'pen' && ev.pressure > 0 ? round2(ev.pressure) : 0.5;
-          activeStroke.points.push({ x: round1(w.x), y: round1(w.y), p });
+        if (activeStroke.tool === 'axes') {
+          activeStroke.points[1] = { x: round1(w.x), y: round1(w.y), p: 0.5 };
+        } else {
+          const last = activeStroke.points[activeStroke.points.length - 1];
+          if (!last || Math.hypot(w.x - last.x, w.y - last.y) >= 0.8 / zoom) {
+            const p = ev.pointerType === 'pen' && ev.pressure > 0 ? round2(ev.pressure) : 0.5;
+            activeStroke.points.push({ x: round1(w.x), y: round1(w.y), p });
+          }
         }
       }
     }
@@ -657,6 +682,9 @@ export function openScratchpad(opts) {
         eraseBeforeSnapshot = null;
       } else if (activeStroke && activeStroke.points.length > 0) {
         const before = [...strokes];
+        if (activeStroke.tool === 'axes') {
+          activeStroke.points = finalizeAxesPoints(activeStroke.points, zoom);
+        }
         activeStroke.bbox = computeBBox(activeStroke.points);
         strokes.push(activeStroke);
         pushCommand(before, [...strokes]);
