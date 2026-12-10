@@ -4034,3 +4034,19 @@ html[data-theme="light"] .gs-card {
     display: none;
   }
 }
+
+.app-version-pill {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  user-select: none;
+}
