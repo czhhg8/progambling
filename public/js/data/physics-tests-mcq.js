@@ -38,7 +38,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 3,
-        topic: '9478-2 Kinematics',
+        topic: '9478-5 Projectile Motion',
         prompt: 'A projectile is launched from level ground with speed $u$ at an angle $\\theta$ to the horizontal in negligible air resistance. At the highest point of its trajectory, its kinetic energy is one-quarter of its initial kinetic energy. What is the ratio of its maximum height $H$ to its horizontal range $R$?',
         options: [
           '$\\frac{\\sqrt{3}}{4}$',
@@ -51,7 +51,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 4,
-        topic: '9478-2 Kinematics',
+        topic: '9478-3 Motion & Forces',
         prompt: 'A ball is thrown vertically upwards in air, where air resistance is significant, and returns to its point of projection. Which statement correctly compares its motion during the ascent and descent?',
         options: [
           'The acceleration at the highest point is zero, and the time to rise equals the time to fall.',
@@ -64,7 +64,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 5,
-        topic: '9478-3 Dynamics',
+        topic: '9478-6 Collisions',
         prompt: 'A trolley of mass $2.0\\text{ kg}$ moving at $6.0\\text{ m s}^{-1}$ to the right collides head-on elastically with a trolley of mass $4.0\\text{ kg}$ moving at $3.0\\text{ m s}^{-1}$ to the left on a frictionless horizontal track. What is the velocity of the $2.0\\text{ kg}$ trolley immediately after the collision?',
         options: [
           '$3.0\\text{ m s}^{-1}$ to the left',
@@ -77,7 +77,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 6,
-        topic: '9478-3 Dynamics',
+        topic: '9478-3 Motion & Forces',
         prompt: 'Sand drops vertically from rest at a steady rate of $0.80\\text{ kg s}^{-1}$ onto a horizontal conveyor belt moving at a constant speed of $2.5\\text{ m s}^{-1}$. Neglecting friction at the belt rollers, what horizontal force must the motor exert on the belt, and what power must the motor supply to maintain this constant speed?',
         options: [
           '$1.0\\text{ N}$ and $2.5\\text{ W}$',
@@ -90,7 +90,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 7,
-        topic: '9478-4 Forces',
+        topic: '9478-2 Forces & Moments',
         prompt: 'A solid metal block weighs $12.0\\text{ N}$ in air. When completely submerged in water of density $1000\\text{ kg m}^{-3}$, a spring balance supporting it reads $9.0\\text{ N}$. When completely submerged in an unknown oil, the spring balance reads $9.6\\text{ N}$. What is the density of the oil?',
         options: [
           '$800\\text{ kg m}^{-3}$',
@@ -103,7 +103,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 8,
-        topic: '9478-4 Forces',
+        topic: '9478-2 Forces & Moments',
         prompt: 'A uniform rod $PQ$ of weight $W$ and length $L$ is smoothly hinged at $P$ to a vertical wall and held horizontally by a light cable attached to $Q$ making an angle of $30^\\circ$ above the horizontal. What is the magnitude of the reaction force exerted by the hinge on the rod?',
         options: [
           '$\\frac{1}{2}W$',
@@ -116,7 +116,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 9,
-        topic: '9478-5 Work, Energy & Power',
+        topic: '9478-4 Energy & Fields',
         prompt: 'A car of mass $1200\\text{ kg}$ travels up a straight slope inclined at $\\sin\\theta = 0.10$ at a constant speed of $15\\text{ m s}^{-1}$. The total resistive force opposing motion is $600\\text{ N}$. Taking $g = 9.81\\text{ m s}^{-2}$, what is the useful power output of the car\'s engine?',
         options: [
           '$8.7\\text{ kW}$',
@@ -129,7 +129,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 10,
-        topic: '9478-6 Motion in a Circle',
+        topic: '9478-7 Circular Motion',
         prompt: 'A small stone of mass $m$ tied to a light inextensible string of length $r$ is whirled in a vertical circle with the minimum speed needed to keep the string taut at the top of the circle. Neglecting air resistance, what is the tension in the string at the lowest point of the circle?',
         options: [
           '$2mg$',
@@ -142,7 +142,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 11,
-        topic: '9478-7 Gravitational Field',
+        topic: '9478-8 Gravitational Fields',
         prompt: 'Two satellites $X$ and $Y$ of equal mass orbit the same planet in circular orbits of radii $r$ and $4r$ respectively. What are the ratios $\\frac{\\text{total mechanical energy of } X}{\\text{total mechanical energy of } Y}$ and $\\frac{\\text{orbital speed of } X}{\\text{orbital speed of } Y}$?',
         options: [
           '$\\frac{1}{4}$ and $2$',
@@ -155,7 +155,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 12,
-        topic: '9478-7 Gravitational Field',
+        topic: '9478-8 Gravitational Fields',
         prompt: 'Planet $P$ has twice the radius of Earth and half the mean density of Earth. If the escape speed from Earth\'s surface is $v_E$, what is the escape speed from the surface of Planet $P$?',
         options: [
           '$\\frac{1}{\\sqrt{2}}\\,v_E$',
@@ -168,7 +168,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 13,
-        topic: '9478-10 Oscillations',
+        topic: '9478-9 Oscillations',
         prompt: 'A particle performs simple harmonic motion with amplitude $x_0$. At what displacement $x$ from the equilibrium position is the particle\'s kinetic energy equal to three times its potential energy?',
         options: [
           '$\\pm\\frac{x_0}{2}$',
@@ -181,7 +181,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 14,
-        topic: '9478-10 Oscillations',
+        topic: '9478-9 Oscillations',
         prompt: 'A mass suspended from a vertical spring oscillates in simple harmonic motion with period $0.80\\text{ s}$ and amplitude $4.0\\text{ cm}$. What is the magnitude of its maximum acceleration, and where does it occur?',
         options: [
           '$0.314\\text{ m s}^{-2}$, at the extreme positions',
@@ -194,7 +194,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 15,
-        topic: '9478-8 Temperature & Ideal Gases',
+        topic: '9478-12 Temperature & Ideal Gases',
         prompt: 'A sealed container holds a mixture of helium gas (molar mass $4.0\\text{ g mol}^{-1}$) and oxygen gas (molar mass $32.0\\text{ g mol}^{-1}$) in thermal equilibrium at $300\\text{ K}$. What is the ratio $\\frac{\\text{r.m.s. speed of helium atoms}}{\\text{r.m.s. speed of oxygen molecules}}$?',
         options: [
           '$\\frac{1}{2\\sqrt{2}}$',
@@ -207,7 +207,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 16,
-        topic: '9478-9 First Law of Thermodynamics',
+        topic: '9478-13 Thermodynamic Systems',
         prompt: 'A fixed mass of an ideal gas undergoes a clockwise rectangular cycle $A \\to B \\to C \\to D \\to A$ on a $p\\text{-}V$ diagram, bounded by $p = 1.0 \\times 10^5\\text{ Pa}$, $p = 3.0 \\times 10^5\\text{ Pa}$, $V = 2.0 \\times 10^{-3}\\text{ m}^3$, and $V = 5.0 \\times 10^{-3}\\text{ m}^3$. What is the net thermal energy supplied to the gas over one complete cycle?',
         options: [
           '$+600\\text{ J}$',
@@ -220,7 +220,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 17,
-        topic: '9478-9 First Law of Thermodynamics',
+        topic: '9478-13 Thermodynamic Systems',
         prompt: 'A fixed mass of an ideal monatomic gas is heated at constant pressure, absorbing $500\\text{ J}$ of thermal energy. How much work is done by the gas during this expansion?',
         options: [
           '$100\\text{ J}$',
@@ -233,7 +233,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 18,
-        topic: '9478-11 Wave Motion',
+        topic: '9478-10 Wave Motion',
         prompt: 'Unpolarised light of intensity $I_0$ passes normally through two ideal polarising filters whose transmission axes are oriented at $60^\\circ$ to each other. What is the intensity of the light emerging from the second filter?',
         options: [
           '$\\frac{1}{8}I_0$',
@@ -246,7 +246,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 19,
-        topic: '9478-11 Wave Motion',
+        topic: '9478-10 Wave Motion',
         prompt: 'A progressive sinusoidal wave of frequency $50\\text{ Hz}$ travels at $20\\text{ m s}^{-1}$ along a stretched string. Two points $P$ and $Q$ on the string are separated by $0.10\\text{ m}$ along the direction of wave propagation. What is the phase difference between the oscillations of $P$ and $Q$?',
         options: [
           '$\\frac{\\pi}{4}\\text{ rad}$',
@@ -259,7 +259,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 20,
-        topic: '9478-12 Superposition',
+        topic: '9478-11 Superposition',
         prompt: 'A cylindrical air pipe of length $0.60\\text{ m}$ is closed at one end and open at the other. The speed of sound in air is $330\\text{ m s}^{-1}$ and end corrections are negligible. What is the third lowest resonant frequency of the pipe?',
         options: [
           '$413\\text{ Hz}$',
@@ -272,7 +272,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 21,
-        topic: '9478-12 Superposition',
+        topic: '9478-11 Superposition',
         prompt: 'Monochromatic light of wavelength $550\\text{ nm}$ is incident normally on a diffraction grating ruled with $500\\text{ lines mm}^{-1}$. What is the total number of bright maxima (including the central maximum) that can be observed?',
         options: [
           '$3$',
@@ -285,7 +285,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 22,
-        topic: '9478-13 Electric Fields',
+        topic: '9478-14 Electric Fields',
         prompt: 'Two point charges $+4Q$ and $-Q$ are fixed on the $x$-axis at $x = 0$ and $x = d$ respectively. At what finite position on the $x$-axis is the net electric field strength zero?',
         options: [
           '$x = -d$',
@@ -298,7 +298,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 23,
-        topic: '9478-15 D.C. Circuits',
+        topic: '9478-16 Circuits',
         prompt: 'A cell of e.m.f. $E$ and internal resistance $r$ is connected across a variable resistor $R$. When $R = 3.0\\,\\Omega$, the terminal potential difference is $4.5\\text{ V}$. When $R = 9.0\\,\\Omega$, the terminal potential difference is $5.4\\text{ V}$. What is the internal resistance $r$ of the cell?',
         options: [
           '$0.50\\,\\Omega$',
@@ -311,7 +311,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 24,
-        topic: '9478-16 Capacitance',
+        topic: '9478-16 Circuits',
         prompt: 'A $200\\,\\mu\\text{F}$ capacitor is charged to $12.0\\text{ V}$ and then discharged through a $50\\text{ k}\\Omega$ resistor. What is the time taken for the electrostatic energy stored in the capacitor to fall to one-quarter of its initial value?',
         options: [
           '$3.47\\text{ s}$',
@@ -324,7 +324,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 25,
-        topic: '9478-17 Electromagnetism',
+        topic: '9478-17 Electromagnetic Forces',
         prompt: 'A proton (mass $m$, charge $+e$) and an alpha particle (mass $4m$, charge $+2e$) are accelerated from rest through the same potential difference $V$ and then enter a uniform magnetic field $B$ perpendicularly. What is the ratio $\\frac{r_\\alpha}{r_p}$ of the radii of their circular paths?',
         options: [
           '$\\sqrt{2}$',
@@ -350,7 +350,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 27,
-        topic: '9478-19 Alternating Current',
+        topic: '9478-15 Currents',
         prompt: 'A sinusoidal alternating voltage of peak value $12\\text{ V}$ is applied across a $6.0\\,\\Omega$ resistor connected in series with an ideal diode. What is the mean power dissipated in the resistor?',
         options: [
           '$3.0\\text{ W}$',
@@ -363,7 +363,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 28,
-        topic: '9478-20 Quantum & Nuclear Physics',
+        topic: '9478-19 Quantum Physics',
         prompt: 'Monochromatic radiation of wavelength $300\\text{ nm}$ is incident on a metal surface whose work function is $2.50\\text{ eV}$. What is the stopping potential required to prevent the most energetic photoelectrons from reaching the collector?',
         options: [
           '$1.64\\text{ V}$',
@@ -376,7 +376,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 29,
-        topic: '9478-20 Quantum & Nuclear Physics',
+        topic: '9478-19 Quantum Physics',
         prompt: 'An electron is confined within a one-dimensional infinite potential well of width $L$. When it transitions from the $n = 3$ energy state to the $n = 1$ ground state, it emits a photon of wavelength $\\lambda_1$. What is the wavelength of the photon emitted when it transitions from $n = 2$ to $n = 1$?',
         options: [
           '$\\frac{3}{8}\\lambda_1$',
@@ -389,7 +389,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 30,
-        topic: '9478-20 Quantum & Nuclear Physics',
+        topic: '9478-20 Nuclear Physics',
         prompt: 'A Geiger-Muller counter placed near a radioactive sample records a count rate of $420\\text{ s}^{-1}$. After $18\\text{ minutes}$, the recorded count rate falls to $70\\text{ s}^{-1}$. Given that the constant background count rate is $20\\text{ s}^{-1}$, what is the half-life of the sample?',
         options: [
           '$4.5\\text{ minutes}$',
@@ -437,7 +437,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 3,
-        topic: '9478-2 Kinematics',
+        topic: '9478-3 Motion & Forces',
         prompt: 'A particle starts from rest at $t = 0$ and moves in a straight line. Its acceleration increases linearly from $0$ at $t = 0$ to $6.0\\text{ m s}^{-2}$ at $t = 4.0\\text{ s}$, and then remains constant at $6.0\\text{ m s}^{-2}$ until $t = 6.0\\text{ s}$. What is its velocity at $t = 6.0\\text{ s}$?',
         options: [
           '$12.0\\text{ m s}^{-1}$',
@@ -450,7 +450,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 4,
-        topic: '9478-2 Kinematics',
+        topic: '9478-3 Motion & Forces',
         prompt: 'Stone $A$ is dropped from rest from the top of a $45\\text{ m}$ tall vertical cliff. At the same instant, Stone $B$ is projected vertically upwards from the foot of the cliff at $30\\text{ m s}^{-1}$. Neglecting air resistance and taking $g = 10\\text{ m s}^{-2}$, at what height above the foot of the cliff do the two stones pass each other?',
         options: [
           '$11.3\\text{ m}$',
@@ -463,7 +463,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 5,
-        topic: '9478-3 Dynamics',
+        topic: '9478-3 Motion & Forces',
         prompt: 'Two blocks $X$ (mass $3.0\\text{ kg}$) and $Y$ (mass $2.0\\text{ kg}$) rest in contact on a smooth horizontal floor. A horizontal force of $25\\text{ N}$ pushes block $X$ towards block $Y$. What is the magnitude of the contact force exerted by $Y$ on $X$?',
         options: [
           '$5.0\\text{ N}$',
@@ -476,7 +476,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 6,
-        topic: '9478-3 Dynamics',
+        topic: '9478-6 Collisions',
         prompt: 'A stationary unstable nucleus splits into two fragments of masses $m_1$ and $m_2$, where $m_1 = 3m_2$. What is the ratio $\\frac{\\text{kinetic energy of fragment 1}}{\\text{kinetic energy of fragment 2}}$?',
         options: [
           '$\\frac{1}{9}$',
@@ -489,7 +489,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 7,
-        topic: '9478-4 Forces',
+        topic: '9478-2 Forces & Moments',
         prompt: 'Three identical light springs, each of spring constant $k$, are arranged so that two springs are in parallel and this parallel pair is connected in series with the third spring. What is the effective spring constant of the entire combination?',
         options: [
           '$\\frac{2}{3}k$',
@@ -502,7 +502,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 8,
-        topic: '9478-4 Forces',
+        topic: '9478-2 Forces & Moments',
         prompt: 'A uniform rectangular block of height $h$ and base width $w$ rests on a rough inclined plane whose angle $\\theta$ to the horizontal is slowly increased. Assuming the block does not slip, at what angle $\\theta$ does it just begin to topple?',
         options: [
           '$\\tan^{-1}\\!\\left(\\frac{w}{h}\\right)$',
@@ -515,7 +515,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 9,
-        topic: '9478-5 Work, Energy & Power',
+        topic: '9478-4 Energy & Fields',
         prompt: 'A block of mass $2.0\\text{ kg}$ slides from rest down a rough curved track through a vertical drop of $5.0\\text{ m}$, reaching the bottom with a speed of $8.0\\text{ m s}^{-1}$. Taking $g = 9.81\\text{ m s}^{-2}$, how much work is done against friction along the track?',
         options: [
           '$16.1\\text{ J}$',
@@ -528,7 +528,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 10,
-        topic: '9478-6 Motion in a Circle',
+        topic: '9478-7 Circular Motion',
         prompt: 'A small bob of mass $m$ suspended from a light string of length $L$ moves in a horizontal circle as a conical pendulum, with the string maintaining a constant angle $\\theta$ to the vertical. What is the period of revolution of the bob?',
         options: [
           '$2\\pi\\sqrt{\\frac{L}{g}}$',
@@ -541,7 +541,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 11,
-        topic: '9478-7 Gravitational Field',
+        topic: '9478-8 Gravitational Fields',
         prompt: 'At the poles of a spherical planet of radius $R$, the gravitational field strength is $g_0$. The planet rotates about its axis with angular velocity $\\omega$. What is the apparent weight of a mass $m$ resting on a spring scale at the equator?',
         options: [
           '$mg_0$',
@@ -554,7 +554,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 12,
-        topic: '9478-7 Gravitational Field',
+        topic: '9478-8 Gravitational Fields',
         prompt: 'A satellite of mass $m$ is launched from the surface of a non-rotating planet of mass $M$ and radius $R$ into a circular orbit of radius $2R$ around the planet\'s centre. What is the minimum energy required for this launch?',
         options: [
           '$\\frac{GMm}{4R}$',
@@ -567,7 +567,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 13,
-        topic: '9478-10 Oscillations',
+        topic: '9478-9 Oscillations',
         prompt: 'A particle executes simple harmonic motion with period $T$ and amplitude $x_0$. What is the shortest time taken for the particle to move from the equilibrium position $x = 0$ to $x = +\\frac{x_0}{2}$?',
         options: [
           '$\\frac{T}{12}$',
@@ -580,7 +580,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 14,
-        topic: '9478-10 Oscillations',
+        topic: '9478-9 Oscillations',
         prompt: 'A lightly damped oscillating system is driven by a sinusoidal force of constant amplitude and variable frequency. If the degree of damping is increased slightly (while remaining underdamped), how do the peak amplitude and the resonant frequency change?',
         options: [
           'The peak amplitude decreases and the resonant frequency remains unchanged.',
@@ -593,7 +593,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 15,
-        topic: '9478-8 Temperature & Ideal Gases',
+        topic: '9478-12 Temperature & Ideal Gases',
         prompt: 'Two rigid vessels $X$ and $Y$ of equal volume $V$ are connected by a narrow tube of negligible volume and contain an ideal gas at pressure $p_0$ and temperature $300\\text{ K}$. Vessel $X$ is maintained at $300\\text{ K}$ while vessel $Y$ is heated to $600\\text{ K}$. What is the new equilibrium pressure in the vessels?',
         options: [
           '$\\frac{5}{4}p_0$',
@@ -606,7 +606,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 16,
-        topic: '9478-9 First Law of Thermodynamics',
+        topic: '9478-13 Thermodynamic Systems',
         prompt: 'A fixed mass of an ideal gas is compressed rapidly inside a thermally insulated cylinder. Letting $Q$ be the heat supplied to the gas, $W$ the work done on the gas, and $\\Delta U$ the change in internal energy, which row is correct?',
         options: [
           '$Q < 0$, $W > 0$, $\\Delta U = 0$',
@@ -619,7 +619,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 17,
-        topic: '9478-9 First Law of Thermodynamics',
+        topic: '9478-13 Thermodynamic Systems',
         prompt: 'In a continuous-flow electrical calorimeter, liquid flows at $2.0\\text{ g s}^{-1}$ and experiences a steady temperature rise of $5.0\\text{ K}$ when the heater power is $30\\text{ W}$. When the flow rate is doubled to $4.0\\text{ g s}^{-1}$, a heater power of $54\\text{ W}$ is needed to maintain the same $5.0\\text{ K}$ temperature rise. What is the specific heat capacity of the liquid?',
         options: [
           '$2400\\text{ J kg}^{-1}\\text{ K}^{-1}$',
@@ -632,7 +632,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 18,
-        topic: '9478-11 Wave Motion',
+        topic: '9478-10 Wave Motion',
         prompt: 'A point source emits sound waves uniformly in all directions with negligible energy absorption in air. At a distance of $4.0\\text{ m}$ from the source, the wave amplitude is $A_0$. What is the wave amplitude at a distance of $12.0\\text{ m}$ from the source?',
         options: [
           '$\\frac{A_0}{9}$',
@@ -645,7 +645,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 19,
-        topic: '9478-11 Wave Motion',
+        topic: '9478-10 Wave Motion',
         prompt: 'A sinusoidal transverse wave propagates to the right along a horizontal string. At a particular instant, a particle $P$ on the string is at its equilibrium position ($y = 0$) on a downward-sloping portion of the wave profile. What are the velocity and acceleration of $P$ at this instant?',
         options: [
           'Velocity is downwards; acceleration is zero.',
@@ -658,7 +658,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 20,
-        topic: '9478-12 Superposition',
+        topic: '9478-11 Superposition',
         prompt: 'In a double-slit interference experiment using light of wavelength $600\\text{ nm}$, the fringe separation on a distant screen is $3.0\\text{ mm}$. If the slit separation is halved and the light is replaced by wavelength $450\\text{ nm}$ (with screen distance unchanged), what is the new fringe separation?',
         options: [
           '$1.1\\text{ mm}$',
@@ -671,7 +671,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 21,
-        topic: '9478-12 Superposition',
+        topic: '9478-11 Superposition',
         prompt: 'Two distant point sources emitting monochromatic light of wavelength $500\\text{ nm}$ are viewed through a single slit of width $2.5\\text{ mm}$. What is the minimum angular separation between the two sources for their images to be just resolved?',
         options: [
           '$5.0 \\times 10^{-5}\\text{ rad}$',
@@ -684,7 +684,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 22,
-        topic: '9478-13 Electric Fields',
+        topic: '9478-14 Electric Fields',
         prompt: 'An electron enters the uniform electric field between two horizontal parallel plates of length $L$ and separation $d$, with potential difference $V$ across them, travelling horizontally with kinetic energy $E_k$. Assuming it does not strike a plate, what is its vertical deflection as it leaves the plates?',
         options: [
           '$\\frac{eVL^2}{4dE_k}$',
@@ -697,7 +697,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 23,
-        topic: '9478-14 Current of Electricity',
+        topic: '9478-15 Currents',
         prompt: 'A uniform cylindrical metal wire of resistance $R$ is stretched uniformly to twice its original length while its volume and temperature remain constant. What is its new resistance?',
         options: [
           '$R$',
@@ -710,7 +710,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 24,
-        topic: '9478-16 Capacitance',
+        topic: '9478-16 Circuits',
         prompt: 'A $4.0\\,\\mu\\text{F}$ capacitor is charged to $12\\text{ V}$, disconnected from the supply, and then connected in parallel across an initially uncharged $2.0\\,\\mu\\text{F}$ capacitor. Once equilibrium is reached, what is the total energy stored in the two capacitors, and how much energy has been dissipated in the circuit?',
         options: [
           '$288\\,\\mu\\text{J}$ stored and $0\\,\\mu\\text{J}$ dissipated',
@@ -723,7 +723,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 25,
-        topic: '9478-17 Electromagnetism',
+        topic: '9478-17 Electromagnetic Forces',
         prompt: 'A beam of singly-charged positive ions enters a region containing a uniform electric field $E = 2.0 \\times 10^4\\text{ V m}^{-1}$ perpendicular to a uniform magnetic field $B = 0.50\\text{ T}$, arranged so that the electric and magnetic forces oppose each other. What happens to an ion entering perpendicularly at speed $5.0 \\times 10^4\\text{ m s}^{-1}$?',
         options: [
           'It passes straight through without deflection.',
@@ -749,7 +749,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 27,
-        topic: '9478-19 Alternating Current',
+        topic: '9478-15 Currents',
         prompt: 'Electrical power $P$ is transmitted through cables of total resistance $R$ at an r.m.s. voltage $V$. If an ideal step-up transformer increases the transmission voltage by a factor of $10$ while delivering the same power $P$, how does the power dissipated as heat in the cables change?',
         options: [
           'Decreases by a factor of $100$',
@@ -762,20 +762,20 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 28,
-        topic: '9478-20 Quantum & Nuclear Physics',
-        prompt: 'An X-ray tube operates at an accelerating potential difference of $40\\text{ kV}$. If the accelerating potential difference is doubled to $80\\text{ kV}$ while the target metal and filament current remain unchanged, how does the emitted X-ray spectrum change?',
+        topic: '9478-19 Quantum Physics',
+        prompt: 'A laser emits a narrow beam of monochromatic light of wavelength $600\\text{ nm}$ with optical power $3.0\\text{ mW}$. The beam is incident normally on a perfectly reflecting mirror. What is the radiation force exerted by the laser beam on the mirror?',
         options: [
-          'Both the minimum wavelength and the characteristic peak wavelengths are halved.',
-          'The minimum wavelength is halved, while the characteristic peak wavelengths remain unchanged.',
-          'The minimum wavelength is doubled, while the characteristic peak wavelengths remain unchanged.',
-          'The minimum wavelength remains unchanged, while the characteristic peak wavelengths are halved.'
+          '$1.0 \\times 10^{-11}\\text{ N}$',
+          '$2.0 \\times 10^{-11}\\text{ N}$',
+          '$1.0 \\times 10^{-8}\\text{ N}$',
+          '$2.0 \\times 10^{-8}\\text{ N}$'
         ],
         answer: 1,
-        explanation: 'The cut-off wavelength $\\lambda_{\\text{min}} = \\frac{hc}{eV}$ is inversely proportional to accelerating voltage $V$, so doubling $V$ halves $\\lambda_{\\text{min}}$. Characteristic X-ray wavelengths are determined solely by the atomic energy levels of the target metal, so they remain unchanged.'
+        explanation: 'Each photon carries energy $E = \\frac{hc}{\\lambda}$ and momentum $p = \\frac{h}{\\lambda} = \\frac{E}{c}$. At normal incidence on a perfectly reflecting mirror, each photon reverses momentum so $\\Delta p = 2p = \\frac{2E}{c}$. With photon arrival rate $\\frac{dN}{dt} = \\frac{P}{E}$, the force is $F = \\frac{dN}{dt}\\Delta p = \\frac{2P}{c} = \\frac{2(3.0 \\times 10^{-3})}{3.00 \\times 10^8} = 2.0 \\times 10^{-11}\\text{ N}$.'
       },
       {
         num: 29,
-        topic: '9478-20 Quantum & Nuclear Physics',
+        topic: '9478-19 Quantum Physics',
         prompt: 'A particle is in the $n = 2$ stationary state of a one-dimensional infinite potential well extending from $x = 0$ to $x = L$. At which positions inside the well ($0 < x < L$) is the probability density $|\\psi(x)|^2$ a maximum, and at which position is it zero?',
         options: [
           'Maximum at $x = \\frac{L}{2}$; zero at $x = \\frac{L}{4}$ and $x = \\frac{3L}{4}$',
@@ -788,7 +788,7 @@ export const PHYSICS_MCQ_PAPERS = [
       },
       {
         num: 30,
-        topic: '9478-20 Quantum & Nuclear Physics',
+        topic: '9478-20 Nuclear Physics',
         prompt: 'In the fusion reaction ${}^2_1\\text{H} + {}^3_1\\text{H} \\to {}^4_2\\text{He} + {}^1_0\\text{n}$, the binding energies per nucleon of ${}^2_1\\text{H}$, ${}^3_1\\text{H}$, and ${}^4_2\\text{He}$ are $1.11\\text{ MeV}$, $2.83\\text{ MeV}$, and $7.07\\text{ MeV}$ respectively. What is the energy released in this reaction?',
         options: [
           '$17.6\\text{ MeV}$',

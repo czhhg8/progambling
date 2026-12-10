@@ -73,9 +73,9 @@ export const ALEVEL_EXAMS = {
         solution: `(a) By parts ($u = \\ln x, dv = x\\,dx$): $\\frac{1}{2}x^2\\ln x - \\frac{1}{4}x^2 + C$.\n(b) By parts ($u = (\\ln x)^2, dv = x\\,dx$): $\\left[\\frac{1}{2}x^2(\\ln x)^2\\right]_1^e - \\int_1^e x\\ln x\\,dx = \\frac{1}{2}e^2 - \\left(\\frac{1}{4}e^2 + \\frac{1}{4}\\right) = \\frac{e^2 - 1}{4}$.`
       },
       {
-        num: 13, marks: 6, topic: 'Complex Numbers (Exponential Form)',
-        prompt: `Let $z_1 = -1 + i\\sqrt{3}$ and $z_2 = 1 - i$.\n(a) [2m] Express $z_1$ and $z_2$ in exponential form $re^{i\\theta}$, where $r > 0$ and $-\\pi < \\theta \\le \\pi$.\n(b) [2m] Find the exact modulus and principal argument of $\\frac{z_1^3}{z_2^4}$.\n(c) [2m] Find the smallest positive integer $n$ such that $\\left(\\frac{z_1}{z_2}\\right)^n$ is purely imaginary.`,
-        solution: `(a) $z_1 = 2e^{i2\\pi/3}$, $z_2 = \\sqrt{2}e^{-i\\pi/4}$.\n(b) $\\frac{z_1^3}{z_2^4} = \\frac{8e^{i2\\pi}}{4e^{-i\\pi}} = 2e^{i3\\pi} = 2e^{i\\pi}$; modulus $= 2$, principal argument $= \\pi$.\n(c) $\\arg(z_1/z_2) = \\frac{11\\pi}{12}$; need $\\frac{11n\\pi}{12} = \\frac{(2k+1)\\pi}{2} \\implies 11n = 6(2k+1) \\implies$ smallest $n = 6$.`
+        num: 13, marks: 6, topic: 'Complex Numbers (Cartesian Form & Polynomial Roots)',
+        prompt: `The complex number $w = 1 + 2i$ is a root of the cubic equation $z^3 - 5z^2 + az + b = 0$, where $a$ and $b$ are real constants.\n(a) [2m] State another complex root of the equation, and hence find the exact values of $a$, $b$, and the real root.\n(b) [2m] Express $\\frac{w^2}{w - 2}$ in the Cartesian form $x + iy$, where $x, y \\in \\mathbb{R}$.\n(c) [2m] Find the exact complex square roots of $-3 + 4i$ in the form $p + iq$ ($p, q \\in \\mathbb{R}$).`,
+        solution: `(a) Since the coefficients are real, the conjugate $w^* = 1 - 2i$ is also a root, giving quadratic factor $(z - 1)^2 + 4 = z^2 - 2z + 5$. Letting the real root be $r$: $(z - r)(z^2 - 2z + 5) = z^3 - (r + 2)z^2 + (2r + 5)z - 5r$. Comparing coefficients gives $r = 3$, $a = 2(3) + 5 = 11$, and $b = -5(3) = -15$.\n(b) $w^2 = (1 + 2i)^2 = -3 + 4i$ and $w - 2 = -1 + 2i$. Thus $\\frac{-3 + 4i}{-1 + 2i} = \\frac{(-3 + 4i)(-1 - 2i)}{(-1)^2 + 2^2} = \\frac{11 + 2i}{5} = \\frac{11}{5} + \\frac{2}{5}i$.\n(c) Let $(p + iq)^2 = -3 + 4i$. Then $p^2 - q^2 = -3$, $2pq = 4$ ($pq = 2 > 0$), and $p^2 + q^2 = \\sqrt{(-3)^2 + 4^2} = 5$. Solving gives $p^2 = 1, q^2 = 4$, so the square roots are $1 + 2i$ and $-1 - 2i$.`
       },
       {
         num: 14, marks: 7, topic: '3D Vectors (Foot of Perpendicular & Reflection)',

@@ -5,6 +5,9 @@ import {
   SECTION_COLORS,
   sanitizeHexColor,
   sanitizeStrokes,
+  loadStylusPrefs,
+  saveStylusPrefs,
+  copyOrShareImageDataUrl,
   loadNotebookIndex,
   saveSections,
   getPage,
@@ -118,12 +121,13 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
 
   let activePageMeta = pageMetas.find((p) => p.id === savedLastId) || pageMetas[0];
   let activeSectionId = activePageMeta ? activePageMeta.sectionId : sections[0].id;
+  const savedPrefs = loadStylusPrefs();
   let activePage = null;
   try {
     activePage = (activePageMeta && (await getPage(activePageMeta.id))) || null;
     if (myGen !== openGeneration) return;
     if (!activePage) {
-      activePage = await createPage(activeSectionId, 'Untitled Page 1');
+      activePage = await createPage(activeSectionId, 'Untitled Page 1', savedPrefs.paperTheme, savedPrefs.paperStyle);
       if (myGen !== openGeneration) return;
       pageMetas.unshift({
         id: activePage.id,
@@ -152,13 +156,13 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
   let camY = 0;
   let zoom = 1;
 
-  // Tool state
-  let tool = 'pen';
-  let paperTheme = activePage.paperTheme || 'light';
-  let paperStyle = activePage.paperStyle || 'grid';
-  let palmReject = true;
-  let colorIdx = 0;
-  let sizeIdx = 1;
+  // Tool state (restored from last-used preferences)
+  let tool = savedPrefs.tool;
+  let paperTheme = activePage.paperTheme || savedPrefs.paperTheme;
+  let paperStyle = activePage.paperStyle || savedPrefs.paperStyle;
+  let palmReject = savedPrefs.palmReject;
+  let colorIdx = savedPrefs.colorIdx;
+  let sizeIdx = savedPrefs.sizeIdx;
 
   const getPalette = () => (paperTheme === 'light' ? INK_COLORS_LIGHT : INK_COLORS_DARK);
   const getColorHex = () => getPalette()[colorIdx]?.hex || getPalette()[0].hex;
@@ -183,10 +187,10 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
 
         <div class="sp-tools-row">
           <div class="sp-tool-group" role="group" aria-label="Drawing tools">
-            <button type="button" class="sp-tool active" data-sp-tool="pen" title="Stylus Pen">🖊 Pen</button>
-            <button type="button" class="sp-tool" data-sp-tool="highlighter" title="Highlighter">🖍 Highlight</button>
-            <button type="button" class="sp-tool" data-sp-tool="eraser" title="Stroke Eraser">⌫ Erase</button>
-            <button type="button" class="sp-tool" data-sp-tool="pan" title="Pan Hand Tool">✋ Pan</button>
+            <button type="button" class="sp-tool ${tool === 'pen' ? 'active' : ''}" data-sp-tool="pen" title="Stylus Pen">🖊 Pen</button>
+            <button type="button" class="sp-tool ${tool === 'highlighter' ? 'active' : ''}" data-sp-tool="highlighter" title="Highlighter">🖍 Highlight</button>
+            <button type="button" class="sp-tool ${tool === 'eraser' ? 'active' : ''}" data-sp-tool="eraser" title="Stroke Eraser">⌫ Erase</button>
+            <button type="button" class="sp-tool ${tool === 'pan' ? 'active' : ''}" data-sp-tool="pan" title="Pan Hand Tool">✋ Pan</button>
           </div>
 
           <div class="sp-swatches" id="nbSwatches"></div>
@@ -199,7 +203,7 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
           </div>
 
           <div class="sp-tool-group">
-            <button type="button" class="sp-tool ${palmReject ? 'active' : ''}" id="nbBtnPalm" title="Stylus draws, finger pans & pinches">✍️ Stylus</button>
+            <button type="button" class="sp-tool ${palmReject ? 'active' : ''}" id="nbBtnPalm" title="Stylus draws, finger pans & pinches">${palmReject ? '✍️ Stylus' : '👆 Touch'}</button>
             <select id="nbPaperStyle" class="sp-select" title="Background paper">
               <option value="grid" ${paperStyle === 'grid' ? 'selected' : ''}>Grid</option>
               <option value="dots" ${paperStyle === 'dots' ? 'selected' : ''}>Dot Grid</option>
@@ -599,6 +603,7 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
     swHost.querySelectorAll('[data-sp-color]').forEach((b) => {
       b.addEventListener('click', () => {
         colorIdx = Number(b.dataset.spColor);
+        saveStylusPrefs({ colorIdx });
         if (tool === 'eraser' || tool === 'pan') setTool('pen');
         renderSwatches();
       });
@@ -607,6 +612,7 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
 
   function setTool(nextTool) {
     tool = nextTool;
+    saveStylusPrefs({ tool });
     host.querySelectorAll('[data-sp-tool]').forEach((b) => {
       b.classList.toggle('active', b.dataset.spTool === tool);
     });
@@ -1114,13 +1120,11 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
       showToast?.('Write something on this page first!', 'info');
       return;
     }
-    try {
-      const blob = await (await fetch(dataUrl)).blob();
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast?.('Page copied as image!', 'success');
-    } catch {
-      downloadPng();
-    }
+    const safeTitle = (activePage?.title || 'notebook-page').replace(/[^a-z0-9-_]/gi, '_');
+    await copyOrShareImageDataUrl(dataUrl, {
+      filename: `${safeTitle}.png`,
+      showToast
+    });
   }
 
   function cancelActiveInteraction() {
@@ -1293,6 +1297,7 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
   host.querySelectorAll('[data-sp-size]').forEach((b) => {
     b.addEventListener('click', () => {
       sizeIdx = Number(b.dataset.spSize);
+      saveStylusPrefs({ sizeIdx });
       host.querySelectorAll('[data-sp-size]').forEach((x) => x.classList.remove('active'));
       b.classList.add('active');
     });
@@ -1300,18 +1305,21 @@ export async function openNotebook({ legacyStrokes = [], showToast } = {}) {
 
   host.querySelector('#nbBtnPalm')?.addEventListener('click', (e) => {
     palmReject = !palmReject;
+    saveStylusPrefs({ palmReject });
     e.currentTarget.classList.toggle('active', palmReject);
     e.currentTarget.textContent = palmReject ? '✍️ Stylus' : '👆 Touch';
   });
 
   host.querySelector('#nbPaperStyle')?.addEventListener('change', (e) => {
     paperStyle = e.target.value;
+    saveStylusPrefs({ paperStyle });
     persistCurrentPageDebounced();
     scheduleRender();
   });
 
   host.querySelector('#nbBtnTheme')?.addEventListener('click', (e) => {
     paperTheme = paperTheme === 'light' ? 'dark' : 'light';
+    saveStylusPrefs({ paperTheme });
     shell.classList.toggle('sp-light', paperTheme === 'light');
     shell.classList.toggle('sp-dark', paperTheme === 'dark');
     e.currentTarget.textContent = paperTheme === 'light' ? '☀️ Paper' : '🌙 Dark';

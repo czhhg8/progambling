@@ -1,7 +1,7 @@
 // OneNote-Style Infinite Stylus Canvas (Palm Rejection, Pressure Ink, Infinite Pan/Zoom, Compact & Hi-Res Export)
 import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
 import { closeNotebook } from './notebook-view.js';
-import { sanitizeStrokes } from '../data/notebook-store.js';
+import { sanitizeStrokes, loadStylusPrefs, saveStylusPrefs, copyOrShareImageDataUrl } from '../data/notebook-store.js';
 
 const INK_COLORS_DARK = [
   { id: 'primary', hex: '#f8fafc', label: 'Chalk White' },
@@ -73,15 +73,17 @@ export function openScratchpad(opts) {
   let camY = 0;
   let zoom = 1;
 
-  // Tool state
-  let tool = 'pen'; // 'pen' | 'highlighter' | 'eraser' | 'pan'
-  let paperTheme = opts.initialPaperTheme === 'dark' ? 'dark' : 'light';
-  let paperStyle = ['grid', 'dots', 'ruled', 'blank'].includes(opts.initialPaperStyle)
-    ? opts.initialPaperStyle
-    : 'grid';
-  let palmReject = true;
-  let colorIdx = 0;
-  let sizeIdx = 1;
+  // Tool state (restored from last-used preferences)
+  const prefs = loadStylusPrefs({
+    paperTheme: opts.initialPaperTheme,
+    paperStyle: opts.initialPaperStyle
+  });
+  let tool = prefs.tool; // 'pen' | 'highlighter' | 'eraser' | 'pan'
+  let paperTheme = prefs.paperTheme;
+  let paperStyle = prefs.paperStyle;
+  let palmReject = prefs.palmReject;
+  let colorIdx = prefs.colorIdx;
+  let sizeIdx = prefs.sizeIdx;
   let showPromptBanner = Boolean(opts.prompt);
 
   const getPalette = (theme = paperTheme) => (theme === 'light' ? INK_COLORS_LIGHT : INK_COLORS_DARK);
@@ -111,10 +113,10 @@ export function openScratchpad(opts) {
 
         <div class="sp-tools-row">
           <div class="sp-tool-group" role="group" aria-label="Drawing tools">
-            <button type="button" class="sp-tool active" data-sp-tool="pen" title="Stylus Pen">🖊 Pen</button>
-            <button type="button" class="sp-tool" data-sp-tool="highlighter" title="Highlighter">🖍 Highlight</button>
-            <button type="button" class="sp-tool" data-sp-tool="eraser" title="Stroke Eraser">⌫ Erase</button>
-            <button type="button" class="sp-tool" data-sp-tool="pan" title="Pan Hand Tool">✋ Pan</button>
+            <button type="button" class="sp-tool ${tool === 'pen' ? 'active' : ''}" data-sp-tool="pen" title="Stylus Pen">🖊 Pen</button>
+            <button type="button" class="sp-tool ${tool === 'highlighter' ? 'active' : ''}" data-sp-tool="highlighter" title="Highlighter">🖍 Highlight</button>
+            <button type="button" class="sp-tool ${tool === 'eraser' ? 'active' : ''}" data-sp-tool="eraser" title="Stroke Eraser">⌫ Erase</button>
+            <button type="button" class="sp-tool ${tool === 'pan' ? 'active' : ''}" data-sp-tool="pan" title="Pan Hand Tool">✋ Pan</button>
           </div>
 
           <div class="sp-swatches" id="spSwatches"></div>
@@ -128,7 +130,7 @@ export function openScratchpad(opts) {
 
           <div class="sp-tool-group">
             <button type="button" class="sp-tool ${palmReject ? 'active' : ''}" id="spBtnPalm" title="When ON: Stylus draws, Finger pans & pinches (OneNote tablet mode). Mouse still draws.">
-              ✍️ Stylus Mode
+              ${palmReject ? '✍️ Stylus Mode' : '👆 Touch Draw'}
             </button>
             <select id="spPaperStyle" class="sp-select" title="Background paper">
               <option value="grid" ${paperStyle === 'grid' ? 'selected' : ''}>Grid</option>
@@ -214,6 +216,7 @@ export function openScratchpad(opts) {
     swHost.querySelectorAll('[data-sp-color]').forEach((b) => {
       b.addEventListener('click', () => {
         colorIdx = Number(b.dataset.spColor);
+        saveStylusPrefs({ colorIdx });
         if (tool === 'eraser' || tool === 'pan') setTool('pen');
         renderSwatches();
       });
@@ -222,6 +225,7 @@ export function openScratchpad(opts) {
 
   function setTool(nextTool) {
     tool = nextTool;
+    saveStylusPrefs({ tool });
     host.querySelectorAll('[data-sp-tool]').forEach((b) => {
       b.classList.toggle('active', b.dataset.spTool === tool);
     });
@@ -757,14 +761,11 @@ export function openScratchpad(opts) {
       opts.showToast?.('Write something on the page first!', 'info');
       return;
     }
-    try {
-      const blob = await (await fetch(dataUrl)).blob();
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      opts.showToast?.('Handwritten image copied! Paste straight into Gemini / ChatGPT / Claude.', 'success');
-    } catch {
-      downloadPng();
-      opts.showToast?.('Saved PNG file (clipboard image copy unsupported in this browser).', 'info');
-    }
+    const safeName = (opts.id || 'blank-page').replace(/[^a-z0-9-_]/gi, '_');
+    await copyOrShareImageDataUrl(dataUrl, {
+      filename: `${safeName}.png`,
+      showToast: opts.showToast
+    });
   }
 
   function downloadPng() {
@@ -864,6 +865,7 @@ export function openScratchpad(opts) {
   host.querySelectorAll('[data-sp-size]').forEach((b) => {
     b.addEventListener('click', () => {
       sizeIdx = Number(b.dataset.spSize);
+      saveStylusPrefs({ sizeIdx });
       host.querySelectorAll('[data-sp-size]').forEach((x) => x.classList.remove('active'));
       b.classList.add('active');
     });
@@ -871,6 +873,7 @@ export function openScratchpad(opts) {
 
   host.querySelector('#spBtnPalm')?.addEventListener('click', (e) => {
     palmReject = !palmReject;
+    saveStylusPrefs({ palmReject });
     e.currentTarget.classList.toggle('active', palmReject);
     e.currentTarget.textContent = palmReject ? '✍️ Stylus Mode' : '👆 Touch Draw';
     opts.showToast?.(
@@ -883,12 +886,14 @@ export function openScratchpad(opts) {
 
   host.querySelector('#spPaperStyle')?.addEventListener('change', (e) => {
     paperStyle = e.target.value;
+    saveStylusPrefs({ paperStyle });
     opts.onPrefsChange?.({ paperTheme, paperStyle });
     scheduleRender();
   });
 
   host.querySelector('#spBtnTheme')?.addEventListener('click', (e) => {
     paperTheme = paperTheme === 'light' ? 'dark' : 'light';
+    saveStylusPrefs({ paperTheme });
     shell.classList.toggle('sp-light', paperTheme === 'light');
     shell.classList.toggle('sp-dark', paperTheme === 'dark');
     e.currentTarget.textContent = paperTheme === 'light' ? '☀️ Paper' : '🌙 Dark';

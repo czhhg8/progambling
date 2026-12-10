@@ -210,28 +210,38 @@ export function renderExamView(container, state, callbacks) {
     return answerOnly ? Math.round(clamped) : Math.round(clamped * 100) / 100;
   };
 
-  const getExamTotal = (rec, examObj = exam) => {
-    if (!rec || !rec.scores || !examObj?.questions) return null;
+  const getExamStats = (rec, examObj = exam) => {
+    if (!rec || !rec.scores || !examObj?.questions) {
+      return { sum: 0, gradedMarks: 0, gradedCount: 0, totalCount: examObj?.questions?.length || 0, isComplete: false };
+    }
     let sum = 0;
-    let count = 0;
+    let gradedMarks = 0;
+    let gradedCount = 0;
+    const totalCount = examObj.questions.length;
     for (const q of examObj.questions) {
       const val = getValidScore(rec, q, Boolean(examObj.answerOnly));
       if (val !== null) {
         sum += val;
-        count += 1;
+        gradedMarks += q.marks;
+        gradedCount += 1;
       }
     }
-    if (!count) return null;
-    return Math.round(sum * 100) / 100;
+    return {
+      sum: Math.round(sum * 100) / 100,
+      gradedMarks,
+      gradedCount,
+      totalCount,
+      isComplete: totalCount > 0 && gradedCount === totalCount
+    };
   };
 
   const countGradedPapers = () =>
     Object.keys(state.examRecords || {}).filter(
-      (id) => hasOwn(ALL_EXAMS, id) && getExamTotal(state.examRecords[id], ALL_EXAMS[id]) !== null
+      (id) => hasOwn(ALL_EXAMS, id) && getExamStats(state.examRecords[id], ALL_EXAMS[id]).gradedCount > 0
     ).length;
 
-  const curTotal = getExamTotal(curRec, exam);
-  const curGrade = curTotal !== null ? gradeForPaper(curTotal, exam.totalMarks, examMeta.pillar) : null;
+  const curStats = getExamStats(curRec, exam);
+  const curGrade = curStats.isComplete ? gradeForPaper(curStats.sum, exam.totalMarks, examMeta.pillar) : null;
   const allRevealed = exam.questions.length > 0 && exam.questions.every((q) => Boolean(curRec.revealed?.[q.num]));
   const search = (state.examSearch || '').toLowerCase().trim();
   const examFilter = state.examFilter || 'all';
@@ -298,14 +308,19 @@ export function renderExamView(container, state, callbacks) {
         <div class="module-list" id="examModuleList">
           ${filteredCatalog
             .map((item) => {
-              const tot = getExamTotal(records[item.id], ALL_EXAMS[item.id]);
-              const g = tot !== null ? gradeForPaper(tot, item.totalMarks, item.pillar) : null;
+              const st = getExamStats(records[item.id], ALL_EXAMS[item.id]);
+              const g = st.isComplete ? gradeForPaper(st.sum, item.totalMarks, item.pillar) : null;
+              const pillText = g
+                ? `${st.sum}/${item.totalMarks} (${g.grade})`
+                : st.gradedCount > 0
+                  ? `${st.sum}/${st.gradedMarks} (${st.gradedCount}/${st.totalCount})`
+                  : '';
               return `
               <button class="module-item ${item.id === examId ? 'active' : ''}" data-exam-id="${item.id}">
                 <div class="module-item-top">
                   <span class="mod-code pillar-${item.pillar}">${item.code}</span>
                   <span class="mod-meta">${item.qCount} Qs · ${item.totalMarks}m</span>
-                  <span class="score-pill ${g ? g.cls : ''}" data-sidebar-score="${item.id}" style="margin-left:auto;${g ? '' : 'display:none'}">${g ? `${tot}/${item.totalMarks} (${g.grade})` : ''}</span>
+                  <span class="score-pill ${g ? g.cls : ''}" data-sidebar-score="${item.id}" style="margin-left:auto;${pillText ? '' : 'display:none'}">${pillText}</span>
                 </div>
                 <div class="module-item-title">${item.title}</div>
               </button>`;
@@ -339,8 +354,20 @@ export function renderExamView(container, state, callbacks) {
 
             <div class="exam-score-box">
               <span class="label-caps">Exam Score</span>
-              <strong class="mono exam-total-val" id="examTotalDisplay">${curTotal !== null ? `${curTotal} / ${exam.totalMarks}` : `— / ${exam.totalMarks}`}</strong>
-              ${curGrade ? `<span class="score-pill ${curGrade.cls}" id="examGradePill">${curGrade.grade}</span>` : '<span class="score-pill" id="examGradePill">Ungraded</span>'}
+              <strong class="mono exam-total-val" id="examTotalDisplay">${
+                curStats.isComplete
+                  ? `${curStats.sum} / ${exam.totalMarks}`
+                  : curStats.gradedCount > 0
+                    ? `${curStats.sum} / ${curStats.gradedMarks} marked`
+                    : `— / ${exam.totalMarks}`
+              }</strong>
+              ${
+                curGrade
+                  ? `<span class="score-pill ${curGrade.cls}" id="examGradePill">${curGrade.grade}</span>`
+                  : curStats.gradedCount > 0
+                    ? `<span class="score-pill" id="examGradePill">${curStats.gradedCount}/${curStats.totalCount} Graded</span>`
+                    : '<span class="score-pill" id="examGradePill">Ungraded</span>'
+              }
             </div>
 
             <div class="exam-toolbar-actions">
@@ -467,20 +494,27 @@ export function renderExamView(container, state, callbacks) {
   // Helper to sync all live score indicators in-place (header, sidebar pill, graded counter, R1 badge & jump chip)
   function syncLiveScoreUi(qNumUpdated) {
     const rec = state.examRecords?.[examId] || { answers: {}, scores: {} };
-    const updatedTot = getExamTotal(rec, exam);
+    const st = getExamStats(rec, exam);
     const totEl = document.getElementById('examTotalDisplay');
     const pillEl = document.getElementById('examGradePill');
     const gradedEl = document.getElementById('examGradedCounter');
     const sidePill = container.querySelector(`[data-sidebar-score="${examId}"]`);
 
     if (totEl) {
-      totEl.textContent = updatedTot !== null ? `${updatedTot} / ${exam.totalMarks}` : `— / ${exam.totalMarks}`;
+      totEl.textContent = st.isComplete
+        ? `${st.sum} / ${exam.totalMarks}`
+        : st.gradedCount > 0
+          ? `${st.sum} / ${st.gradedMarks} marked`
+          : `— / ${exam.totalMarks}`;
     }
-    const g = updatedTot !== null ? gradeForPaper(updatedTot, exam.totalMarks, examMeta.pillar) : null;
+    const g = st.isComplete ? gradeForPaper(st.sum, exam.totalMarks, examMeta.pillar) : null;
     if (pillEl) {
       if (g) {
         pillEl.textContent = g.grade;
         pillEl.className = `score-pill ${g.cls}`;
+      } else if (st.gradedCount > 0) {
+        pillEl.textContent = `${st.gradedCount}/${st.totalCount} Graded`;
+        pillEl.className = 'score-pill';
       } else {
         pillEl.textContent = 'Ungraded';
         pillEl.className = 'score-pill';
@@ -488,8 +522,12 @@ export function renderExamView(container, state, callbacks) {
     }
     if (sidePill) {
       if (g) {
-        sidePill.textContent = `${updatedTot}/${exam.totalMarks} (${g.grade})`;
+        sidePill.textContent = `${st.sum}/${exam.totalMarks} (${g.grade})`;
         sidePill.className = `score-pill ${g.cls}`;
+        sidePill.style.display = '';
+      } else if (st.gradedCount > 0) {
+        sidePill.textContent = `${st.sum}/${st.gradedMarks} (${st.gradedCount}/${st.totalCount})`;
+        sidePill.className = 'score-pill';
         sidePill.style.display = '';
       } else {
         sidePill.textContent = '';

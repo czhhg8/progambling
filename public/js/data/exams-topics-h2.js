@@ -91,7 +91,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 4, marks: 7, topic: 'Rational Curve with Parameter $a$',
-        prompt: `Consider the curve $C_a$ with equation $y = \\frac{x^2 + ax + 4}{x}$, where $a \\in \\mathbb{R}$.\n(a) [2m] Show that the $x$-coordinates of the stationary points of $C_a$ are independent of $a$, and find their coordinates in terms of $a$.\n(b) [2m] Find the range of values of $a$ for which $C_a$ does not intersect the $x$-axis.\n(c) [3m] Sketch $y = |f(x)|$ when $a = -5$, labelling all axial intercepts, asymptotes, and turning points.`,
+        prompt: `Consider the curve $C_a$ with equation $y = f(x) = \\frac{x^2 + ax + 4}{x}$, where $a \\in \\mathbb{R}$.\n(a) [2m] Show that the $x$-coordinates of the stationary points of $C_a$ are independent of $a$, and find their coordinates in terms of $a$.\n(b) [2m] Find the range of values of $a$ for which $C_a$ does not intersect the $x$-axis.\n(c) [3m] Sketch $y = |f(x)|$ when $a = -5$, labelling all axial intercepts, asymptotes, and turning points.`,
         solution: `(a) $y = x + a + \\frac{4}{x} \\implies \\frac{dy}{dx} = 1 - \\frac{4}{x^2} = 0 \\implies x = \\pm 2$ (independent of $a$). Stationary points: $(2, a + 4)$ (min) and $(-2, a - 4)$ (max).\n(b) No $x$-intercepts $\\iff x^2 + ax + 4 = 0$ has $\\Delta = a^2 - 16 < 0 \\iff -4 < a < 4$.\n(c) For $a = -5$: $y = \\frac{(x - 1)(x - 4)}{x}$ has $x$-intercepts $1, 4$, vertical asymptote $x = 0$, oblique asymptote $y = x - 5$, min $(2, -1)$, max $(-2, -9)$. Reflecting $y < 0$ upward gives $y = |f(x)|$ with sharp cusps at $(1, 0), (4, 0)$, local max at $(2, 1)$, local min at $(-2, 9)$, and asymptotes $x = 0$, $y = x - 5$ ($x \\to +\\infty$), $y = 5 - x$ ($x \\to -\\infty$).`
       },
       {
@@ -374,9 +374,9 @@ export const H2_TOPIC_EXAMS = {
     totalMarks: 50,
     questions: [
       {
-        num: 1, marks: 5, topic: 'Cartesian Arithmetic, Modulus & Principal Argument',
-        prompt: `Given $z_1 = 3 - 4i$ and $z_2 = -1 + 2i$,\n(a) [3m] express $\\frac{z_1}{z_2}$ in the form $a + bi$ where $a, b \\in \\mathbb{R}$.\n(b) [2m] Find the exact modulus and principal argument (in radians to 3 s.f.) of $w = -2 - 2\\sqrt{3}\\,i$.`,
-        solution: `(a) $\\frac{3 - 4i}{-1 + 2i} \\cdot \\frac{-1 - 2i}{-1 - 2i} = \\frac{-3 - 6i + 4i - 8}{1 + 4} = \\frac{-11 - 2i}{5} = -\\frac{11}{5} - \\frac{2}{5}i$.\n(b) $|w| = \\sqrt{4 + 12} = 4$. Point $(-2, -2\\sqrt{3})$ lies in Quadrant III, reference angle $\\tan^{-1}(\\sqrt{3}) = \\frac{\\pi}{3}$, so $\\arg(w) = -\\pi + \\frac{\\pi}{3} = -\\frac{2\\pi}{3} \\approx -2.09\\text{ rad}$.`
+        num: 1, marks: 5, topic: 'Cartesian Arithmetic, Modulus & Conjugates',
+        prompt: `Given $z_1 = 3 - 4i$ and $z_2 = -1 + 2i$,\n(a) [3m] express $\\frac{z_1}{z_2}$ in the form $a + bi$ where $a, b \\in \\mathbb{R}$.\n(b) [2m] For $w = -2 - 2\\sqrt{3}\\,i$, find the exact values of $|w|$ and $w \\cdot w^*$, and express $\\frac{1}{w}$ in Cartesian form.`,
+        solution: `(a) $\\frac{3 - 4i}{-1 + 2i} \\cdot \\frac{-1 - 2i}{-1 - 2i} = \\frac{-3 - 6i + 4i - 8}{1 + 4} = \\frac{-11 - 2i}{5} = -\\frac{11}{5} - \\frac{2}{5}i$.\n(b) $|w| = \\sqrt{(-2)^2 + (-2\\sqrt{3})^2} = \\sqrt{4 + 12} = 4$, so $w \\cdot w^* = |w|^2 = 16$. Thus $\\frac{1}{w} = \\frac{w^*}{|w|^2} = \\frac{-2 + 2\\sqrt{3}\\,i}{16} = -\\frac{1}{8} + \\frac{\\sqrt{3}}{8}i$.`
       },
       {
         num: 2, marks: 6, topic: 'Complex Equations with Conjugates',
@@ -453,7 +453,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 5, marks: 6, topic: 'Complex Powers & Pattern Deduction (Cartesian Only)',
-        prompt: `Let $z = \\frac{-1 + i\\sqrt{3}}{2}$.\n(a) [3m] Compute $z^2$ and $z^3$ in Cartesian form, and prove that $1 + z + z^2 = 0$.\n(b) [3m] Without using polar form, evaluate $z^{2027} + z^{2028} + z^{2029}$ and $(1 + z)^{10}$ in Cartesian form.`,
+        prompt: `Let $z = \\frac{-1 + i\\sqrt{3}}{2}$.\n(a) [3m] Compute $z^2$ and $z^3$ in Cartesian form, and prove that $1 + z + z^2 = 0$.\n(b) [3m] Hence evaluate $z^{2027} + z^{2028} + z^{2029}$ and $(1 + z)^{10}$ in Cartesian form.`,
         solution: `(a) $z^2 = \\frac{1 - 3 - 2i\\sqrt{3}}{4} = \\frac{-1 - i\\sqrt{3}}{2} = z^*$. Then $z^3 = z \\cdot z^* = |z|^2 = \\frac{1 + 3}{4} = 1$. Also $1 + z + z^2 = 1 + \\frac{-1+i\\sqrt{3}}{2} + \\frac{-1-i\\sqrt{3}}{2} = 0$.\n(b) $z^{2027}(1 + z + z^2) = 0$. For $(1 + z)^{10}$: since $1 + z = -z^2$, $(1 + z)^{10} = (-z^2)^{10} = z^{20} = (z^3)^6 z^2 = z^2 = -\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i$.`
       },
       {
@@ -644,7 +644,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 7, marks: 5, topic: '4-Digit Integers with Parity & Magnitude Restrictions',
         prompt: `Four-digit integers are formed using digits from $\\{1, 2, 3, 4, 5, 6\\}$ without repetition.\n(a) [2m] Find how many such four-digit integers are even.\n(b) [3m] Find how many such four-digit integers are even AND greater than $4000$.`,
-        solution: `(a) Last digit $\\in \\{2, 4, 6\\}$ ($3$ choices); remaining $3$ positions filled in $^5P_3 = 60$ ways. Total $= 3 \\times 60 = 180$.\n(b) Case 1 (starts with $5$): $1 \\times 3 \\times {}^4P_2 = 36$. Case 2 (starts with $4$ or $6$): $2 \\times 2 \\times {}^4P_2 = 48$. Total $= 36 + 48 = 84$.`
+        solution: `(a) Last digit $\\in \\{2, 4, 6\\}$ ($3$ choices); remaining $3$ positions filled in \${}^5P_3 = 60$ ways. Total $= 3 \\times 60 = 180$.\n(b) Case 1 (starts with $5$): $1 \\times 3 \\times {}^4P_2 = 36$. Case 2 (starts with $4$ or $6$): $2 \\times 2 \\times {}^4P_2 = 48$. Total $= 36 + 48 = 84$.`
       },
       {
         num: 8, marks: 6, topic: 'Venn Diagram, Independence & Sampling Without Replacement',
@@ -871,7 +871,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 5, marks: 5, topic: 'Conditional Probability & Normal + Binomial Combination',
-        prompt: `The diameter $D$ of ball bearings follows $N(10.0, 0.2^2)\\text{ mm}$. A bearing is acceptable if $9.7 \\le D \\le 10.3$.\n(a) [2m] Find the probability $p$ that a randomly chosen bearing is acceptable.\n(b) [3m] Ten independent bearings are inspected. Find the exact probability (to 4 d.p.) that at least 8 of them are acceptable.`,
+        prompt: `The diameter $D$ of ball bearings follows $N(10.0, 0.2^2)\\text{ mm}$. A bearing is acceptable if $9.7 \\le D \\le 10.3$.\n(a) [2m] Find the probability $p$ that a randomly chosen bearing is acceptable.\n(b) [3m] Ten independent bearings are inspected. Find the probability (to 4 d.p.) that at least 8 of them are acceptable.`,
         solution: `(a) $p = P(-1.5 \\le Z \\le 1.5) = 2\\Phi(1.5) - 1 \\approx 2(0.93319) - 1 = 0.8664$.\n(b) Let $Y \\sim B(10, 0.86639)$ be acceptable bearings. $P(Y \\ge 8) = 1 - P(Y \\le 7) \\approx 0.8608$ ($0.8609$ using rounded $p = 0.8664$).`
       },
       {
@@ -1114,7 +1114,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 6, marks: 6, topic: 'Finding Unknown Parameter $\\mu_0$ for Borderline Rejection',
-        prompt: `The reaction time of a sensor is Normally distributed with $\\sigma = 8\\text{ ms}$. A random sample of $n = 16$ sensors gives $\\bar{x} = 115\\text{ ms}$.\n(a) [3m] For a two-tailed test of $H_0: \\mu = \\mu_0$ vs $H_1: \\mu \\neq \\mu_0$ at the $5\\%$ significance level, find the exact range of values of $\\mu_0$ for which $H_0$ would NOT be rejected.\n(b) [3m] If instead a one-tailed test $H_1: \\mu < \\mu_0$ is conducted at the $5\\%$ level, find the set of values of $\\mu_0$ for which $H_0$ WOULD be rejected.`,
+        prompt: `The reaction time of a sensor is Normally distributed with $\\sigma = 8\\text{ ms}$. A random sample of $n = 16$ sensors gives $\\bar{x} = 115\\text{ ms}$.\n(a) [3m] For a two-tailed test of $H_0: \\mu = \\mu_0$ vs $H_1: \\mu \\neq \\mu_0$ at the $5\\%$ significance level, find the range of values of $\\mu_0$ for which $H_0$ would NOT be rejected.\n(b) [3m] If instead a one-tailed test $H_1: \\mu < \\mu_0$ is conducted at the $5\\%$ level, find the set of values of $\\mu_0$ for which $H_0$ WOULD be rejected.`,
         solution: `(a) Standard error $= \\frac{8}{\\sqrt{16}} = 2$. Do not reject $H_0 \\iff \\left|\\frac{115 - \\mu_0}{2}\\right| < 1.960 \\iff |115 - \\mu_0| < 3.92 \\implies 111.08 < \\mu_0 < 118.92$.\n(b) Reject $H_0$ ($H_1: \\mu < \\mu_0$) $\\iff \\frac{115 - \\mu_0}{2} \\le -1.6449 \\iff 115 - \\mu_0 \\le -3.29 \\implies \\mu_0 \\ge 118.29$.`
       },
       {
@@ -1178,7 +1178,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 7, marks: 5, topic: 'Rejection Threshold in Terms of Sample Total $\\sum x$',
         prompt: `The lifetime of a brand of tyre is Normally distributed with standard deviation $4000\\text{ km}$. The manufacturer claims $\\mu = 60\\,000\\text{ km}$. A consumer group tests $H_0: \\mu = 60\\,000$ against $H_1: \\mu < 60\\,000$ at the $2.5\\%$ significance level using $n = 16$ tyres.\n(a) [3m] Find the largest value of the sample total $\\sum x$ (to the nearest km) for which $H_0$ is rejected.\n(b) [2m] Explain why a two-tailed test at the $5\\%$ significance level would have the exact same lower rejection bound for $\\sum x$.`,
-        solution: `(a) $\\text{SE} = \\frac{4000}{4} = 1000$; lower $2.5\\%$ critical $z = -1.9600$. Critical $\\bar{x} \\le 60000 - 1960.0 = 58040.04 \\implies \\sum x = 16\\bar{x} \\le 928\\,640.6$, so largest integer total is $928\\,640\\text{ km}$.\n(b) A two-tailed $5\\%$ test allocates $2.5\\%$ to each tail, giving the identical lower critical $z$-value of $-1.9600$.`
+        solution: `(a) $\\text{SE} = \\frac{4000}{4} = 1000$; lower $2.5\\%$ critical $z = -1.95996$. Critical $\\bar{x} \\le 60000 - 1000(1.95996) \\approx 58040.04 \\implies \\sum x = 16\\bar{x} \\le 928\\,640.6$, so largest integer total is $928\\,640\\text{ km}$.\n(b) A two-tailed $5\\%$ test allocates $2.5\\%$ to each tail, giving the identical lower critical $z$-value of $-1.9600$.`
       },
       {
         num: 8, marks: 5, topic: 'Hypothesis Test on Combined Samples',
@@ -1188,7 +1188,7 @@ export const H2_TOPIC_EXAMS = {
       {
         num: 9, marks: 6, topic: 'Unbiased Variance Bound $s^2$ for Rejection',
         prompt: `A random sample of $n = 64$ observations from a population yields $\\bar{x} = 82.4$. A two-tailed test of $H_0: \\mu = 80$ against $H_1: \\mu \\neq 80$ is carried out at the $5\\%$ significance level.\n(a) [4m] Find the range of values of the unbiased variance estimate $s^2$ for which $H_0$ is rejected (to 2 d.p.).\n(b) [2m] Given that $s^2 = 90$, find the $p$-value of the test to 4 d.p.`,
-        solution: `(a) By CLT ($n = 64$ large), reject $H_0 \\iff \\frac{82.4 - 80}{s / 8} \\ge 1.9600 \\iff s \\le \\frac{19.2}{1.9600} \\approx 9.7961 \\implies 0 < s^2 \\le 95.96$.\n(b) $z = \\frac{2.4}{\\sqrt{90/64}} = \\frac{19.2}{\\sqrt{90}} \\approx 2.0239$; $p$-value $= 2P(Z > 2.0239) \\approx 0.0430$.`
+        solution: `(a) By CLT ($n = 64$ large), reject $H_0 \\iff \\frac{82.4 - 80}{s / 8} \\ge 1.95996 \\iff s \\le \\frac{19.2}{1.95996} \\approx 9.7961 \\implies 0 < s^2 \\le 95.96$.\n(b) $z = \\frac{2.4}{\\sqrt{90/64}} = \\frac{19.2}{\\sqrt{90}} \\approx 2.0239$; $p$-value $= 2P(Z > 2.0239) \\approx 0.0430$.`
       }
     ]
   },
@@ -1266,8 +1266,8 @@ export const H2_TOPIC_EXAMS = {
     questions: [
       {
         num: 1, marks: 5, topic: 'Regression of $y$ on $x$ vs Regression of $x$ on $y$',
-        prompt: `For a bivariate dataset, the regression line of $y$ on $x$ is $y = 2 + 0.8x$, and the regression line of $x$ on $y$ is $x = 1 + 0.45y$.\n(a) [3m] Find the exact coordinates of $(\\bar{x}, \\bar{y})$.\n(b) [2m] Find the exact value of the product moment correlation coefficient $r$, explaining how its sign is determined.`,
-        solution: `(a) Both lines intersect at $(\\bar{x}, \\bar{y})$: substitute $y = 2 + 0.8x$ into $x = 1 + 0.45(2 + 0.8x) = 1.9 + 0.36x \\implies 0.64x = 1.9 \\implies \\bar{x} = \\frac{190}{64} = \\frac{95}{32} = 2.96875$; $\\bar{y} = 2 + 0.8(2.96875) = 4.375$.\n(b) $r^2 = (0.8)(0.45) = 0.36$. Since both gradients are positive, $r = +0.6$.`
+        prompt: `For a bivariate dataset, the regression line of $y$ on $x$ is $y = 2 + 0.8x$, and the regression line of $x$ on $y$ is $x = 1 + 0.45y$.\n(a) [3m] Find the exact coordinates of $(\\bar{x}, \\bar{y})$.\n(b) [2m] Use the appropriate regression line to estimate $x$ when $y = 6$, and explain briefly why the regression line of $x$ on $y$ differs from the rearranged regression line of $y$ on $x$.`,
+        solution: `(a) Both lines intersect at $(\\bar{x}, \\bar{y})$: substitute $y = 2 + 0.8x$ into $x = 1 + 0.45(2 + 0.8x) = 1.9 + 0.36x \\implies 0.64x = 1.9 \\implies \\bar{x} = \\frac{190}{64} = \\frac{95}{32} = 2.96875$; $\\bar{y} = 2 + 0.8(2.96875) = 4.375$.\n(b) Using the $x$-on-$y$ line: $x = 1 + 0.45(6) = 3.7$. The two lines differ because the $y$-on-$x$ line minimises vertical squared residuals $\\sum(y_i - \\hat{y}_i)^2$, whereas the $x$-on-$y$ line minimises horizontal squared residuals $\\sum(x_i - \\hat{x}_i)^2$ (they coincide only when $|r| = 1$).`
       },
       {
         num: 2, marks: 5, topic: 'When to Use $y$ on $x$ vs $x$ on $y$ for Prediction',
@@ -1300,9 +1300,9 @@ export const H2_TOPIC_EXAMS = {
         solution: `(a) Since $\\bar{x} = 6$, $(6, 12.8)$ is $(\\bar{x}, \\bar{y})$, so $\\sum y = 5(12.8) = 64 \\implies 51 + k = 64 \\implies k = 13$.\n(b) $S_{xx} = 220 - 180 = 40$, $S_{xy} = 462 - 384 = 78$, $S_{yy} = 972 - 819.2 = 152.8$. Line: $b = \\frac{78}{40} = 1.95$, $a = 12.8 - 1.95(6) = 1.1 \\implies y = 1.1 + 1.95x$. $r = \\frac{78}{\\sqrt{40 \\times 152.8}} \\approx 0.9977$.`
       },
       {
-        num: 8, marks: 5, topic: 'Deducing the $x$-on-$y$ Line from $r$ and $y$-on-$x$',
-        prompt: `For two random variables $X$ and $Y$, the regression line of $y$ on $x$ is $y = 30 - 1.6x$, the sample mean of $X$ is $\\bar{x} = 10$, and the product moment correlation coefficient is $r = -0.8$.\n(a) [2m] Find $\\bar{y}$ and the gradient $b'$ of the regression line of $x$ on $y$.\n(b) [3m] Find the equation of the regression line of $x$ on $y$, and use it to estimate $x$ when $y = 18$.`,
-        solution: `(a) $\\bar{y} = 30 - 1.6(10) = 14$. Using $b \\cdot b' = r^2$: $(-1.6)b' = (-0.8)^2 = 0.64 \\implies b' = -0.4$.\n(b) Line passes through $(10, 14)$: $x - 10 = -0.4(y - 14) \\implies x = 15.6 - 0.4y$. At $y = 18$: $x = 15.6 - 7.2 = 8.4$.`
+        num: 8, marks: 5, topic: 'Computing $r$ and the $x$-on-$y$ Line from Summary Statistics',
+        prompt: `For two random variables $X$ and $Y$, the regression line of $y$ on $x$ is $y = 30 - 1.6x$ with $\\bar{x} = 10$. Summary statistics for the dataset give $S_{xx} = 25$, $S_{yy} = 100$, and $S_{xy} = -40$.\n(a) [2m] Find $\\bar{y}$, the product moment correlation coefficient $r$, and the gradient $b'$ of the regression line of $x$ on $y$.\n(b) [3m] Find the equation of the regression line of $x$ on $y$, and use it to estimate $x$ when $y = 18$.`,
+        solution: `(a) $\\bar{y} = 30 - 1.6(10) = 14$. $r = \\frac{S_{xy}}{\\sqrt{S_{xx} S_{yy}}} = \\frac{-40}{\\sqrt{25 \\times 100}} = -0.8$. Gradient of $x$ on $y$: $b' = \\frac{S_{xy}}{S_{yy}} = \\frac{-40}{100} = -0.4$.\n(b) Line passes through $(10, 14)$: $x - 10 = -0.4(y - 14) \\implies x = 15.6 - 0.4y$. At $y = 18$: $x = 15.6 - 7.2 = 8.4$.`
       },
       {
         num: 9, marks: 6, topic: 'Quantitative Impact of Removing an Erroneous Outlier',

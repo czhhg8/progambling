@@ -180,23 +180,74 @@ export function formatRichText(text) {
   safe = safe.replace(/\*\*([^\s*](?:[^*]*[^\s*])?)\*\*/g, '<strong>$1</strong>');
   safe = safe.replace(/(^|[^*])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, '$1<em>$2</em>');
 
-  // 6. Paragraphs & bullet lists
+  // 6. Paragraphs, Markdown pipe tables & bullet lists
   const singleCbRe = new RegExp(`^${phPrefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}CB_\\d+\\uE001$`);
+  const tableSepRe = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/;
+  const splitPipeRow = (row) => {
+    let r = row.trim();
+    if (r.startsWith('|')) r = r.slice(1);
+    if (r.endsWith('|')) r = r.slice(0, -1);
+    return r.split('|').map((c) => c.trim());
+  };
+  const renderLinesChunk = (chunkLines) => {
+    const nonEmpty = chunkLines.filter((l) => l.trim() !== '');
+    if (!nonEmpty.length) return '';
+    if (nonEmpty.length === 1 && singleCbRe.test(nonEmpty[0].trim())) return nonEmpty[0].trim();
+    if (nonEmpty.every((l) => /^(\s*[-•]\s+|\s*\d+\.\s+)/.test(l.trim()))) {
+      const isOrdered = /^\s*\d+\./.test(nonEmpty[0].trim());
+      const items = nonEmpty.map((l) => `<li>${l.trim().replace(/^([-•]|\d+\.)\s+/, '')}</li>`).join('');
+      return isOrdered ? `<ol class="lesson-list">${items}</ol>` : `<ul class="lesson-list">${items}</ul>`;
+    }
+    return `<p>${chunkLines.join('<br/>')}</p>`;
+  };
+
   const blocks = safe.split(/\n\n+/).filter((blk) => blk.trim() !== '');
   const html = blocks
     .map((blk) => {
       const trimmed = blk.trim();
       if (singleCbRe.test(trimmed)) return trimmed;
       const lines = blk.split('\n');
-      const nonEmptyLines = lines.filter((l) => l.trim() !== '');
-      if (nonEmptyLines.length && nonEmptyLines.every((l) => /^(\s*[-•]\s+|\s*\d+\.\s+)/.test(l.trim()))) {
-        const isOrdered = /^\s*\d+\./.test(nonEmptyLines[0].trim());
-        const items = nonEmptyLines
-          .map((l) => `<li>${l.trim().replace(/^([-•]|\d+\.)\s+/, '')}</li>`)
-          .join('');
-        return isOrdered ? `<ol class="lesson-list">${items}</ol>` : `<ul class="lesson-list">${items}</ul>`;
+      // Check if block contains a Markdown pipe table
+      let hasTable = false;
+      for (let i = 0; i < lines.length - 1; i++) {
+        if (lines[i].includes('|') && tableSepRe.test(lines[i + 1])) {
+          hasTable = true;
+          break;
+        }
       }
-      return `<p>${blk.replace(/\n/g, '<br/>')}</p>`;
+      if (!hasTable) {
+        return renderLinesChunk(lines);
+      }
+      const parts = [];
+      let buf = [];
+      let i = 0;
+      while (i < lines.length) {
+        if (i + 1 < lines.length && lines[i].includes('|') && tableSepRe.test(lines[i + 1])) {
+          if (buf.length) {
+            parts.push(renderLinesChunk(buf));
+            buf = [];
+          }
+          const headers = splitPipeRow(lines[i]);
+          i += 2;
+          const bodyRows = [];
+          while (i < lines.length && lines[i].trim() !== '' && lines[i].includes('|')) {
+            bodyRows.push(splitPipeRow(lines[i]));
+            i++;
+          }
+          const thead = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>`;
+          const tbody = bodyRows.length
+            ? `<tbody>${bodyRows
+                .map((r) => `<tr>${headers.map((_, ci) => `<td>${r[ci] ?? ''}</td>`).join('')}</tr>`)
+                .join('')}</tbody>`
+            : '';
+          parts.push(`<div class="phys-table-wrap"><table class="phys-sym-table">${thead}${tbody}</table></div>`);
+        } else {
+          buf.push(lines[i]);
+          i++;
+        }
+      }
+      if (buf.length) parts.push(renderLinesChunk(buf));
+      return parts.join('');
     })
     .join('');
 
@@ -449,8 +500,8 @@ export function renderCurriculumView(container, state, callbacks) {
                   ? `<div class="worked-example">
                       <div class="example-title">📐 ${sec.example.title}</div>
                       <div class="example-problem"><strong>Problem:</strong> ${formatRichText(sec.example.problem)}</div>
-                      <details class="example-solution" open>
-                        <summary>Worked Derivation</summary>
+                      <details class="example-solution">
+                        <summary>Show Worked Derivation</summary>
                         <div class="lesson-prose">${formatRichText(sec.example.solution)}</div>
                       </details>
                     </div>`

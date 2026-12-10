@@ -559,7 +559,7 @@ export const MATH_EXAMS = {
         num: 7,
         marks: 12,
         topic: 'Consistency & Asymptotic Normality',
-        prompt: `(a) [6m] Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Uniform}(0, \\theta)$. Find the MLE $\\hat{\\theta}_n = X_{(n)}$ and prove directly that $\\hat{\\theta}_n \\xrightarrow{p} \\theta$ as $n \\to \\infty$.\n(b) [6m] Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Exp}(\\lambda)$. Find the MLE $\\hat{\\lambda}_n$, compute the single-observation Fisher information $I(\\lambda)$, and state the asymptotic distribution of $\\sqrt{n}(\\hat{\\lambda}_n - \\lambda)$.`,
+        prompt: `(a) [6m] Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Uniform}(0, \\theta)$. Find the MLE $\\hat{\\theta}_n$ of $\\theta$ and prove directly that $\\hat{\\theta}_n \\xrightarrow{p} \\theta$ as $n \\to \\infty$.\n(b) [6m] Let $X_1, \\dots, X_n \\stackrel{\\text{i.i.d.}}{\\sim} \\text{Exp}(\\lambda)$. Find the MLE $\\hat{\\lambda}_n$, compute the single-observation Fisher information $I(\\lambda)$, and state the asymptotic distribution of $\\sqrt{n}(\\hat{\\lambda}_n - \\lambda)$.`,
         solution: `(a) Likelihood $\\theta^{-n}\\mathbf{1}_{\\{X_{(n)}\\le\\theta\\}}$ is maximized at $\\hat{\\theta}_n = X_{(n)}$. For $0 < \\epsilon < \\theta$, $P(|X_{(n)} - \\theta| \\ge \\epsilon) = P(X_{(n)} \\le \\theta - \\epsilon) = (1 - \\epsilon/\\theta)^n \\to 0$.\n(b) $\\hat{\\lambda}_n = 1/\\bar{X}$. $\\ln f = \\ln\\lambda - \\lambda x \\implies I(\\lambda) = -\\mathbb{E}[\\partial_\\lambda^2 \\ln f] = 1/\\lambda^2$. Hence $\\sqrt{n}(\\hat{\\lambda}_n - \\lambda) \\xrightarrow{d} \\mathcal{N}(0, I(\\lambda)^{-1}) = \\mathcal{N}(0, \\lambda^2)$.`
       },
       {

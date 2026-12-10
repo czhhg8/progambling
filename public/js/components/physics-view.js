@@ -28,7 +28,7 @@ for (const t of PHYSICS_STRUCTURED_TESTS) {
 }
 
 const SECTIONS = [
-  { id: 'all', label: 'All (20)' },
+  { id: 'all', label: 'All' },
   { id: 'I', label: 'I. Foundations' },
   { id: 'II', label: 'II. Mechanics' },
   { id: 'III', label: 'III. Waves' },
@@ -36,6 +36,10 @@ const SECTIONS = [
   { id: 'V', label: 'V. E&M' },
   { id: 'VI', label: 'VI. Modern' }
 ];
+
+function sectionPillLabel(sec, totalCount) {
+  return sec.id === 'all' ? `All (${totalCount})` : sec.label;
+}
 
 let physTimerHandle = null;
 
@@ -69,41 +73,100 @@ ${studentWork ? studentWork : '(See my attached handwritten photo or walk me thr
 Please check every step, point out any conceptual, sign, or unit error, and explain clearly using LaTeX.`;
 }
 
-function renderHandwrittenPreview(hw, key) {
+function renderHandwrittenPreview(hw, key, editAttr = '') {
   if (!hw || !isSafeImageDataUrl(hw.imageDataUrl)) return '';
+  const safeImg = escapeHtml(hw.imageDataUrl);
+  const safeKey = escapeHtml(key);
   return `
     <div class="hw-preview-box">
       <div class="hw-preview-head">
         <span class="muted" style="font-size:12px">✏️ Attached handwritten working</span>
         <div class="hw-preview-actions">
-          <button class="btn btn-xs btn-outline" data-phys-copy-hw="${escapeHtml(key)}" type="button">📋 Copy Image</button>
-          <button class="btn btn-xs btn-ghost" data-phys-rm-hw="${escapeHtml(key)}" type="button">✕ Remove</button>
+          ${editAttr ? `<button class="btn btn-xs btn-outline" ${editAttr} type="button">✏️ Edit</button>` : ''}
+          <button class="btn btn-xs btn-outline" data-phys-copy-hw="${safeKey}" type="button">📋 Copy Image</button>
+          <a class="btn btn-xs btn-ghost" href="${safeImg}" download="${safeKey}.png">⬇ PNG</a>
+          <button class="btn btn-xs btn-ghost" data-phys-rm-hw="${safeKey}" type="button">✕ Remove</button>
         </div>
       </div>
-      <img class="hw-preview-img" src="${hw.imageDataUrl}" alt="Handwritten physics working" />
+      <img class="hw-preview-img" src="${safeImg}" alt="Handwritten physics working" ${editAttr} title="Click to keep writing" />
     </div>
   `;
 }
 
-function computeStructuredScore(test, rec) {
+function getSectionBStatus(test, rec) {
+  if (!test.sectionBChoice) return null;
   const scores = rec?.scores || {};
+  const raw7 = scores['7'];
+  const raw8 = scores['8'];
+  const has7 = raw7 !== undefined && raw7 !== '' && Number.isFinite(Number(raw7));
+  const has8 = raw8 !== undefined && raw8 !== '' && Number.isFinite(Number(raw8));
+  const s7 = has7 ? Number(raw7) : null;
+  const s8 = has8 ? Number(raw8) : null;
+  let countedNum = null;
+  if (has7 && has8) countedNum = s8 > s7 ? 8 : 7;
+  else if (has7) countedNum = 7;
+  else if (has8) countedNum = 8;
+  return { has7, has8, s7, s8, countedNum, bothScored: has7 && has8 };
+}
+
+function computeStructuredStats(test, rec) {
+  const scores = rec?.scores || {};
+  const isScored = (q) => {
+    const raw = scores[String(q.num)];
+    return raw !== undefined && raw !== '' && raw !== null && Number.isFinite(Number(raw));
+  };
   if (test.sectionBChoice) {
     let secA = 0;
-    let bestB = 0;
+    let secAMarks = 0;
+    let secACount = 0;
+    const secATotal = (test.questions || []).filter((q) => q.section !== 'B').length;
+    let bestB = null;
+    let bestBMarks = 0;
     for (const q of test.questions || []) {
+      if (!isScored(q)) continue;
       const val = Number(scores[String(q.num)]);
-      if (!Number.isFinite(val)) continue;
-      if (q.section === 'B') bestB = Math.max(bestB, val);
-      else secA += val;
+      if (q.section === 'B') {
+        if (bestB === null || val > bestB) {
+          bestB = val;
+          bestBMarks = q.marks;
+        }
+      } else {
+        secA += val;
+        secAMarks += q.marks;
+        secACount += 1;
+      }
     }
-    return Math.round((secA + bestB) * 100) / 100;
+    const gradedCount = secACount + (bestB !== null ? 1 : 0);
+    const neededCount = secATotal + 1;
+    return {
+      sum: Math.round((secA + (bestB ?? 0)) * 100) / 100,
+      gradedMarks: secAMarks + bestBMarks,
+      gradedCount,
+      neededCount,
+      isComplete: gradedCount >= neededCount
+    };
   }
   let sum = 0;
+  let gradedMarks = 0;
+  let gradedCount = 0;
+  const neededCount = (test.questions || []).length;
   for (const q of test.questions || []) {
-    const val = Number(scores[String(q.num)]);
-    if (Number.isFinite(val)) sum += val;
+    if (!isScored(q)) continue;
+    sum += Number(scores[String(q.num)]);
+    gradedMarks += q.marks;
+    gradedCount += 1;
   }
-  return Math.round(sum * 100) / 100;
+  return {
+    sum: Math.round(sum * 100) / 100,
+    gradedMarks,
+    gradedCount,
+    neededCount,
+    isComplete: neededCount > 0 && gradedCount === neededCount
+  };
+}
+
+function computeStructuredScore(test, rec) {
+  return computeStructuredStats(test, rec).sum;
 }
 
 export function renderPhysicsView(container, state, callbacks) {
@@ -171,14 +234,41 @@ export function renderPhysicsView(container, state, callbacks) {
 // =========================================================================
 // 1. LEARN SUBTAB (20 H2 Physics Topics)
 // =========================================================================
-function renderLearnSubtab(body, state, callbacks) {
-  const secFilter = state.physicsSectionFilter || 'all';
-  const search = (state.physicsSearch || '').trim().toLowerCase();
-  const filtered = ALL_PHYSICS_MODULES.filter((m) => {
+function filterPhysicsModules(secFilter, search) {
+  return ALL_PHYSICS_MODULES.filter((m) => {
     if (secFilter !== 'all' && m.section !== secFilter) return false;
     if (!search) return true;
     return `${m.code} ${m.title} ${m.sectionTitle} ${m.summary}`.toLowerCase().includes(search);
   });
+}
+
+function renderPhysicsTopicListHtml(list, selectedId, completedMap) {
+  if (!list.length) {
+    return `<div class="empty-state muted">No topics match your search.</div>`;
+  }
+  return list
+    .map((m) => {
+      const done = Boolean(completedMap?.[m.id]);
+      const active = m.id === selectedId;
+      const topicNum = ALL_PHYSICS_MODULES.indexOf(m) + 1;
+      return `
+        <button class="module-item ${active ? 'active' : ''} ${done ? 'completed' : ''}" data-ptopic="${escapeHtml(m.id)}" type="button">
+          <div class="module-item-top">
+            <span class="mod-code mono">Topic ${topicNum}</span>
+            <span class="pillar-tag pillar-physics">Sec ${escapeHtml(m.section)}</span>
+            ${done ? '<span class="done-badge">✓</span>' : ''}
+          </div>
+          <div class="module-item-title">${escapeHtml(m.title)}</div>
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function renderLearnSubtab(body, state, callbacks) {
+  const secFilter = state.physicsSectionFilter || 'all';
+  const search = (state.physicsSearch || '').trim().toLowerCase();
+  const filtered = filterPhysicsModules(secFilter, search);
 
   const selected =
     ALL_PHYSICS_MODULES.find((m) => m.id === state.physicsSelectedTopicId) ||
@@ -192,7 +282,7 @@ function renderLearnSubtab(body, state, callbacks) {
 
   body.innerHTML = `
     <div class="academy-layout">
-      <aside class="module-sidebar">
+      <aside class="academy-sidebar">
         <div class="sidebar-controls">
           <input
             type="search"
@@ -205,33 +295,13 @@ function renderLearnSubtab(body, state, callbacks) {
             ${SECTIONS.map(
               (s) => `
               <button class="pill ${secFilter === s.id ? 'active' : ''}" data-psec="${s.id}" type="button">
-                ${escapeHtml(s.label)}
+                ${escapeHtml(sectionPillLabel(s, ALL_PHYSICS_MODULES.length))}
               </button>`
             ).join('')}
           </div>
         </div>
-        <div class="module-list">
-          ${
-            filtered.length === 0
-              ? `<div class="empty-state muted">No topics match your search.</div>`
-              : filtered
-                  .map((m) => {
-                    const done = Boolean(state.physicsCompleted?.[m.id]);
-                    const active = m.id === selected.id;
-                    const topicNum = ALL_PHYSICS_MODULES.indexOf(m) + 1;
-                    return `
-                      <button class="module-item ${active ? 'active' : ''} ${done ? 'completed' : ''}" data-ptopic="${escapeHtml(m.id)}" type="button">
-                        <div class="module-item-top">
-                          <span class="mod-code mono">Topic ${topicNum}</span>
-                          <span class="pillar-tag pillar-physics">Sec ${escapeHtml(m.section)}</span>
-                          ${done ? '<span class="done-badge">✓</span>' : ''}
-                        </div>
-                        <div class="module-item-title">${escapeHtml(m.title)}</div>
-                      </button>
-                    `;
-                  })
-                  .join('')
-          }
+        <div class="module-list" id="physTopicList">
+          ${renderPhysicsTopicListHtml(filtered, selected.id, state.physicsCompleted)}
         </div>
       </aside>
 
@@ -329,8 +399,8 @@ function renderLearnSubtab(body, state, callbacks) {
                   <button class="btn btn-xs btn-outline" data-phys-copy-ex="${idx}" type="button">📋 Copy for Free AI</button>
                 </div>
                 <div class="example-prompt">${formatRichText(ex.prompt)}</div>
-                <details class="example-sol-details" open>
-                  <summary>Step-by-Step Solution</summary>
+                <details class="example-sol-details">
+                  <summary>Show Step-by-Step Solution</summary>
                   <div class="example-solution">${formatRichText(ex.solution)}</div>
                 </details>
               </div>`
@@ -353,7 +423,7 @@ function renderLearnSubtab(body, state, callbacks) {
               </div>
             </div>
             <div class="example-prompt">${formatRichText(selected.tryIt.prompt)}</div>
-            ${renderHandwrittenPreview(tryHw, tryKey)}
+            ${renderHandwrittenPreview(tryHw, tryKey, 'data-phys-try-edit="1"')}
             ${
               showTrySol
                 ? `<div class="model-solution"><strong>Official Mark Scheme:</strong><div>${formatRichText(selected.tryIt.solution)}</div></div>`
@@ -371,17 +441,27 @@ function renderLearnSubtab(body, state, callbacks) {
     </div>
   `;
 
+  const topicListEl = body.querySelector('#physTopicList');
+  const bindTopicClicks = (rootEl) => {
+    rootEl?.querySelectorAll('[data-ptopic]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        callbacks.updateState({ physicsSelectedTopicId: btn.dataset.ptopic });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  };
+  bindTopicClicks(topicListEl);
+
   body.querySelector('#physTopicSearch')?.addEventListener('input', (e) => {
-    callbacks.updateState({ physicsSearch: e.target.value }, { preserveFocusId: 'physTopicSearch' });
+    const q = e.target.value;
+    state.physicsSearch = q;
+    if (!topicListEl) return;
+    const nextFiltered = filterPhysicsModules(state.physicsSectionFilter || 'all', q.trim().toLowerCase());
+    topicListEl.innerHTML = renderPhysicsTopicListHtml(nextFiltered, selected.id, state.physicsCompleted);
+    bindTopicClicks(topicListEl);
   });
   body.querySelectorAll('[data-psec]').forEach((btn) => {
     btn.addEventListener('click', () => callbacks.updateState({ physicsSectionFilter: btn.dataset.psec }));
-  });
-  body.querySelectorAll('[data-ptopic]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      callbacks.updateState({ physicsSelectedTopicId: btn.dataset.ptopic });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
   });
   body.querySelector('#btnPhysToggleDone')?.addEventListener('click', () => {
     callbacks.togglePhysicsTopicComplete(selected.id);
@@ -409,14 +489,16 @@ function renderLearnSubtab(body, state, callbacks) {
       );
     });
   });
-  body.querySelector('#btnPhysTryDraw')?.addEventListener('click', () => {
+  const openTryScratchpad = () => {
     callbacks.openScratchpadFor({
       key: tryKey,
       title: `${selected.code} Quick Try-It!`,
       prompt: selected.tryIt.prompt,
       attachMode: true
     });
-  });
+  };
+  body.querySelector('#btnPhysTryDraw')?.addEventListener('click', openTryScratchpad);
+  body.querySelectorAll('[data-phys-try-edit]').forEach((el) => el.addEventListener('click', openTryScratchpad));
   body.querySelector('#btnPhysTryAi')?.addEventListener('click', () => {
     copyPromptWithToast(
       buildPhysicsAiPrompt({
@@ -457,7 +539,7 @@ function renderPracticeSubtab(body, state, callbacks) {
           ${SECTIONS.map(
             (s) => `
             <button class="pill ${secFilter === s.id ? 'active' : ''}" data-ppsec="${s.id}" type="button">
-              ${escapeHtml(s.label)}
+              ${escapeHtml(sectionPillLabel(s, PHYSICS_PRACTICE_QUESTIONS.length))}
             </button>`
           ).join('')}
         </div>
@@ -493,7 +575,7 @@ function renderPracticeSubtab(body, state, callbacks) {
                 </div>
                 <div class="drill-prompt">${formatRichText(q.prompt)}</div>
                 <textarea class="input-dark" rows="5" data-pp-text="${escapeHtml(q.id)}" placeholder="Type your draft working, formula steps, or explanation here...">${escapeHtml(resp.text || '')}</textarea>
-                ${renderHandwrittenPreview(hw, hwKey)}
+                ${renderHandwrittenPreview(hw, hwKey, `data-pp-draw="${escapeHtml(q.id)}"`)}
                 <div class="btn-row" style="margin-top:8px">
                   <button class="btn btn-xs btn-outline" data-pp-draw="${escapeHtml(q.id)}" type="button">✏️ Stylus Scratchpad</button>
                   <button class="btn btn-xs btn-outline" data-pp-ai="${escapeHtml(q.id)}" type="button">📋 Copy for Free AI</button>
@@ -605,7 +687,7 @@ function renderTestsSubtab(body, state, callbacks) {
 
   body.innerHTML = `
     <div class="academy-layout">
-      <aside class="module-sidebar">
+      <aside class="academy-sidebar">
         <div class="module-list">
           ${groups
             .map((grp) => {
@@ -670,29 +752,31 @@ function renderTestsSubtab(body, state, callbacks) {
 }
 
 function wireTestTimer(pane, test, state) {
-  const clockEl = pane.querySelector('#physTimerClock');
-  const toggleBtn = pane.querySelector('#btnPhysTimerToggle');
-  const resetBtn = pane.querySelector('#btnPhysTimerReset');
-
   const syncClock = () => {
-    if (clockEl) clockEl.textContent = fmtClock(state.physicsTimerSec);
-    if (toggleBtn) toggleBtn.textContent = state.physicsTimerRunning ? '⏸ Pause' : '▶ Start Timer';
+    const liveClock = document.getElementById('physTimerClock');
+    const liveToggle = document.getElementById('btnPhysTimerToggle');
+    if (liveClock) liveClock.textContent = fmtClock(state.physicsTimerSec);
+    if (liveToggle) liveToggle.textContent = state.physicsTimerRunning ? '⏸ Pause' : '▶ Start Timer';
   };
   syncClock();
 
-  toggleBtn?.addEventListener('click', () => {
+  pane.querySelector('#btnPhysTimerToggle')?.addEventListener('click', () => {
     if (state.physicsTimerRunning) {
       stopPhysicsTimer();
       state.physicsTimerRunning = false;
       syncClock();
     } else {
+      if ((state.physicsTimerSec || 0) <= 0) {
+        state.physicsTimerSec = (test.durationMins || 60) * 60;
+      }
       state.physicsTimerRunning = true;
       syncClock();
       stopPhysicsTimer();
       physTimerHandle = setInterval(() => {
         if (state.physicsTimerSec > 0) {
           state.physicsTimerSec -= 1;
-          if (clockEl) clockEl.textContent = fmtClock(state.physicsTimerSec);
+          const liveClock = document.getElementById('physTimerClock');
+          if (liveClock) liveClock.textContent = fmtClock(state.physicsTimerSec);
         } else {
           stopPhysicsTimer();
           state.physicsTimerRunning = false;
@@ -702,7 +786,7 @@ function wireTestTimer(pane, test, state) {
     }
   });
 
-  resetBtn?.addEventListener('click', () => {
+  pane.querySelector('#btnPhysTimerReset')?.addEventListener('click', () => {
     stopPhysicsTimer();
     state.physicsTimerRunning = false;
     state.physicsTimerSec = (test.durationMins || 60) * 60;
@@ -846,8 +930,17 @@ function renderMcqPaper(pane, paper, state, callbacks) {
 
 function renderStructuredPaper(pane, test, state, callbacks) {
   const rec = state.physicsTestRecords?.[test.id] || { answers: {}, scores: {}, revealed: {} };
-  const totalScored = computeStructuredScore(test, rec);
-  const pct = Math.round((totalScored / test.totalMarks) * 100);
+  const stats = computeStructuredStats(test, rec);
+  const pct = Math.round((stats.sum / test.totalMarks) * 100);
+  const scoreLabel = stats.isComplete
+    ? `Self-Marked Total: ${stats.sum} / ${test.totalMarks} (${pct}%)`
+    : stats.gradedCount > 0
+      ? `Marked So Far: ${stats.sum} / ${stats.gradedMarks} (${stats.gradedCount}/${stats.neededCount} graded)`
+      : `Self-Marked Total: — / ${test.totalMarks}`;
+  const secBStatus = getSectionBStatus(test, rec);
+  const allRevealed =
+    (test.questions || []).length > 0 &&
+    test.questions.every((q) => Boolean(rec.revealed?.[String(q.num)]));
 
   pane.innerHTML = `
     <div class="lesson-header">
@@ -871,9 +964,18 @@ function renderStructuredPaper(pane, test, state, callbacks) {
     </div>
 
     <div class="phys-mcq-bar">
-      <div class="mono"><strong>Self-Marked Total: ${totalScored} / ${test.totalMarks} (${pct}%)</strong></div>
+      <div class="mono" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <strong>${scoreLabel}</strong>
+        ${
+          secBStatus?.countedNum
+            ? `<span class="score-pill good">Section B: Q${secBStatus.countedNum} counted${secBStatus.bothScored ? ' (higher of Q7/Q8)' : ''}</span>`
+            : test.sectionBChoice
+              ? `<span class="score-pill">Section B: Choose Q7 or Q8</span>`
+              : ''
+        }
+      </div>
       <div class="btn-row">
-        <button class="btn btn-outline btn-sm" id="btnPhysRevealAll" type="button">👁 Reveal All Solutions</button>
+        <button class="btn btn-outline btn-sm" id="btnPhysRevealAll" type="button">${allRevealed ? 'Hide All Solutions' : '👁 Reveal All Solutions'}</button>
         <button class="btn btn-ghost btn-sm" id="btnPhysClearTest" type="button">↺ Clear Attempt</button>
       </div>
     </div>
@@ -893,6 +995,14 @@ function renderStructuredPaper(pane, test, state, callbacks) {
               : test.sectionBChoice && q.section === 'B' && q.num === 7
                 ? `<div class="phys-section-divider">Section B — Answer EITHER Question 7 OR Question 8 (20 Marks)</div>`
                 : '';
+          let secBChip = '';
+          if (test.sectionBChoice && q.section === 'B') {
+            if (secBStatus?.countedNum === q.num) {
+              secBChip = `<span class="score-pill good" style="margin-left:6px">✓ Counted</span>`;
+            } else if (secBStatus?.bothScored && secBStatus.countedNum !== q.num) {
+              secBChip = `<span class="score-pill" style="margin-left:6px">Not counted (Q${secBStatus.countedNum} higher)</span>`;
+            }
+          }
           return `
             ${secBanner}
             <article class="drill-card">
@@ -900,6 +1010,7 @@ function renderStructuredPaper(pane, test, state, callbacks) {
                 <div>
                   <span class="mod-code mono">Q${q.num}</span>
                   <span class="pillar-tag pillar-physics">${q.marks} Marks</span>
+                  ${secBChip}
                   ${isRev && q.topic ? `<span class="muted" style="font-size:12px;margin-left:6px">${escapeHtml(q.topic)}</span>` : ''}
                 </div>
                 <div class="exam-score-input-wrap">
@@ -920,7 +1031,7 @@ function renderStructuredPaper(pane, test, state, callbacks) {
               </div>
               <div class="drill-prompt">${formatRichText(q.prompt)}</div>
               <textarea class="input-dark" rows="4" data-pt-ans="${q.num}" placeholder="Write your structured answer or key steps here...">${escapeHtml(ansText)}</textarea>
-              ${renderHandwrittenPreview(hw, hwKey)}
+              ${renderHandwrittenPreview(hw, hwKey, `data-pt-draw="${q.num}"`)}
               <div class="btn-row" style="margin-top:8px">
                 <button class="btn btn-xs btn-outline" data-pt-draw="${q.num}" type="button">✏️ Stylus Scratchpad</button>
                 <button class="btn btn-xs btn-outline" data-pt-ai="${q.num}" type="button">📋 Copy for Free AI</button>
@@ -941,6 +1052,14 @@ function renderStructuredPaper(pane, test, state, callbacks) {
   wireTestTimer(pane, test, state);
 
   pane.querySelector('#btnPhysRevealAll')?.addEventListener('click', () => {
+    if (allRevealed) {
+      callbacks.setPhysicsTestRevealedAll(test.id, {});
+      callbacks.showToast?.('Hid all mark schemes.', 'info');
+      return;
+    }
+    if (!window.confirm(`Reveal mark schemes for all ${test.questions.length} questions in ${test.code}?`)) {
+      return;
+    }
     const allRev = {};
     test.questions.forEach((q) => {
       allRev[String(q.num)] = true;
@@ -966,8 +1085,12 @@ function renderStructuredPaper(pane, test, state, callbacks) {
         return;
       }
       const n = Number(raw);
-      if (!Number.isFinite(n)) return;
+      if (!Number.isFinite(n)) {
+        e.target.value = String(rec.scores?.[inp.dataset.ptScore] ?? '');
+        return;
+      }
       const clamped = Math.round(Math.max(0, Math.min(q ? q.marks : 100, n)) * 100) / 100;
+      e.target.value = String(clamped);
       callbacks.savePhysicsTestField(test.id, 'scores', inp.dataset.ptScore, clamped, true);
     });
   });
@@ -1033,7 +1156,8 @@ function renderFormulaeSubtab(body, state, callbacks) {
           </div>
           <div class="filter-pills">
             ${SECTIONS.map(
-              (s) => `<button class="pill ${secFilter === s.id ? 'active' : ''}" data-pfsec="${s.id}" type="button">${escapeHtml(s.label)}</button>`
+              (s) =>
+                `<button class="pill ${secFilter === s.id ? 'active' : ''}" data-pfsec="${s.id}" type="button">${escapeHtml(sectionPillLabel(s, PHYSICS_DEFINITION_CARDS.length))}</button>`
             ).join('')}
           </div>
         </div>
@@ -1042,18 +1166,19 @@ function renderFormulaeSubtab(body, state, callbacks) {
           card
             ? `
           <div class="flashcard-stage">
-            <div class="muted mono" style="margin-bottom:8px">Card ${idx + 1} / ${deck.length} · ${escapeHtml(card.topicCode)}</div>
-            <div class="flashcard ${flipped ? 'flipped' : ''}" id="physDefCard" tabindex="0" role="button">
-              <div class="flashcard-face flashcard-front">
-                <span class="pillar-tag pillar-physics">DEFINE (SEAB 9478)</span>
-                <h2 style="margin-top:12px">${formatRichText(card.term)}</h2>
-                <p class="muted" style="margin-top:14px;font-size:13px">Click card to reveal exact SEAB definition</p>
-              </div>
-              <div class="flashcard-face flashcard-back">
-                <span class="pillar-tag pillar-physics">${escapeHtml(card.topicCode)}</span>
-                <h3 style="margin-top:10px">${formatRichText(card.term)}</h3>
-                <div style="margin-top:12px;font-size:15px;line-height:1.6">${formatRichText(card.definition)}</div>
-              </div>
+            <div class="flashcard-meta muted mono">Card ${idx + 1} / ${deck.length} · <span class="pillar-tag pillar-physics">${escapeHtml(card.topicCode)}</span></div>
+            <div class="flashcard-box ${flipped ? 'flipped' : ''}" id="physDefCard" tabindex="0" role="button" aria-pressed="${flipped ? 'true' : 'false'}" title="Click or press Space/Enter to flip">
+              <div class="fc-side-label">${flipped ? `SEAB 9478 DEFINITION · ${escapeHtml(card.topicCode)}` : 'DEFINE (CLICK OR PRESS SPACE / ENTER TO REVEAL)'}</div>
+              ${
+                flipped
+                  ? `<div class="fc-content lesson-prose">
+                      <h3 style="margin:0 0 10px">${formatRichText(card.term)}</h3>
+                      <div>${formatRichText(card.definition)}</div>
+                    </div>`
+                  : `<div class="fc-content">
+                      <h2 style="margin:8px 0 0">${formatRichText(card.term)}</h2>
+                    </div>`
+              }
             </div>
             <div class="btn-row" style="justify-content:center;margin-top:14px">
               <button class="btn btn-outline" id="btnPhysDefPrev" type="button">← Prev</button>
@@ -1075,7 +1200,14 @@ function renderFormulaeSubtab(body, state, callbacks) {
       )
     );
     const flip = () => callbacks.updateState({ physicsDefFlipped: !flipped });
-    body.querySelector('#physDefCard')?.addEventListener('click', flip);
+    const defCardEl = body.querySelector('#physDefCard');
+    defCardEl?.addEventListener('click', flip);
+    defCardEl?.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        flip();
+      }
+    });
     body.querySelector('#btnPhysDefFlip')?.addEventListener('click', flip);
     body.querySelector('#btnPhysDefPrev')?.addEventListener('click', () =>
       callbacks.updateState({ physicsDefIdx: idx - 1, physicsDefFlipped: false })
@@ -1095,7 +1227,8 @@ function renderFormulaeSubtab(body, state, callbacks) {
         </div>
         <div class="filter-pills">
           ${SECTIONS.map(
-            (s) => `<button class="pill ${secFilter === s.id ? 'active' : ''}" data-pfsec="${s.id}" type="button">${escapeHtml(s.label)}</button>`
+            (s) =>
+              `<button class="pill ${secFilter === s.id ? 'active' : ''}" data-pfsec="${s.id}" type="button">${escapeHtml(sectionPillLabel(s, PHYSICS_FORMULA_SHEET.length))}</button>`
           ).join('')}
         </div>
       </div>
@@ -1141,7 +1274,9 @@ function renderFormulaeSubtab(body, state, callbacks) {
     b.addEventListener('click', () => callbacks.updateState({ physicsFormulaMode: b.dataset.pfmode }))
   );
   body.querySelectorAll('[data-pfsec]').forEach((b) =>
-    b.addEventListener('click', () => callbacks.updateState({ physicsFormulaSection: b.dataset.pfsec }))
+    b.addEventListener('click', () =>
+      callbacks.updateState({ physicsFormulaSection: b.dataset.pfsec, physicsDefIdx: 0, physicsDefFlipped: false })
+    )
   );
 }
 

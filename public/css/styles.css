@@ -1745,7 +1745,7 @@ html, body {
 
 .formula-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 14px;
 }
 
@@ -2915,4 +2915,262 @@ button.r1-q-chip {
   border-radius: 10px;
   background: rgba(14, 165, 233, 0.12);
   border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+/* Physics UI component styles & responsive polish */
+.sidebar-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.done-badge {
+  margin-left: auto;
+  color: var(--emerald);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.empty-state {
+  padding: 20px 14px;
+  text-align: center;
+  font-size: 13px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.35);
+  border: 1px dashed var(--border);
+}
+
+.lesson-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lesson-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.lesson-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text-strong);
+  line-height: 1.25;
+}
+
+.concept-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+
+.concept-card h4 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--text-strong);
+}
+
+.concept-body {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+.example-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  margin-bottom: 12px;
+}
+
+.example-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.example-prompt {
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.example-sol-details {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid var(--border);
+}
+
+.example-sol-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+  color: #38bdf8;
+}
+
+.try-it-box {
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: rgba(14, 165, 233, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.model-solution {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.08);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.drill-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.drill-prompt {
+  font-size: 14px;
+  line-height: 1.65;
+  margin-bottom: 10px;
+}
+
+.drill-card.mastered {
+  border-color: rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.05);
+}
+
+.hw-preview-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.hw-preview-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.hw-preview-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.btn-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-success {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+.btn-success:hover {
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.exam-score-input-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+}
+
+.formula-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-strong);
+}
+
+.formula-math {
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-x: auto;
+}
+
+.phys-table-wrap {
+  overflow-x: auto;
+  margin: 10px 0;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+/* Keep 5-tab topbar single-row across 1024px-1440px screens */
+@media (max-width: 1460px) {
+  .topbar {
+    gap: 8px 10px;
+    padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+  }
+  .nav-tab {
+    font-size: 12px;
+    padding: 7px 10px;
+    gap: 5px;
+  }
+  .topbar-right {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 1280px) {
+  .brand-sub {
+    display: none;
+  }
+  .mastery-chip {
+    display: none;
+  }
+}
+
+@media (max-width: 1080px) {
+  .exam-q-card,
+  .lesson-section,
+  .eli5-card,
+  .glossary-card,
+  .try-examples-box,
+  .pitfalls-card,
+  .module-notes-card {
+    scroll-margin-top: 120px;
+  }
 }

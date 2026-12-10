@@ -15,6 +15,167 @@ export const SECTION_COLORS = [
   '#fb923c'  // Amber
 ];
 
+const STYLUS_PREFS_KEY = 'pg_stylus_prefs_v1';
+const STYLUS_TOOLS = new Set(['pen', 'highlighter', 'eraser', 'pan']);
+const STYLUS_PAPER_STYLES = new Set(['grid', 'dots', 'ruled', 'blank']);
+
+export function loadStylusPrefs(fallback = {}) {
+  let saved = {};
+  try {
+    const raw = JSON.parse(localStorage.getItem(STYLUS_PREFS_KEY) || '{}');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) saved = raw;
+  } catch {
+    saved = {};
+  }
+  const colorIdx = Number.isInteger(saved.colorIdx) && saved.colorIdx >= 0 && saved.colorIdx <= 5 ? saved.colorIdx : 0;
+  const sizeIdx = Number.isInteger(saved.sizeIdx) && saved.sizeIdx >= 0 && saved.sizeIdx <= 2 ? saved.sizeIdx : 1;
+  const tool = STYLUS_TOOLS.has(saved.tool) ? saved.tool : 'pen';
+  const palmReject = typeof saved.palmReject === 'boolean' ? saved.palmReject : true;
+  const paperTheme =
+    saved.paperTheme === 'dark' || saved.paperTheme === 'light'
+      ? saved.paperTheme
+      : fallback.paperTheme === 'dark'
+        ? 'dark'
+        : 'light';
+  const paperStyle = STYLUS_PAPER_STYLES.has(saved.paperStyle)
+    ? saved.paperStyle
+    : STYLUS_PAPER_STYLES.has(fallback.paperStyle)
+      ? fallback.paperStyle
+      : 'grid';
+  return { tool, colorIdx, sizeIdx, palmReject, paperTheme, paperStyle };
+}
+
+export function saveStylusPrefs(partial) {
+  try {
+    const next = { ...loadStylusPrefs(), ...partial };
+    localStorage.setItem(STYLUS_PREFS_KEY, JSON.stringify(next));
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function dataUrlToPngBlob(dataUrl) {
+  if (typeof dataUrl !== 'string' || !/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/=]+$/.test(dataUrl)) {
+    return Promise.reject(new Error('Invalid image data URL'));
+  }
+  if (dataUrl.startsWith('data:image/png;base64,')) {
+    const b64 = dataUrl.slice('data:image/png;base64,'.length);
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return Promise.resolve(new Blob([bytes], { type: 'image/png' }));
+  }
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width;
+      c.height = img.naturalHeight || img.height;
+      const ctx = c.getContext('2d');
+      if (!ctx) return reject(new Error('Canvas unavailable'));
+      ctx.drawImage(img, 0, 0);
+      c.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('toBlob failed'))), 'image/png');
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
+function openImageFallbackModal(dataUrl, filename) {
+  document.getElementById('pgImgCopyModal')?.remove();
+  const overlay = document.createElement('div');
+  overlay.id = 'pgImgCopyModal';
+  overlay.style.cssText =
+    'position:fixed;inset:0;z-index:10050;background:rgba(2,6,23,0.82);display:flex;align-items:center;justify-content:center;padding:16px;';
+  const card = document.createElement('div');
+  card.style.cssText =
+    'background:#0f172a;border:1px solid rgba(148,163,184,0.3);border-radius:14px;max-width:560px;width:100%;padding:16px;display:flex;flex-direction:column;gap:12px;color:#f8fafc;';
+  const head = document.createElement('div');
+  head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:8px;';
+  const title = document.createElement('strong');
+  title.textContent = 'Copy or Save Handwritten Image';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'btn btn-xs btn-ghost';
+  closeBtn.textContent = '✕ Close';
+  closeBtn.onclick = () => overlay.remove();
+  head.append(title, closeBtn);
+
+  const hint = document.createElement('div');
+  hint.style.cssText = 'font-size:13px;color:#94a3b8;';
+  hint.textContent = 'Long-press (tap & hold) the image below to Copy/Share straight to Gemini, or tap Download PNG.';
+
+  const img = document.createElement('img');
+  img.src = dataUrl;
+  img.alt = 'Handwritten working';
+  img.style.cssText =
+    'max-height:60vh;width:100%;object-fit:contain;border-radius:8px;background:#ffffff;border:1px solid rgba(148,163,184,0.25);';
+
+  const dl = document.createElement('a');
+  dl.href = dataUrl;
+  dl.download = filename;
+  dl.className = 'btn btn-sm btn-primary';
+  dl.style.cssText = 'align-self:flex-end;';
+  dl.textContent = '⬇ Download PNG';
+
+  card.append(head, hint, img, dl);
+  overlay.append(card);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.remove();
+  });
+  document.body.append(overlay);
+}
+
+/**
+ * Tablet-friendly image copy:
+ * 1. Synchronous Promise ClipboardItem (required for iPadOS Safari & modern Android Chrome)
+ * 2. Native Web Share Sheet with PNG file (1-tap Copy or Send to Gemini/ChatGPT on tablets)
+ * 3. Fallback modal with long-pressable <img> + Download PNG
+ */
+export async function copyOrShareImageDataUrl(dataUrl, { filename = 'handwritten-working.png', showToast } = {}) {
+  const blobPromise = dataUrlToPngBlob(dataUrl);
+
+  // 1. Try direct clipboard copy (pass Promise directly so Safari keeps the user gesture!)
+  if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blobPromise })]);
+      showToast?.('Handwritten image copied! Paste straight into Gemini / ChatGPT / Claude.', 'success');
+      return true;
+    } catch {
+      // Fall through to native tablet Share Sheet
+    }
+  }
+
+  let blob = null;
+  try {
+    blob = await blobPromise;
+  } catch {
+    showToast?.('Could not prepare image for copying.', 'error');
+    return false;
+  }
+
+  // 2. Try native tablet Share Sheet (iOS / iPadOS / Android)
+  if (typeof navigator.share === 'function' && typeof File !== 'undefined') {
+    try {
+      const file = new File([blob], filename, { type: 'image/png' });
+      if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: 'Handwritten Working' });
+        showToast?.('Shared handwritten image!', 'success');
+        return true;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return false;
+      // Fall through to visual modal
+    }
+  }
+
+  // 3. Visual long-press + download fallback (never silently fails on WebView)
+  const pngUrl = dataUrl.startsWith('data:image/png;base64,') ? dataUrl : URL.createObjectURL(blob);
+  openImageFallbackModal(pngUrl, filename);
+  showToast?.('Tap & hold the image to Copy, or tap Download PNG.', 'info');
+  return false;
+}
+
 const DEFAULT_SECTIONS = [
   { id: 'sec-quick', name: 'Quick Notes', color: '#10b981', createdAt: 1 },
   { id: 'sec-alevel', name: 'H2 / H2 FM / H3', color: '#38bdf8', createdAt: 2 },
@@ -261,6 +422,28 @@ export async function deletePage(pageId) {
   const db = await openDb();
   const tx = db.transaction(STORE_PAGES, 'readwrite');
   await idbReq(tx.objectStore(STORE_PAGES).delete(pageId));
+}
+
+export async function saveProgressMirror(snapshot) {
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_META, 'readwrite');
+    await idbReq(tx.objectStore(STORE_META).put({ key: 'studyProgressMirror', data: snapshot, updatedAt: Date.now() }));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loadProgressMirror() {
+  try {
+    const db = await openDb();
+    const tx = db.transaction(STORE_META, 'readonly');
+    const row = await idbReq(tx.objectStore(STORE_META).get('studyProgressMirror'));
+    return row && row.data && typeof row.data === 'object' ? row.data : null;
+  } catch {
+    return null;
+  }
 }
 
 export async function deleteSectionAndPages(sectionId, remainingSections) {
