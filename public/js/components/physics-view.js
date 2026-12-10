@@ -5,7 +5,9 @@ import {
   PHYSICS_PRACTICE_QUESTIONS,
   PHYSICS_DATA_CONSTANTS,
   PHYSICS_FORMULA_SHEET,
-  PHYSICS_DEFINITION_CARDS
+  PHYSICS_DEFINITION_CARDS,
+  PHYSICS_COMMAND_WORDS,
+  PHYSICS_EXPLAIN_TEMPLATES
 } from '../data/physics-practice.js';
 import { PHYSICS_MCQ_PAPERS } from '../data/physics-tests-mcq.js';
 import { PHYSICS_STRUCTURED_TESTS } from '../data/physics-tests-structured.js';
@@ -1051,10 +1053,21 @@ function renderStructuredPaper(pane, test, state, callbacks) {
         }
       </div>
       <div class="btn-row">
-        <button class="btn btn-outline btn-sm" id="btnPhysRevealAll" type="button">${allRevealed ? 'Hide All Solutions' : '👁 Reveal All Solutions'}</button>
+        <button class="btn btn-sm ${state.physicsStrictMode ? 'btn-primary' : 'btn-outline'}" id="btnPhysToggleStrict" type="button" title="Lock hints, mark schemes & AI copy during timed exam">
+          ${state.physicsStrictMode ? '🔓 End Exam & Unlock' : '🔒 Strict Exam Mode'}
+        </button>
+        ${state.physicsStrictMode ? '' : `<button class="btn btn-outline btn-sm" id="btnPhysRevealAll" type="button">${allRevealed ? 'Hide All Solutions' : '👁 Reveal All Solutions'}</button>`}
         <button class="btn btn-ghost btn-sm" id="btnPhysClearTest" type="button">↺ Clear Attempt</button>
       </div>
     </div>
+
+    ${
+      state.physicsStrictMode
+        ? `<div class="strict-exam-banner">
+            <strong>🔒 Strict Exam Mode Active:</strong> Hints, mark schemes, and Copy for Free AI are locked during your timed sitting. Click <strong>🔓 End Exam &amp; Unlock</strong> to grade your paper.
+          </div>`
+        : ''
+    }
 
     <div class="drill-list">
       ${test.questions
@@ -1072,8 +1085,8 @@ function renderStructuredPaper(pane, test, state, callbacks) {
           const testHintText = testHintShown
             ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: true })
             : '';
-          const checkpoints = isRev
-            ? buildMarkingCheckpoints({ prompt: q.prompt, totalMarks: q.marks, answerOnly: false, isPhysics: true })
+          const checkpoints = isRev && !state.physicsStrictMode
+            ? buildMarkingCheckpoints({ prompt: q.prompt, solution: q.solution, totalMarks: q.marks, answerOnly: false, isPhysics: true })
             : [];
           const checkedMap = state.m1a1Checks?.[testFlagKey] || {};
           const secBanner =
@@ -1114,6 +1127,8 @@ function renderStructuredPaper(pane, test, state, callbacks) {
                     placeholder="0"
                   />
                   <span class="mono muted">/ ${q.marks}</span>
+                  <button type="button" class="btn btn-xs btn-outline" data-pt-full="${q.num}" title="Set full marks (${q.marks})">Full</button>
+                  <button type="button" class="btn btn-xs btn-ghost" data-pt-minus1="${q.num}" title="Subtract 1 mark">−1</button>
                 </div>
               </div>
               <div class="drill-prompt">${formatRichText(q.prompt)}</div>
@@ -1121,16 +1136,20 @@ function renderStructuredPaper(pane, test, state, callbacks) {
               ${renderHandwrittenPreview(hw, hwKey, `data-pt-draw="${q.num}"`)}
               <div class="btn-row" style="margin-top:8px">
                 <button class="btn btn-xs btn-outline" data-pt-draw="${q.num}" type="button">✏️ Stylus Scratchpad</button>
-                <button class="btn btn-xs btn-outline" data-pt-hint="${q.num}" type="button">${testHintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
                 <button class="btn btn-xs ${testFlagged ? 'btn-flagged' : 'btn-ghost'}" data-phys-flag="${escapeHtml(testFlagKey)}" type="button" title="Flag for Review & Radar">${testFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
+                ${
+                  state.physicsStrictMode
+                    ? '<span class="muted" style="font-size:12px;align-self:center">🔒 Hints &amp; Mark Scheme locked</span>'
+                    : `<button class="btn btn-xs btn-outline" data-pt-hint="${q.num}" type="button">${testHintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
                 <button class="btn btn-xs btn-outline" data-pt-ai="${q.num}" type="button">📋 Copy for Free AI</button>
-                <button class="btn btn-xs btn-primary" data-pt-rev="${q.num}" type="button">${isRev ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>
+                <button class="btn btn-xs btn-primary" data-pt-rev="${q.num}" type="button">${isRev ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>`
+                }
               </div>
-              <div class="hint-box lesson-prose" data-pt-hint-box="${q.num}" ${testHintShown ? '' : 'style="display:none"'}>
-                ${testHintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(testHintText)}` : ''}
+              <div class="hint-box lesson-prose" data-pt-hint-box="${q.num}" ${testHintShown && !state.physicsStrictMode ? '' : 'style="display:none"'}>
+                ${testHintShown && !state.physicsStrictMode ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(testHintText)}` : ''}
               </div>
               ${
-                isRev
+                isRev && !state.physicsStrictMode
                   ? `<div class="model-solution">
                       <strong>Official Mark Scheme:</strong>
                       <div>${formatRichText(q.solution)}</div>
@@ -1165,6 +1184,17 @@ function renderStructuredPaper(pane, test, state, callbacks) {
 
   wireTestTimer(pane, test, state);
 
+  pane.querySelector('#btnPhysToggleStrict')?.addEventListener('click', () => {
+    const next = !state.physicsStrictMode;
+    callbacks.updateState({ physicsStrictMode: next });
+    callbacks.showToast?.(
+      next
+        ? 'Strict Exam Mode ON: Hints & mark schemes locked until you end the exam.'
+        : 'Exam ended — Mark schemes & M1/A1/B1 checklists unlocked!',
+      'info'
+    );
+  });
+
   pane.querySelector('#btnPhysRevealAll')?.addEventListener('click', () => {
     if (allRevealed) {
       callbacks.setPhysicsTestRevealedAll(test.id, {});
@@ -1188,6 +1218,23 @@ function renderStructuredPaper(pane, test, state, callbacks) {
   pane.querySelectorAll('[data-pt-ans]').forEach((ta) => {
     ta.addEventListener('input', (e) => {
       callbacks.savePhysicsTestField(test.id, 'answers', ta.dataset.ptAns, e.target.value, false);
+    });
+  });
+  pane.querySelectorAll('[data-pt-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = test.questions.find((x) => String(x.num) === btn.dataset.ptFull);
+      if (!q) return;
+      callbacks.savePhysicsTestField(test.id, 'scores', String(q.num), q.marks, true);
+    });
+  });
+  pane.querySelectorAll('[data-pt-minus1]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = test.questions.find((x) => String(x.num) === btn.dataset.ptMinus1);
+      if (!q) return;
+      const raw = rec.scores?.[String(q.num)];
+      const cur = raw === undefined || raw === '' ? q.marks : Number(raw);
+      const next = Math.round(Math.max(0, (Number.isFinite(cur) ? cur : q.marks) - 1) * 100) / 100;
+      callbacks.savePhysicsTestField(test.id, 'scores', String(q.num), next, true);
     });
   });
   pane.querySelectorAll('[data-pt-score]').forEach((inp) => {
@@ -1299,9 +1346,57 @@ function renderStructuredPaper(pane, test, state, callbacks) {
 // 4. DATA & FORMULAE + DEFINITIONS FLASHCARDS SUBTAB
 // =========================================================================
 function renderFormulaeSubtab(body, state, callbacks) {
-  const mode = state.physicsFormulaMode || 'sheet'; // 'sheet' | 'defs'
+  const mode = state.physicsFormulaMode || 'sheet'; // 'sheet' | 'defs' | 'templates'
   const secFilter = state.physicsFormulaSection || 'all';
   const formulas = PHYSICS_FORMULA_SHEET.filter((f) => secFilter === 'all' || f.section === secFilter);
+
+  if (mode === 'templates') {
+    body.innerHTML = `
+      <div class="phys-practice-wrap">
+        <div class="phys-filter-bar">
+          <div class="btn-row">
+            <button class="btn btn-sm btn-outline" data-pfmode="sheet" type="button">📄 Data &amp; Formulae Sheet</button>
+            <button class="btn btn-sm btn-outline" data-pfmode="defs" type="button">🃏 SEAB Definitions (${PHYSICS_DEFINITION_CARDS.length})</button>
+            <button class="btn btn-sm btn-primary" data-pfmode="templates" type="button">🎯 Command Words &amp; Templates</button>
+          </div>
+        </div>
+
+        <div class="lesson-section">
+          <h3>🎯 Official SEAB 9478 Command Words (What Examiners Award Marks For)</h3>
+          <div class="phys-sym-table-wrap">
+            <table class="phys-sym-table">
+              <thead><tr><th>Command Word</th><th>What Earns Full Marks</th><th>#1 Mistake That Loses Marks</th></tr></thead>
+              <tbody>
+                ${PHYSICS_COMMAND_WORDS.map(
+                  (cw) => `<tr><td><span class="cmd-word-badge">${escapeHtml(cw.word)}</span></td><td>${formatRichText(cw.expectation)}</td><td class="muted">${formatRichText(cw.trap)}</td></tr>`
+                ).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lesson-section">
+          <h3>📝 High-Yield "Explain / Describe" Mark-Scheme Templates (Cause → Law → Effect)</h3>
+          <div class="drill-list">
+            ${PHYSICS_EXPLAIN_TEMPLATES.map(
+              (tpl) => `
+              <article class="concept-card">
+                <div class="lesson-meta" style="margin-bottom:6px">
+                  <span class="pillar-tag pillar-physics">${escapeHtml(tpl.topic)}</span>
+                </div>
+                <h4>${formatRichText(tpl.title)}</h4>
+                <div class="concept-body lesson-prose">${formatRichText(tpl.template)}</div>
+              </article>`
+            ).join('')}
+          </div>
+        </div>
+      </div>
+    `;
+    body.querySelectorAll('[data-pfmode]').forEach((b) =>
+      b.addEventListener('click', () => callbacks.updateState({ physicsFormulaMode: b.dataset.pfmode }))
+    );
+    return;
+  }
 
   if (mode === 'defs') {
     const deck = PHYSICS_DEFINITION_CARDS.filter((d) => secFilter === 'all' || d.section === secFilter);
@@ -1315,6 +1410,7 @@ function renderFormulaeSubtab(body, state, callbacks) {
           <div class="btn-row">
             <button class="btn btn-sm btn-outline" data-pfmode="sheet" type="button">📄 Data &amp; Formulae Sheet</button>
             <button class="btn btn-sm btn-primary" data-pfmode="defs" type="button">🃏 SEAB Definitions (${PHYSICS_DEFINITION_CARDS.length})</button>
+            <button class="btn btn-sm btn-outline" data-pfmode="templates" type="button">🎯 Command Words &amp; Templates</button>
           </div>
           <div class="filter-pills">
             ${SECTIONS.map(
@@ -1386,6 +1482,7 @@ function renderFormulaeSubtab(body, state, callbacks) {
         <div class="btn-row">
           <button class="btn btn-sm btn-primary" data-pfmode="sheet" type="button">📄 Data &amp; Formulae Sheet</button>
           <button class="btn btn-sm btn-outline" data-pfmode="defs" type="button">🃏 SEAB Definitions (${PHYSICS_DEFINITION_CARDS.length})</button>
+          <button class="btn btn-sm btn-outline" data-pfmode="templates" type="button">🎯 Command Words &amp; Templates</button>
         </div>
         <div class="filter-pills">
           ${SECTIONS.map(

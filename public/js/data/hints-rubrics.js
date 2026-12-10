@@ -269,23 +269,108 @@ export function getProgressiveHint({ prompt = '', solution = '', topic = '', isP
 }
 
 /**
- * Classifies whether a sub-part prompt text is primarily conceptual/definition/explanation
- * (B1-heavy) versus calculation/derivation (M1/A1-heavy).
+ * Detects the primary SEAB / NUS command word in a sub-part prompt snippet
+ * and returns its pedagogical marking emphasis.
  */
-function isConceptualPart(snippet) {
-  return /\b(?:state|define|explain|describe|suggest|sketch|comment|distinguish|compare|justify why|give a reason)\b/i.test(snippet || '');
+function detectCommandWord(snippet, isPhysics) {
+  const s = String(snippet || '');
+  const rules = [
+    { rx: /\bdefine\b/i, word: 'Define', conceptual: true, cue: 'Formal definition with exact conditions & symbols' },
+    { rx: /\bwhat is meant by\b/i, word: 'What is meant by', conceptual: true, cue: 'Definition + physical/mathematical significance' },
+    { rx: /\bstate\b/i, word: 'State', conceptual: true, cue: 'Concise, exact statement or value' },
+    { rx: /\bexplain\b/i, word: 'Explain', conceptual: true, cue: isPhysics ? 'Cause → physical law → effect chain' : 'Clear logical justification referencing theorem/condition' },
+    { rx: /\bdescribe\b/i, word: 'Describe', conceptual: true, cue: 'Key observable features / trend with specifics' },
+    { rx: /\bcompare\b/i, word: 'Compare', conceptual: true, cue: 'Both similarities and differences stated' },
+    { rx: /\bsuggest\b/i, word: 'Suggest', conceptual: true, cue: 'Reasoned application of principles to novel context' },
+    { rx: /\bsketch\b/i, word: 'Sketch', conceptual: true, cue: 'Labelled axes, correct shape, intercepts & asymptotes/turning points' },
+    { rx: /\b(?:prove|show that|hence show|show)\b/i, word: 'Show / Prove', conceptual: false, cue: 'Every algebraic/logical step shown explicitly (no working backwards)' },
+    { rx: /\b(?:deduce|predict)\b/i, word: 'Deduce', conceptual: false, cue: 'Follows logically from previous part / given result' },
+    { rx: /\bestimate\b/i, word: 'Estimate', conceptual: false, cue: 'Reasoned order-of-magnitude / stated simplifying assumption' },
+    { rx: /\bdetermine\b/i, word: 'Determine', conceptual: false, cue: 'Formula + substitution from data/previous part' },
+    { rx: /\b(?:calculate|evaluate|compute)\b/i, word: 'Calculate', conceptual: false, cue: isPhysics ? 'Full working + exact SI units & appropriate s.f.' : 'Full working + exact simplified value' },
+    { rx: /\b(?:solve|find)\b/i, word: 'Find / Solve', conceptual: false, cue: 'Valid method + all valid roots/solutions (reject extraneous)' }
+  ];
+  for (const r of rules) {
+    if (r.rx.test(s)) return r;
+  }
+  return { word: '', conceptual: false, cue: '' };
+}
+
+function balanceTruncate(text, maxLen = 96) {
+  let t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (t.length > maxLen) {
+    t = t.slice(0, maxLen - 1).replace(/\s+\S*$/, '').trim() + '…';
+  }
+  // Ensure balanced unescaped $ delimiters so KaTeX never breaks
+  const dollars = (t.match(/(?<!\\)\$/g) || []).length;
+  if (dollars % 2 === 1) {
+    const last = t.lastIndexOf('$');
+    if (last >= 0) t = t.slice(0, last).trim();
+  }
+  return t.replace(/[,;:\s]+$/, '').trim();
+}
+
+/**
+ * Extracts the segment of `solution` corresponding to `partLabel` (e.g. "(a)", "(b)", "(a)(i)").
+ */
+function extractSolutionSegment(solution, partLabel) {
+  const sol = String(solution || '').trim();
+  if (!sol) return '';
+  if (!partLabel) return sol;
+
+  const esc = partLabel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const startRx = new RegExp(`(?:^|[\\n\\r\\s])(?:\\*\\*)?${esc}(?:\\*\\*)?\\s*[:\\-]?\\s*`, 'i');
+  const m = startRx.exec(sol);
+  if (!m) return '';
+  const from = m.index + m[0].length;
+  const rest = sol.slice(from);
+  // Stop at the next top-level part marker like "\n(b)" or "\n(a)(ii)"
+  const nextPart = rest.search(/\r?\n\s*(?:\*\*)?\([a-z]\)(?:\([ivx]+\))?(?:\*\*)?\s/i);
+  return (nextPart >= 0 ? rest.slice(0, nextPart) : rest).trim();
+}
+
+function extractAnswerKeyPreview(seg) {
+  if (!seg) return '';
+  const cleaned = seg.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+  // Prefer the concluding clause after "implies", "therefore", "=>", or last sentence
+  const parts = cleaned.split(/(?:\\implies|\\Rightarrow|⇒|therefore|thus|hence|giving|so\s+)/i);
+  let tail = parts.length > 1 ? parts[parts.length - 1].trim() : cleaned;
+  const lastSentence = tail.split(/(?<=[.!?])\s+/).filter(Boolean).pop() || tail;
+  tail = lastSentence.trim();
+  // If splitting on \implies cut inside $...$, restore leading $ so KaTeX renders cleanly
+  const firstDollar = tail.indexOf('$');
+  const dollarCount = (tail.match(/(?<!\\)\$/g) || []).length;
+  if (dollarCount % 2 === 1 && firstDollar > 0) {
+    tail = '$' + tail;
+  }
+  return balanceTruncate(tail, 92);
+}
+
+function extractMethodPreview(seg) {
+  if (!seg) return '';
+  const cleaned = seg.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
+  const first = cleaned.split(/(?<=[.;])\s+|\\implies|\\Rightarrow|⇒/i)[0] || cleaned;
+  return balanceTruncate(first, 84);
 }
 
 /**
  * Builds M1 / A1 / B1 checkpoints for a single part of `marks` marks,
- * guaranteeing the returned checkpoints sum to `marks`.
+ * incorporating command-word emphasis and specific answer keys from `solutionSeg`.
  */
-function buildPartCheckpoints({ partLabel, marks, snippet, isPhysics, startIndex }) {
+function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isPhysics, startIndex }) {
   const m = Math.max(0, Math.round(marks));
   if (m === 0) return [];
 
-  const prefix = partLabel ? `Part ${partLabel}: ` : '';
-  const conceptual = isConceptualPart(snippet);
+  const cmd = detectCommandWord(snippet, isPhysics);
+  const cmdTag = cmd.word ? `[${cmd.word}] ` : '';
+  const prefix = partLabel ? `Part ${partLabel} ${cmdTag}— ` : cmdTag ? `${cmdTag}— ` : '';
+  const conceptual = cmd.conceptual;
+  const keyAns = extractAnswerKeyPreview(solutionSeg);
+  const keyMethod = extractMethodPreview(solutionSeg);
+  const ansSuffix = keyAns ? ` (Key: ${keyAns})` : '';
+  const methodSuffix = keyMethod && keyMethod !== keyAns ? ` — e.g. ${keyMethod}` : '';
+
   const items = [];
   let idx = startIndex;
 
@@ -300,54 +385,52 @@ function buildPartCheckpoints({ partLabel, marks, snippet, isPhysics, startIndex
 
   if (m === 1) {
     if (conceptual) {
-      push('B1', isPhysics ? 'Accurate physical definition / principle stated' : 'Clear statement / justification', 1);
+      push('B1', `${cmd.cue || (isPhysics ? 'Accurate definition / principle' : 'Clear statement')}${ansSuffix}`, 1);
     } else {
-      push('A1', isPhysics ? 'Correct value with appropriate units & s.f.' : 'Exact final answer', 1);
+      push('A1', `${cmd.cue || (isPhysics ? 'Correct value, units & s.f.' : 'Exact final answer')}${ansSuffix}`, 1);
     }
     return items;
   }
 
   if (m === 2) {
     if (conceptual) {
-      push('B1', isPhysics ? 'Key physical principle / condition identified' : 'Key condition / property identified', 1);
-      push('B1', isPhysics ? 'Clear causal link to the observed effect' : 'Complete logical conclusion', 1);
+      push('B1', `${cmd.cue || 'Key principle / condition identified'}${methodSuffix}`, 1);
+      push('B1', `${isPhysics ? 'Causal link to observed effect' : 'Complete conclusion'}${ansSuffix}`, 1);
     } else {
-      push('M1', isPhysics ? 'Valid governing equation & substitution' : 'Valid setup / formula', 1);
-      push('A1', isPhysics ? 'Correct final value, units & s.f.' : 'Exact final answer & justification', 1);
+      push('M1', `${isPhysics ? 'Valid equation & substitution' : 'Valid setup / method'}${methodSuffix}`, 1);
+      push('A1', `${isPhysics ? 'Exact answer, SI units & s.f.' : 'Exact final answer'}${ansSuffix}`, 1);
     }
     return items;
   }
 
   if (m === 3) {
     if (conceptual && isPhysics) {
-      push('B1', 'Relevant physical law / mechanism stated', 1);
-      push('B1', 'Correct application to the given context', 1);
-      push('B1', 'Clear concluding comparison / consequence', 1);
+      push('B1', `Relevant physical law / definition stated${methodSuffix}`, 1);
+      push('B1', `${cmd.cue || 'Application to the given physical context'}`, 1);
+      push('B1', `Clear concluding effect / comparison${ansSuffix}`, 1);
     } else {
-      push('M1', isPhysics ? 'Valid governing formula / free-body setup' : 'Valid setup / formula', 1);
-      push('M1', isPhysics ? 'Correct algebraic / numerical progression' : 'Correct algebraic/numerical progression', 1);
-      push('A1', isPhysics ? 'Exact final answer with units & s.f.' : 'Exact final answer & units/justification', 1);
+      push('M1', `${isPhysics ? 'Governing formula / setup' : 'Opening setup / formula'}${methodSuffix}`, 1);
+      push('M1', cmd.cue || 'Correct algebraic / logical progression', 1);
+      push('A1', `${isPhysics ? 'Exact final answer, units & s.f.' : 'Exact final answer & justification'}${ansSuffix}`, 1);
     }
     return items;
   }
 
-  // For 4+ marks: structured M1 / B1 / A1 breakdown summing to m
-  // Keep checkpoint count ergonomic (1m each up to 6m; compact 1m-2m milestones for very large single-part questions)
   if (m <= 6) {
-    push('M1', isPhysics ? 'Valid governing principle & initial setup' : 'Valid initial setup / formulation', 1);
+    push('M1', `${isPhysics ? 'Governing principle & setup' : 'Initial formulation'}${methodSuffix}`, 1);
     const middleCount = m - 2;
     for (let i = 0; i < middleCount; i++) {
       if (i === middleCount - 1 && m >= 5) {
-        push('B1', isPhysics ? 'Boundary condition / sign convention / assumption check' : 'Domain / boundary / edge-case justification', 1);
+        push('B1', cmd.cue || (isPhysics ? 'Sign convention, boundary condition & assumptions' : 'Domain, boundary & edge-case justification'), 1);
       } else {
-        push('M1', `Intermediate step ${i + 1}: valid algebraic / logical progression`, 1);
+        push('M1', `Step ${i + 1}: valid algebraic / logical derivation`, 1);
       }
     }
-    push('A1', isPhysics ? 'Exact final answer with units & s.f.' : 'Exact final answer & complete conclusion', 1);
+    push('A1', `${isPhysics ? 'Final answer with SI units & s.f.' : 'Final answer & conclusion'}${ansSuffix}`, 1);
     return items;
   }
 
-  // Large single-part question (e.g. 7m-20m Olympiad/H3 proof or unsplit structured question)
+  // Large single-part question (7m–20m)
   const setupMarks = Math.max(1, Math.floor(m * 0.2));
   const finalMarks = Math.max(1, Math.min(2, Math.floor(m * 0.15)));
   const checkMarks = Math.max(1, Math.floor(m * 0.15));
@@ -355,38 +438,31 @@ function buildPartCheckpoints({ partLabel, marks, snippet, isPhysics, startIndex
   const mid1 = Math.ceil(remaining / 2);
   const mid2 = remaining - mid1;
 
-  push('M1', isPhysics ? 'Governing principles, assumptions & initial setup' : 'Opening formulation, definitions & key observation', setupMarks);
+  push('M1', `${isPhysics ? 'Governing principles & initial setup' : 'Opening formulation & key observation'}${methodSuffix}`, setupMarks);
   if (mid1 > 0) push('M1', isPhysics ? 'Core derivation & intermediate calculations' : 'Core derivation / main lemma established', mid1);
-  if (mid2 > 0) push('M1', isPhysics ? 'Secondary derivation & quantitative synthesis' : 'Completing main cases & algebraic progression', mid2);
-  push('B1', isPhysics ? 'Physical justification, limits & sign/unit consistency' : 'Edge cases, equality conditions & logical rigor', checkMarks);
-  push('A1', isPhysics ? 'Final numerical/symbolic result with units & s.f.' : 'Complete final answer / Q.E.D. conclusion', finalMarks);
+  if (mid2 > 0) push('M1', isPhysics ? 'Secondary derivation & synthesis' : 'Completing main cases & algebraic progression', mid2);
+  push('B1', cmd.cue || (isPhysics ? 'Physical justification, limits & unit consistency' : 'Edge cases, equality conditions & rigor'), checkMarks);
+  push('A1', `${isPhysics ? 'Final result with units & s.f.' : 'Complete final answer / Q.E.D.'}${ansSuffix}`, finalMarks);
 
   return items;
 }
 
 /**
- * Parses `[Xm]` sub-part tags from `prompt` and returns an array of interactive
- * M1 / A1 / B1 self-marking checkpoints whose marks ALWAYS sum to `totalMarks`.
- *
- * @param {object} params
- * @param {string} [params.prompt]
- * @param {number} params.totalMarks
- * @param {boolean} [params.answerOnly=false]
- * @param {boolean} [params.isPhysics=false]
- * @returns {Array<{ id: string, label: string, code: 'M1'|'A1'|'B1', marks: number }>}
+ * Parses `[Xm]` sub-part tags from `prompt` and matches each sub-part against `solution`
+ * to build command-word + answer-key M1 / A1 / B1 self-marking checkpoints summing to `totalMarks`.
  */
-export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnly = false, isPhysics = false } = {}) {
+export function buildMarkingCheckpoints({ prompt = '', solution = '', totalMarks = 1, answerOnly = false, isPhysics = false } = {}) {
   const targetTotal = Math.round(Number(totalMarks));
   if (!Number.isFinite(targetTotal) || targetTotal <= 0) {
     return [];
   }
 
-  // SMO Round 1 / integer answer-only mode
   if (answerOnly) {
+    const ans = extractAnswerKeyPreview(solution);
     return [
       {
         id: 'cp-1',
-        label: 'Exact non-negative integer answer',
+        label: ans ? `Exact non-negative integer answer (Key: ${ans})` : 'Exact non-negative integer answer',
         code: 'A1',
         marks: targetTotal
       }
@@ -394,9 +470,6 @@ export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnl
   }
 
   const safePrompt = String(prompt || '');
-
-  // Match sub-parts with [Xm] or [X marks] tags:
-  // Supports: "(a) [2m]", "(a)(i) [3m]", "(b) (ii) [2m]", "**(a)** [3m]", or standalone "[3m]"
   const tagRegex = /(?:(?:\*\*?)?\(([a-z])(?:\)\s*\(([ivx]+|\d+)\))?\)(?:\*\*?)?\s*)?\[(\d+)\s*m(?:arks?)?\]/gi;
   const parsedParts = [];
   let match;
@@ -407,8 +480,7 @@ export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnl
     const pts = parseInt(match[3], 10);
     if (!Number.isFinite(pts) || pts <= 0) continue;
 
-    // Look ahead slightly for context keywords ("State", "Define", "Calculate", etc.)
-    const snippet = safePrompt.slice(Math.max(0, match.index - 20), Math.min(safePrompt.length, match.index + match[0].length + 90));
+    const snippet = safePrompt.slice(Math.max(0, match.index - 20), Math.min(safePrompt.length, match.index + match[0].length + 110));
 
     let partLabel = '';
     if (letter && sub) {
@@ -416,7 +488,6 @@ export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnl
     } else if (letter) {
       partLabel = `(${letter})`;
     } else {
-      // Check if an immediate preceding "(a)" or "(i)" appeared earlier on the same line
       const lineStart = safePrompt.lastIndexOf('\n', match.index) + 1;
       const lineBefore = safePrompt.slice(lineStart, match.index);
       const prior = lineBefore.match(/\(([a-z])\)[\s]*(\(([ivx]+|\d+)\))?/i);
@@ -436,10 +507,12 @@ export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnl
   if (parsedParts.length > 0 && parsedSum === targetTotal) {
     let nextIdx = 1;
     for (const part of parsedParts) {
+      const solutionSeg = extractSolutionSegment(solution, part.partLabel);
       const partCps = buildPartCheckpoints({
         partLabel: part.partLabel,
         marks: part.marks,
         snippet: part.snippet,
+        solutionSeg,
         isPhysics,
         startIndex: nextIdx
       });
@@ -447,17 +520,16 @@ export function buildMarkingCheckpoints({ prompt = '', totalMarks = 1, answerOnl
       nextIdx += partCps.length;
     }
   } else {
-    // No sub-part tags or tag sum differs from totalMarks -> clean full-question rubric
     checkpoints = buildPartCheckpoints({
       partLabel: '',
       marks: targetTotal,
-      snippet: safePrompt.slice(0, 140),
+      snippet: safePrompt.slice(0, 160),
+      solutionSeg: String(solution || ''),
       isPhysics,
       startIndex: 1
     });
   }
 
-  // Hard invariant safeguard: guarantee sum === targetTotal unconditionally
   const finalSum = checkpoints.reduce((s, c) => s + c.marks, 0);
   if (finalSum !== targetTotal && checkpoints.length > 0) {
     const diff = targetTotal - finalSum;

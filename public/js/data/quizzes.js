@@ -156,7 +156,7 @@ $$\\text{Cov}(\\hat{\\boldsymbol{\\beta}}) = A(\\sigma^2 I)A^\\top = \\sigma^2 (
 - Theoretical RHS: $80 - 80 e^{-0.04(0.5)} = 80 - 80(0.980199) = 80 - 78.4159 = \\$1.5841$.
 - Market LHS: $C - P = 6.20 - 3.50 = \\$2.70 > \\$1.5841$ (Call is overpriced relative to Put).
 - **Arbitrage (Conversion)**:
-  1. Sell Call (+$6.20), Buy Put (−$3.50), Buy Stock (−$80.00), Borrow $\\$78.4159$ at 4%.
+  1. Sell Call ($+\\$6.20$), Buy Put ($-\\$3.50$), Buy Stock ($-\\$80.00$), Borrow $\\$78.4159$ at 4%.
   2. Net cash today: $+6.20 - 3.50 - 80 + 78.4159 = +\\$1.1159$ riskless profit.
   3. At $T = 0.5$, portfolio $S_T + P_T - C_T = K = \\$80$ identically, exactly repaying the loan $78.4159 e^{0.02} = \\$80$.`
   },

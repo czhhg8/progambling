@@ -50,8 +50,8 @@ export const OLYMPIAD_TRY_EXAMPLES = {
     },
     {
       title: 'Challenge 2: Concurrent Triangle Cevians',
-      problem: 'In $\\triangle ABC$, segments $AD$, $BE$, and $CF$ (with $D \\in BC$, $E \\in CA$, $F \\in AB$) intersect at a single interior point $P$. Given $AF = 3$, $FB = 4$, $BD = 6$, $DC = 5$, and $CE = 10$, find $EA$.',
-      solution: 'Since $AD, BE, CF$ are concurrent, Ceva’s Theorem gives:\n$$\\frac{AF}{FB} \\cdot \\frac{BD}{DC} \\cdot \\frac{CE}{EA} = 1 \\implies \\frac{3}{4} \\cdot \\frac{6}{5} \\cdot \\frac{10}{EA} = 1$$\nSimplifying gives $\\frac{180}{20 \\cdot EA} = \\frac{9}{EA} = 1$, hence $EA = 9$.'
+      problem: 'In $\\triangle ABC$, segments $AD$, $BE$, and $CF$ (with $D \\in BC$, $E \\in CA$, $F \\in AB$) intersect at a single interior point $P$. Given $AF = 6$, $FB = 8$, $BD = 6$, $DC = 5$, and $CE = 10$, find $EA$.',
+      solution: 'Since $AD, BE, CF$ are concurrent, Ceva’s Theorem gives:\n$$\\frac{AF}{FB} \\cdot \\frac{BD}{DC} \\cdot \\frac{CE}{EA} = 1 \\implies \\frac{6}{8} \\cdot \\frac{6}{5} \\cdot \\frac{10}{EA} = 1$$\nSimplifying gives $\\frac{360}{40 \\cdot EA} = \\frac{9}{EA} = 1$, hence $EA = 9$.'
     }
   ],
 

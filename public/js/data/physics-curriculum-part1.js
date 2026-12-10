@@ -987,7 +987,7 @@ $$a = -\\omega^2 x$$
       },
       {
         term: 'Polarisation',
-        def: 'The process of restricting the oscillations of a transverse wave to a single plane perpendicular to the direction of wave propagation.'
+        def: 'The process of restricting the oscillations of a transverse wave to a single direction perpendicular to the direction of wave propagation (i.e. a single plane containing the direction of wave propagation).'
       }
     ],
     concepts: [

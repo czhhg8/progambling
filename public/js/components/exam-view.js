@@ -372,12 +372,23 @@ export function renderExamView(container, state, callbacks) {
             </div>
 
             <div class="exam-toolbar-actions">
+              <button class="btn btn-sm ${state.strictExamMode ? 'btn-primary' : 'btn-outline'}" id="btnToggleStrictExam" type="button" title="Lock hints, solutions & AI copy during timed practice">
+                ${state.strictExamMode ? '🔓 End Exam & Unlock' : '🔒 Strict Exam Mode'}
+              </button>
               ${exam.answerOnly ? `<button class="btn btn-sm btn-success" id="btnAutoGradeAll">✓ Check Answered (${r1AnsweredCount}/${exam.questions.length})</button>` : ''}
-              <button class="btn btn-sm btn-primary" id="btnCopyFullExam">📋 Copy Full Exam for Free AI</button>
-              <button class="btn btn-sm btn-outline" id="btnRevealAllSol">${allRevealed ? 'Hide All Solutions' : 'Reveal All Solutions'}</button>
+              ${state.strictExamMode ? '' : `<button class="btn btn-sm btn-primary" id="btnCopyFullExam">📋 Copy Full Exam for Free AI</button>`}
+              ${state.strictExamMode ? '' : `<button class="btn btn-sm btn-outline" id="btnRevealAllSol">${allRevealed ? 'Hide All Solutions' : 'Reveal All Solutions'}</button>`}
               <button class="btn btn-sm btn-ghost" id="btnClearExam">Clear Paper</button>
             </div>
           </div>
+
+          ${
+            state.strictExamMode
+              ? `<div class="strict-exam-banner">
+                  <strong>🔒 Strict Exam Mode Active:</strong> Hints, solutions, and Copy for Free AI are locked so you can practice under real timed exam conditions. Click <strong>🔓 End Exam &amp; Unlock</strong> when finished.
+                </div>`
+              : ''
+          }
 
           ${
             exam.answerOnly
@@ -411,8 +422,8 @@ export function renderExamView(container, state, callbacks) {
                 ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: false })
                 : '';
               const checkpoints =
-                rev && !exam.answerOnly
-                  ? buildMarkingCheckpoints({ prompt: q.prompt, totalMarks: q.marks, answerOnly: false, isPhysics: false })
+                rev && !exam.answerOnly && !state.strictExamMode
+                  ? buildMarkingCheckpoints({ prompt: q.prompt, solution: q.solution, totalMarks: q.marks, answerOnly: false, isPhysics: false })
                   : [];
               const checkedMap = state.m1a1Checks?.[flagKey] || {};
               return `
@@ -467,26 +478,36 @@ export function renderExamView(container, state, callbacks) {
                 <div class="exam-q-footer">
                   <div class="exam-q-btns">
                     <button class="btn btn-sm btn-primary" data-exam-stylus="${q.num}" type="button">✏️ Write with Stylus</button>
-                    <button class="btn btn-sm btn-outline" data-exam-hint="${q.num}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
                     <button class="btn btn-sm ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-exam-flag="${escapeHtml(flagKey)}" type="button" title="Flag for Review & Radar">${isFlagged ? '🚩 Flagged' : '🚩 Flag'}</button>
+                    ${
+                      state.strictExamMode
+                        ? '<span class="muted" style="font-size:12px;align-self:center">🔒 Hints &amp; Solutions locked</span>'
+                        : `<button class="btn btn-sm btn-outline" data-exam-hint="${q.num}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
                     <button class="btn btn-sm btn-outline" data-copy-exam-q="${q.num}">📋 Copy for Free AI</button>
                     <button class="btn btn-sm btn-outline" data-toggle-exam-sol="${q.num}">
                       ${rev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme & Solution'}
-                    </button>
+                    </button>`
+                    }
                   </div>
-                  <label class="exam-mark-input">
+                  <div class="exam-mark-input">
                     <span class="muted">My Score:</span>
                     <input type="number" min="0" max="${q.marks}" step="${exam.answerOnly ? '1' : '0.5'}" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${escapeHtml(sc)}" placeholder="0" />
                     <span class="mono muted">/ ${q.marks}</span>
-                  </label>
+                    ${
+                      exam.answerOnly
+                        ? ''
+                        : `<button type="button" class="btn btn-xs btn-outline" data-exam-full="${q.num}" title="Set full marks (${q.marks})">Full</button>
+                    <button type="button" class="btn btn-xs btn-ghost" data-exam-minus1="${q.num}" title="Subtract 1 mark">−1</button>`
+                    }
+                  </div>
                 </div>
 
-                <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintShown ? '' : 'style="display:none"'}>
-                  ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
+                <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintShown && !state.strictExamMode ? '' : 'style="display:none"'}>
+                  ${hintShown && !state.strictExamMode ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
                 </div>
 
                 ${
-                  rev
+                  rev && !state.strictExamMode
                     ? `<div class="drill-explain">
                         <div class="model-head">📘 Marking Scheme & Solution — Question ${q.num} (${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'} · ${q.topic})${exam.answerOnly && q.integerAnswer !== undefined ? ` · Answer: ${q.integerAnswer}` : ''}</div>
                         <div class="lesson-prose">${formatRichText(q.solution)}</div>
@@ -738,6 +759,34 @@ export function renderExamView(container, state, callbacks) {
     }
   });
 
+  // Quick "Full" and "−1" score buttons (no tablet keyboard needed!)
+  container.querySelectorAll('[data-exam-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qNum = Number(btn.dataset.examFull);
+      const qObj = exam.questions.find((x) => x.num === qNum);
+      if (!qObj) return;
+      const scoreInp = container.querySelector(`[data-exam-score="${qNum}"]`);
+      if (scoreInp) scoreInp.value = String(qObj.marks);
+      callbacks.saveExamField(examId, 'scores', qNum, qObj.marks, false);
+      syncLiveScoreUi(qNum);
+    });
+  });
+
+  container.querySelectorAll('[data-exam-minus1]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qNum = Number(btn.dataset.examMinus1);
+      const qObj = exam.questions.find((x) => x.num === qNum);
+      if (!qObj) return;
+      const scoreInp = container.querySelector(`[data-exam-score="${qNum}"]`);
+      const raw = scoreInp ? scoreInp.value.trim() : '';
+      const cur = raw === '' ? qObj.marks : Number(raw);
+      const next = Math.round(Math.max(0, (Number.isFinite(cur) ? cur : qObj.marks) - 1) * 100) / 100;
+      if (scoreInp) scoreInp.value = String(next);
+      callbacks.saveExamField(examId, 'scores', qNum, next, false);
+      syncLiveScoreUi(qNum);
+    });
+  });
+
   // Self-score live update
   container.querySelectorAll('[data-exam-score]').forEach((inp) => {
     inp.addEventListener('input', (e) => {
@@ -840,6 +889,17 @@ export function renderExamView(container, state, callbacks) {
       const cur = Boolean(state.examRecords?.[examId]?.revealed?.[qNum]);
       callbacks.saveExamField(examId, 'revealed', qNum, !cur, true);
     });
+  });
+
+  container.querySelector('#btnToggleStrictExam')?.addEventListener('click', () => {
+    const next = !state.strictExamMode;
+    callbacks.updateState({ strictExamMode: next });
+    callbacks.showToast?.(
+      next
+        ? 'Strict Exam Mode ON: Hints & solutions locked until you end the exam.'
+        : 'Exam ended — Hints, solutions, and M1/A1/B1 marking unlocked!',
+      'info'
+    );
   });
 
   container.querySelector('#btnRevealAllSol')?.addEventListener('click', () => {

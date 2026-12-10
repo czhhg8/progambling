@@ -3837,3 +3837,32 @@ html[data-theme="light"] .hint-box {
     font-size: 14.5px;
   }
 }
+
+/* ===== STRICT EXAM MODE & COMMAND WORDS ===== */
+.strict-exam-banner {
+  padding: 11px 15px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: var(--text-strong);
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+
+.cmd-word-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 12.5px;
+  background: var(--sky-dim);
+  color: var(--sky);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  white-space: nowrap;
+}
+
+html[data-theme="light"] .strict-exam-banner {
+  background: rgba(217, 119, 6, 0.1);
+  border-color: rgba(217, 119, 6, 0.4);
+  color: #78350f;
+}

@@ -614,7 +614,7 @@ export const ACTIVE_RECALL_CHECKS = {
       explanation: 'False! Euler\'s Theorem $a^{\\varphi(m)} \\equiv 1 \\pmod m$ requires $\\gcd(a, m) = 1$. For $a = 2$, $2^{40} \\equiv 76 \\not\\equiv 1 \\pmod{100}$; you must split mod $4$ and mod $25$ via CRT instead.'
     },
     {
-      statement: 'For any real sequence $a_1, \\dots, a_n$ and positive integer $k$, the telescoping identity $\\sum_{r=1}^{n} \\frac{1}{r(r+1)(r+2)} = \\frac{1}{2}\\left(\\frac{1}{2} - \\frac{1}{(n+1)(n+2)}\\right)$ follows from splitting $\\frac{1}{r(r+1)(r+2)} = \\frac{1}{2}\\left(\\frac{1}{r(r+1)} - \\frac{1}{(r+1)(r+2)}\\right)$.',
+      statement: 'For any positive integer $n$, the telescoping identity $\\sum_{r=1}^{n} \\frac{1}{r(r+1)(r+2)} = \\frac{1}{2}\\left(\\frac{1}{2} - \\frac{1}{(n+1)(n+2)}\\right)$ follows from splitting $\\frac{1}{r(r+1)(r+2)} = \\frac{1}{2}\\left(\\frac{1}{r(r+1)} - \\frac{1}{(r+1)(r+2)}\\right)$.',
       isTrue: true,
       explanation: 'True! Pairing consecutive factors $\\frac{1}{r(r+1)} - \\frac{1}{(r+1)(r+2)} = \\frac{2}{r(r+1)(r+2)}$ telescopes cleanly without messy 3-term partial fractions.'
     }
@@ -759,7 +759,7 @@ export const ACTIVE_RECALL_CHECKS = {
     {
       statement: 'If a differentiable function $f: \\mathbb{R}^d \\to \\mathbb{R}$ is convex, then every local minimum of $f$ is a global minimum, and the global minimum is always unique.',
       isTrue: false,
-      explanation: 'False! Every local minimum IS a global minimum, but uniqueness requires STRICT convexity. A flat-bottomed convex function (e.g. $f(x) = \\max(0, |x| - 1)$) has infinitely many global minimisers.'
+      explanation: 'False! Every local minimum IS a global minimum, but uniqueness requires STRICT convexity. A flat-bottomed convex function (e.g. $f(x) = (\\max(0, |x| - 1))^2$) has infinitely many global minimisers.'
     },
     {
       statement: 'For any matrix $A \\in \\mathbb{R}^{m \\times n}$ with Singular Value Decomposition $A = U\\Sigma V^T$, the best rank-$k$ approximation in Frobenius or spectral norm is obtained by keeping only the top $k$ singular values and singular vectors (Eckart–Young–Mirsky Theorem).',
@@ -785,7 +785,7 @@ export const ACTIVE_RECALL_CHECKS = {
   ],
   'nus-qf2104': [
     {
-      statement: 'In Markowitz mean–variance portfolio theory, combining two risky assets with correlation $\\rho = +1$ still yields a strict reduction in portfolio variance below the weighted average of their individual variances.',
+      statement: 'In Markowitz mean–variance portfolio theory, combining two risky assets with correlation $\\rho = +1$ still yields a strict reduction in portfolio volatility (standard deviation) below the weighted average of their individual volatilities.',
       isTrue: false,
       explanation: 'False! When $\\rho = +1$, $\\sigma_p = w_1\\sigma_1 + w_2\\sigma_2$ is strictly linear—there is zero diversification benefit. Risk reduction occurs only when $\\rho < 1$.'
     },

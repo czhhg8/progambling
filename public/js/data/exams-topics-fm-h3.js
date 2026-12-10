@@ -47,7 +47,7 @@ export const FM_H3_TOPIC_EXAMS = {
       },
       {
         num: 7, marks: 5, topic: 'Equilateral Triangle Criterion in $\\mathbb{C}$',
-        prompt: `Let $z_1, z_2, z_3 \\in \\mathbb{C}$ represent the vertices of a triangle in the Argand plane.\n(a) [3m] Prove that $\\triangle z_1 z_2 z_3$ is equilateral if and only if $z_1^2 + z_2^2 + z_3^2 = z_1 z_2 + z_2 z_3 + z_3 z_1$.\n(b) [2m] Hence show that if $z_1, z_2, z_3$ are the roots of $z^3 + az^2 + bz + c = 0$, they form an equilateral triangle if and only if $a^2 = 3b$.`,
+        prompt: `Let $z_1, z_2, z_3 \\in \\mathbb{C}$ represent the vertices of a triangle in the Argand plane.\n(a) [3m] Prove that $\\triangle z_1 z_2 z_3$ is equilateral if and only if $z_1^2 + z_2^2 + z_3^2 = z_1 z_2 + z_2 z_3 + z_3 z_1$.\n(b) [2m] Hence show that if $z_1, z_2, z_3$ are the distinct roots of $z^3 + az^2 + bz + c = 0$, they form an equilateral triangle if and only if $a^2 = 3b$.`,
         solution: `(a) The triangle is equilateral iff $z_3 - z_1$ is obtained by rotating $z_2 - z_1$ by $\\pm\\frac{\\pi}{3}$, i.e. $w = \\frac{z_3 - z_1}{z_2 - z_1} = e^{\\pm i\\pi/3}$, which are precisely the roots of $w^2 - w + 1 = 0$. Clearing denominators: $(z_3 - z_1)^2 - (z_3 - z_1)(z_2 - z_1) + (z_2 - z_1)^2 = 0$, which expands and simplifies to $z_1^2 + z_2^2 + z_3^2 - z_1 z_2 - z_2 z_3 - z_3 z_1 = 0$.\n(b) By Vieta's formulas, $z_1 + z_2 + z_3 = -a$ and $z_1 z_2 + z_2 z_3 + z_3 z_1 = b$. Thus $z_1^2 + z_2^2 + z_3^2 - (z_1 z_2 + z_2 z_3 + z_3 z_1) = (z_1 + z_2 + z_3)^2 - 3(z_1 z_2 + z_2 z_3 + z_3 z_1) = a^2 - 3b = 0 \\iff a^2 = 3b$.`
       },
       {
