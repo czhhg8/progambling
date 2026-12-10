@@ -1,5 +1,5 @@
 // Offline Service Worker for Professional Gambling PWA (iPadOS / iOS / Android / Desktop)
-const CACHE_NAME = 'pg-academy-v24';
+const CACHE_NAME = 'pg-academy-v25';
 
 const EXTERNAL_ASSETS = [
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
@@ -39,6 +39,8 @@ const CORE_ASSETS = [
   './js/data/module-examples-alevel.js',
   './js/data/module-examples-olympiad.js',
   './js/data/module-glossary.js',
+  './js/data/module-nuances-alevel-oly.js',
+  './js/data/module-nuances-nus.js',
   './js/data/quizzes.js',
   './js/data/quizzes-extra-math.js',
   './js/data/quizzes-extra-qf-comp.js',

@@ -13,9 +13,12 @@ import { MODULE_TRY_EXAMPLES as NUS_TRY_EXAMPLES } from '../data/module-examples
 import { ALEVEL_TRY_EXAMPLES } from '../data/module-examples-alevel.js';
 import { OLYMPIAD_TRY_EXAMPLES } from '../data/module-examples-olympiad.js';
 import { MODULE_GLOSSARY } from '../data/module-glossary.js';
+import { NUANCES_ALEVEL_OLY } from '../data/module-nuances-alevel-oly.js';
+import { NUANCES_NUS } from '../data/module-nuances-nus.js';
 import { mountMathLab, unmountMathLab } from './math-labs.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES, ...OLYMPIAD_TRY_EXAMPLES };
+const MODULE_NUANCES = { ...NUANCES_ALEVEL_OLY, ...NUANCES_NUS };
 
 const getNusLevel = (code) => {
   const m = String(code || '').match(/(\d)\d{3}/);
@@ -484,12 +487,53 @@ export function renderCurriculumView(container, state, callbacks) {
         }
 
         <div class="lesson-sections">
-          ${activeMod.sections
-            .map(
-              (sec, secIdx) => `
+          ${(() => {
+            const modNuances = MODULE_NUANCES[activeMod.id] || [];
+            const secCount = activeMod.sections.length;
+            const bySec = Array.from({ length: secCount }, () => []);
+            if (secCount > 0 && modNuances.length > 0) {
+              const secTokens = activeMod.sections.map((s) =>
+                `${s.heading || ''} ${s.body || ''}`.toLowerCase().match(/[a-z]{4,}/g) || []
+              );
+              const secSets = secTokens.map((arr) => new Set(arr));
+              modNuances.forEach((n, idx) => {
+                if (Number.isInteger(n.sectionIdx) && n.sectionIdx >= 0 && n.sectionIdx < secCount) {
+                  bySec[n.sectionIdx].push(n);
+                  return;
+                }
+                const words = (`${n.title || ''} ${n.nuance || ''}`.toLowerCase().match(/[a-z]{4,}/g) || []);
+                let bestIdx = idx % secCount;
+                let bestScore = 0;
+                for (let s = 0; s < secCount; s++) {
+                  let sc = 0;
+                  for (const w of words) if (secSets[s].has(w)) sc++;
+                  if (sc > bestScore) {
+                    bestScore = sc;
+                    bestIdx = s;
+                  }
+                }
+                bySec[bestIdx].push(n);
+              });
+            }
+            return activeMod.sections
+              .map(
+                (sec, secIdx) => `
             <section class="lesson-section" id="sec-topic-${secIdx}">
               <h3>${sec.heading}</h3>
               <div class="lesson-prose">${formatRichText(sec.body)}</div>
+              ${
+                bySec[secIdx]?.length
+                  ? bySec[secIdx]
+                      .map(
+                        (item) => `
+                  <div class="lesson-prose" style="margin-top:10px">
+                    <p><strong>${formatRichText(item.title)}</strong></p>
+                    ${formatRichText(item.nuance)}
+                  </div>`
+                      )
+                      .join('')
+                  : ''
+              }
               ${
                 sec.keyTakeaway
                   ? `<div class="callout-tip"><strong>Quant Desk Insight:</strong> ${formatRichText(sec.keyTakeaway)}</div>`
@@ -508,8 +552,9 @@ export function renderCurriculumView(container, state, callbacks) {
                   : ''
               }
             </section>`
-            )
-            .join('')}
+              )
+              .join('');
+          })()}
         </div>
 
         ${

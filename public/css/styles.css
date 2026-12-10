@@ -3174,3 +3174,81 @@ button.r1-q-chip {
     scroll-margin-top: 120px;
   }
 }
+
+/* ===== SUBTLE NUANCES & DEEP EDGE CASES (Quant Academy) ===== */
+.nuances-box {
+  margin-top: 22px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.1), rgba(56, 189, 248, 0.08));
+  border: 1px solid rgba(192, 132, 252, 0.32);
+  scroll-margin-top: 76px;
+}
+
+.nuances-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.nuances-head h4 {
+  margin: 0;
+  color: #e9d5ff;
+  font-size: 16px;
+}
+
+.nuances-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nuance-card {
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(192, 132, 252, 0.22);
+  padding: 11px 14px;
+}
+
+.nuance-card[open] {
+  border-color: rgba(192, 132, 252, 0.5);
+}
+
+.nuance-summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #f3e8ff;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.nuance-summary::before {
+  content: '▸';
+  color: #c084fc;
+  font-size: 13px;
+  transition: transform 0.15s;
+}
+
+.nuance-card[open] .nuance-summary::before {
+  transform: rotate(90deg);
+}
+
+.nuance-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.inline-nuances-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
