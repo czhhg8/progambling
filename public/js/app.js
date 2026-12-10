@@ -12,7 +12,9 @@ import {
   renderPhysicsView,
   stopPhysicsTimer
 } from './components/physics-view.js';
-import { renderStudyHubView } from './components/study-hub-view.js';
+import { renderStudyHubView, stopMixedDrillTimer } from './components/study-hub-view.js';
+import { VALID_TOPIC_IDS } from './components/mixed-drill-engine.js';
+import { openGlobalSearch, closeGlobalSearch, isGlobalSearchOpen } from './components/global-search.js';
 import {
   sanitizeStrokes,
   copyOrShareImageDataUrl,
@@ -205,6 +207,65 @@ function sanitizeReviewSrs(raw) {
   return out;
 }
 
+function sanitizeTopicStatus(raw) {
+  const out = {};
+  if (!isPlainObj(raw)) return out;
+  for (const [topicId, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(topicId) || !VALID_TOPIC_IDS.has(topicId) || !isPlainObj(v)) continue;
+    const learnt = Boolean(v.learnt);
+    const tested = Boolean(v.tested);
+    const level = ['weak', 'average', 'mastered'].includes(v.level) ? v.level : '';
+    if (!learnt && !tested && !level) continue;
+    out[topicId] = { learnt, tested, level };
+  }
+  return out;
+}
+
+function sanitizeMixedDrillHistory(raw) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (const entry of raw.slice(-100)) {
+    if (!isPlainObj(entry)) continue;
+    const totalMarks = Number(entry.totalMarks);
+    const scoredMarks = Number(entry.scoredMarks);
+    if (!Number.isFinite(totalMarks) || totalMarks <= 0 || !Number.isFinite(scoredMarks)) continue;
+    const perTopic = {};
+    if (isPlainObj(entry.perTopic)) {
+      for (const [tid, st] of Object.entries(entry.perTopic)) {
+        if (FORBIDDEN_KEYS.has(tid) || !VALID_TOPIC_IDS.has(tid) || !isPlainObj(st)) continue;
+        const sc = Number(st.scored);
+        const pos = Number(st.possible);
+        if (Number.isFinite(sc) && Number.isFinite(pos) && pos > 0) {
+          perTopic[tid] = {
+            scored: Math.max(0, Math.min(pos, Math.round(sc * 100) / 100)),
+            possible: Math.round(pos * 100) / 100
+          };
+        }
+      }
+    }
+    const topics = Array.isArray(entry.topics)
+      ? entry.topics
+          .filter((t) => isPlainObj(t) && typeof t.id === 'string' && VALID_TOPIC_IDS.has(t.id))
+          .map((t) => ({
+            id: t.id,
+            code: typeof t.code === 'string' ? t.code : '',
+            title: typeof t.title === 'string' ? t.title : '',
+            pillar: typeof t.pillar === 'string' ? t.pillar : 'math'
+          }))
+      : [];
+    out.push({
+      id: typeof entry.id === 'string' ? entry.id : `md-${out.length + 1}`,
+      finishedAt: Number.isFinite(Number(entry.finishedAt)) ? Number(entry.finishedAt) : Date.now(),
+      subjectFilter: typeof entry.subjectFilter === 'string' ? entry.subjectFilter : 'all',
+      topics,
+      totalMarks: Math.round(totalMarks * 100) / 100,
+      scoredMarks: Math.max(0, Math.min(totalMarks, Math.round(scoredMarks * 100) / 100)),
+      perTopic
+    });
+  }
+  return out;
+}
+
 function loadSaved() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
@@ -238,7 +299,9 @@ function buildMirrorSnapshot() {
     physicsTestRecords: state.physicsTestRecords,
     reviewFlags: state.reviewFlags,
     reviewSrs: state.reviewSrs,
-    reviewResolved: state.reviewResolved
+    reviewResolved: state.reviewResolved,
+    topicStatus: state.topicStatus,
+    mixedDrillHistory: state.mixedDrillHistory
   };
 }
 
@@ -339,13 +402,21 @@ const state = {
     ALL_PHYSICS_MODULES.some((m) => m.id === saved.physicsSelectedTopicId)
       ? saved.physicsSelectedTopicId
       : ALL_PHYSICS_MODULES[0]?.id,
-  // Review & Radar (Mistake Bank + SRS + Active Recall + Hints)
+  // Review & Radar (Mistake Bank + SRS + Active Recall + Hints + Topic Tracker + Mixed Drill)
   reviewFlags: sanitizeBoolMap(saved.reviewFlags),
   reviewSrs: sanitizeReviewSrs(saved.reviewSrs),
   reviewResolved: sanitizeBoolMap(saved.reviewResolved),
-  hubSubtab: 'mistakes',
+  topicStatus: sanitizeTopicStatus(saved.topicStatus),
+  mixedDrillHistory: sanitizeMixedDrillHistory(saved.mixedDrillHistory),
+  activeMixedDrill: null,
+  hubSubtab: 'tracker',
   hubFilter: 'due',
   hubSearch: '',
+  trackerFilter: 'all',
+  trackerStatusFilter: 'all',
+  trackerSearch: '',
+  drillScope: 'all',
+  drillOnlyLearnt: true,
   activeRecallAnswers: {},
   shownHints: {},
   physicsCompleted: sanitizeBoolMap(saved.physicsCompleted),
@@ -862,6 +933,51 @@ const callbacks = {
     persistState({ reviewFlags: state.reviewFlags, reviewResolved: state.reviewResolved });
     renderActiveView();
   },
+  setTopicStatus(topicId, patch) {
+    if (!topicId || FORBIDDEN_KEYS.has(topicId) || !VALID_TOPIC_IDS.has(topicId)) return;
+    const prev = state.topicStatus[topicId] || { learnt: false, tested: false, level: '' };
+    const next = {
+      learnt: 'learnt' in patch ? Boolean(patch.learnt) : Boolean(prev.learnt),
+      tested: 'tested' in patch ? Boolean(patch.tested) : Boolean(prev.tested),
+      level: 'level' in patch && ['weak', 'average', 'mastered', ''].includes(patch.level) ? patch.level : (prev.level || '')
+    };
+    if (!next.learnt && !next.tested && !next.level) {
+      delete state.topicStatus[topicId];
+    } else {
+      state.topicStatus[topicId] = next;
+    }
+    persistState({ topicStatus: state.topicStatus });
+    renderActiveView();
+  },
+  startMixedDrill(session) {
+    stopMixedDrillTimer();
+    state.activeMixedDrill = session;
+    state.hubSubtab = 'tracker';
+    if (state.activeTab !== 'hub') {
+      setTab('hub');
+    } else {
+      renderActiveView();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  saveMixedDrillResult(entry) {
+    if (!isPlainObj(entry)) return;
+    const nextHist = [...(state.mixedDrillHistory || []), entry].slice(-100);
+    state.mixedDrillHistory = sanitizeMixedDrillHistory(nextHist);
+    if (state.activeMixedDrill) {
+      state.activeMixedDrill.saved = true;
+      state.activeMixedDrill.timerRunning = false;
+    }
+    stopMixedDrillTimer();
+    persistState({ mixedDrillHistory: state.mixedDrillHistory });
+    showToast('Mixed Drill saved! Future drills will adapt to your topic scores.', 'success');
+    renderActiveView();
+  },
+  clearActiveMixedDrill() {
+    stopMixedDrillTimer();
+    state.activeMixedDrill = null;
+    renderActiveView();
+  },
   jumpToTopicOrExam(target) {
     if (!target || typeof target !== 'object') return;
     if (target.type === 'exam' && target.examId && hasOwn(ALL_EXAMS, target.examId)) {
@@ -942,6 +1058,34 @@ const callbacks = {
       state.quizCourseFilter = target.moduleCode || '';
       setTab('quiz');
       window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (target.type === 'formula') {
+      state.formulaMode = 'sheet';
+      state.formulaFilter = target.pillar || 'all';
+      state.formulaSearch = target.query || '';
+      state.formulaUnmasteredOnly = false;
+      setTab('formulas');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (target.type === 'phys-formula') {
+      state.physicsSubtab = 'formulas';
+      state.physicsFormulaMode = 'sheet';
+      state.physicsFormulaSection = target.section || 'all';
+      setTab('physics');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (target.type === 'phys-definitions') {
+      state.physicsSubtab = 'formulas';
+      state.physicsFormulaMode = 'definitions';
+      if (Number.isInteger(target.defIdx)) {
+        state.physicsDefIdx = target.defIdx;
+        state.physicsDefFlipped = true;
+      }
+      setTab('physics');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 };
@@ -966,6 +1110,10 @@ function setTab(tab) {
   if (state.activeTab === 'physics' && tab !== 'physics') {
     stopPhysicsTimer();
     state.physicsTimerRunning = false;
+  }
+  if (state.activeTab === 'hub' && tab !== 'hub') {
+    stopMixedDrillTimer();
+    if (state.activeMixedDrill) state.activeMixedDrill.timerRunning = false;
   }
   state.activeTab = tab;
   document.querySelectorAll('.nav-tab').forEach((b) => {
@@ -1017,6 +1165,20 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnOpenAiSettings')?.addEventListener('click', openSettingsModal);
+
+  const launchGlobalSearch = () => {
+    openGlobalSearch({
+      onSelect: (target) => callbacks.jumpToTopicOrExam(target)
+    });
+  };
+  document.getElementById('btnGlobalSearch')?.addEventListener('click', launchGlobalSearch);
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (isGlobalSearchOpen()) closeGlobalSearch();
+      else launchGlobalSearch();
+    }
+  });
 
   // App-wide Light / Dark theme toggle
   const THEME_KEY = 'pg_app_theme_v1';
@@ -1080,7 +1242,9 @@ document.addEventListener('DOMContentLoaded', () => {
       physicsTestRecords: state.physicsTestRecords,
       reviewFlags: state.reviewFlags,
       reviewSrs: state.reviewSrs,
-      reviewResolved: state.reviewResolved
+      reviewResolved: state.reviewResolved,
+      topicStatus: state.topicStatus,
+      mixedDrillHistory: state.mixedDrillHistory
     };
     const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1115,7 +1279,9 @@ document.addEventListener('DOMContentLoaded', () => {
         'physicsTestRecords',
         'reviewFlags',
         'reviewSrs',
-        'reviewResolved'
+        'reviewResolved',
+        'topicStatus',
+        'mixedDrillHistory'
       ];
       if (!isPlainObj(parsed) || !validKeys.some((k) => k in parsed)) {
         showToast('Invalid backup file: no recognized study progress fields found.', 'error');
@@ -1173,6 +1339,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isPlainObj(parsed.reviewFlags)) nextPatch.reviewFlags = sanitizeBoolMap(parsed.reviewFlags);
       if (isPlainObj(parsed.reviewSrs)) nextPatch.reviewSrs = sanitizeReviewSrs(parsed.reviewSrs);
       if (isPlainObj(parsed.reviewResolved)) nextPatch.reviewResolved = sanitizeBoolMap(parsed.reviewResolved);
+      if (isPlainObj(parsed.topicStatus)) nextPatch.topicStatus = sanitizeTopicStatus(parsed.topicStatus);
+      if (Array.isArray(parsed.mixedDrillHistory)) {
+        nextPatch.mixedDrillHistory = sanitizeMixedDrillHistory(parsed.mixedDrillHistory);
+      }
 
       const ok = persistState(nextPatch, { silent: true });
       if (!ok) {
@@ -1234,7 +1404,9 @@ document.addEventListener('DOMContentLoaded', () => {
         Object.keys(state.quizAnswers).length === 0 &&
         Object.keys(state.physicsCompleted).length === 0 &&
         Object.keys(state.physicsMcqRecords).length === 0 &&
-        Object.keys(state.physicsTestRecords).length === 0;
+        Object.keys(state.physicsTestRecords).length === 0 &&
+        Object.keys(state.topicStatus).length === 0 &&
+        (state.mixedDrillHistory || []).length === 0;
       if (localEmpty) {
         if (isPlainObj(mirror.completedModules) && Object.keys(mirror.completedModules).length) {
           state.completedModules = sanitizeBoolMap(mirror.completedModules);
@@ -1298,6 +1470,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (isPlainObj(mirror.reviewResolved) && Object.keys(mirror.reviewResolved).length) {
           state.reviewResolved = sanitizeBoolMap(mirror.reviewResolved);
+          changed = true;
+        }
+        if (isPlainObj(mirror.topicStatus) && Object.keys(mirror.topicStatus).length) {
+          state.topicStatus = sanitizeTopicStatus(mirror.topicStatus);
+          changed = true;
+        }
+        if (Array.isArray(mirror.mixedDrillHistory) && mirror.mixedDrillHistory.length) {
+          state.mixedDrillHistory = sanitizeMixedDrillHistory(mirror.mixedDrillHistory);
           changed = true;
         }
       }

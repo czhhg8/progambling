@@ -1,9 +1,34 @@
-// Review & Radar Hub — Automatic Mistake Bank, Spaced-Repetition Queue & Weakness Radar Analytics
-import { ALL_MODULES, escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+// Review & Radar Hub — Topic Tracker, 20-Min Mixed Drill, Automatic Mistake Bank, Spaced-Repetition Queue & Weakness Radar Analytics
+import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import { ALL_EXAMS } from './exam-view.js';
 import { OPEN_ENDED_DRILLS } from '../data/quizzes.js';
 import { ALL_PHYSICS_MODULES, ALL_PHYSICS_TESTS } from './physics-view.js';
 import { PHYSICS_PRACTICE_QUESTIONS } from '../data/physics-practice.js';
+import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
+import { copyPromptWithToast } from './quiz-view.js';
+import {
+  ALL_TRACKABLE_TOPICS,
+  TRACKER_PILLARS,
+  DRILL_SCOPE_OPTIONS,
+  computeTopicAnalytics,
+  generateMixedDrill
+} from './mixed-drill-engine.js';
+
+let mixedDrillInterval = null;
+
+export function stopMixedDrillTimer() {
+  if (mixedDrillInterval) {
+    clearInterval(mixedDrillInterval);
+    mixedDrillInterval = null;
+  }
+}
+
+function formatTimerClock(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const mm = String(Math.floor(s / 60)).padStart(2, '0');
+  const ss = String(s % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
+}
 
 const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
 
@@ -729,6 +754,30 @@ function ensureHubStyles() {
     .hub-empty-box h4 { margin: 0; font-size: 16px; color: var(--text-strong); }
     .hub-empty-box p { margin: 0; max-width: 480px; font-size: 13px; color: var(--muted); }
     .hub-table-wrap { overflow-x: auto; }
+    .tt-launcher { background: linear-gradient(135deg, rgba(16,185,129,0.11), rgba(56,189,248,0.08) 55%, rgba(244,63,94,0.07)); border: 1px solid var(--border-strong); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .tt-launcher-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .tt-launcher-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+    .tt-check-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text); cursor: pointer; user-select: none; }
+    .tt-check-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--emerald); cursor: pointer; }
+    .tt-level-group { display: inline-flex; gap: 4px; flex-wrap: nowrap; }
+    .tt-lvl-btn { border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--muted); font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 999px; cursor: pointer; transition: all 0.14s ease; }
+    .tt-lvl-btn:hover { color: var(--text-strong); border-color: var(--text-muted, var(--muted)); }
+    .tt-lvl-btn.active-weak { background: var(--crimson-dim); border-color: var(--crimson); color: var(--crimson); }
+    .tt-lvl-btn.active-average { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+    .tt-lvl-btn.active-mastered { background: var(--emerald-dim); border-color: var(--emerald); color: var(--emerald); }
+    .tt-topic-link { background: none; border: none; padding: 0; color: var(--text-strong); font-weight: 600; font-size: 13px; text-align: left; cursor: pointer; }
+    .tt-topic-link:hover { color: var(--sky); text-decoration: underline; }
+    .tt-priority-chip { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--crimson-dim); color: var(--crimson); border: 1px solid rgba(244,63,94,0.35); white-space: nowrap; }
+    .tt-history-strip { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .tt-history-pill { font-size: 12px; padding: 5px 10px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); display: inline-flex; align-items: center; gap: 8px; }
+    .md-runner { display: flex; flex-direction: column; gap: 16px; }
+    .md-sticky-bar { position: sticky; top: 8px; z-index: 20; background: var(--surface); border: 1px solid var(--emerald); border-radius: var(--radius); padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); }
+    .md-timer-val { font-size: 20px; font-weight: 800; color: var(--emerald); }
+    .md-timer-val.urgent { color: var(--crimson); }
+    .md-q-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .md-q-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .md-score-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+    .md-score-inp { width: 76px; text-align: center; }
     @media (max-width: 960px) {
       .hub-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .hub-analytics-grid { grid-template-columns: 1fr; }
@@ -743,9 +792,10 @@ function ensureHubStyles() {
 
 export function renderStudyHubView(container, state, callbacks = {}) {
   ensureHubStyles();
+  stopMixedDrillTimer();
 
   const now = Date.now();
-  const subtab = state?.hubSubtab === 'radar' ? 'radar' : 'mistakes';
+  const subtab = ['tracker', 'mistakes', 'radar'].includes(state?.hubSubtab) ? state.hubSubtab : 'tracker';
   const filter = state?.hubFilter || 'due';
   const search = String(state?.hubSearch || '');
   const searchLower = search.trim().toLowerCase();
@@ -762,6 +812,11 @@ export function renderStudyHubView(container, state, callbacks = {}) {
   const physTotal = ALL_PHYSICS_MODULES.length;
   const overallPct = quantTotal + physTotal > 0 ? Math.round(((quantDone + physDone) / (quantTotal + physTotal)) * 100) : 0;
 
+  const topicStatusValues = Object.values(state?.topicStatus || {});
+  const learntCount = topicStatusValues.filter((s) => s?.learnt).length;
+  const weakCount = topicStatusValues.filter((s) => s?.level === 'weak').length;
+  const mixedCount = (state?.mixedDrillHistory || []).length;
+
   const analytics = computeAnalytics(state);
   const gradedCount = analytics.gradedPapers.length;
   const avgScoreText = analytics.avgPaperPct !== null ? `${analytics.avgPaperPct}% avg` : 'No papers graded yet';
@@ -770,22 +825,22 @@ export function renderStudyHubView(container, state, callbacks = {}) {
     <div class="hub-shell">
       <div class="hub-hero">
         <div>
-          <div class="hub-hero-kicker">SPACED REPETITION · EXAM DIAGNOSTICS · WEAKNESS RADAR</div>
-          <h1 class="hub-hero-title">📊 Review &amp; Radar</h1>
-          <p class="hub-hero-sub">Every sub-70% exam question, missed H2 Physics MCQ, and flagged problem lands here automatically with Leitner spaced repetition (1d → 3d → 7d → 21d) and live weakness diagnostics.</p>
+          <div class="hub-hero-kicker">TOPIC TRACKER · 20-MIN MIXED DRILL · SPACED REPETITION · WEAKNESS RADAR</div>
+          <h1 class="hub-hero-title">🎯 Review &amp; Radar</h1>
+          <p class="hub-hero-sub">Track which topics you've learnt, tested, or feel weak on — launch adaptive 20-minute Mixed Drills (~12 marks across 2 priority topics), clear your Mistake Bank, and monitor your Weakness Radar.</p>
         </div>
       </div>
 
       <div class="hub-kpi-strip">
+        <div class="hub-kpi-card">
+          <span class="hub-kpi-label">Topics Learnt &amp; Weak</span>
+          <span class="hub-kpi-val mono">${learntCount}/${ALL_TRACKABLE_TOPICS.length}</span>
+          <span class="hub-kpi-sub">${weakCount} marked Weak · ${mixedCount} Mixed Drill${mixedCount === 1 ? '' : 's'} done</span>
+        </div>
         <div class="hub-kpi-card ${dueCount > 0 ? 'kpi-due' : 'kpi-clear'}">
           <span class="hub-kpi-label">Due for Review Today</span>
           <span class="hub-kpi-val mono ${dueCount > 0 ? 'neg' : 'pos'}">${dueCount}</span>
           <span class="hub-kpi-sub">${dueCount > 0 ? 'Ready for spaced-repetition recall' : 'All caught up for today!'}</span>
-        </div>
-        <div class="hub-kpi-card">
-          <span class="hub-kpi-label">Mistake Bank Total</span>
-          <span class="hub-kpi-val mono">${allMistakes.length}</span>
-          <span class="hub-kpi-sub">${quantMistakesCount} Quant/Math · ${physMistakesCount} Physics · ${flaggedCount} Flagged</span>
         </div>
         <div class="hub-kpi-card">
           <span class="hub-kpi-label">Overall Curriculum Progress</span>
@@ -801,8 +856,11 @@ export function renderStudyHubView(container, state, callbacks = {}) {
 
       <div class="subtab-bar">
         <div class="subtab-group">
+          <button class="subtab ${subtab === 'tracker' ? 'active' : ''}" data-hub-sub="tracker" type="button">
+            📋 Topic Tracker &amp; 20m Mixed Drill${state?.activeMixedDrill ? ' (Live)' : ''}
+          </button>
           <button class="subtab ${subtab === 'mistakes' ? 'active' : ''}" data-hub-sub="mistakes" type="button">
-            🎯 Mistake Bank &amp; Spaced Repetition (${dueCount > 0 ? `${dueCount} due` : allMistakes.length})
+            🎯 Mistake Bank &amp; SRS (${dueCount > 0 ? `${dueCount} due` : allMistakes.length})
           </button>
           <button class="subtab ${subtab === 'radar' ? 'active' : ''}" data-hub-sub="radar" type="button">
             📊 Weakness Radar &amp; Analytics
@@ -821,7 +879,9 @@ export function renderStudyHubView(container, state, callbacks = {}) {
   });
 
   const body = container.querySelector('#studyHubBody');
-  if (subtab === 'mistakes') {
+  if (subtab === 'tracker') {
+    renderTopicTrackerSubtab(body, state, callbacks);
+  } else if (subtab === 'mistakes') {
     renderMistakeBankSubtab(body, allMistakes, {
       filter,
       search,
@@ -1191,6 +1251,659 @@ function renderWeaknessRadarSubtab(body, analytics, callbacks) {
     btn.addEventListener('click', () => {
       const p = gradedPapers[Number(btn.dataset.hubPaperJump)];
       if (p?.jumpTarget) callbacks.jumpToTopicOrExam?.(p.jumpTarget);
+    });
+  });
+}
+
+function renderTopicTrackerSubtab(body, state, callbacks) {
+  const activeDrill = state?.activeMixedDrill;
+  if (activeDrill) {
+    renderActiveMixedDrill(body, activeDrill, state, callbacks);
+    return;
+  }
+
+  const topicMap = computeTopicAnalytics(state);
+  const allRows = ALL_TRACKABLE_TOPICS.map((t) => topicMap.get(t.id));
+
+  const trackFilter = state?.trackerFilter || 'all';
+  const statusFilter = state?.trackerStatusFilter || 'all';
+  const search = String(state?.trackerSearch || '');
+  const searchLower = search.trim().toLowerCase();
+  const drillScope = state?.drillScope || 'all';
+  const drillOnlyLearnt = state?.drillOnlyLearnt !== false;
+
+  const learntCount = allRows.filter((r) => r.status.learnt).length;
+  const testedCount = allRows.filter((r) => r.status.tested).length;
+  const weakCount = allRows.filter((r) => r.status.level === 'weak').length;
+  const avgCount = allRows.filter((r) => r.status.level === 'average').length;
+  const masteredCount = allRows.filter((r) => r.status.level === 'mastered').length;
+
+  const filtered = allRows.filter((r) => {
+    if (trackFilter !== 'all' && r.pillar !== trackFilter) return false;
+    if (statusFilter === 'learnt' && !r.status.learnt) return false;
+    if (statusFilter === 'unlearnt' && r.status.learnt) return false;
+    if (statusFilter === 'tested' && !r.status.tested) return false;
+    if (statusFilter === 'weak' && r.status.level !== 'weak') return false;
+    if (statusFilter === 'average' && r.status.level !== 'average') return false;
+    if (statusFilter === 'mastered' && r.status.level !== 'mastered') return false;
+    if (searchLower) {
+      const hay = `${r.code} ${r.title} ${PILLAR_LABEL_MAP[r.pillar] || ''}`.toLowerCase();
+      if (!hay.includes(searchLower)) return false;
+    }
+    return true;
+  });
+
+  const recentDrills = (state?.mixedDrillHistory || []).slice(-5).reverse();
+
+  body.innerHTML = `
+    <section class="tt-launcher">
+      <div class="tt-launcher-top">
+        <div>
+          <div class="hub-hero-kicker">ADAPTIVE 20-MINUTE PRACTICE · 2 TOPICS · ~12 MARKS</div>
+          <h2 style="margin:0;font-size:19px;font-weight:800;color:var(--text-strong)">🎲 20-Min Mixed Drill Generator</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px;max-width:660px">
+            Picks <strong>2 topics</strong> and <strong>~12 marks</strong> of unseen questions (no topic spoilers until you reveal solutions). Strongly prioritizes topics marked <strong>Weak</strong> and topics where you scored lower in past <strong>Mixed Drills</strong> or <strong>PQs / Exams</strong>.
+          </p>
+        </div>
+        <button class="btn btn-primary" id="btnStartMixedDrill" type="button" style="font-size:14px;padding:10px 18px;font-weight:700">
+          🎲 Start 20-Min Mixed Drill
+        </button>
+      </div>
+
+      <div class="tt-launcher-controls">
+        <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text)">
+          <span>Track:</span>
+          <select id="selDrillScope" class="input-dark" style="width:auto;min-width:210px">
+            ${DRILL_SCOPE_OPTIONS.map(
+              (opt) => `<option value="${opt.id}" ${drillScope === opt.id ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`
+            ).join('')}
+          </select>
+        </label>
+        <label class="tt-check-label">
+          <input type="checkbox" id="chkDrillOnlyLearnt" ${drillOnlyLearnt ? 'checked' : ''} />
+          <span>Only pick from topics checked as <strong>Learnt</strong></span>
+        </label>
+        <div class="muted mono" style="font-size:12px;margin-left:auto">
+          Learnt: <strong>${learntCount}</strong> · Tested: <strong>${testedCount}</strong> · Weak: <strong class="neg">${weakCount}</strong> · Avg: <strong>${avgCount}</strong> · Mastered: <strong class="pos">${masteredCount}</strong>
+        </div>
+      </div>
+
+      ${
+        recentDrills.length > 0
+          ? `<div class="tt-history-strip">
+              <span class="muted" style="font-size:12px;font-weight:700;align-self:center">Recent Drills:</span>
+              ${recentDrills
+                .map((d) => {
+                  const pct = d.totalMarks > 0 ? Math.round((d.scoredMarks / d.totalMarks) * 100) : 0;
+                  const tCodes = (d.topics || []).map((t) => t.code).filter(Boolean).join(' + ') || '2 Topics';
+                  const dt = new Date(d.finishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                  return `<span class="tt-history-pill">
+                    <span class="mono" style="font-weight:700">${escapeHtml(tCodes)}</span>
+                    <span class="score-pill ${pctTone(pct)} mono">${d.scoredMarks}/${d.totalMarks} (${pct}%)</span>
+                    <span class="muted" style="font-size:11px">${escapeHtml(dt)}</span>
+                  </span>`;
+                })
+                .join('')}
+            </div>`
+          : ''
+      }
+    </section>
+
+    <section class="hub-panel">
+      <div class="hub-panel-head">
+        <h3>📋 Topic Mastery &amp; Tested Checklist (${filtered.length}/${allRows.length})</h3>
+        <span class="muted" style="font-size:12px">Check off Learnt &amp; Tested, and rate Weak / Average / Mastered</span>
+      </div>
+
+      <div class="hub-toolbar">
+        <div class="hub-filter-pills">
+          ${TRACKER_PILLARS.map((p) => {
+            const cnt = p.id === 'all' ? allRows.length : allRows.filter((r) => r.pillar === p.id).length;
+            return `<button class="pill ${trackFilter === p.id ? 'active' : ''}" data-tt-pillar="${p.id}" type="button">${escapeHtml(p.label)} (${cnt})</button>`;
+          }).join('')}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <select id="selTrackerStatus" class="input-dark" style="width:auto">
+            <option value="all" ${statusFilter === 'all' ? 'selected' : ''}>All Statuses</option>
+            <option value="learnt" ${statusFilter === 'learnt' ? 'selected' : ''}>Learnt Only</option>
+            <option value="unlearnt" ${statusFilter === 'unlearnt' ? 'selected' : ''}>Not Learnt</option>
+            <option value="tested" ${statusFilter === 'tested' ? 'selected' : ''}>Tested Only</option>
+            <option value="weak" ${statusFilter === 'weak' ? 'selected' : ''}>Weak Only</option>
+            <option value="average" ${statusFilter === 'average' ? 'selected' : ''}>Average Only</option>
+            <option value="mastered" ${statusFilter === 'mastered' ? 'selected' : ''}>Mastered Only</option>
+          </select>
+          <input
+            type="search"
+            id="ttSearchInput"
+            class="input-dark hub-search-input"
+            placeholder="Filter topics..."
+            value="${escapeHtml(search)}"
+          />
+        </div>
+      </div>
+
+      ${
+        filtered.length === 0
+          ? `<div class="hub-empty-box">
+              <h4>No topics match this filter</h4>
+              <p>Try switching the track or status filter above.</p>
+            </div>`
+          : `<div class="hub-table-wrap">
+              <table class="phys-sym-table">
+                <thead>
+                  <tr>
+                    <th>Topic</th>
+                    <th style="text-align:center">Learnt</th>
+                    <th style="text-align:center">Tested</th>
+                    <th>Self-Rating</th>
+                    <th>Drill / PQ Stats</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered
+                    .map((r) => {
+                      const safeId = escapeHtml(r.id);
+                      const tagCls = PILLAR_TAG_MAP[r.pillar] || 'pillar-math';
+                      const pLabel = PILLAR_LABEL_MAP[r.pillar] || r.pillar;
+                      const isHighPriority = r.priority >= 45;
+                      return `
+                        <tr>
+                          <td>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                              <span class="pillar-tag ${tagCls}">${escapeHtml(pLabel)}</span>
+                              <button class="tt-topic-link" data-tt-open="${safeId}" type="button" title="Open lesson">
+                                <span class="mono">${escapeHtml(r.code)}</span> · ${escapeHtml(r.title)}
+                              </button>
+                            </div>
+                          </td>
+                          <td style="text-align:center">
+                            <input type="checkbox" data-tt-learnt="${safeId}" ${r.status.learnt ? 'checked' : ''} aria-label="Learnt ${escapeHtml(r.title)}" style="width:17px;height:17px;accent-color:var(--emerald);cursor:pointer" />
+                          </td>
+                          <td style="text-align:center">
+                            <input type="checkbox" data-tt-tested="${safeId}" ${r.status.tested ? 'checked' : ''} aria-label="Tested ${escapeHtml(r.title)}" style="width:17px;height:17px;accent-color:var(--sky);cursor:pointer" />
+                          </td>
+                          <td>
+                            <div class="tt-level-group">
+                              <button class="tt-lvl-btn ${r.status.level === 'weak' ? 'active-weak' : ''}" data-tt-lvl="${safeId}" data-lvl="weak" type="button">Weak</button>
+                              <button class="tt-lvl-btn ${r.status.level === 'average' ? 'active-average' : ''}" data-tt-lvl="${safeId}" data-lvl="average" type="button">Average</button>
+                              <button class="tt-lvl-btn ${r.status.level === 'mastered' ? 'active-mastered' : ''}" data-tt-lvl="${safeId}" data-lvl="mastered" type="button">Mastered</button>
+                            </div>
+                          </td>
+                          <td>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                              ${
+                                r.mixedDrillAvg !== null
+                                  ? `<span class="score-pill ${pctTone(r.mixedDrillAvg)} mono" title="Average in Mixed Drills">Drill ${r.mixedDrillAvg}%</span>`
+                                  : ''
+                              }
+                              ${
+                                r.pqAvg !== null
+                                  ? `<span class="score-pill ${pctTone(r.pqAvg)} mono" title="Average in PQs &amp; Exams">PQ ${r.pqAvg}%</span>`
+                                  : ''
+                              }
+                              ${
+                                isHighPriority
+                                  ? `<span class="tt-priority-chip" title="${escapeHtml(r.reasons.join(' · ') || 'High Drill Priority')}">🔥 Priority</span>`
+                                  : r.mixedDrillAvg === null && r.pqAvg === null
+                                    ? `<span class="muted" style="font-size:11px">—</span>`
+                                    : ''
+                              }
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    })
+                    .join('')}
+                </tbody>
+              </table>
+            </div>`
+      }
+    </section>
+  `;
+
+  body.querySelector('#selDrillScope')?.addEventListener('change', (e) => {
+    callbacks.updateState?.({ drillScope: e.target.value }, { skipRerender: true });
+  });
+  body.querySelector('#chkDrillOnlyLearnt')?.addEventListener('change', (e) => {
+    callbacks.updateState?.({ drillOnlyLearnt: e.target.checked }, { skipRerender: true });
+  });
+  body.querySelector('#btnStartMixedDrill')?.addEventListener('click', () => {
+    const scope = body.querySelector('#selDrillScope')?.value || state?.drillScope || 'all';
+    const onlyLearnt = body.querySelector('#chkDrillOnlyLearnt')?.checked ?? true;
+    const drill = generateMixedDrill(state, { subjectFilter: scope, onlyLearnt });
+    if (drill.error) {
+      callbacks.showToast?.(drill.error, 'error');
+      return;
+    }
+    if (drill.fallbackNote) {
+      callbacks.showToast?.(drill.fallbackNote, 'info');
+    }
+    callbacks.startMixedDrill?.(drill);
+  });
+
+  body.querySelectorAll('[data-tt-pillar]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      callbacks.updateState?.({ trackerFilter: btn.dataset.ttPillar });
+    });
+  });
+  body.querySelector('#selTrackerStatus')?.addEventListener('change', (e) => {
+    callbacks.updateState?.({ trackerStatusFilter: e.target.value });
+  });
+  body.querySelector('#ttSearchInput')?.addEventListener('input', (e) => {
+    callbacks.updateState?.({ trackerSearch: e.target.value }, { preserveFocusId: 'ttSearchInput' });
+  });
+
+  body.querySelectorAll('[data-tt-learnt]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      callbacks.setTopicStatus?.(chk.dataset.ttLearnt, { learnt: chk.checked });
+    });
+  });
+  body.querySelectorAll('[data-tt-tested]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      callbacks.setTopicStatus?.(chk.dataset.ttTested, { tested: chk.checked });
+    });
+  });
+  body.querySelectorAll('[data-tt-lvl]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tid = btn.dataset.ttLvl;
+      const lvl = btn.dataset.lvl;
+      const cur = state?.topicStatus?.[tid]?.level || '';
+      callbacks.setTopicStatus?.(tid, { level: cur === lvl ? '' : lvl });
+    });
+  });
+  body.querySelectorAll('[data-tt-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const t = topicMap.get(btn.dataset.ttOpen);
+      if (t?.jumpTarget) callbacks.jumpToTopicOrExam?.(t.jumpTarget);
+    });
+  });
+}
+
+function renderActiveMixedDrill(body, drill, state, callbacks) {
+  const questions = drill.questions || [];
+  let gradedCount = 0;
+  let earnedSum = 0;
+  let gradedPossible = 0;
+
+  for (const q of questions) {
+    const sc = getValidScore(drill.scores?.[q.num], q.marks, Boolean(q.answerOnly));
+    if (sc !== null) {
+      gradedCount += 1;
+      earnedSum += sc;
+      gradedPossible += q.marks;
+    }
+  }
+  earnedSum = Math.round(earnedSum * 100) / 100;
+  const allRevealed = questions.length > 0 && questions.every((q) => Boolean(drill.revealed?.[q.num]));
+  const strictBlocked = Boolean(drill.strictMode) && drill.timerSec > 0;
+  const scoreSummary =
+    gradedCount === 0
+      ? `0 / ${drill.totalMarks}m · Ungraded`
+      : gradedCount < questions.length
+        ? `${earnedSum} / ${gradedPossible}m marked · ${gradedCount}/${questions.length} graded`
+        : `${earnedSum} / ${drill.totalMarks}m (${Math.round((earnedSum / drill.totalMarks) * 100)}%)`;
+
+  body.innerHTML = `
+    <div class="md-runner">
+      <div class="md-sticky-bar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--emerald)">🎲 20-Min Mixed Drill · 2 Topics · ${drill.totalMarks} Marks</div>
+            <div class="muted" style="font-size:12px">
+              ${
+                allRevealed
+                  ? `Topics: <strong>${escapeHtml((drill.topics || []).map((t) => `${t.code} ${t.title}`).join('  +  '))}</strong>`
+                  : 'Topics hidden during drill to prevent spoilers — revealed when you open solutions.'
+              }
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span class="md-timer-val mono ${drill.timerSec <= 180 ? 'urgent' : ''}" id="mdTimerDisplay">${formatTimerClock(drill.timerSec)}</span>
+          <button class="btn btn-xs btn-outline" id="btnMdToggleTimer" type="button">${drill.timerRunning ? '⏸ Pause' : '▶ Resume'}</button>
+          <button class="btn btn-xs ${drill.strictMode ? 'btn-danger' : 'btn-outline'}" id="btnMdStrictMode" type="button" title="Lock Hints &amp; Solutions until timer ends or you turn Strict Mode off">
+            ${drill.strictMode ? '🔒 Strict ON' : '🔓 Strict Mode'}
+          </button>
+          <span class="score-pill ${gradedCount > 0 ? pctTone(Math.round((earnedSum / Math.max(1, gradedPossible)) * 100)) : 'mid'} mono" id="mdScoreSummary">${escapeHtml(scoreSummary)}</span>
+          <button class="btn btn-sm btn-success" id="btnMdFinishSave" type="button" ${drill.saved ? 'disabled' : ''}>
+            ${drill.saved ? '✓ Saved to History' : '✓ Finish & Save Drill'}
+          </button>
+          <button class="btn btn-xs btn-outline" id="btnMdReroll" type="button">🎲 New Roll</button>
+          <button class="btn btn-xs btn-ghost" id="btnMdExit" type="button">✕ Exit</button>
+        </div>
+      </div>
+
+      ${
+        drill.fallbackNote
+          ? `<div class="callout-tip" style="margin:0">${escapeHtml(drill.fallbackNote)}</div>`
+          : ''
+      }
+
+      ${questions
+        .map((q) => {
+          const isRev = Boolean(drill.revealed?.[q.num]);
+          const ansVal = drill.answers?.[q.num] || '';
+          const scVal = drill.scores?.[q.num] ?? '';
+          const hw = state?.handwrittenAnswers?.[q.scratchpadKey];
+          const hintKey = `md:${drill.id}:q${q.num}`;
+          const hintShown = Boolean(state?.shownHints?.[hintKey]);
+          const hintText = hintShown
+            ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topicTitle, isPhysics: q.isPhysics })
+            : '';
+          const checkpoints = isRev
+            ? buildMarkingCheckpoints({
+                prompt: q.prompt,
+                solution: q.solution,
+                totalMarks: q.marks,
+                answerOnly: q.answerOnly,
+                isPhysics: q.isPhysics
+              })
+            : [];
+
+          return `
+            <article class="md-q-card">
+              <div class="md-q-head">
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                  <span class="hub-source-badge mono">Question ${q.num}</span>
+                  <span class="score-pill mid mono">[${q.marks} ${q.marks === 1 ? 'mark' : 'marks'}]</span>
+                  ${
+                    isRev
+                      ? `<span class="pillar-tag ${PILLAR_TAG_MAP[q.pillar] || 'pillar-math'}">${escapeHtml(q.topicCode)} · ${escapeHtml(q.topicTitle)}</span>
+                         <span class="muted mono" style="font-size:11px">${escapeHtml(q.sourceLabel)}</span>`
+                      : `<span class="muted" style="font-size:12px">Unseen Topic</span>`
+                  }
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <button class="btn btn-xs btn-outline" data-md-hint="${q.num}" type="button" ${strictBlocked ? 'disabled' : ''}>
+                    ${hintShown ? '💡 Hide Hint' : '💡 Hint'}
+                  </button>
+                  <button class="btn btn-xs btn-outline" data-md-copy="${q.num}" type="button">📋 Copy for Free AI</button>
+                  <button class="btn btn-xs btn-primary" data-md-sp="${q.num}" type="button">✏️ Stylus Scratchpad</button>
+                </div>
+              </div>
+
+              <div class="lesson-prose">${formatRichText(q.prompt)}</div>
+
+              ${
+                hintShown && hintText
+                  ? `<div class="callout-tip" style="margin:0"><strong>💡 Hint:</strong> ${formatRichText(hintText)}</div>`
+                  : ''
+              }
+
+              <textarea
+                class="input-dark"
+                rows="3"
+                data-md-ans="${q.num}"
+                placeholder="Type your working, key steps, or final answer here (or use Stylus Scratchpad)..."
+              >${escapeHtml(ansVal)}</textarea>
+
+              ${
+                hw?.imageDataUrl && isSafeImageDataUrl(hw.imageDataUrl)
+                  ? `<div style="display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                        <span class="muted" style="font-size:12px">✏️ Attached Handwritten Working</span>
+                        <div style="display:flex;gap:6px">
+                          <button class="btn btn-xs btn-outline" data-md-copy-img="${escapeHtml(q.scratchpadKey)}" type="button">📋 Copy Image</button>
+                          <button class="btn btn-xs btn-ghost" data-md-del-img="${escapeHtml(q.scratchpadKey)}" type="button">✕ Remove</button>
+                        </div>
+                      </div>
+                      <img src="${hw.imageDataUrl}" alt="Handwritten working" style="max-width:100%;max-height:280px;object-fit:contain;border-radius:6px;background:#fff" />
+                    </div>`
+                  : ''
+              }
+
+              <div class="md-score-row">
+                <button class="btn btn-sm ${isRev ? 'btn-outline' : 'btn-primary'}" data-md-reveal="${q.num}" type="button" ${strictBlocked && !isRev ? 'disabled' : ''}>
+                  ${isRev ? '🙈 Hide Solution' : '📘 Reveal Solution & Mark Scheme'}
+                </button>
+                <div style="display:inline-flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap">
+                  <label class="muted" style="font-size:12px;font-weight:600">My Score:</label>
+                  <input
+                    type="number"
+                    class="input-dark md-score-inp mono"
+                    min="0"
+                    max="${q.marks}"
+                    step="${q.answerOnly ? '1' : '0.5'}"
+                    value="${escapeHtml(String(scVal))}"
+                    data-md-score="${q.num}"
+                    placeholder="0–${q.marks}"
+                  />
+                  <span class="muted mono" style="font-size:12px">/ ${q.marks}</span>
+                  <button class="btn btn-xs btn-success" data-md-full="${q.num}" type="button">Full</button>
+                  <button class="btn btn-xs btn-outline" data-md-minus="${q.num}" type="button">−1</button>
+                </div>
+              </div>
+
+              ${
+                isRev
+                  ? `<div class="hub-sol-details">
+                      ${
+                        checkpoints.length
+                          ? `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+                              <div class="label-caps" style="margin-bottom:6px">Self-Marking Checkpoints</div>
+                              ${checkpoints
+                                .map(
+                                  (cp) =>
+                                    `<div style="font-size:12.5px;margin-bottom:4px"><strong class="mono" style="color:var(--emerald)">[${escapeHtml(cp.code)}]</strong> ${formatRichText(cp.label)}</div>`
+                                )
+                                .join('')}
+                            </div>`
+                          : ''
+                      }
+                      ${q.rubric ? `<div class="lesson-prose" style="margin-bottom:8px"><strong>Rubric:</strong> ${formatRichText(q.rubric)}</div>` : ''}
+                      <div class="lesson-prose">${formatRichText(q.solution)}</div>
+                    </div>`
+                  : ''
+              }
+            </article>
+          `;
+        })
+        .join('')}
+    </div>
+  `;
+
+  // Timer tick
+  if (drill.timerRunning && drill.timerSec > 0) {
+    mixedDrillInterval = setInterval(() => {
+      if (!state.activeMixedDrill || state.activeMixedDrill.id !== drill.id || !state.activeMixedDrill.timerRunning) {
+        stopMixedDrillTimer();
+        return;
+      }
+      state.activeMixedDrill.timerSec = Math.max(0, state.activeMixedDrill.timerSec - 1);
+      const disp = document.getElementById('mdTimerDisplay');
+      if (disp) {
+        disp.textContent = formatTimerClock(state.activeMixedDrill.timerSec);
+        disp.classList.toggle('urgent', state.activeMixedDrill.timerSec <= 180);
+      }
+      if (state.activeMixedDrill.timerSec === 0) {
+        state.activeMixedDrill.timerRunning = false;
+        stopMixedDrillTimer();
+        callbacks.showToast?.('⏰ 20-Minute Mixed Drill time is up! Reveal solutions and grade your work.', 'info');
+        callbacks.updateState?.({});
+      }
+    }, 1000);
+  }
+
+  body.querySelector('#btnMdToggleTimer')?.addEventListener('click', () => {
+    drill.timerRunning = !drill.timerRunning;
+    callbacks.updateState?.({});
+  });
+
+  body.querySelector('#btnMdStrictMode')?.addEventListener('click', () => {
+    drill.strictMode = !drill.strictMode;
+    callbacks.updateState?.({});
+  });
+
+  body.querySelector('#btnMdReroll')?.addEventListener('click', () => {
+    const next = generateMixedDrill(state, {
+      subjectFilter: drill.subjectFilter || state?.drillScope || 'all',
+      onlyLearnt: state?.drillOnlyLearnt !== false
+    });
+    if (next.error) {
+      callbacks.showToast?.(next.error, 'error');
+      return;
+    }
+    callbacks.startMixedDrill?.(next);
+  });
+
+  body.querySelector('#btnMdExit')?.addEventListener('click', () => {
+    callbacks.clearActiveMixedDrill?.();
+  });
+
+  body.querySelector('#btnMdFinishSave')?.addEventListener('click', () => {
+    const perTopic = {};
+    let totalScored = 0;
+    let totalPossible = 0;
+    let anyGraded = false;
+
+    for (const q of questions) {
+      const sc = getValidScore(drill.scores?.[q.num], q.marks, Boolean(q.answerOnly));
+      if (sc !== null) anyGraded = true;
+      const val = sc !== null ? sc : 0;
+      totalScored += val;
+      totalPossible += q.marks;
+      if (!perTopic[q.topicId]) perTopic[q.topicId] = { scored: 0, possible: 0 };
+      perTopic[q.topicId].scored = Math.round((perTopic[q.topicId].scored + val) * 100) / 100;
+      perTopic[q.topicId].possible = Math.round((perTopic[q.topicId].possible + q.marks) * 100) / 100;
+    }
+
+    if (!anyGraded) {
+      if (!window.confirm('You have not entered scores yet. Save this drill with 0 marks, or cancel to grade your answers first?')) {
+        return;
+      }
+    }
+
+    // Auto-reveal all solutions on finish
+    for (const q of questions) drill.revealed[q.num] = true;
+
+    callbacks.saveMixedDrillResult?.({
+      id: drill.id,
+      finishedAt: Date.now(),
+      subjectFilter: drill.subjectFilter || 'all',
+      topics: (drill.topics || []).map((t) => ({ id: t.id, code: t.code, title: t.title, pillar: t.pillar })),
+      totalMarks: Math.round(totalPossible * 100) / 100,
+      scoredMarks: Math.round(totalScored * 100) / 100,
+      perTopic
+    });
+  });
+
+  body.querySelectorAll('[data-md-ans]').forEach((ta) => {
+    ta.addEventListener('input', () => {
+      drill.answers[ta.dataset.mdAns] = ta.value;
+    });
+  });
+
+  body.querySelectorAll('[data-md-reveal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qn = btn.dataset.mdReveal;
+      drill.revealed[qn] = !drill.revealed[qn];
+      callbacks.updateState?.({});
+    });
+  });
+
+  body.querySelectorAll('[data-md-hint]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = `md:${drill.id}:q${btn.dataset.mdHint}`;
+      state.shownHints[key] = !state.shownHints[key];
+      callbacks.updateState?.({});
+    });
+  });
+
+  body.querySelectorAll('[data-md-sp]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = questions.find((x) => String(x.num) === String(btn.dataset.mdSp));
+      if (!q) return;
+      callbacks.openScratchpadFor?.({
+        key: q.scratchpadKey,
+        title: `Mixed Drill Q${q.num} [${q.marks}m]`,
+        prompt: q.prompt,
+        attachMode: true
+      });
+    });
+  });
+
+  body.querySelectorAll('[data-md-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = questions.find((x) => String(x.num) === String(btn.dataset.mdCopy));
+      if (!q) return;
+      const draft = drill.answers?.[q.num] || '(Handwritten / no typed draft)';
+      const text = [
+        `Grade my 20-Min Mixed Drill solution rigorously (Question ${q.num}, ${q.marks} marks).`,
+        '',
+        'PROBLEM:',
+        q.prompt,
+        '',
+        'MY WORKING:',
+        draft,
+        '',
+        'OFFICIAL SOLUTION:',
+        q.solution
+      ].join('\n');
+      copyPromptWithToast(text, callbacks.showToast);
+    });
+  });
+
+  body.querySelectorAll('[data-md-copy-img]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.copyHandwrittenImage?.(btn.dataset.mdCopyImg));
+  });
+  body.querySelectorAll('[data-md-del-img]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.removeHandwrittenAnswer?.(btn.dataset.mdDelImg));
+  });
+
+  const updateScore = (qNum, rawVal, rerender = false) => {
+    const q = questions.find((x) => String(x.num) === String(qNum));
+    if (!q) return;
+    if (rawVal === '' || rawVal === null || rawVal === undefined) {
+      delete drill.scores[qNum];
+    } else {
+      const sc = getValidScore(rawVal, q.marks, Boolean(q.answerOnly));
+      if (sc !== null) drill.scores[qNum] = sc;
+    }
+    if (rerender) {
+      callbacks.updateState?.({});
+    } else {
+      // Update summary pill live without losing focus
+      let gCnt = 0;
+      let eSum = 0;
+      let gPos = 0;
+      for (const item of questions) {
+        const s = getValidScore(drill.scores?.[item.num], item.marks, Boolean(item.answerOnly));
+        if (s !== null) {
+          gCnt += 1;
+          eSum += s;
+          gPos += item.marks;
+        }
+      }
+      eSum = Math.round(eSum * 100) / 100;
+      const sumEl = document.getElementById('mdScoreSummary');
+      if (sumEl) {
+        sumEl.textContent =
+          gCnt === 0
+            ? `0 / ${drill.totalMarks}m · Ungraded`
+            : gCnt < questions.length
+              ? `${eSum} / ${gPos}m marked · ${gCnt}/${questions.length} graded`
+              : `${eSum} / ${drill.totalMarks}m (${Math.round((eSum / drill.totalMarks) * 100)}%)`;
+      }
+    }
+  };
+
+  body.querySelectorAll('[data-md-score]').forEach((inp) => {
+    inp.addEventListener('input', () => updateScore(inp.dataset.mdScore, inp.value, false));
+  });
+  body.querySelectorAll('[data-md-full]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = questions.find((x) => String(x.num) === String(btn.dataset.mdFull));
+      if (q) updateScore(q.num, q.marks, true);
+    });
+  });
+  body.querySelectorAll('[data-md-minus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const q = questions.find((x) => String(x.num) === String(btn.dataset.mdMinus));
+      if (!q) return;
+      const cur = getValidScore(drill.scores?.[q.num], q.marks, Boolean(q.answerOnly));
+      const next = cur === null ? Math.max(0, q.marks - 1) : Math.max(0, cur - 1);
+      updateScore(q.num, next, true);
     });
   });
 }
