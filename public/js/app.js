@@ -862,6 +862,33 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnOpenAiSettings')?.addEventListener('click', openSettingsModal);
+
+  // App-wide Light / Dark theme toggle
+  const THEME_KEY = 'pg_app_theme_v1';
+  const themeBtn = document.getElementById('btnToggleTheme');
+  const applyAppTheme = (mode) => {
+    const isLight = mode === 'light';
+    if (isLight) document.documentElement.setAttribute('data-theme', 'light');
+    else document.documentElement.removeAttribute('data-theme');
+    if (themeBtn) {
+      themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Light';
+      themeBtn.title = isLight ? 'Switch to Dark mode' : 'Switch to Light mode';
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f1f5f9' : '#0b1220');
+  };
+  try {
+    applyAppTheme(localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark');
+  } catch {
+    applyAppTheme('dark');
+  }
+  themeBtn?.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    applyAppTheme(next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {}
+  });
   document.getElementById('btnCloseModal')?.addEventListener('click', closeSettingsModal);
   document.getElementById('aiSettingsModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'aiSettingsModal') closeSettingsModal();

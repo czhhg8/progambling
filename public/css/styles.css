@@ -3252,3 +3252,136 @@ button.r1-q-chip {
   gap: 8px;
   margin: 12px 0;
 }
+
+/* ===== LIGHT MODE THEME ===== */
+html[data-theme="light"] {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --surface-3: #e2e8f0;
+  --border: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.24);
+  --text: #1e293b;
+  --text-strong: #0f172a;
+  --muted: #475569;
+  --emerald: #059669;
+  --emerald-dim: rgba(5, 150, 105, 0.12);
+  --gold: #d97706;
+  --gold-dim: rgba(217, 119, 6, 0.13);
+  --crimson: #e11d48;
+  --crimson-dim: rgba(225, 29, 72, 0.11);
+  --sky: #0284c7;
+  --sky-dim: rgba(2, 132, 199, 0.12);
+  --violet: #7c3aed;
+  --violet-dim: rgba(124, 58, 237, 0.12);
+  color-scheme: light;
+}
+
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 8px rgba(15, 23, 42, 0.06);
+}
+
+html[data-theme="light"] .btn-primary {
+  color: #ffffff;
+}
+
+html[data-theme="light"] .physics-hero {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.12), rgba(99, 102, 241, 0.1));
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+html[data-theme="light"] .physics-badge,
+html[data-theme="light"] .phys-card-kicker,
+html[data-theme="light"] .phys-sidebar-group-label,
+html[data-theme="light"] .phys-stat-pill strong,
+html[data-theme="light"] .phys-section-divider {
+  color: #0369a1;
+}
+
+html[data-theme="light"] .phys-stat-pill,
+html[data-theme="light"] .phys-def-item,
+html[data-theme="light"] .phys-mcq-bar,
+html[data-theme="light"] .phys-mcq-opt {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .phys-def-term {
+  color: #0f172a;
+}
+
+html[data-theme="light"] .phys-def-body {
+  color: #334155;
+}
+
+html[data-theme="light"] .phys-sym-table th {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+html[data-theme="light"] .phys-sym-table td {
+  background: #ffffff;
+  color: #1e293b;
+}
+
+html[data-theme="light"] .phys-mcq-opt:hover:not(:disabled) {
+  background: rgba(2, 132, 199, 0.08);
+  border-color: #0284c7;
+}
+
+html[data-theme="light"] .phys-mcq-opt.selected {
+  background: rgba(2, 132, 199, 0.14);
+  border-color: #0284c7;
+}
+
+html[data-theme="light"] .phys-mcq-opt.correct {
+  background: rgba(5, 150, 105, 0.14);
+  border-color: #059669;
+}
+
+html[data-theme="light"] .phys-mcq-opt.wrong {
+  background: rgba(225, 29, 72, 0.12);
+  border-color: #e11d48;
+}
+
+html[data-theme="light"] .pillar-physics {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0369a1;
+  border-color: rgba(2, 132, 199, 0.3);
+}
+
+html[data-theme="light"] .pillar-warn {
+  background: rgba(217, 119, 6, 0.12);
+  color: #b45309;
+  border-color: rgba(217, 119, 6, 0.35);
+}
+
+html[data-theme="light"] .phys-intuition-card {
+  background: rgba(2, 132, 199, 0.08);
+  border-left-color: #0284c7;
+}
+
+html[data-theme="light"] .model-solution,
+html[data-theme="light"] .drill-explain,
+html[data-theme="light"] .callout-tip {
+  background: #f8fafc;
+  color: #1e293b;
+}
+
+html[data-theme="light"] code {
+  background: rgba(15, 23, 42, 0.07);
+  color: #0f172a;
+}
+
+html[data-theme="light"] pre {
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+html[data-theme="light"] .toast {
+  background: #0f172a;
+  color: #f8fafc;
+}
