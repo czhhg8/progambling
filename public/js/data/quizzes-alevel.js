@@ -1,13 +1,15 @@
 // 48 Open-Ended Practice Questions for 2027 H2 Math (9758), H2 Further Math (9649), and H3 Math (9820)
 // H2 FM & H3 Math questions are intentionally non-routine, creative, and require abstraction.
 
+import { QDIAG_DRILL_1D } from './question-diagrams.js';
+
 export const ALEVEL_DRILLS = [
-  // ==================== H2 MATH (9758) — 18 Questions ====================
+  // ==================== H2 MATH (9758) — 19 Questions ====================
   {
     id: 'al-h2-1a', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
-    question: 'The function $f$ is defined by $f(x) = x^2 - 4x + 5$ for $x \\ge k$. Find the smallest value of $k$ such that $f^{-1}$ exists, derive $f^{-1}(x)$ with its exact domain, and solve $f(x) = f^{-1}(x)$ exactly.',
-    rubric: 'Complete square $(x-2)^2 + 1 \\implies$ smallest $k = 2$ (3 pts); $f^{-1}(x) = 2 + \\sqrt{x - 1}$ (correct plus sign for $x \\ge 2$) with $D_{f^{-1}} = R_f = [1, \\infty)$ (4 pts); Since $f$ is strictly increasing on $[2, \\infty)$, solve $f(x) = x \\implies x^2 - 5x + 5 = 0 \\implies x = \\frac{5 + \\sqrt{5}}{2}$ (reject $\\frac{5 - \\sqrt{5}}{2} < 2$) (3 pts).',
-    modelSolution: `$f(x) = (x - 2)^2 + 1$ has turning point at $x = 2$, so the smallest $k = 2$.\nFor $x \\ge 2$, $f^{-1}(x) = 2 + \\sqrt{x - 1}$ with domain $D_{f^{-1}} = R_f = [1, \\infty)$.\nSince $f$ is strictly increasing on $[2, \\infty)$, $f(x) = f^{-1}(x) \\iff f(x) = x \\implies x^2 - 5x + 5 = 0 \\implies x = \\frac{5 \\pm \\sqrt{5}}{2}$. Rejecting $\\frac{5 - \\sqrt{5}}{2} \\approx 1.38 < 2$, the unique exact solution is $x = \\frac{5 + \\sqrt{5}}{2}$.`
+    question: `The function $f$ is defined by $f(x) = x^2 - 4x + 5$ for $x \\ge k$.\n(i) State the smallest value of $k$ such that $f^{-1}$ exists, and using this value of $k$, derive $f^{-1}(x)$ and state its exact domain.\n(ii) Hence solve $f(x) = f^{-1}(x)$ exactly, and deduce the exact solution to $f(2t + 1) = f^{-1}(2t + 1)$.`,
+    rubric: '(i) Complete square $(x-2)^2 + 1 \\implies$ smallest $k = 2$; $f^{-1}(x) = 2 + \\sqrt{x - 1}$ with $D_{f^{-1}} = R_f = [1, \\infty)$ (5 pts); (ii) Since $f$ is strictly increasing on $[2, \\infty)$, $f(x) = x \\implies x = \\frac{5 + \\sqrt{5}}{2}$ (reject $\\frac{5 - \\sqrt{5}}{2} < 2$), then $2t + 1 = \\frac{5 + \\sqrt{5}}{2} \\implies t = \\frac{3 + \\sqrt{5}}{4}$ (5 pts).',
+    modelSolution: `(i) $f(x) = (x - 2)^2 + 1$ has turning point at $x = 2$, so the smallest $k = 2$. For $x \\ge 2$, $f^{-1}(x) = 2 + \\sqrt{x - 1}$ with domain $D_{f^{-1}} = R_f = [1, \\infty)$.\n(ii) Since $f$ is strictly increasing on $[2, \\infty)$, $f(x) = f^{-1}(x) \\iff f(x) = x \\implies x^2 - 5x + 5 = 0 \\implies x = \\frac{5 \\pm \\sqrt{5}}{2}$. Rejecting $\\frac{5 - \\sqrt{5}}{2} \\approx 1.38 < 2$, the unique exact solution is $x = \\frac{5 + \\sqrt{5}}{2}$.\nSetting $2t + 1 = \\frac{5 + \\sqrt{5}}{2}$ gives $t = \\frac{3 + \\sqrt{5}}{4}$.`
   },
   {
     id: 'al-h2-1b', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
@@ -22,10 +24,17 @@ export const ALEVEL_DRILLS = [
     modelSolution: `Divide: $y = x + (a + 1) + \\frac{a + b + 1}{x - 1}$. Matching oblique asymptote $y = x + 3$ gives $a = 2$.\nDifferentiating: $y' = 1 - \\frac{b + 3}{(x - 1)^2} = 0$ at $x = 3 \\implies b + 3 = 4 \\implies b = 1$, so $y = x + 3 + \\frac{4}{x - 1}$.\nSetting $(x - 1)^2 = 4$ gives $x = 3$ or $x = -1$, so the two stationary points are $(3, 8)$ (local min) and $(-1, 0)$ (local max).`
   },
   {
+    id: 'al-h2-1d', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
+    diagramSvg: QDIAG_DRILL_1D,
+    question: `The diagram below shows the graph of $y = f(x)$, which has vertical asymptote $x = 3$ and horizontal asymptote $y = -2$ as $x \\to \\pm\\infty$. The curve crosses the axes at $(0, -1)$, $(1, 0)$, and $(2.5, 0)$, and has a local maximum at $(2, 2)$.\n(i) Sketch the graph of $y = \\frac{1}{f(x)}$, stating clearly the equations of all asymptotes, axial intercepts, and turning points.\n(ii) Hence deduce the exact set of values of $k$ for which $\\frac{1}{f(x)} = k$ has (a) no real roots, and (b) exactly $1$ real root.`,
+    rubric: '(i) VAs $x = 1, x = 2.5$; closed $x$-intercept $(3, 0)$ approached from below; HA $y = -\\frac{1}{2}$; $y$-intercept $(0, -1)$; local minimum $(2, \\frac{1}{2})$ (6 pts); (ii) (a) $0 < k < \\frac{1}{2}$ (2 pts); (b) $k = -\\frac{1}{2}$, $k = 0$, or $k = \\frac{1}{2}$ (2 pts).',
+    modelSolution: `(i) For $y = \\frac{1}{f(x)}$: $x$-intercepts $(1, 0)$ and $(2.5, 0)$ become vertical asymptotes $x = 1$ and $x = 2.5$; the vertical asymptote $x = 3$ (where $f(x) \\to -\\infty$ on both sides) becomes a closed $x$-intercept at $(3, 0)$ approached from below; horizontal asymptote is $y = -\\frac{1}{2}$ (approached from below as $x \\to -\\infty$ and from above as $x \\to +\\infty$); $y$-intercept remains $(0, -1)$; local maximum $(2, 2)$ becomes a local minimum at $\\left(2, \\frac{1}{2}\\right)$.\n(ii) Cutting $y = \\frac{1}{f(x)}$ with $y = k$: (a) no real roots iff $0 < k < \\frac{1}{2}$; (b) exactly $1$ real root iff $k = -\\frac{1}{2}$ (cuts only $(2.5, 3)$), $k = 0$ (at $(3, 0)$), or $k = \\frac{1}{2}$ (touches $\\left(2, \\frac{1}{2}\\right)$).`
+  },
+  {
     id: 'al-h2-2a', pillar: 'h2math', moduleCode: '9758-2', courseName: 'Sequences & Series',
-    question: 'The sum of the first $n$ terms of a series is $S_n = 3(2^n) - 2n - 3$. Find $u_n$ for all $n \\ge 1$, verify $n = 1$ explicitly, and express $u_n$ as the sum of a GP term and a constant.',
-    rubric: '$u_1 = S_1 = 6 - 2 - 3 = 1$ (2 pts); For $n \\ge 2$, $u_n = S_n - S_{n-1} = 3(2^{n-1}) - 2$ (5 pts); Check $n = 1$: $3(2^0) - 2 = 1 = u_1$, so valid for all $n \\ge 1$ (3 pts).',
-    modelSolution: `$u_1 = S_1 = 6 - 2 - 3 = 1$.\nFor $n \\ge 2$: $u_n = [3(2^n) - 2n - 3] - [3(2^{n-1}) - 2(n-1) - 3] = 3(2^{n-1}) - 2$.\nChecking $n = 1$: $3(1) - 2 = 1 = u_1$, so $u_n = 3\\cdot 2^{n-1} - 2$ holds for all $n \\ge 1$.`
+    question: `The sum of the first $n$ terms of a series is $S_n = 3(2^n) - 2n - 3$.\n(i) Find $u_n$ in terms of $n$, verifying explicitly that your formula holds for $n = 1$.\n(ii) Hence evaluate $\\sum_{r=1}^{n} u_{2r}$ in simplified form in terms of $n$.`,
+    rubric: '(i) $u_1 = S_1 = 1$, $u_n = S_n - S_{n-1} = 3(2^{n-1}) - 2$, verified at $n = 1$ (5 pts); (ii) $u_{2r} = 3(2^{2r-1}) - 2 = 6(4^{r-1}) - 2$; sum GP + constant $= 6\\cdot\\frac{4^n - 1}{3} - 2n = 2(4^n) - 2n - 2$ (5 pts).',
+    modelSolution: `(i) $u_1 = S_1 = 6 - 2 - 3 = 1$. For $n \\ge 2$: $u_n = [3(2^n) - 2n - 3] - [3(2^{n-1}) - 2(n-1) - 3] = 3(2^{n-1}) - 2$. At $n = 1$, $3(2^0) - 2 = 1 = u_1$, so $u_n = 3\\cdot 2^{n-1} - 2$ for all $n \\ge 1$.\n(ii) $u_{2r} = 3\\cdot 2^{2r-1} - 2 = 6\\cdot 4^{r-1} - 2$. Summing from $r = 1$ to $n$: $\\sum_{r=1}^{n} u_{2r} = 6\\cdot\\frac{4^n - 1}{4 - 1} - 2n = 2(4^n) - 2n - 2$.`
   },
   {
     id: 'al-h2-2b', pillar: 'h2math', moduleCode: '9758-2', courseName: 'Sequences & Series',
@@ -41,9 +50,9 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-3a', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
-    question: 'Point $P(3, 1, -2)$ lies outside plane $\\pi: 2x - y + 2z = 10$. Find (a) the foot of the perpendicular $F$ from $P$ to $\\pi$, (b) the reflection $P\'$ of $P$ in $\\pi$, and (c) the shortest distance from $P$ to $\\pi$.',
-    rubric: 'Line $PF$: $(3+2t, 1-t, -2+2t)$ into $\\pi$: $9t + 1 = 10 \\implies t = 1$ (4 pts); $F = (5, 0, 0)$ (2 pts); $P\' = 2F - P = (7, -1, 2)$ and distance $|\\overrightarrow{PF}| = 3$ (4 pts).',
-    modelSolution: `$\\overrightarrow{OF} = (3+2t, 1-t, -2+2t)^\\top$. Plugging into $2x - y + 2z = 10$: $2(3+2t) - (1-t) + 2(-2+2t) = 10 \\implies 9t = 9 \\implies t = 1$.\nThus $F(5, 0, 0)$, $P' = 2(5,0,0) - (3,1,-2) = (7, -1, 2)$, and distance $= |t\\mathbf{n}| = \\sqrt{4+1+4} = 3$.`
+    question: `Point $P(3, 1, -2)$ lies outside plane $\\pi: 2x - y + 2z = 10$.\n(i) Find the foot of the perpendicular $F$ from $P$ to $\\pi$, and hence find the reflection $P'$ of $P$ in $\\pi$.\n(ii) Point $Q(1, 3, 1)$ lies on the same side of $\\pi$ as $P$. Using $P'$, find the exact minimum value of $PR + RQ$ as $R$ varies over $\\pi$, and state the coordinates of $R$ where this minimum occurs.`,
+    rubric: '(i) Line $PF$: $(3+2t, 1-t, -2+2t)$ into $\\pi \\implies t = 1$, so $F(5, 0, 0)$ and $P\' = 2F - P = (7, -1, 2)$ (5 pts); (ii) Minimum $PR + RQ = |\\overrightarrow{P\'Q}| = |(-6, 4, -1)| = \\sqrt{53}$; line $P\'Q$ meets $\\pi$ at $\\lambda = \\frac{1}{2} \\implies R\\left(4, 1, \\frac{3}{2}\\right)$ (5 pts).',
+    modelSolution: `(i) $\\overrightarrow{OF} = (3+2t, 1-t, -2+2t)^\\top$. Plugging into $2x - y + 2z = 10$: $2(3+2t) - (1-t) + 2(-2+2t) = 10 \\implies 9t = 9 \\implies t = 1$, giving $F(5, 0, 0)$ and $P' = 2F - P = (7, -1, 2)$.\n(ii) By reflection symmetry, $PR + RQ = P'R + RQ \\ge P'Q$ with equality when $R$ is the intersection of $P'Q$ with $\\pi$. Here $\\overrightarrow{P'Q} = (-6, 4, -1)^\\top$, so the minimum value is $|\\overrightarrow{P'Q}| = \\sqrt{36 + 16 + 1} = \\sqrt{53}$.\nSubstituting $\\overrightarrow{OR} = (7 - 6\\lambda, -1 + 4\\lambda, 2 - \\lambda)^\\top$ into $\\pi$ gives $2(7 - 6\\lambda) - (-1 + 4\\lambda) + 2(2 - \\lambda) = 10 \\implies 19 - 18\\lambda = 10 \\implies \\lambda = \\frac{1}{2}$, so $R\\left(4, 1, \\frac{3}{2}\\right)$.`
   },
   {
     id: 'al-h2-3b', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
@@ -77,9 +86,9 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-5a', pillar: 'h2math', moduleCode: '9758-5', courseName: 'H2 Calculus & ODEs',
-    question: 'Given $y^3 + y = x^2 - 2x$ with $y(0) = 0$, find the Maclaurin series of $y$ up to and including the $x^2$ term.',
-    rubric: '1st diff: $(3y^2 + 1)y\' = 2x - 2 \\implies y\'(0) = -2$ (4 pts); 2nd diff: $(3y^2+1)y\'\' + 6y(y\')^2 = 2 \\implies y\'\'(0) = 2$ (4 pts); Series $y = -2x + x^2 + \\dots$ (2 pts).',
-    modelSolution: `Differentiating: $(3y^2 + 1)y' = 2x - 2$. At $x = 0, y = 0$: $y'(0) = -2$.\nDifferentiating again: $(3y^2 + 1)y'' + 6y(y')^2 = 2$. At $x=0, y=0$: $y''(0) = 2$.\nMaclaurin series: $y = -2x + \\frac{2}{2!}x^2 + \\dots = -2x + x^2 + \\dots$.`
+    question: `Given that $y^3 + y = x^2 - 2x$ with $y(0) = 0$:\n(i) By implicit differentiation, find the Maclaurin series of $y$ up to and including the $x^3$ term.\n(ii) Hence deduce the exact value of $\\lim_{x \\to 0} \\frac{y + 2x - x^2}{x^3}$.`,
+    rubric: '(i) 1st diff: $(3y^2+1)y\' = 2x - 2 \\implies y\'(0) = -2$; 2nd diff: $(3y^2+1)y\'\' + 6y(y\')^2 = 2 \\implies y\'\'(0) = 2$; 3rd diff: $(3y^2+1)y\'\'\' + 18yy\'y\'\' + 6(y\')^3 = 0 \\implies y\'\'\'(0) = 48$, giving $y = -2x + x^2 + 8x^3 + \\dots$ (7 pts); (ii) $\\lim_{x \\to 0} \\frac{y + 2x - x^2}{x^3} = 8$ (3 pts).',
+    modelSolution: `(i) Differentiating successively:\n1. $(3y^2 + 1)y' = 2x - 2$. At $(0, 0)$: $y'(0) = -2$.\n2. $(3y^2 + 1)y'' + 6y(y')^2 = 2$. At $(0, 0)$: $y''(0) = 2$.\n3. $(3y^2 + 1)y''' + 18yy'y'' + 6(y')^3 = 0$. At $(0, 0)$: $y'''(0) + 6(-2)^3 = 0 \\implies y'''(0) = 48$.\nHence $y = -2x + \\frac{2}{2!}x^2 + \\frac{48}{3!}x^3 + \\dots = -2x + x^2 + 8x^3 + \\dots$.\n(ii) Using (i), $\\frac{y + 2x - x^2}{x^3} = 8 + O(x) \\to 8$ as $x \\to 0$.`
   },
   {
     id: 'al-h2-5b', pillar: 'h2math', moduleCode: '9758-5', courseName: 'H2 Calculus & ODEs',

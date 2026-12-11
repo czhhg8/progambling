@@ -104,6 +104,7 @@ export function getTopicQuestionPool() {
           answerOnly: Boolean(ex.answerOnly),
           integerAnswer: q.integerAnswer,
           prompt: q.prompt,
+          diagramSvg: q.diagramSvg || '',
           solution: solParts.join('\n\n'),
           rubric: '',
           scratchpadKey: `mixed-exam-${examId}-q${q.num}`
@@ -126,6 +127,7 @@ export function getTopicQuestionPool() {
         marks: 6,
         answerOnly: false,
         prompt: d.question,
+        diagramSvg: d.diagramSvg || '',
         solution: d.modelSolution || '',
         rubric: d.rubric || '',
         scratchpadKey: `mixed-drill-${d.id}`

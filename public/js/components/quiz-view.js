@@ -410,6 +410,7 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
               </div>
 
               <div class="drill-q-text lesson-prose">${formatRichText(q.question)}</div>
+              ${q.diagramSvg ? `<div class="exam-q-diagram">${q.diagramSvg}</div>` : ''}
 
               <textarea
                 class="input-dark open-answer-box"

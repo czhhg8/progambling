@@ -142,6 +142,7 @@ function buildExamMistakeItem(examId, qNum, state) {
     scorePct: pct,
     scoreLabel: sc !== null ? `${sc}/${q.marks}` : `${q.marks}m`,
     prompt: q.prompt || '',
+    diagramSvg: q.diagramSvg || '',
     mcqOptions: null,
     pickedIdx: null,
     answerIdx: null,
@@ -176,6 +177,7 @@ function buildPhysTestMistakeItem(testId, qNum, state) {
     scorePct: pct,
     scoreLabel: sc !== null ? `${sc}/${q.marks}` : `${q.marks}m`,
     prompt: q.prompt || '',
+    diagramSvg: q.diagramSvg || '',
     mcqOptions: null,
     pickedIdx: null,
     answerIdx: null,
@@ -260,6 +262,7 @@ function buildDrillMistakeItem(qid) {
     scorePct: null,
     scoreLabel: 'Flagged Drill',
     prompt: d.question || '',
+    diagramSvg: d.diagramSvg || '',
     mcqOptions: null,
     pickedIdx: null,
     answerIdx: null,
@@ -287,6 +290,7 @@ function buildPhysPracticeMistakeItem(qid) {
     scorePct: null,
     scoreLabel: `${q.marks || 20}m Flagged`,
     prompt: q.prompt || '',
+    diagramSvg: q.diagramSvg || '',
     mcqOptions: null,
     pickedIdx: null,
     answerIdx: null,
@@ -1080,6 +1084,7 @@ function renderMistakeCardHtml(item) {
       ${item.topic ? `<div class="hub-topic-line">${escapeHtml(item.topic)}</div>` : ''}
 
       <div class="lesson-prose">${formatRichText(item.prompt)}</div>
+      ${item.diagramSvg ? `<div class="exam-q-diagram">${item.diagramSvg}</div>` : ''}
       ${mcqHtml}
 
       ${
@@ -1631,6 +1636,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
               </div>
 
               <div class="lesson-prose">${formatRichText(q.prompt)}</div>
+              ${q.diagramSvg ? `<div class="exam-q-diagram">${q.diagramSvg}</div>` : ''}
 
               ${
                 hintLevel > 0

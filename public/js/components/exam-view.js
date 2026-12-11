@@ -553,6 +553,7 @@ export function renderExamView(container, state, callbacks) {
                 </div>
 
                 <div class="lesson-prose exam-q-prompt">${formatRichText(q.prompt)}</div>
+                ${q.diagramSvg ? `<div class="exam-q-diagram">${q.diagramSvg}</div>` : ''}
 
                 ${
                   exam.answerOnly
