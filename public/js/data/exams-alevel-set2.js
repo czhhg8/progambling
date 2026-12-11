@@ -22,9 +22,9 @@ export const ALEVEL_EXAMS_SET2 = {
         solution: `(a) $\\frac{x^2 - 3x - 2 - 2(x + 2)}{x + 2} = \\frac{x^2 - 5x - 6}{x + 2} = \\frac{(x - 6)(x + 1)}{x + 2} \\ge 0 \\implies -2 < x \\le -1$ or $x \\ge 6$.\n(b) (i) Since $e^t > 0$, only $e^t \\ge 6 \\implies t \\ge \\ln 6$. (ii) Since $|u| \\ge 0$, $|u| \\ge 6 \\implies u \\le -6$ or $u \\ge 6$.`
       },
       {
-        num: 2, marks: 6, topic: 'Functions, Self-Inverse & Composite Domains',
-        prompt: `Let $f(x) = \\frac{2x + 3}{x - 2}$ for $x \\in \\mathbb{R}, x \\neq 2$, and $g(x) = \\sqrt{x - 1}$ for $x \\ge 1$.\n(a) [3m] Show that $f$ is self-inverse and hence evaluate $f^{2027}(5)$.\n(b) [3m] Find the largest domain of $g$ for which the composite function $fg$ exists, and determine the exact range of $fg$ on that domain.`,
-        solution: `(a) $y(x - 2) = 2x + 3 \\implies x = \\frac{2y + 3}{y - 2} \\implies f^{-1}(x) = f(x)$, so $f^2(x) = x$. Hence $f^{2027}(5) = f(5) = \\frac{13}{3}$.\n(b) Need $R_g \\subseteq D_f = \\mathbb{R}\\setminus\\{2\\} \\implies \\sqrt{x - 1} \\neq 2 \\implies x \\neq 5$. Largest domain: $[1, 5) \\cup (5, \\infty)$. Writing $f(u) = 2 + \\frac{7}{u - 2}$ for $u \\in [0, 2) \\cup (2, \\infty)$ gives range $(-\\infty, -\\frac{3}{2}] \\cup (2, \\infty)$.`
+        num: 2, marks: 6, topic: 'Functions, Self-Inverse & Composite Functions',
+        prompt: `Let $f(x) = \\frac{2x + 3}{x - 2}$ for $x \\in \\mathbb{R}, x \\neq 2$, and $g(x) = \\sqrt{x - 1}$ for $x > 5$.\n(a) [3m] Show that $f$ is self-inverse and hence evaluate $f^{2027}(5)$.\n(b) [3m] Show that the composite function $fg$ exists, determine the exact range of $fg$, and explain why $gf$ does not exist.`,
+        solution: `(a) $y(x - 2) = 2x + 3 \\implies x = \\frac{2y + 3}{y - 2} \\implies f^{-1}(x) = f(x)$, so $f^2(x) = x$. Hence $f^{2027}(5) = f(5) = \\frac{13}{3}$.\n(b) For $x > 5$, $R_g = (2, \\infty) \\subseteq \\mathbb{R}\\setminus\\{2\\} = D_f$, so $fg$ exists. Writing $f(u) = 2 + \\frac{7}{u - 2}$, as $u$ ranges over $(2, \\infty)$, $\\frac{7}{u - 2}$ ranges over $(0, \\infty)$, so $R_{fg} = (2, \\infty)$. Since $R_f = \\mathbb{R}\\setminus\\{2\\} \\not\\subseteq (5, \\infty) = D_g$ (e.g. $f(0) = -\\frac{3}{2} \\notin D_g$), $gf$ does not exist.`
       },
       {
         num: 3, marks: 6, topic: 'Curve Sketching & Derivative Graph',
@@ -73,7 +73,7 @@ export const ALEVEL_EXAMS_SET2 = {
       },
       {
         num: 12, marks: 8, topic: 'Parametric Curves & Enclosed Loop Area',
-        prompt: `A curve $C$ is defined parametrically by $x = t^2 + 1$, $y = t^3 - 3t$ for $t \\in \\mathbb{R}$.\n(a) [4m] Find the coordinates of the self-intersection point of $C$ and the exact acute angle between the two tangents at this point.\n(b) [4m] Find the exact area enclosed by the loop of $C$.`,
+        prompt: `A curve $C$ is defined parametrically by $x = t^2 + 1$, $y = t^3 - 3t$ for $t \\in \\mathbb{R}$.\n(a) [4m] Find the coordinates of the self-intersection point of $C$ and the exact acute angle between the two tangents at this point.\n(b) [4m] Using the parametric area formula $A = \\int_{t_1}^{t_2} y\\frac{dx}{dt}\\,dt$, find the exact area enclosed by the loop of $C$.`,
         solution: `(a) $t_1^2 + 1 = t_2^2 + 1 \\implies t_2 = -t_1$ ($t_1 > 0$); $t_1^3 - 3t_1 = -t_1^3 + 3t_1 \\implies t = \\pm\\sqrt{3}$, giving $(4, 0)$. $\\frac{dy}{dx} = \\frac{3t^2 - 3}{2t}$ gives slopes $\\pm\\sqrt{3}$ ($\\pm 60^\\circ$), so acute angle $= 60^\\circ$ ($\\frac{\\pi}{3}$).\n(b) Upper half of loop has $t \\in [-\\sqrt{3}, 0]$ ($y \\ge 0$). Area $= 2\\int_{t=0}^{t=-\\sqrt{3}} (t^3 - 3t)(2t)\\,dt = 2\\left[\\frac{2}{5}t^5 - 2t^3\\right]_0^{-\\sqrt{3}} = 2\\left(-\\frac{18\\sqrt{3}}{5} + 6\\sqrt{3}\\right) = \\frac{24\\sqrt{3}}{5}$.`
       },
       {

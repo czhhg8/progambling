@@ -235,7 +235,7 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
       },
       {
         heading: '5.2 Maclaurin Series & Small-Angle Approximations',
-        body: `Use MF26 standard series for $(1+x)^n$ ($|x|<1$), $e^x$, $\\sin x$, $\\cos x$, $\\ln(1+x)$ ($-1 < x \\le 1$), plus repeated implicit differentiation (e.g., $y^3 + y^2 + y = x^2 - 2x$) to find $f(0), f'(0), f''(0), \\dots$. Small angles: $\\sin x \\approx x, \\cos x \\approx 1 - \\frac{1}{2}x^2, \\tan x \\approx x$.`,
+        body: `Use MF27 standard series for $(1+x)^n$ ($|x|<1$), $e^x$, $\\sin x$, $\\cos x$, $\\ln(1+x)$ ($-1 < x \\le 1$), plus repeated implicit differentiation (e.g., $y^3 + y^2 + y = x^2 - 2x$) to find $f(0), f'(0), f''(0), \\dots$. Small angles: $\\sin x \\approx x, \\cos x \\approx 1 - \\frac{1}{2}x^2, \\tan x \\approx x$.`,
         example: {
           title: 'Maclaurin Series via Repeated Implicit Differentiation',
           problem: 'Given $y = \\ln(1 + \\sin x)$, show that $e^y\\frac{dy}{dx} = \\cos x$ and hence find the Maclaurin series of $y$ up to the $x^3$ term.',
@@ -244,7 +244,7 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
       },
       {
         heading: '5.3–5.4 Integration Techniques, Areas & Volumes of Revolution',
-        body: `- Recognize $f'(x)[f(x)]^n$, $f'(x)e^{f(x)}$, $\\sin^2 x, \\cos^2 x, \\tan^2 x$, and MF26 inverse-trig / log forms $\\frac{1}{a^2+x^2}, \\frac{1}{\\sqrt{a^2-x^2}}, \\frac{1}{a^2-x^2}, \\frac{1}{x^2-a^2}$.
+        body: `- Recognize $f'(x)[f(x)]^n$, $f'(x)e^{f(x)}$, $\\sin^2 x, \\cos^2 x, \\tan^2 x$, and MF27 inverse-trig / log forms $\\frac{1}{a^2+x^2}, \\frac{1}{\\sqrt{a^2-x^2}}, \\frac{1}{a^2-x^2}, \\frac{1}{x^2-a^2}$.
 - **Integration by Parts** (LIATE rule): $\\int u\\,dv = uv - \\int v\\,du$.
 - **Volumes**: about $x$-axis $V = \\pi\\int_a^b y^2 dx$; about $y$-axis $V = \\pi\\int_c^d x^2 dy$.`,
         example: {
@@ -955,11 +955,11 @@ $$Z = \\frac{(\\bar{X}_1 - \\bar{X}_2) - (\\mu_1 - \\mu_2)}{\\sqrt{\\frac{\\sigm
   1. Compute $d_i = x_i - y_i$, discard any $d_i = 0$ (reducing sample size to $n$).
   2. Rank $|d_i|$ from $1$ (smallest) to $n$ (largest). (Tied ranks are excluded in 9649.)
   3. Sum ranks of positive differences ($P$) and negative differences ($Q$); check $P + Q = \\frac{n(n+1)}{2}$.
-  4. Test statistic $T = \\min(P, Q)$ (2-tail) or $P$ / $Q$ according to $H_1$; reject $H_0$ if $T \\le T_{\\text{crit}}$ from MF26 table (or use Normal approximation $\\mu_T = \\frac{n(n+1)}{4}, \\sigma_T^2 = \\frac{n(n+1)(2n+1)}{24}$ with continuity correction for large $n$).`,
+  4. Test statistic $T = \\min(P, Q)$ (2-tail) or $P$ / $Q$ according to $H_1$; reject $H_0$ if $T \\le T_{\\text{crit}}$ from MF27 table (or use Normal approximation $\\mu_T = \\frac{n(n+1)}{4}, \\sigma_T^2 = \\frac{n(n+1)(2n+1)}{24}$ with continuity correction for large $n$).`,
         example: {
           title: '2-Tail Wilcoxon Signed-Rank Test (Distinct Non-Zero Ranks)',
           problem: 'Eight matched pairs give differences $d_i = x_i - y_i$: $+4.2, -1.5, +6.8, 0, +2.3, -0.7, +5.1, +8.4$. Assuming a symmetric difference distribution, perform a 2-tail Wilcoxon Signed-Rank Test at the $5\\%$ level.',
-          solution: `Discard $d_4 = 0 \\implies n = 7$. Ranking $|d_i|$ from smallest to largest (no ties): $|-0.7|\\to 1(-), |-1.5|\\to 2(-), |2.3|\\to 3(+), |4.2|\\to 4(+), |5.1|\\to 5(+), |6.8|\\to 6(+), |8.4|\\to 7(+)$. Thus $P = 25, Q = 3$ (check $25 + 3 = 28 = \\frac{7\\times 8}{2}$) and $T = \\min(P, Q) = 3$. Since $T = 3 > T_{\\text{crit}} = 2$ (MF26, $n = 7$, 2-tail $5\\%$), do not reject $H_0$.`
+          solution: `Discard $d_4 = 0 \\implies n = 7$. Ranking $|d_i|$ from smallest to largest (no ties): $|-0.7|\\to 1(-), |-1.5|\\to 2(-), |2.3|\\to 3(+), |4.2|\\to 4(+), |5.1|\\to 5(+), |6.8|\\to 6(+), |8.4|\\to 7(+)$. Thus $P = 25, Q = 3$ (check $25 + 3 = 28 = \\frac{7\\times 8}{2}$) and $T = \\min(P, Q) = 3$. Since $T = 3 > T_{\\text{crit}} = 2$ (MF27, $n = 7$, 2-tail $5\\%$), do not reject $H_0$.`
         }
       },
       {

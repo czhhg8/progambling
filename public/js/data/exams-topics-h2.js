@@ -105,9 +105,9 @@ export const H2_TOPIC_EXAMS = {
         solution: `(a) Step 1: $\\ln(x + 2)$. Step 2: $\\ln(2x + 2)$. Step 3 (reflect in $y$-axis, $x \\mapsto -x$): $g(x) = \\ln(2 - 2x)$. Domain: $2 - 2x > 0 \\implies x < 1$. Vertical asymptote: $x = 1$.\n(b) $g(|x|) = \\ln(2 - 2|x|)$. Domain: $|x| < 1 \\implies -1 < x < 1$. Since $g(|-x|) = g(|x|)$, it is symmetric about the $y$-axis (even). $y$-intercept $(0, \\ln 2)$; $x$-intercepts when $2 - 2|x| = 1 \\implies (\\pm \\frac{1}{2}, 0)$; vertical asymptotes $x = -1$ and $x = 1$; sharp peak at $(0, \\ln 2)$.`
       },
       {
-        num: 7, marks: 5, topic: 'Composite Function Domain Restriction & Inverse',
-        prompt: `Functions $f$ and $g$ are defined by $f(x) = \\sqrt{x + 3}$ for $x \\ge -3$, and $g(x) = x^2 - 4x$ for $x \\le k$.\n(a) [2m] Find the largest value of $k$ such that $g^{-1}$ exists, and state the range of $g$ for this value of $k$.\n(b) [3m] With $k = 2$, explain why $fg$ does not exist, and find the largest real $c \\le 2$ such that $fg$ exists if the domain of $g$ is restricted to $(-\\infty, c]$.`,
-        solution: `(a) $g(x) = (x - 2)^2 - 4$, turning point at $x = 2$, so largest $k = 2$. For $x \\le 2$, $R_g = [-4, \\infty)$.\n(b) $D_f = [-3, \\infty)$. Since $R_g = [-4, \\infty) \\not\\subseteq [-3, \\infty)$ (e.g. $g(2) = -4 \\notin D_f$), $fg$ does not exist. We require $g(x) \\ge -3 \\implies x^2 - 4x + 3 \\ge 0 \\implies (x - 1)(x - 3) \\ge 0$. For $x \\le 2$, this holds iff $x \\le 1$, so largest $c = 1$.`
+        num: 7, marks: 5, topic: 'Inverse Functions & Composite Existence',
+        prompt: `Functions $f$ and $g$ are defined by $f(x) = \\sqrt{x + 3}$ for $x \\ge -3$, and $g(x) = x^2 - 4x$ for $x \\le k$.\n(a) [2m] Find the largest value of $k$ such that $g^{-1}$ exists, and state the range of $g$ for this value of $k$.\n(b) [3m] With $k = 2$, explain why $fg$ does not exist, and find $g^{-1}(x)$ together with its exact domain.`,
+        solution: `(a) $g(x) = (x - 2)^2 - 4$, turning point at $x = 2$, so largest $k = 2$. For $x \\le 2$, $R_g = [-4, \\infty)$.\n(b) $D_f = [-3, \\infty)$. Since $R_g = [-4, \\infty) \\not\\subseteq [-3, \\infty)$ (e.g. $g(2) = -4 \\notin D_f$), $fg$ does not exist. Letting $y = (x - 2)^2 - 4$ with $x \\le 2$ gives $(x - 2)^2 = y + 4 \\implies x = 2 - \\sqrt{y + 4}$ (taking the negative root since $x \\le 2$). Thus $g^{-1}(x) = 2 - \\sqrt{x + 4}$ with domain $D_{g^{-1}} = R_g = [-4, \\infty)$.`
       },
       {
         num: 8, marks: 6, topic: 'Irrational Critical Values & Modulus Substitution',
@@ -572,7 +572,7 @@ export const H2_TOPIC_EXAMS = {
       },
       {
         num: 5, marks: 6, topic: 'Parametric Area & Volume of Revolution',
-        prompt: `Curve $C$ has parametric equations $x = t^2$, $y = t(3 - t)$ for $0 \\le t \\le 3$.\n(a) [3m] Find the exact area enclosed between $C$ and the $x$-axis.\n(b) [3m] Find the exact volume generated when this enclosed region is rotated $2\\pi$ radians about the $x$-axis.`,
+        prompt: `Curve $C$ has parametric equations $x = t^2$, $y = t(3 - t)$ for $0 \\le t \\le 3$. *(You may use the parametric area formula $\\int_{t_1}^{t_2} y\\frac{dx}{dt}\\,dt$ and volume about the $x$-axis $\\pi\\int_{t_1}^{t_2} y^2\\frac{dx}{dt}\\,dt$.)*\n(a) [3m] Find the exact area enclosed between $C$ and the $x$-axis.\n(b) [3m] Find the exact volume generated when this enclosed region is rotated $2\\pi$ radians about the $x$-axis.`,
         solution: `(a) $y = 0$ at $t = 0$ ($x = 0$) and $t = 3$ ($x = 9$); $y \\ge 0$ on $[0, 3]$. $dx = 2t\\,dt$. Area $= \\int_0^3 t(3 - t)\\cdot 2t\\,dt = \\int_0^3 (6t^2 - 2t^3)\\,dt = \\left[2t^3 - \\frac{1}{2}t^4\\right]_0^3 = 54 - \\frac{81}{2} = \\frac{27}{2}$.\n(b) $V = \\pi\\int_0^3 y^2 \\frac{dx}{dt}\\,dt = 2\\pi\\int_0^3 t^3(9 - 6t + t^2)\\,dt = 2\\pi\\left[\\frac{9}{4}t^4 - \\frac{6}{5}t^5 + \\frac{1}{6}t^6\\right]_0^3 = 2\\pi\\left(\\frac{729}{4} - \\frac{1458}{5} + \\frac{729}{6}\\right) = 2\\pi\\cdot 729\\left(\\frac{15 - 24 + 10}{60}\\right) = \\frac{243\\pi}{10}$.`
       },
       {
