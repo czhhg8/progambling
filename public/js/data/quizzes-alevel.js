@@ -178,21 +178,21 @@ export const ALEVEL_DRILLS = [
   // ==================== H2 FURTHER MATH (9649) — 18 Creative Questions ====================
   {
     id: 'al-fm-1a', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: 'Derive a closed-form expression for $C = \\sum_{k=0}^{n-1} \\cos(a + kd)$ for any real $a$ and $d \\neq 2m\\pi$ ($m \\in \\mathbb{Z}$).',
-    rubric: 'Write $C = \\text{Re}\\left(e^{ia}\\frac{1 - e^{ind}}{1 - e^{id}}\\right)$ (4 pts); Factor $e^{ind/2}$ and $e^{id/2}$ to get $\\frac{\\sin(nd/2)}{\\sin(d/2)} e^{i(a + (n-1)d/2)}$ (4 pts); Take Real part: $\\frac{\\sin(nd/2)}{\\sin(d/2)}\\cos\\!\\left(a + \\frac{n-1}{2}d\\right)$ (2 pts).',
-    modelSolution: `$S = \\sum_{k=0}^{n-1} e^{i(a+kd)} = e^{ia}\\frac{1 - e^{ind}}{1 - e^{id}} = e^{i(a + \\frac{n-1}{2}d)}\\frac{e^{-ind/2} - e^{ind/2}}{e^{-id/2} - e^{id/2}} = e^{i(a + \\frac{n-1}{2}d)}\\frac{\\sin(nd/2)}{\\sin(d/2)}$.\nTaking Real parts yields $C = \\frac{\\sin(nd/2)}{\\sin(d/2)}\\cos\\!\\left(a + \\frac{n-1}{2}d\\right)$.`
+    question: `(i) Let $z = e^{i\\theta}$. Using $z + z^{-1} = 2\\cos\\theta$ and de Moivre's theorem, prove that $\\cos^4\\theta = \\frac{1}{8}(\\cos 4\\theta + 4\\cos 2\\theta + 3)$.\n(ii) Hence find the exact value of $\\int_0^{\\pi/4} \\cos^4\\theta\\,d\\theta$.`,
+    rubric: '(i) $(2\\cos\\theta)^4 = (z + z^{-1})^4 = (z^4 + z^{-4}) + 4(z^2 + z^{-2}) + 6 = 2\\cos 4\\theta + 8\\cos 2\\theta + 6 \\implies \\cos^4\\theta = \\frac{1}{8}(\\cos 4\\theta + 4\\cos 2\\theta + 3)$ (5 pts); (ii) Integrate term-by-term: $\\frac{1}{8}\\left[\\frac{1}{4}\\sin 4\\theta + 2\\sin 2\\theta + 3\\theta\\right]_0^{\\pi/4} = \\frac{3\\pi}{32} + \\frac{1}{4}$ (5 pts).',
+    modelSolution: `(i) $(2\\cos\\theta)^4 = (z + z^{-1})^4 = z^4 + 4z^2 + 6 + 4z^{-2} + z^{-4} = (z^4 + z^{-4}) + 4(z^2 + z^{-2}) + 6 = 2\\cos 4\\theta + 8\\cos 2\\theta + 6$. Dividing by $16$ gives $\\cos^4\\theta = \\frac{1}{8}(\\cos 4\\theta + 4\\cos 2\\theta + 3)$.\n(ii) $\\int_0^{\\pi/4} \\cos^4\\theta\\,d\\theta = \\frac{1}{8}\\left[\\frac{1}{4}\\sin 4\\theta + 2\\sin 2\\theta + 3\\theta\\right]_0^{\\pi/4} = \\frac{1}{8}\\left(0 + 2 + \\frac{3\\pi}{4}\\right) = \\frac{1}{4} + \\frac{3\\pi}{32}$.`
   },
   {
     id: 'al-fm-1b', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: 'Without using a calculator, find the exact value of $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}$.',
-    rubric: 'Note $1 + \\omega + \\omega^2 + \\dots + \\omega^6 = 0$ (3 pts); Pair conjugates $\\omega + \\omega^6 = 2\\cos\\frac{2\\pi}{7}$, $\\omega^2 + \\omega^5 = 2\\cos\\frac{4\\pi}{7}$, $\\omega^3 + \\omega^4 = 2\\cos\\frac{6\\pi}{7}$ (4 pts); Deduce $1 + 2S = 0 \\implies S = -1/2$ (3 pts).',
-    modelSolution: `Since $\\omega^7 = 1$ and $\\omega \\neq 1$, $1 + \\omega + \\omega^2 + \\omega^3 + \\omega^4 + \\omega^5 + \\omega^6 = 0$.\nGrouping conjugate pairs $\\omega^k + \\omega^{7-k} = 2\\cos\\frac{2k\\pi}{7}$ gives $1 + 2\\left(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}\\right) = 0 \\implies S = -\\frac{1}{2}$.`
+    question: `(i) Solve the equation $z^4 = -8 + 8\\sqrt{3}i$, giving all four roots in exact exponential form $re^{i\\theta}$ where $r > 0$ and $-\\pi < \\theta \\le \\pi$.\n(ii) The four roots are plotted on an Argand diagram. State the geometrical shape they form, and find its exact perimeter and area.`,
+    rubric: '(i) $-8 + 8\\sqrt{3}i = 16e^{i2\\pi/3}$; fourth roots $2e^{i(\\pi/6 + k\\pi/2)}$ for $k = -2, -1, 0, 1$, i.e. $2e^{-i5\\pi/6}, 2e^{-i\\pi/3}, 2e^{i\\pi/6}, 2e^{i2\\pi/3}$ (6 pts); (ii) Square inscribed in circle of radius $2$: side $= 2\\sqrt{2}$, perimeter $= 8\\sqrt{2}$, area $= 8$ (4 pts).',
+    modelSolution: `(i) $|-8 + 8\\sqrt{3}i| = 16$ and $\\arg(-8 + 8\\sqrt{3}i) = \\frac{2\\pi}{3}$, so $z^4 = 16e^{i(2\\pi/3 + 2k\\pi)}$. Taking fourth roots gives $z = 2e^{i(\\pi/6 + k\\pi/2)}$: for $k = -2, -1, 0, 1$, the four roots are $2e^{-i5\\pi/6}$, $2e^{-i\\pi/3}$, $2e^{i\\pi/6}$, and $2e^{i2\\pi/3}$.\n(ii) The four points lie equally spaced (at $\\frac{\\pi}{2}$ intervals) on the circle $|z| = 2$, forming a square of diagonal $4$ and side length $2\\sqrt{2}$. Hence perimeter $= 8\\sqrt{2}$ and area $= (2\\sqrt{2})^2 = 8$.`
   },
   {
     id: 'al-fm-1c', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: 'Find the exact total arc length AND enclosed area of the cardioid $r = a(1 + \\cos\\theta)$ ($a > 0, -\\pi < \\theta \\le \\pi$).',
-    rubric: 'Area $= 2\\cdot\\frac{1}{2}\\int_0^\\pi a^2(1+\\cos\\theta)^2 d\\theta = \\frac{3}{2}\\pi a^2$ (4 pts); $\\sqrt{r^2 + (r\')^2} = a\\sqrt{2 + 2\\cos\\theta} = 2a\\cos(\\theta/2)$ on $[0, \\pi]$ (4 pts); Arc length $= 2\\int_0^\\pi 2a\\cos(\\theta/2)d\\theta = 8a$ (2 pts).',
-    modelSolution: `- Area $= \\int_0^\\pi a^2(1 + 2\\cos\\theta + \\cos^2\\theta)d\\theta = a^2(\\pi + 0 + \\pi/2) = \\frac{3}{2}\\pi a^2$.\n- $r^2 + (dr/d\\theta)^2 = a^2[(1+\\cos\\theta)^2 + \\sin^2\\theta] = 2a^2(1+\\cos\\theta) = 4a^2\\cos^2(\\theta/2)$. By symmetry, $L = 2\\int_0^\\pi 2a\\cos(\\theta/2)d\\theta = 8a$.`
+    question: `A cardioid $C$ has polar equation $r = a(1 + \\cos\\theta)$ for $-\\pi < \\theta \\le \\pi$, where $a > 0$.\n(i) Find the exact total area enclosed by $C$.\n(ii) Show that $\\sqrt{r^2 + \\left(\\frac{dr}{d\\theta}\\right)^2} = 2a\\cos\\frac{\\theta}{2}$ for $0 \\le \\theta \\le \\pi$, and hence find the exact total arc length of $C$.`,
+    rubric: '(i) Area $= 2\\cdot\\frac{1}{2}\\int_0^\\pi a^2(1+\\cos\\theta)^2 d\\theta = \\frac{3}{2}\\pi a^2$ (4 pts); (ii) $\\sqrt{r^2 + (r\')^2} = a\\sqrt{2 + 2\\cos\\theta} = 2a\\cos(\\theta/2)$ on $[0, \\pi]$ (4 pts); Arc length $= 2\\int_0^\\pi 2a\\cos(\\theta/2)d\\theta = 8a$ (2 pts).',
+    modelSolution: `(i) By symmetry, Area $= 2 \\cdot \\frac{1}{2}\\int_0^\\pi a^2(1 + 2\\cos\\theta + \\cos^2\\theta)\\,d\\theta = a^2\\left(\\pi + 0 + \\frac{\\pi}{2}\\right) = \\frac{3}{2}\\pi a^2$.\n(ii) $r^2 + \\left(\\frac{dr}{d\\theta}\\right)^2 = a^2[(1 + \\cos\\theta)^2 + \\sin^2\\theta] = 2a^2(1 + \\cos\\theta) = 4a^2\\cos^2\\frac{\\theta}{2}$. For $0 \\le \\theta \\le \\pi$, $\\cos\\frac{\\theta}{2} \\ge 0$, so the square root is $2a\\cos\\frac{\\theta}{2}$. Hence total arc length $L = 2\\int_0^\\pi 2a\\cos\\frac{\\theta}{2}\\,d\\theta = \\left[8a\\sin\\frac{\\theta}{2}\\right]_0^\\pi = 8a$.`
   },
   {
     id: 'al-fm-2a', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
@@ -208,9 +208,9 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-2c', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
-    question: 'Find the exact surface area generated by revolving the curve $y = \\cosh x$ ($0 \\le x \\le 1$) about the $x$-axis.',
-    rubric: '$\\sqrt{1 + (y\')^2} = \\sqrt{1 + \\sinh^2 x} = \\cosh x$ (4 pts); $S = 2\\pi\\int_0^1 \\cosh^2 x\\,dx = \\pi\\int_0^1 (1 + \\cosh 2x)dx$ (4 pts); Evaluate $\\pi(1 + \\frac{1}{2}\\sinh 2)$ (2 pts).',
-    modelSolution: `$S = 2\\pi\\int_0^1 \\cosh x\\sqrt{1 + \\sinh^2 x}\\,dx = 2\\pi\\int_0^1 \\cosh^2 x\\,dx = \\pi\\int_0^1 (1 + \\cosh 2x)dx = \\pi\\left(1 + \\frac{1}{2}\\sinh 2\\right)$.`
+    question: 'Find the exact surface area generated by revolving the curve $y = \\sqrt{2x}$ ($0 \\le x \\le \\frac{3}{2}$) completely about the $x$-axis.',
+    rubric: '$y\' = \\frac{1}{\\sqrt{2x}} \\implies y\\sqrt{1 + (y\')^2} = \\sqrt{2x}\\sqrt{1 + \\frac{1}{2x}} = \\sqrt{2x + 1}$ (4 pts); $S = 2\\pi\\int_0^{3/2} \\sqrt{2x + 1}\\,dx = 2\\pi\\left[\\frac{1}{3}(2x + 1)^{3/2}\\right]_0^{3/2}$ (4 pts); Final exact answer $\\frac{14\\pi}{3}$ (2 pts).',
+    modelSolution: `$\\frac{dy}{dx} = \\frac{1}{\\sqrt{2x}}$, so $y\\sqrt{1 + \\left(\\frac{dy}{dx}\\right)^2} = \\sqrt{2x}\\sqrt{1 + \\frac{1}{2x}} = \\sqrt{2x + 1}$.\nHence $S = 2\\pi\\int_0^{3/2} \\sqrt{2x + 1}\\,dx = 2\\pi\\left[\\frac{1}{3}(2x + 1)^{3/2}\\right]_0^{3/2} = \\frac{2\\pi}{3}(8 - 1) = \\frac{14\\pi}{3}$.`
   },
   {
     id: 'al-fm-3a', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
@@ -243,10 +243,10 @@ export const ALEVEL_DRILLS = [
     modelSolution: `- $F_1'(x) = x^2 \\implies |F_1'(\\alpha)| \\approx 0.12 < 1$: **converges** smoothly.\n- $F_2'(x) = (3x - 1)^{-2/3} = \\alpha^{-2} \\approx 8.3 > 1$: **diverges** rapidly away from $\\alpha$.`
   },
   {
-    id: 'al-fm-4c', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
-    question: 'Explain why Newton-Raphson fails on $f(x) = x^3 - 2x + 2$ starting at $x_0 = 0$, and construct a 2-step Improved Euler estimate of $y(0.2)$ for $y\' = x + y$, $y(0) = 1$ with step $h = 0.1$.',
-    rubric: 'NR at $x_0=0$: $x_1 = 1$, $x_2 = 0$ — enters an infinite 2-cycle $0 \\leftrightarrow 1$! (4 pts); Step 1 ($0\\to 0.1$): $u_1 = 1.1, y_1 = 1 + 0.05(1 + 1.2) = 1.11$ (3 pts); Step 2 ($0.1\\to 0.2$): $u_2 = 1.11 + 0.1(1.21) = 1.231, y_2 = 1.11 + 0.05(1.21 + 1.431) = 1.24205$ (3 pts).',
-    modelSolution: `- NR: $f(0)=2, f'(0)=-2 \\implies x_1 = 1$; $f(1)=1, f'(1)=1 \\implies x_2 = 0$ — traps in an infinite 2-cycle!\n- Improved Euler: $y_1 = 1.11$, $y_2 = 1.24205$ (exact $2e^{0.2} - 1.2 \\approx 1.2428$).`
+    id: 'al-fm-4c', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
+    question: `Consider the initial-value problem $\\frac{dy}{dx} = x + y$ with $y(0) = 1$.\n(i) Using the Improved Euler method with step size $h = 0.1$, estimate $y(0.2)$ to $5$ decimal places.\n(ii) Solve the differential equation exactly using an integrating factor, and hence find the percentage error of your estimate in (i).`,
+    rubric: '(i) Step 1 ($0 \\to 0.1$): predictor $u_1 = 1.1$, corrector $y_1 = 1 + 0.05(1 + 1.2) = 1.11$; Step 2 ($0.1 \\to 0.2$): $u_2 = 1.11 + 0.1(1.21) = 1.231$, $y_2 = 1.11 + 0.05(1.21 + 1.431) = 1.24205$ (5 pts); (ii) Integrating factor $e^{-x}$ gives $y = 2e^x - x - 1$; exact $y(0.2) = 2e^{0.2} - 1.2 \\approx 1.24281$, error $\\approx 0.061\\%$ (5 pts).',
+    modelSolution: `(i) With $f(x, y) = x + y$ and $h = 0.1$:\n- Step 1: $k_1 = 0 + 1 = 1$, $u_1 = 1 + 0.1(1) = 1.1$, $k_2 = 0.1 + 1.1 = 1.2 \\implies y_1 = 1 + 0.05(1 + 1.2) = 1.11$.\n- Step 2: $k_1 = 0.1 + 1.11 = 1.21$, $u_2 = 1.11 + 0.1(1.21) = 1.231$, $k_2 = 0.2 + 1.231 = 1.431 \\implies y_2 = 1.11 + 0.05(1.21 + 1.431) = 1.24205$.\n(ii) Rewriting $y' - y = x$ with integrating factor $e^{-x}$: $\\frac{d}{dx}(ye^{-x}) = xe^{-x} \\implies ye^{-x} = -(x + 1)e^{-x} + C$. Using $y(0) = 1$ gives $C = 2$, so $y = 2e^x - x - 1$.\nExact $y(0.2) = 2e^{0.2} - 1.2 \\approx 1.242806$, giving percentage error $\\frac{|1.24205 - 1.242806|}{1.242806} \\times 100\\% \\approx 0.061\\%$.`
   },
   {
     id: 'al-fm-5a', pillar: 'h2fm', moduleCode: '9649-4', courseName: 'Linear Algebra, Recurrences & FDEs',
