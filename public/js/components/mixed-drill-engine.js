@@ -79,7 +79,7 @@ export function getTopicQuestionPool() {
   // 1. Quant Academy Exams (module finals + topic exams)
   for (const mod of ALL_MODULES) {
     const bucket = pool.get(mod.id);
-    const examIds = [mod.id, `${mod.id}-a`, `${mod.id}-b`];
+    const examIds = [mod.id, `${mod.id}-prelim`, `${mod.id}-a`, `${mod.id}-b`];
     for (const examId of examIds) {
       if (!hasOwn(ALL_EXAMS, examId)) continue;
       const ex = ALL_EXAMS[examId];
@@ -240,9 +240,11 @@ export function computeTopicAnalytics(state) {
   for (const [examId, rec] of Object.entries(state?.examRecords || {})) {
     if (!hasOwn(ALL_EXAMS, examId) || !rec?.scores) continue;
     const exam = ALL_EXAMS[examId];
-    const baseId = exam.moduleId && TOPIC_BY_ID.has(exam.moduleId)
-      ? exam.moduleId
-      : String(examId).replace(/-[ab]$/, '');
+    const baseId = exam.baseModuleId && TOPIC_BY_ID.has(exam.baseModuleId)
+      ? exam.baseModuleId
+      : exam.moduleId && TOPIC_BY_ID.has(exam.moduleId)
+        ? exam.moduleId
+        : String(examId).replace(/-(?:[ab]|prelim)$/, '');
     if (!TOPIC_BY_ID.has(baseId)) continue;
     for (const q of exam.questions || []) {
       const sc = getValidScore(rec.scores[q.num] ?? rec.scores[String(q.num)], q.marks, Boolean(exam.answerOnly));

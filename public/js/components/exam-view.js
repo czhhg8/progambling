@@ -4,8 +4,14 @@ import { QF_COMP_EXAMS } from '../data/exams-qf-comp.js';
 import { NUS_EXAMS_SET2 } from '../data/exams-nus-set2.js';
 import { ALEVEL_EXAMS } from '../data/exams-alevel.js';
 import { ALEVEL_EXAMS_SET2 } from '../data/exams-alevel-set2.js';
+import { ALEVEL_PRELIM_P1 } from '../data/exams-alevel-prelim-p1.js';
+import { ALEVEL_PRELIM_P2 } from '../data/exams-alevel-prelim-p2.js';
+import { ALEVEL_PRELIM_FM_H3 } from '../data/exams-alevel-prelim-fm-h3.js';
 import { H2_TOPIC_EXAMS } from '../data/exams-topics-h2.js';
 import { FM_H3_TOPIC_EXAMS } from '../data/exams-topics-fm-h3.js';
+import { H2_TOPICS_PRELIM_PURE } from '../data/exams-topics-h2-prelim-pure.js';
+import { H2_TOPICS_PRELIM_STATS } from '../data/exams-topics-h2-prelim-stats.js';
+import { FM_H3_TOPICS_PRELIM } from '../data/exams-topics-fm-h3-prelim.js';
 import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
 import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
@@ -13,18 +19,98 @@ import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMath
 import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
 import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
 
-export const ALL_EXAMS = {
+const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
+
+const H3_EXCLUDED_P2_IDS = new Set([
+  'exam-h3-9820-p2',
+  'exam-h3-9820-p2b',
+  'exam-h3-9820-p2-prelim',
+  'exam-h3-9820-p2b-prelim'
+]);
+
+const RAW_ALL_EXAMS = {
   ...MATH_EXAMS,
   ...QF_COMP_EXAMS,
   ...NUS_EXAMS_SET2,
   ...ALEVEL_EXAMS,
   ...ALEVEL_EXAMS_SET2,
+  ...ALEVEL_PRELIM_P1,
+  ...ALEVEL_PRELIM_P2,
+  ...ALEVEL_PRELIM_FM_H3,
   ...H2_TOPIC_EXAMS,
   ...FM_H3_TOPIC_EXAMS,
+  ...H2_TOPICS_PRELIM_PURE,
+  ...H2_TOPICS_PRELIM_STATS,
+  ...FM_H3_TOPICS_PRELIM,
   ...OLYMPIAD_R1_EXAMS,
   ...OLYMPIAD_R2_EXAMS,
   ...OLYMPIAD_EXAMS
 };
+
+export const ALL_EXAMS = Object.fromEntries(
+  Object.entries(RAW_ALL_EXAMS).filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
+);
+
+const PRELIM_SYLLABUS_ORDER = [
+  'exam-h2-9758-p1-prelim',
+  'exam-h2-9758-p2-prelim',
+  'exam-h2-9758-p1b-prelim',
+  'exam-h2-9758-p2b-prelim',
+  'exam-fm-9649-p1-prelim',
+  'exam-fm-9649-p2-prelim',
+  'exam-fm-9649-p1b-prelim',
+  'exam-fm-9649-p2b-prelim',
+  'exam-h3-9820-p1-prelim',
+  'exam-h3-9820-p1b-prelim'
+];
+
+const ORIGINAL_SYLLABUS_ORDER = [
+  'exam-h2-9758-p1',
+  'exam-h2-9758-p2',
+  'exam-h2-9758-p1b',
+  'exam-h2-9758-p2b',
+  'exam-fm-9649-p1',
+  'exam-fm-9649-p2',
+  'exam-fm-9649-p1b',
+  'exam-fm-9649-p2b',
+  'exam-h3-9820-p1',
+  'exam-h3-9820-p1b'
+];
+
+export const ORIGINAL_ALEVEL_EXAMS = Object.fromEntries(
+  Object.entries({
+    ...ALEVEL_EXAMS,
+    ...ALEVEL_EXAMS_SET2,
+    ...H2_TOPIC_EXAMS,
+    ...FM_H3_TOPIC_EXAMS
+  }).filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
+);
+
+export const ORIGINAL_ALEVEL_CATALOG = [
+  ...ORIGINAL_SYLLABUS_ORDER.filter((id) => hasOwn(ALL_EXAMS, id)).map((id) => {
+    const ex = ALL_EXAMS[id];
+    return {
+      id: ex.moduleId,
+      code: ex.code,
+      title: ex.title,
+      pillar: ex.pillar,
+      totalMarks: ex.totalMarks,
+      durationMins: ex.durationMins,
+      qCount: ex.questions.length,
+      examType: 'syllabus'
+    };
+  }),
+  ...[...Object.entries(H2_TOPIC_EXAMS), ...Object.entries(FM_H3_TOPIC_EXAMS)].map(([key, ex]) => ({
+    id: key,
+    code: ex.code,
+    title: ex.title,
+    pillar: ex.pillar,
+    totalMarks: ex.totalMarks,
+    durationMins: ex.durationMins,
+    qCount: ex.questions.length,
+    examType: 'topic'
+  }))
+];
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
@@ -66,21 +152,29 @@ function buildExamCatalog() {
     }
   }
 
-  const syllabusList = [...Object.values(ALEVEL_EXAMS), ...Object.values(ALEVEL_EXAMS_SET2)].map((ex) => ({
-    id: ex.moduleId,
-    code: ex.code,
-    title: ex.title,
-    pillar: ex.pillar,
-    totalMarks: ex.totalMarks,
-    durationMins: ex.durationMins,
-    qCount: ex.questions.length,
-    isNus: false,
-    isALevel: true,
-    isOlympiad: false,
-    examType: 'syllabus'
-  }));
+  const syllabusList = PRELIM_SYLLABUS_ORDER.filter((id) => hasOwn(ALL_EXAMS, id)).map((id) => {
+    const ex = ALL_EXAMS[id];
+    return {
+      id: ex.moduleId,
+      code: ex.code,
+      title: ex.title,
+      pillar: ex.pillar,
+      totalMarks: ex.totalMarks,
+      durationMins: ex.durationMins,
+      qCount: ex.questions.length,
+      isNus: false,
+      isALevel: true,
+      isOlympiad: false,
+      isPrelim: true,
+      examType: 'syllabus'
+    };
+  });
 
-  const topicList = [...Object.entries(H2_TOPIC_EXAMS), ...Object.entries(FM_H3_TOPIC_EXAMS)].map(([key, ex]) => ({
+  const topicList = [
+    ...Object.entries(H2_TOPICS_PRELIM_PURE),
+    ...Object.entries(H2_TOPICS_PRELIM_STATS),
+    ...Object.entries(FM_H3_TOPICS_PRELIM)
+  ].map(([key, ex]) => ({
     id: key,
     code: ex.code,
     title: ex.title,
@@ -91,6 +185,7 @@ function buildExamCatalog() {
     isNus: false,
     isALevel: true,
     isOlympiad: false,
+    isPrelim: true,
     examType: 'topic'
   }));
 
@@ -159,7 +254,7 @@ function gradeForPaper(tot, totalMarks, pillar) {
   return scoreToNusGrade(pct);
 }
 
-const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
+// hasOwn defined at top of module
 
 function parseIntegerAnswer(raw) {
   const cleaned = String(raw ?? '').trim().replace(/[,\s]+/g, '');
@@ -197,7 +292,22 @@ export function renderExamView(container, state, callbacks) {
   const catalog = buildExamCatalog();
   const examId = hasOwn(ALL_EXAMS, state.selectedExamId) ? state.selectedExamId : catalog[0].id;
   const exam = ALL_EXAMS[examId];
-  const examMeta = catalog.find((c) => c.id === examId) || catalog[0];
+  const isPracticePaper = hasOwn(ORIGINAL_ALEVEL_EXAMS, examId);
+  const examMeta =
+    catalog.find((c) => c.id === examId) || {
+      id: examId,
+      code: exam.code,
+      title: exam.title,
+      pillar: exam.pillar || 'h2math',
+      totalMarks: exam.totalMarks,
+      durationMins: exam.durationMins,
+      qCount: (exam.questions || []).length,
+      isNus: false,
+      isALevel: ['h2math', 'h2fm', 'h3math'].includes(exam.pillar),
+      isOlympiad: exam.pillar === 'olympiad',
+      isPrelim: exam.difficulty === 'prelim',
+      examType: exam.examType || 'syllabus'
+    };
   const records = state.examRecords || {};
   const curRec = records[examId] || { answers: {}, scores: {}, revealed: {} };
 
@@ -237,9 +347,7 @@ export function renderExamView(container, state, callbacks) {
   };
 
   const countGradedPapers = () =>
-    Object.keys(state.examRecords || {}).filter(
-      (id) => hasOwn(ALL_EXAMS, id) && getExamStats(state.examRecords[id], ALL_EXAMS[id]).gradedCount > 0
-    ).length;
+    catalog.filter((c) => getExamStats(state.examRecords?.[c.id], ALL_EXAMS[c.id]).gradedCount > 0).length;
 
   const curStats = getExamStats(curRec, exam);
   const curGrade = curStats.isComplete ? gradeForPaper(curStats.sum, exam.totalMarks, examMeta.pillar) : null;
@@ -286,7 +394,7 @@ export function renderExamView(container, state, callbacks) {
       <aside class="academy-sidebar">
         <div class="progress-card">
           <div class="progress-row">
-            <span class="label-caps">Final Exam Hall</span>
+            <span class="label-caps">Final Exam Hall (Prelim Mode)</span>
             <strong class="mono" id="examGradedCounter">${countGradedPapers()} / ${catalog.length} Graded</strong>
           </div>
           <div class="pillar-pills">
@@ -334,6 +442,8 @@ export function renderExamView(container, state, callbacks) {
         <div class="exam-paper-header">
           <div class="exam-banner-top">
             <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isOlympiad ? `OLYMPIAD · ${exam.code}` : examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
+            ${exam.difficulty === 'prelim' ? `<span class="score-pill low" style="font-weight:700">🔥 Prelim Mode</span>` : ''}
+            ${isPracticePaper ? `<span class="score-pill mid" style="font-weight:700">📄 Practice Paper (Standard / TYS)</span><button class="btn btn-xs btn-outline" id="btnBackToPracticePapers" type="button">← Back to Practice Papers</button>` : ''}
             <span class="difficulty-tag">Total: ${exam.totalMarks} Marks · ${exam.durationMins} Minutes</span>
           </div>
           <h2><span class="title-course-code">${exam.code}</span> ${exam.title}</h2>
@@ -652,6 +762,12 @@ export function renderExamView(container, state, callbacks) {
   }
 
   // Bind events
+  container.querySelector('#btnBackToPracticePapers')?.addEventListener('click', () => {
+    stopExamTimer();
+    callbacks.updateState({ quizMode: 'practicePapers', examTimerRunning: false }, { skipRerender: true });
+    callbacks.switchTab?.('quiz');
+  });
+
   container.querySelectorAll('.pill[data-efilter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       savedExamSidebarScrollTop = 0;

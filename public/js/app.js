@@ -279,6 +279,7 @@ function buildMirrorSnapshot() {
   return {
     selectedModuleId: state.selectedModuleId,
     selectedExamId: state.selectedExamId,
+    examDifficulty: state.examDifficulty,
     completedModules: state.completedModules,
     quizAnswers: state.quizAnswers,
     drillResponses: state.drillResponses,
@@ -367,6 +368,7 @@ const state = {
   moduleNotes: sanitizeStringMap(saved.moduleNotes),
   knownFormulas: sanitizeBoolMap(saved.knownFormulas),
   examRecords: sanitizeExamRecords(saved.examRecords),
+  examDifficulty: saved.examDifficulty === 'standard' ? 'standard' : 'prelim',
   selectedExamId:
     typeof saved.selectedExamId === 'string' && hasOwn(ALL_EXAMS, saved.selectedExamId)
       ? saved.selectedExamId
@@ -497,6 +499,7 @@ const callbacks = {
     Object.assign(state, patch);
     if (patch.selectedModuleId) persistState({ selectedModuleId: state.selectedModuleId });
     if (patch.selectedExamId) persistState({ selectedExamId: state.selectedExamId });
+    if (patch.examDifficulty) persistState({ examDifficulty: state.examDifficulty });
     if (patch.physicsSelectedTopicId) persistState({ physicsSelectedTopicId: state.physicsSelectedTopicId });
     if (patch.physicsSelectedTestId) persistState({ physicsSelectedTestId: state.physicsSelectedTestId });
     if (!opts.skipRerender) {
@@ -565,16 +568,17 @@ const callbacks = {
   },
   openExamForModule(mod) {
     stopExamTimer();
-    const isTopicExam = ['h2math', 'h2fm', 'h3math', 'olympiad'].includes(mod.pillar);
-    const targetExamId = isTopicExam ? `${mod.id}-a` : mod.id;
+    const isALevelTopic = ['h2math', 'h2fm', 'h3math'].includes(mod.pillar);
+    const isOlyTopic = mod.pillar === 'olympiad';
+    const targetExamId = isALevelTopic ? `${mod.id}-prelim` : isOlyTopic ? `${mod.id}-a` : mod.id;
     const targetEx = hasOwn(ALL_EXAMS, targetExamId) ? ALL_EXAMS[targetExamId] : null;
     state.selectedExamId = targetEx ? targetExamId : firstExamId;
-    state.examFilter = isTopicExam ? mod.pillar : 'nus';
+    state.examFilter = isALevelTopic || isOlyTopic ? mod.pillar : 'nus';
     state.examTypeFilter = 'all';
     state.examSearch = '';
     state.examTimerRunning = false;
     state.examTimerExamId = state.selectedExamId;
-    state.examTimerSec = ((targetEx && targetEx.durationMins) || (isTopicExam ? 90 : 120)) * 60;
+    state.examTimerSec = ((targetEx && targetEx.durationMins) || (isALevelTopic || isOlyTopic ? 90 : 120)) * 60;
     persistState({ selectedExamId: state.selectedExamId });
     setTab('exams');
   },
@@ -1234,6 +1238,7 @@ document.addEventListener('DOMContentLoaded', () => {
       exportedAt: new Date().toISOString(),
       selectedModuleId: state.selectedModuleId,
       selectedExamId: state.selectedExamId,
+      examDifficulty: state.examDifficulty,
       completedModules: state.completedModules,
       quizAnswers: state.quizAnswers,
       drillResponses: state.drillResponses,
@@ -1318,6 +1323,9 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       if (typeof parsed.selectedExamId === 'string' && hasOwn(ALL_EXAMS, parsed.selectedExamId)) {
         nextPatch.selectedExamId = parsed.selectedExamId;
+      }
+      if (parsed.examDifficulty === 'prelim' || parsed.examDifficulty === 'standard') {
+        nextPatch.examDifficulty = parsed.examDifficulty;
       }
       if (parsed.scratchpadTheme === 'light' || parsed.scratchpadTheme === 'dark') {
         nextPatch.scratchpadTheme = parsed.scratchpadTheme;

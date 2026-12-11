@@ -1,6 +1,7 @@
 // Quiz Studio & Worked-Answer Bank (Zero in-app AI — includes "Copy for Free AI" on every question)
 import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
 import { BRAINTEASER_CATEGORIES, QUANT_BRAINTEASERS } from '../data/quant-brainteasers.js';
+import { ORIGINAL_ALEVEL_CATALOG, ORIGINAL_ALEVEL_EXAMS } from './exam-view.js';
 import { escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import { getProgressiveHint } from '../data/hints-rubrics.js';
 
@@ -80,6 +81,9 @@ export function renderQuizView(container, state, callbacks) {
           <button class="subtab ${mode === 'brainteasers' ? 'active' : ''}" data-qmode="brainteasers">
             🎰 Quant Brainteasers &amp; Game Theory (${btMasteredCount}/${QUANT_BRAINTEASERS.length})
           </button>
+          <button class="subtab ${mode === 'practicePapers' ? 'active' : ''}" data-qmode="practicePapers">
+            📄 Practice Papers (${ORIGINAL_ALEVEL_CATALOG.length})
+          </button>
         </div>
       </div>
 
@@ -102,7 +106,14 @@ export function renderQuizView(container, state, callbacks) {
                 handwrittenAnswers: state.handwrittenAnswers || {},
                 shownHints: state.shownHints || {}
               })
-            : renderOpenEndedDrillMarkup({
+            : mode === 'practicePapers'
+              ? renderPracticePapersMarkup({
+                  pillarFilter: state.ppPillarFilter || 'all',
+                  typeFilter: state.ppTypeFilter || 'all',
+                  search: state.ppSearch || '',
+                  examRecords: state.examRecords || {}
+                })
+              : renderOpenEndedDrillMarkup({
                 drillList,
                 drillFilter,
                 courseFilter,
@@ -125,6 +136,8 @@ export function renderQuizView(container, state, callbacks) {
     bindWorkedBankEvents(container, state, selectedProblem, callbacks);
   } else if (mode === 'brainteasers') {
     bindBrainteasersEvents(container, state, callbacks);
+  } else if (mode === 'practicePapers') {
+    bindPracticePapersEvents(container, state, callbacks);
   } else {
     bindOpenEndedDrillEvents(container, state, callbacks);
   }
@@ -821,6 +834,140 @@ function bindBrainteasersEvents(container, state, callbacks) {
       const id = btn.dataset.btMaster;
       const cur = state.quizAnswers?.[id] === 'mastered';
       callbacks.recordQuizAnswer(id, cur ? null : 'mastered');
+    });
+  });
+}
+
+function renderPracticePapersMarkup({ pillarFilter, typeFilter, search, examRecords }) {
+  const q = String(search || '').trim().toLowerCase();
+  const filtered = ORIGINAL_ALEVEL_CATALOG.filter((p) => {
+    if (pillarFilter !== 'all' && p.pillar !== pillarFilter) return false;
+    if (typeFilter !== 'all' && p.examType !== typeFilter) return false;
+    if (q && !`${p.code} ${p.title}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const h2Count = ORIGINAL_ALEVEL_CATALOG.filter((p) => p.pillar === 'h2math').length;
+  const fmCount = ORIGINAL_ALEVEL_CATALOG.filter((p) => p.pillar === 'h2fm').length;
+  const h3Count = ORIGINAL_ALEVEL_CATALOG.filter((p) => p.pillar === 'h3math').length;
+  const fullCount = ORIGINAL_ALEVEL_CATALOG.filter((p) => p.examType === 'syllabus').length;
+  const topCount = ORIGINAL_ALEVEL_CATALOG.filter((p) => p.examType === 'topic').length;
+
+  const getPaperProgress = (id) => {
+    const ex = ORIGINAL_ALEVEL_EXAMS[id];
+    const rec = examRecords[id];
+    if (!ex || !rec?.scores) return null;
+    let sum = 0;
+    let gradedMarks = 0;
+    let gradedCount = 0;
+    for (const qu of ex.questions || []) {
+      const raw = rec.scores[qu.num];
+      if (raw === '' || raw === null || raw === undefined || typeof raw === 'boolean') continue;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) continue;
+      sum += Math.max(0, Math.min(qu.marks, num));
+      gradedMarks += qu.marks;
+      gradedCount += 1;
+    }
+    if (gradedCount === 0) return null;
+    sum = Math.round(sum * 100) / 100;
+    const pct = gradedMarks > 0 ? Math.round((sum / gradedMarks) * 100) : 0;
+    return { sum, gradedMarks, gradedCount, totalCount: ex.questions.length, pct };
+  };
+
+  const pillarLabel = { h2math: 'H2 Math', h2fm: 'H2 FM', h3math: 'H3 Math' };
+
+  return `
+    <div class="drill-shell">
+      <div class="drill-header-card">
+        <div>
+          <div class="label-caps" style="color:var(--sky)">STANDARD / TYS ARCHIVE · FULL &amp; TOPICAL PRACTICE</div>
+          <h2 style="margin:2px 0 4px">📄 A-Level Practice Papers (${ORIGINAL_ALEVEL_CATALOG.length} Papers)</h2>
+          <p class="muted" style="margin:0;max-width:720px">
+            All <strong>10 original full-syllabus papers</strong> and <strong>46 original topical papers</strong> live here for warm-up and consolidation — with all your previous scores, typed answers, and handwritten scratchpads preserved. For top-JC <strong>Prelim Mode</strong> papers, head to <strong>📝 Final Exams</strong>.
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+          <div class="filter-pills">
+            <button type="button" class="pill ${pillarFilter === 'all' ? 'active' : ''}" data-pp-pillar="all">All (${ORIGINAL_ALEVEL_CATALOG.length})</button>
+            <button type="button" class="pill ${pillarFilter === 'h2math' ? 'active' : ''}" data-pp-pillar="h2math">H2 Math (${h2Count})</button>
+            <button type="button" class="pill ${pillarFilter === 'h2fm' ? 'active' : ''}" data-pp-pillar="h2fm">H2 FM (${fmCount})</button>
+            <button type="button" class="pill ${pillarFilter === 'h3math' ? 'active' : ''}" data-pp-pillar="h3math">H3 Math (${h3Count})</button>
+          </div>
+          <div class="filter-pills">
+            <button type="button" class="pill ${typeFilter === 'all' ? 'active' : ''}" data-pp-type="all">All Types</button>
+            <button type="button" class="pill ${typeFilter === 'syllabus' ? 'active' : ''}" data-pp-type="syllabus">Full Papers (${fullCount})</button>
+            <button type="button" class="pill ${typeFilter === 'topic' ? 'active' : ''}" data-pp-type="topic">By Topic (${topCount})</button>
+          </div>
+        </div>
+        <input
+          type="search"
+          id="ppSearchInput"
+          class="input-dark"
+          style="width:240px;max-width:100%"
+          placeholder="Search practice paper..."
+          value="${escapeHtml(search || '')}"
+        />
+      </div>
+
+      <div class="formula-grid">
+        ${
+          filtered.length === 0
+            ? `<div class="empty-note">No practice papers match this filter.</div>`
+            : filtered
+                .map((p) => {
+                  const prog = getPaperProgress(p.id);
+                  const tone = prog ? (prog.pct < 50 ? 'low' : prog.pct < 75 ? 'mid' : 'good') : '';
+                  return `
+                    <article class="formula-card ${prog ? 'is-known' : ''}" style="justify-content:space-between">
+                      <div>
+                        <div class="formula-card-top" style="margin-bottom:6px">
+                          <span class="mod-code pillar-${p.pillar} mono">${escapeHtml(p.code)}</span>
+                          <span class="pillar-tag pillar-${p.pillar}">${pillarLabel[p.pillar] || p.pillar}</span>
+                          <span class="muted mono" style="font-size:11.5px;margin-left:auto">${p.qCount} Qs · ${p.totalMarks}m · ${p.durationMins}m</span>
+                        </div>
+                        <div style="font-weight:700;font-size:14px;color:var(--text-strong);margin-bottom:6px">${escapeHtml(p.title)}</div>
+                      </div>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:8px;border-top:1px solid var(--border)">
+                        ${
+                          prog
+                            ? `<span class="score-pill ${tone} mono">${prog.sum}/${prog.gradedMarks} (${prog.pct}%) · ${prog.gradedCount}/${prog.totalCount} Qs</span>`
+                            : `<span class="muted" style="font-size:12px">Not graded yet</span>`
+                        }
+                        <button type="button" class="btn btn-xs btn-primary" data-pp-open="${escapeHtml(p.id)}" data-pp-pillar-val="${escapeHtml(p.pillar)}">
+                          ${prog ? 'Review Paper →' : 'Sit Paper →'}
+                        </button>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')
+        }
+      </div>
+    </div>
+  `;
+}
+
+function bindPracticePapersEvents(container, state, callbacks) {
+  container.querySelectorAll('[data-pp-pillar]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.updateState({ ppPillarFilter: btn.dataset.ppPillar }));
+  });
+  container.querySelectorAll('[data-pp-type]').forEach((btn) => {
+    btn.addEventListener('click', () => callbacks.updateState({ ppTypeFilter: btn.dataset.ppType }));
+  });
+  container.querySelector('#ppSearchInput')?.addEventListener('input', (e) => {
+    callbacks.updateState({ ppSearch: e.target.value }, { preserveFocusId: 'ppSearchInput' });
+  });
+  container.querySelectorAll('[data-pp-open]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      callbacks.jumpToTopicOrExam?.({
+        type: 'exam',
+        examId: btn.dataset.ppOpen,
+        pillar: btn.dataset.ppPillarVal || 'all'
+      });
     });
   });
 }
