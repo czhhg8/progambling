@@ -1,10 +1,10 @@
-// 48 Open-Ended Practice Questions for 2027 H2 Math (9758), H2 Further Math (9649), and H3 Math (9820)
+// 63 Open-Ended Practice Questions for 2027 H2 Math (9758), H2 Further Math (9649), and H3 Math (9820)
 // H2 FM & H3 Math questions are intentionally non-routine, creative, and require abstraction.
 
 import { QDIAG_DRILL_1D } from './question-diagrams.js';
 
 export const ALEVEL_DRILLS = [
-  // ==================== H2 MATH (9758) — 19 Questions ====================
+  // ==================== H2 MATH (9758) — 28 Questions ====================
   {
     id: 'al-h2-1a', pillar: 'h2math', moduleCode: '9758-1', courseName: 'Functions, Graphs & Inequalities',
     question: `The function $f$ is defined by $f(x) = x^2 - 4x + 5$ for $x \\ge k$.\n(i) State the smallest value of $k$ such that $f^{-1}$ exists, and using this value of $k$, derive $f^{-1}(x)$ and state its exact domain.\n(ii) Hence solve $f(x) = f^{-1}(x)$ exactly, and deduce the exact solution to $f(2t + 1) = f^{-1}(2t + 1)$.`,
@@ -44,9 +44,9 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-h2-2c', pillar: 'h2math', moduleCode: '9758-2', courseName: 'Sequences & Series',
-    question: 'A sequence satisfies $u_{n+1} = \\frac{6}{5 - u_n}$ with $u_1 = 1$. Assuming $u_n$ converges to a limit $L$, find the two possible values of $L$, then prove that $1 \\le u_n < 2$ for all $n \\ge 1$ to determine which limit is attained.',
-    rubric: 'Solve $L = 6/(5-L) \\implies L^2 - 5L + 6 = 0 \\implies L = 2$ or $3$ (4 pts); Induction: $1 \\le u_k < 2 \\implies 3 < 5 - u_k \\le 4 \\implies 1.5 \\le u_{k+1} < 2$ (4 pts); Bounded above by $2 \\implies L = 2$ (2 pts).',
-    modelSolution: `$L = \\frac{6}{5-L} \\implies (L-2)(L-3) = 0 \\implies L = 2$ or $3$.\nBy induction: $u_1 = 1 \\in [1, 2)$; if $1 \\le u_k < 2$, then $3 < 5 - u_k \\le 4 \\implies \\frac{3}{2} \\le \\frac{6}{5 - u_k} < 2$. Since $u_n < 2$ for all $n$, $L = 2$.`
+    question: 'A sequence satisfies $u_{n+1} = \\frac{6}{5 - u_n}$ with $u_1 = 1$. Assuming $u_n$ converges to a limit $L$, find the two possible values of $L$. Then show that whenever $1 \\le u_k < 2$, we also have $1 \\le u_{k+1} < 2$, and hence deduce which limit $u_n$ attains.',
+    rubric: 'Solve $L = 6/(5-L) \\implies L^2 - 5L + 6 = 0 \\implies L = 2$ or $3$ (4 pts); Invariant bound: $1 \\le u_k < 2 \\implies 3 < 5 - u_k \\le 4 \\implies 1.5 \\le u_{k+1} < 2$ (4 pts); Since $u_1 = 1 \\in [1, 2)$, every $u_n < 2$, so $L = 2$ (2 pts).',
+    modelSolution: `$L = \\frac{6}{5-L} \\implies (L-2)(L-3) = 0 \\implies L = 2$ or $3$.\nIf $1 \\le u_k < 2$, then $3 < 5 - u_k \\le 4 \\implies \\frac{3}{2} \\le \\frac{6}{5 - u_k} < 2$, so $1 \\le u_{k+1} < 2$. Since $u_1 = 1 \\in [1, 2)$, repeating this step shows $1 \\le u_n < 2$ for all $n \\ge 1$, so $L \\le 2$, forcing $L = 2$.`
   },
   {
     id: 'al-h2-3a', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
@@ -58,7 +58,7 @@ export const ALEVEL_DRILLS = [
     id: 'al-h2-3b', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
     question: 'Line $l$ passes through $A(1, 0, 2)$ with direction $\\mathbf{d} = (1, 2, -1)^\\top$, and plane $\\pi$ has equation $\\mathbf{r}\\cdot(2, -1, 2)^\\top = 6$. Find the exact acute angle between $l$ and $\\pi$, and show whether $l$ lies in, is parallel to, or intersects $\\pi$.',
     rubric: '$\\mathbf{d}\\cdot\\mathbf{n} = 2 - 2 - 2 = -2 \\neq 0 \\implies l$ intersects $\\pi$ at a unique point (4 pts); $\\sin\\theta = \\frac{|-2|}{\\sqrt{6}\\cdot 3} = \\frac{2}{3\\sqrt{6}} = \\frac{\\sqrt{6}}{9} \\implies \\theta = \\sin^{-1}(\\sqrt{6}/9) \\approx 15.8^\\circ$ (6 pts).',
-    modelSolution: `$\\mathbf{d}\\cdot\\mathbf{n} = 1(2) + 2(-1) + (-1)(2) = -2 \\neq 0$, so $l$ intersects $\\pi$ uniquely.\nAcute angle $\\theta$ satisfies $\\sin\\theta = \\frac{|\\mathbf{d}\\cdot\\mathbf{n}|}{|\\mathbf{d}||\\mathbf{n}|} = \\frac{2}{\\sqrt{6}\\cdot 3} = \\frac{\\sqrt{6}}{9} \\implies \\theta \\approx 15.8^\\circ$.`
+    modelSolution: `$\\mathbf{d}\\cdot\\mathbf{n} = 1(2) + 2(-1) + (-1)(2) = -2 \\neq 0$, so $l$ intersects $\\pi$ uniquely.\nAcute angle $\\theta$ satisfies $\\sin\\theta = \\frac{|\\mathbf{d}\\cdot\\mathbf{n}|}{|\\mathbf{d}||\\mathbf{n}|} = \\frac{2}{\\sqrt{6}\\cdot 3} = \\frac{\\sqrt{6}}{9} \\implies \\theta = \\sin^{-1}\\left(\\frac{\\sqrt{6}}{9}\\right) \\approx 15.8^\\circ$.`
   },
   {
     id: 'al-h2-3c', pillar: 'h2math', moduleCode: '9758-3', courseName: '3D Vectors & Geometry',
@@ -81,7 +81,7 @@ export const ALEVEL_DRILLS = [
   {
     id: 'al-h2-4c', pillar: 'h2math', moduleCode: '9758-4', courseName: 'Complex Numbers (Cartesian)',
     question: 'Points $A, B, C, D$ on an Argand diagram represent complex numbers such that $z_A = 2 + i$, $z_B = 5 + 3i$, and $ABCD$ is a square labelled anticlockwise. Find the complex numbers representing $C$ and $D$.',
-    rubric: 'Side vector $\\overrightarrow{AB} = z_2 - z_1 = 3 + 2i$ (3 pts); Rotate $90^\\circ$ anticlockwise: $\\overrightarrow{AD} = i(3 + 2i) = -2 + 3i$ (4 pts); $D = z_1 + (-2+3i) = 4i$, $C = z_2 + (-2+3i) = 3 + 6i$ (3 pts).',
+    rubric: 'Side vector $\\overrightarrow{AB} = z_B - z_A = 3 + 2i$ (3 pts); Rotate $90^\\circ$ anticlockwise: $\\overrightarrow{AD} = i(3 + 2i) = -2 + 3i$ (4 pts); $z_D = z_A + (-2+3i) = 4i$, $z_C = z_B + (-2+3i) = 3 + 6i$ (3 pts).',
     modelSolution: `$\\overrightarrow{AB} = 3 + 2i$. Rotating $90^\\circ$ anticlockwise gives $\\overrightarrow{AD} = i(3 + 2i) = -2 + 3i$.\nHence $z_D = (2 + i) + (-2 + 3i) = 4i$ and $z_C = (5 + 3i) + (-2 + 3i) = 3 + 6i$.`
   },
   {
@@ -123,8 +123,8 @@ export const ALEVEL_DRILLS = [
   {
     id: 'al-h2-6-2b', pillar: 'h2math', moduleCode: '9758-6.2', courseName: '6.2 Discrete RVs & Binomial',
     question: 'A candidate answers $n$ multiple-choice questions on a quiz, where the chance of answering a question correctly is $0.7$. Let $X$ be the number of questions answered correctly. (a) State two assumptions in context required to model $X$ with a standard discrete probability distribution, and identify that distribution. (b) Find the smallest $n$ such that $P(X \\ge 1) > 0.999$.',
-    rubric: 'Contextual assumptions: constant prob $0.7$ per question & independence between questions (4 pts); $1 - 0.3^n > 0.999 \\implies 0.3^n < 0.001$ (3 pts); $n > \\ln(0.001)/\\ln(0.3) \\approx 5.74 \\implies n = 6$ (3 pts).',
-    modelSolution: `(a) Whether each question is answered correctly is independent of all other questions, and the probability of answering any question correctly is a constant $0.7$.\n(b) $0.3^n < 0.001 \\implies n > 5.74 \\implies$ least $n = 6$.`
+    rubric: 'Contextual assumptions: constant prob $0.7$ per question & independence between questions, giving $X \\sim B(n, 0.7)$ (4 pts); $1 - 0.3^n > 0.999 \\implies 0.3^n < 0.001$ (3 pts); $n > \\ln(0.001)/\\ln(0.3) \\approx 5.74 \\implies n = 6$ (3 pts).',
+    modelSolution: `(a) Whether each question is answered correctly is independent of all other questions, and the probability of answering any question correctly is a constant $0.7$, so $X \\sim B(n, 0.7)$ (Binomial distribution).\n(b) $P(X \\ge 1) = 1 - 0.3^n > 0.999 \\implies 0.3^n < 0.001 \\implies n > 5.74 \\implies$ least $n = 6$.`
   },
   {
     id: 'al-h2-6-3a', pillar: 'h2math', moduleCode: '9758-6.3', courseName: '6.3 Normal Distribution',
@@ -175,7 +175,7 @@ export const ALEVEL_DRILLS = [
     modelSolution: `Take $(-2,4), (-1,1), (0,0), (1,1), (2,4)$: $\\bar{x}=0$, $\\bar{y}=2$, and $\\sum x_i(y_i - 2) = (-2)(2)+(-1)(-1)+0+(1)(-1)+(2)(2) = 0 \\implies r = 0$ despite exact quadratic dependence! Thus $r=0$ only means no *linear* relationship.`
   },
 
-  // ==================== H2 FURTHER MATH (9649) — 18 Creative Questions ====================
+  // ==================== H2 FURTHER MATH (9649) — 23 Creative Questions ====================
   {
     id: 'al-fm-1a', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
     question: `(i) Let $z = e^{i\\theta}$. Using $z + z^{-1} = 2\\cos\\theta$ and de Moivre's theorem, prove that $\\cos^4\\theta = \\frac{1}{8}(\\cos 4\\theta + 4\\cos 2\\theta + 3)$.\n(ii) Hence find the exact value of $\\int_0^{\\pi/4} \\cos^4\\theta\\,d\\theta$.`,
@@ -190,15 +190,15 @@ export const ALEVEL_DRILLS = [
   },
   {
     id: 'al-fm-1c', pillar: 'h2fm', moduleCode: '9649-1', courseName: 'Polar Complex & Polar Curves',
-    question: `A cardioid $C$ has polar equation $r = a(1 + \\cos\\theta)$ for $-\\pi < \\theta \\le \\pi$, where $a > 0$.\n(i) Find the exact total area enclosed by $C$.\n(ii) Show that $\\sqrt{r^2 + \\left(\\frac{dr}{d\\theta}\\right)^2} = 2a\\cos\\frac{\\theta}{2}$ for $0 \\le \\theta \\le \\pi$, and hence find the exact total arc length of $C$.`,
-    rubric: '(i) Area $= 2\\cdot\\frac{1}{2}\\int_0^\\pi a^2(1+\\cos\\theta)^2 d\\theta = \\frac{3}{2}\\pi a^2$ (4 pts); (ii) $\\sqrt{r^2 + (r\')^2} = a\\sqrt{2 + 2\\cos\\theta} = 2a\\cos(\\theta/2)$ on $[0, \\pi]$ (4 pts); Arc length $= 2\\int_0^\\pi 2a\\cos(\\theta/2)d\\theta = 8a$ (2 pts).',
-    modelSolution: `(i) By symmetry, Area $= 2 \\cdot \\frac{1}{2}\\int_0^\\pi a^2(1 + 2\\cos\\theta + \\cos^2\\theta)\\,d\\theta = a^2\\left(\\pi + 0 + \\frac{\\pi}{2}\\right) = \\frac{3}{2}\\pi a^2$.\n(ii) $r^2 + \\left(\\frac{dr}{d\\theta}\\right)^2 = a^2[(1 + \\cos\\theta)^2 + \\sin^2\\theta] = 2a^2(1 + \\cos\\theta) = 4a^2\\cos^2\\frac{\\theta}{2}$. For $0 \\le \\theta \\le \\pi$, $\\cos\\frac{\\theta}{2} \\ge 0$, so the square root is $2a\\cos\\frac{\\theta}{2}$. Hence total arc length $L = 2\\int_0^\\pi 2a\\cos\\frac{\\theta}{2}\\,d\\theta = \\left[8a\\sin\\frac{\\theta}{2}\\right]_0^\\pi = 8a$.`
+    question: `A cardioid $C$ has polar equation $r = a(1 + \\cos\\theta)$ for $-\\pi < \\theta \\le \\pi$, where $a > 0$.\n(i) Find the exact total area enclosed by $C$.\n(ii) Find the exact area of the region lying inside $C$ and outside the circle $r = \\frac{3a}{2}$.`,
+    rubric: '(i) Area $= 2\\cdot\\frac{1}{2}\\int_0^\\pi a^2(1+\\cos\\theta)^2\\,d\\theta = \\frac{3}{2}\\pi a^2$ (4 pts); (ii) Intersections: $a(1+\\cos\\theta) = \\frac{3a}{2} \\implies \\theta = \\pm\\frac{\\pi}{3}$ (2 pts); Area $= 2\\cdot\\frac{1}{2}\\int_0^{\\pi/3} \\left[a^2(1+\\cos\\theta)^2 - \\frac{9a^2}{4}\\right]d\\theta = a^2\\left(\\frac{9\\sqrt{3}}{8} - \\frac{\\pi}{4}\\right)$ (4 pts).',
+    modelSolution: `(i) By symmetry, Area $= 2 \\cdot \\frac{1}{2}\\int_0^\\pi a^2(1 + 2\\cos\\theta + \\cos^2\\theta)\\,d\\theta = a^2\\left(\\pi + 0 + \\frac{\\pi}{2}\\right) = \\frac{3}{2}\\pi a^2$.\n(ii) Solving $a(1 + \\cos\\theta) = \\frac{3a}{2}$ gives $\\cos\\theta = \\frac{1}{2} \\implies \\theta = \\pm\\frac{\\pi}{3}$. By symmetry, the required area is:\n$$2 \\cdot \\frac{1}{2}\\int_0^{\\pi/3} \\left[a^2(1 + \\cos\\theta)^2 - \\frac{9a^2}{4}\\right]d\\theta = a^2\\int_0^{\\pi/3} \\left(-\\frac{3}{4} + 2\\cos\\theta + \\frac{1}{2}\\cos 2\\theta\\right)d\\theta = a^2\\left[-\\frac{3}{4}\\theta + 2\\sin\\theta + \\frac{1}{4}\\sin 2\\theta\\right]_0^{\\pi/3} = a^2\\left(\\frac{9\\sqrt{3}}{8} - \\frac{\\pi}{4}\\right).$$`
   },
   {
     id: 'al-fm-2a', pillar: 'h2fm', moduleCode: '9649-2', courseName: 'Integral Geometry & Numerical Methods',
     question: 'A solid torus (doughnut) is formed by revolving the circle $(x - R)^2 + y^2 = r^2$ ($0 < r < R$) about the $y$-axis. Prove that its exact volume is $V = 2\\pi^2 R r^2$.',
-    rubric: 'Shell integral $V = 2\\pi\\int_{R-r}^{R+r} x \\cdot 2\\sqrt{r^2 - (x-R)^2}\\,dx$ (4 pts); Shift $u = x - R$: $4\\pi\\int_{-r}^r (R + u)\\sqrt{r^2 - u^2}\\,du$ (3 pts); Odd term $u\\sqrt{r^2-u^2}$ integrates to $0$; even term gives $4\\pi R(\\frac{1}{2}\\pi r^2) = 2\\pi^2 R r^2$ (3 pts).',
-    modelSolution: `By shells, $V = 2\\pi\\int_{R-r}^{R+r} x\\cdot 2\\sqrt{r^2 - (x-R)^2}\\,dx$. Let $u = x - R$:\n$V = 4\\pi\\int_{-r}^r (R + u)\\sqrt{r^2 - u^2}\\,du = 4\\pi R\\left(\\frac{1}{2}\\pi r^2\\right) + 0 = 2\\pi^2 R r^2$ (using odd-function symmetry!).`
+    rubric: 'Washer method: $x_{\\pm} = R \\pm \\sqrt{r^2 - y^2}$, $V = \\pi\\int_{-r}^r (x_+^2 - x_-^2)\\,dy = 4\\pi R\\int_{-r}^r \\sqrt{r^2 - y^2}\\,dy$ (or shell method $2\\pi\\int_{R-r}^{R+r} 2x\\sqrt{r^2-(x-R)^2}\\,dx$ with $u=x-R$) (7 pts); Recognize semicircle area $\\frac{1}{2}\\pi r^2 \\implies V = 2\\pi^2 R r^2$ (3 pts).',
+    modelSolution: `Solving for $x$: $x_{\\pm} = R \\pm \\sqrt{r^2 - y^2}$. By washers about the $y$-axis:\n$V = \\pi\\int_{-r}^r \\left[(R + \\sqrt{r^2 - y^2})^2 - (R - \\sqrt{r^2 - y^2})^2\\right]dy = 4\\pi R\\int_{-r}^r \\sqrt{r^2 - y^2}\\,dy = 4\\pi R\\left(\\frac{1}{2}\\pi r^2\\right) = 2\\pi^2 R r^2$. (Alternatively, shells with $u = x - R$ give the same integral via odd-function symmetry.)`
   },
   {
     id: 'al-fm-2b', pillar: 'h2fm', moduleCode: '9649-3', courseName: 'Multivariable Calculus (MVC)',
@@ -282,7 +282,7 @@ export const ALEVEL_DRILLS = [
     id: 'al-fm-3-2a', pillar: 'h2fm', moduleCode: '9649-3.2', courseName: '3.2 Continuous RVs, Uniform & Exp',
     question: 'A continuous RV $X$ has piecewise PDF $f(x) = kx$ for $0 \\le x \\le 2$, $f(x) = k(4 - x)$ for $2 < x \\le 4$, and $0$ otherwise. Find $k$, the exact CDF $F(x)$, the median, and $\\text{Var}(X)$.',
     rubric: 'Area $= 4k = 1 \\implies k = 1/4$ (2 pts); $F(x) = x^2/8$ on $[0,2]$, $1 - (4-x)^2/8$ on $(2,4]$ (3 pts); Symmetry gives median $= \\mathbb{E}(X) = 2$ (2 pts); $\\mathbb{E}(X^2) = 14/3 \\implies \\text{Var}(X) = 2/3$ (3 pts).',
-    modelSolution: `Triangle area $\\frac{1}{2}(4)(2k) = 1 \\implies k = \\frac{1}{4}$. By symmetry, median $= \\mathbb{E}(X) = 2$.\n$\\mathbb{E}[(X-2)^2] = 2\\int_0^2 u^2\\cdot\\frac{2-u}{4}du = \\frac{1}{2}\\left[\\frac{2u^3}{3} - \\frac{u^4}{4}\\right]_0^2 = \\frac{2}{3}$.`
+    modelSolution: `Triangle area $\\frac{1}{2}(4)(2k) = 1 \\implies k = \\frac{1}{4}$. Integrating piecewise gives $F(x) = 0$ for $x < 0$, $F(x) = \\frac{x^2}{8}$ for $0 \\le x \\le 2$, $F(x) = 1 - \\frac{(4 - x)^2}{8}$ for $2 < x \\le 4$, and $F(x) = 1$ for $x > 4$.\nBy symmetry, median $= \\mathbb{E}(X) = 2$, and $\\text{Var}(X) = \\mathbb{E}[(X-2)^2] = 2\\int_0^2 u^2\\cdot\\frac{2-u}{4}\\,du = \\frac{1}{2}\\left[\\frac{2u^3}{3} - \\frac{u^4}{4}\\right]_0^2 = \\frac{2}{3}$.`
   },
   {
     id: 'al-fm-3-2b', pillar: 'h2fm', moduleCode: '9649-3.2', courseName: '3.2 Continuous RVs, Uniform & Exp',
@@ -305,12 +305,12 @@ export const ALEVEL_DRILLS = [
   {
     id: 'al-fm-3-4a', pillar: 'h2fm', moduleCode: '9649-3.4', courseName: '3.4 Non-Parametric Tests',
     question: 'Compare the **Paired $t$-test**, **Wilcoxon Matched-Pair Signed-Rank test**, and **Sign test** for testing a before-vs-after drug effect on $n = 10$ patients. State the exact distributional assumption each test requires and when each should be chosen.',
-    rubric: 'Paired $t$-test: differences $D_i$ normally distributed (most powerful when Normal) (3 pts); Wilcoxon: $D_i$ symmetric (not necessarily Normal; uses magnitude ranks, beats Sign test) (4 pts); Sign test: NO symmetry or normality needed (valid for heavily skewed differences, lowest power) (3 pts).',
-    modelSolution: `- **Paired $t$-test**: assumes $D_i \\sim N(\\mu_D, \\sigma_D^2)$; highest power when valid.\n- **Wilcoxon Signed-Rank**: assumes symmetric distribution of $D_i$; robust to heavy tails while using rank magnitudes.\n- **Sign Test**: requires NO normality or symmetry — valid for any continuous skewed differences, but discards magnitude information.`
+    rubric: 'Paired $t$-test: differences $D_i$ normally distributed (uses exact numerical values; preferred when normality holds) (3 pts); Wilcoxon: $D_i$ symmetric (not necessarily Normal; uses both signs and rank magnitudes, retaining more information than Sign test) (4 pts); Sign test: NO symmetry or normality needed (uses only signs of non-zero differences; valid for skewed distributions) (3 pts).',
+    modelSolution: `- **Paired $t$-test**: assumes $D_i \\sim N(\\mu_D, \\sigma_D^2)$; uses the exact numerical values of all differences, so it is preferred whenever normality holds.\n- **Wilcoxon Signed-Rank**: assumes $D_i$ follows a symmetric distribution (not necessarily Normal); retains both the signs and rank magnitudes of differences, making fuller use of the data than the Sign test.\n- **Sign Test**: requires NO normality or symmetry — valid for any continuous skewed differences, though it uses only the signs ($+/-$) and discards magnitude information.`
   },
   {
     id: 'al-fm-3-4b', pillar: 'h2fm', moduleCode: '9649-3.4', courseName: '3.4 Non-Parametric Tests',
-    question: 'Seven paired differences (After $-$ Before) are $+5.1, +1.2, 0, +8.4, -0.7, +3.6, +6.0$. Assuming the underlying distribution of differences is symmetric but not necessarily Normal, choose and carry out the most powerful appropriate test at the 5% significance level for whether the median difference is positive (you may use the 1-tail 5% critical value of $2$ for effective sample size $n = 6$ when rank magnitudes are used).',
+    question: 'Seven paired differences (After $-$ Before) are $+5.1, +1.2, 0, +8.4, -0.7, +3.6, +6.0$. Assuming the underlying distribution of differences is symmetric but not necessarily Normal, choose and carry out the most suitable test at the 5% significance level for whether the median difference is positive (you may use the 1-tail 5% critical value of $2$ for effective sample size $n = 6$ when rank magnitudes are used).',
     rubric: 'Discard $0 \\implies n = 6$ (2 pts); Rank $|d_i|$: $0.7(1,-), 1.2(2,+), 3.6(3,+), 5.1(4,+), 6.0(5,+), 8.4(6,+)$ (4 pts); $Q = 1, P = 20$; $T = Q = 1 \\le 2 \\implies$ reject $H_0$ in context (4 pts).',
     modelSolution: `Discard $0$ so $n = 6$. Signed ranks: $-1, +2, +3, +4, +5, +6$. Negative rank sum $Q = 1 \\le 2$ (crit value). Reject $H_0$ at 5% level: sufficient evidence that median difference is positive.`
   },
