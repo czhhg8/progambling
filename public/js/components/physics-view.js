@@ -22,7 +22,14 @@ import {
   bindActiveRecallHandlers
 } from './curriculum-view.js';
 import { getPhysicsDiagramsForTopic } from './svg-diagrams.js';
-import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
+import {
+  getMultiLevelHints,
+  normalizeHintLevel,
+  nextHintLevel,
+  getHintButtonLabel,
+  renderMultiLevelHintsHtml,
+  buildMarkingCheckpoints
+} from '../data/hints-rubrics.js';
 import { copyPromptWithToast } from './quiz-view.js';
 
 export const ALL_PHYSICS_MODULES = [...PHYSICS_MODULES_PART1, ...PHYSICS_MODULES_PART2];
@@ -590,12 +597,12 @@ function renderPracticeSubtab(body, state, callbacks) {
             const flagKey = `phys-pq:${q.id}`;
             const isFlagged = Boolean(state.reviewFlags?.[flagKey]);
             const hintKey = `phys-pq:${q.id}`;
-            const hintShown = Boolean(state.shownHints?.[hintKey]);
+            const hintLevel = normalizeHintLevel(state.shownHints?.[hintKey]);
             const topicObj = ALL_PHYSICS_MODULES.find((m) => m.id === q.topicId);
             const topicLabel = topicObj ? topicObj.title : q.topicCode;
-            const hintText = hintShown
-              ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: topicLabel, isPhysics: true })
-              : '';
+            const hintsArr = hintLevel > 0
+              ? getMultiLevelHints({ prompt: q.prompt, solution: q.solution, topic: topicLabel, isPhysics: true })
+              : [];
             return `
               <article class="drill-card ${mastered ? 'mastered' : ''}">
                 <div class="drill-head">
@@ -616,12 +623,12 @@ function renderPracticeSubtab(body, state, callbacks) {
                 ${renderHandwrittenPreview(hw, hwKey, `data-pp-draw="${escapeHtml(q.id)}"`)}
                 <div class="btn-row" style="margin-top:8px">
                   <button class="btn btn-xs btn-outline" data-pp-draw="${escapeHtml(q.id)}" type="button">✏️ Stylus Scratchpad</button>
-                  <button class="btn btn-xs btn-outline" data-pp-hint="${escapeHtml(q.id)}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
+                  <button class="btn btn-xs btn-outline" data-pp-hint="${escapeHtml(q.id)}" type="button">${getHintButtonLabel(hintLevel)}</button>
                   <button class="btn btn-xs btn-outline" data-pp-ai="${escapeHtml(q.id)}" type="button">📋 Copy for Free AI</button>
                   <button class="btn btn-xs btn-primary" data-pp-sol="${escapeHtml(q.id)}" type="button">${showSol ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>
                 </div>
-                <div class="hint-box lesson-prose" data-pp-hint-box="${escapeHtml(q.id)}" ${hintShown ? '' : 'style="display:none"'}>
-                  ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
+                <div class="hint-box lesson-prose" data-pp-hint-box="${escapeHtml(q.id)}" ${hintLevel > 0 ? '' : 'style="display:none"'}>
+                  ${hintLevel > 0 ? renderMultiLevelHintsHtml(hintsArr, hintLevel, formatRichText) : ''}
                 </div>
                 ${
                   showSol
@@ -698,20 +705,20 @@ function renderPracticeSubtab(body, state, callbacks) {
       if (!q) return;
       if (!state.shownHints) state.shownHints = {};
       const key = `phys-pq:${qid}`;
-      const next = !state.shownHints[key];
+      const next = nextHintLevel(state.shownHints[key]);
       state.shownHints[key] = next;
-      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      btn.textContent = getHintButtonLabel(next);
       const box = body.querySelector(`[data-pp-hint-box="${qid}"]`);
       if (box) {
-        if (next) {
+        if (next > 0) {
           const topicObj = ALL_PHYSICS_MODULES.find((m) => m.id === q.topicId);
-          const hintText = getProgressiveHint({
+          const hintsArr = getMultiLevelHints({
             prompt: q.prompt,
             solution: q.solution,
             topic: topicObj ? topicObj.title : q.topicCode,
             isPhysics: true
           });
-          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.innerHTML = renderMultiLevelHintsHtml(hintsArr, next, formatRichText);
           box.style.display = '';
           renderMathInElementSafe(box);
         } else {
@@ -1085,10 +1092,10 @@ function renderStructuredPaper(pane, test, state, callbacks) {
           const testFlagKey = `phys-test:${test.id}:q${q.num}`;
           const testFlagged = Boolean(state.reviewFlags?.[testFlagKey]);
           const testHintKey = `phys-test:${test.id}:q${q.num}`;
-          const testHintShown = Boolean(state.shownHints?.[testHintKey]);
-          const testHintText = testHintShown
-            ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: true })
-            : '';
+          const testHintLevel = normalizeHintLevel(state.shownHints?.[testHintKey]);
+          const testHintsArr = testHintLevel > 0
+            ? getMultiLevelHints({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: true })
+            : [];
           const checkpoints = isRev && !state.physicsStrictMode
             ? buildMarkingCheckpoints({ prompt: q.prompt, solution: q.solution, totalMarks: q.marks, answerOnly: false, isPhysics: true })
             : [];
@@ -1144,13 +1151,13 @@ function renderStructuredPaper(pane, test, state, callbacks) {
                 ${
                   state.physicsStrictMode
                     ? '<span class="muted" style="font-size:12px;align-self:center">🔒 Hints &amp; Mark Scheme locked</span>'
-                    : `<button class="btn btn-xs btn-outline" data-pt-hint="${q.num}" type="button">${testHintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
+                    : `<button class="btn btn-xs btn-outline" data-pt-hint="${q.num}" type="button">${getHintButtonLabel(testHintLevel)}</button>
                 <button class="btn btn-xs btn-outline" data-pt-ai="${q.num}" type="button">📋 Copy for Free AI</button>
                 <button class="btn btn-xs btn-primary" data-pt-rev="${q.num}" type="button">${isRev ? 'Hide Mark Scheme' : 'Reveal Mark Scheme'}</button>`
                 }
               </div>
-              <div class="hint-box lesson-prose" data-pt-hint-box="${q.num}" ${testHintShown && !state.physicsStrictMode ? '' : 'style="display:none"'}>
-                ${testHintShown && !state.physicsStrictMode ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(testHintText)}` : ''}
+              <div class="hint-box lesson-prose" data-pt-hint-box="${q.num}" ${testHintLevel > 0 && !state.physicsStrictMode ? '' : 'style="display:none"'}>
+                ${testHintLevel > 0 && !state.physicsStrictMode ? renderMultiLevelHintsHtml(testHintsArr, testHintLevel, formatRichText) : ''}
               </div>
               ${
                 isRev && !state.physicsStrictMode
@@ -1168,7 +1175,7 @@ function renderStructuredPaper(pane, test, state, callbacks) {
                                   <label class="m1a1-item">
                                     <input type="checkbox" data-pt-cp-q="${q.num}" data-pt-cp-id="${escapeHtml(cp.id)}" data-pt-cp-marks="${cp.marks}" ${checkedMap[cp.id] ? 'checked' : ''} />
                                     <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
-                                    <span>${escapeHtml(cp.label)}</span>
+                                    <span class="lesson-prose" style="display:inline">${formatRichText(cp.label).replace(/^<p>|<\/p>$/g, '')}</span>
                                   </label>`
                                   )
                                   .join('')}
@@ -1302,19 +1309,19 @@ function renderStructuredPaper(pane, test, state, callbacks) {
       if (!q) return;
       if (!state.shownHints) state.shownHints = {};
       const key = `phys-test:${test.id}:q${q.num}`;
-      const next = !state.shownHints[key];
+      const next = nextHintLevel(state.shownHints[key]);
       state.shownHints[key] = next;
-      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      btn.textContent = getHintButtonLabel(next);
       const box = pane.querySelector(`[data-pt-hint-box="${qNum}"]`);
       if (box) {
-        if (next) {
-          const hintText = getProgressiveHint({
+        if (next > 0) {
+          const hintsArr = getMultiLevelHints({
             prompt: q.prompt,
             solution: q.solution,
             topic: q.topic,
             isPhysics: true
           });
-          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.innerHTML = renderMultiLevelHintsHtml(hintsArr, next, formatRichText);
           box.style.display = '';
           renderMathInElementSafe(box);
         } else {

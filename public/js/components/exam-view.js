@@ -16,7 +16,14 @@ import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
 import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
 import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
-import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
+import {
+  getMultiLevelHints,
+  normalizeHintLevel,
+  nextHintLevel,
+  getHintButtonLabel,
+  renderMultiLevelHintsHtml,
+  buildMarkingCheckpoints
+} from '../data/hints-rubrics.js';
 import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
 
 const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
@@ -527,10 +534,10 @@ export function renderExamView(container, state, callbacks) {
               const flagKey = `exam:${examId}:q${q.num}`;
               const isFlagged = Boolean(state.reviewFlags?.[flagKey]);
               const hintKey = `exam:${examId}:q${q.num}`;
-              const hintShown = Boolean(state.shownHints?.[hintKey]);
-              const hintText = hintShown
-                ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: false })
-                : '';
+              const hintLevel = normalizeHintLevel(state.shownHints?.[hintKey]);
+              const hintsArr = hintLevel > 0
+                ? getMultiLevelHints({ prompt: q.prompt, solution: q.solution, topic: q.topic, isPhysics: false })
+                : [];
               const checkpoints =
                 rev && !exam.answerOnly && !state.strictExamMode
                   ? buildMarkingCheckpoints({ prompt: q.prompt, solution: q.solution, totalMarks: q.marks, answerOnly: false, isPhysics: false })
@@ -592,7 +599,7 @@ export function renderExamView(container, state, callbacks) {
                     ${
                       state.strictExamMode
                         ? '<span class="muted" style="font-size:12px;align-self:center">🔒 Hints &amp; Solutions locked</span>'
-                        : `<button class="btn btn-sm btn-outline" data-exam-hint="${q.num}" type="button">${hintShown ? '💡 Hide Hint' : '💡 Hint'}</button>
+                        : `<button class="btn btn-sm btn-outline" data-exam-hint="${q.num}" type="button">${getHintButtonLabel(hintLevel)}</button>
                     <button class="btn btn-sm btn-outline" data-copy-exam-q="${q.num}">📋 Copy for Free AI</button>
                     <button class="btn btn-sm btn-outline" data-toggle-exam-sol="${q.num}">
                       ${rev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme & Solution'}
@@ -612,8 +619,8 @@ export function renderExamView(container, state, callbacks) {
                   </div>
                 </div>
 
-                <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintShown && !state.strictExamMode ? '' : 'style="display:none"'}>
-                  ${hintShown && !state.strictExamMode ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
+                <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintLevel > 0 && !state.strictExamMode ? '' : 'style="display:none"'}>
+                  ${hintLevel > 0 && !state.strictExamMode ? renderMultiLevelHintsHtml(hintsArr, hintLevel, formatRichText) : ''}
                 </div>
 
                 ${
@@ -632,7 +639,7 @@ export function renderExamView(container, state, callbacks) {
                                     <label class="m1a1-item">
                                       <input type="checkbox" data-exam-cp-q="${q.num}" data-exam-cp-id="${escapeHtml(cp.id)}" data-exam-cp-marks="${cp.marks}" ${checkedMap[cp.id] ? 'checked' : ''} />
                                       <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
-                                      <span>${escapeHtml(cp.label)}</span>
+                                      <span class="lesson-prose" style="display:inline">${formatRichText(cp.label).replace(/^<p>|<\/p>$/g, '')}</span>
                                     </label>`
                                     )
                                     .join('')}
@@ -1107,19 +1114,19 @@ export function renderExamView(container, state, callbacks) {
       if (!q) return;
       if (!state.shownHints) state.shownHints = {};
       const key = `exam:${examId}:q${qNum}`;
-      const next = !state.shownHints[key];
+      const next = nextHintLevel(state.shownHints[key]);
       state.shownHints[key] = next;
-      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      btn.textContent = getHintButtonLabel(next);
       const box = container.querySelector(`[data-exam-hint-box="${qNum}"]`);
       if (box) {
-        if (next) {
-          const hintText = getProgressiveHint({
+        if (next > 0) {
+          const hintsArr = getMultiLevelHints({
             prompt: q.prompt,
             solution: q.solution,
             topic: q.topic,
             isPhysics: false
           });
-          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.innerHTML = renderMultiLevelHintsHtml(hintsArr, next, formatRichText);
           box.style.display = '';
           renderMathInElementSafe(box);
         } else {

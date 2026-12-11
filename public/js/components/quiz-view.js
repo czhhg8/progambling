@@ -3,7 +3,13 @@ import { OPEN_ENDED_DRILLS, WORKED_PROBLEMS } from '../data/quizzes.js';
 import { BRAINTEASER_CATEGORIES, QUANT_BRAINTEASERS } from '../data/quant-brainteasers.js';
 import { ORIGINAL_ALEVEL_CATALOG, ORIGINAL_ALEVEL_EXAMS } from './exam-view.js';
 import { escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
-import { getProgressiveHint } from '../data/hints-rubrics.js';
+import {
+  getMultiLevelHints,
+  normalizeHintLevel,
+  nextHintLevel,
+  getHintButtonLabel,
+  renderMultiLevelHintsHtml
+} from '../data/hints-rubrics.js';
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
@@ -390,10 +396,10 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
             const isMastered = masteryMap[q.id] === 'mastered';
             const flagKey = `drill:${q.id}`;
             const isFlagged = Boolean(reviewFlags[flagKey]);
-            const hintShown = Boolean(shownHints[flagKey]);
-            const hintText = hintShown
-              ? getProgressiveHint({ prompt: q.question, solution: q.modelSolution, topic: q.courseName, isPhysics: false })
-              : '';
+            const hintLevel = normalizeHintLevel(shownHints[flagKey]);
+            const hintsArr = hintLevel > 0
+              ? getMultiLevelHints({ prompt: q.question, solution: q.modelSolution, topic: q.courseName, isPhysics: false })
+              : [];
             return `
             <div class="drill-card open-drill-card ${isMastered ? 'is-correct' : ''}">
               <div class="drill-q-head">
@@ -419,7 +425,7 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                   ✏️ Write with Stylus
                 </button>
                 <button class="btn btn-sm btn-outline" data-drill-hint="${q.id}" type="button">
-                  ${hintShown ? '💡 Hide Hint' : '💡 Hint'}
+                  ${getHintButtonLabel(hintLevel)}
                 </button>
                 <button class="btn btn-sm ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-drill-flag="${escapeHtml(flagKey)}" type="button" title="Flag for Review & Radar">
                   ${isFlagged ? '🚩 Flagged' : '🚩 Flag'}
@@ -435,8 +441,8 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                 </button>
               </div>
 
-              <div class="hint-box lesson-prose" data-drill-hint-box="${q.id}" ${hintShown ? '' : 'style="display:none"'}>
-                ${hintShown ? `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}` : ''}
+              <div class="hint-box lesson-prose" data-drill-hint-box="${q.id}" ${hintLevel > 0 ? '' : 'style="display:none"'}>
+                ${hintLevel > 0 ? renderMultiLevelHintsHtml(hintsArr, hintLevel, formatRichText) : ''}
               </div>
 
               ${
@@ -546,19 +552,19 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
       if (!q) return;
       if (!state.shownHints) state.shownHints = {};
       const key = `drill:${qid}`;
-      const next = !state.shownHints[key];
+      const next = nextHintLevel(state.shownHints[key]);
       state.shownHints[key] = next;
-      btn.textContent = next ? '💡 Hide Hint' : '💡 Hint';
+      btn.textContent = getHintButtonLabel(next);
       const box = container.querySelector(`[data-drill-hint-box="${qid}"]`);
       if (box) {
-        if (next) {
-          const hintText = getProgressiveHint({
+        if (next > 0) {
+          const hintsArr = getMultiLevelHints({
             prompt: q.question,
             solution: q.modelSolution,
             topic: q.courseName,
             isPhysics: false
           });
-          box.innerHTML = `<strong>💡 Strategic Hint:</strong> ${formatRichText(hintText)}`;
+          box.innerHTML = renderMultiLevelHintsHtml(hintsArr, next, formatRichText);
           box.style.display = '';
           renderMathInElementSafe(box);
         } else {

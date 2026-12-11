@@ -4,7 +4,14 @@ import { ALL_EXAMS } from './exam-view.js';
 import { OPEN_ENDED_DRILLS } from '../data/quizzes.js';
 import { ALL_PHYSICS_MODULES, ALL_PHYSICS_TESTS } from './physics-view.js';
 import { PHYSICS_PRACTICE_QUESTIONS } from '../data/physics-practice.js';
-import { getProgressiveHint, buildMarkingCheckpoints } from '../data/hints-rubrics.js';
+import {
+  getMultiLevelHints,
+  normalizeHintLevel,
+  nextHintLevel,
+  getHintButtonLabel,
+  renderMultiLevelHintsHtml,
+  buildMarkingCheckpoints
+} from '../data/hints-rubrics.js';
 import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
 import {
   ALL_TRACKABLE_TOPICS,
@@ -1587,10 +1594,10 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
           const scVal = drill.scores?.[q.num] ?? '';
           const hw = state?.handwrittenAnswers?.[q.scratchpadKey];
           const hintKey = `md:${drill.id}:q${q.num}`;
-          const hintShown = Boolean(state?.shownHints?.[hintKey]);
-          const hintText = hintShown
-            ? getProgressiveHint({ prompt: q.prompt, solution: q.solution, topic: q.topicTitle, isPhysics: q.isPhysics })
-            : '';
+          const hintLevel = normalizeHintLevel(state?.shownHints?.[hintKey]);
+          const hintsArr = hintLevel > 0
+            ? getMultiLevelHints({ prompt: q.prompt, solution: q.solution, topic: q.topicTitle, isPhysics: q.isPhysics })
+            : [];
           const checkpoints = isRev
             ? buildMarkingCheckpoints({
                 prompt: q.prompt,
@@ -1616,7 +1623,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap">
                   <button class="btn btn-xs btn-outline" data-md-hint="${q.num}" type="button" ${strictBlocked ? 'disabled' : ''}>
-                    ${hintShown ? '💡 Hide Hint' : '💡 Hint'}
+                    ${getHintButtonLabel(hintLevel)}
                   </button>
                   <button class="btn btn-xs btn-outline" data-md-copy="${q.num}" type="button">📋 Copy for Free AI</button>
                   <button class="btn btn-xs btn-primary" data-md-sp="${q.num}" type="button">✏️ Stylus Scratchpad</button>
@@ -1626,8 +1633,8 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
               <div class="lesson-prose">${formatRichText(q.prompt)}</div>
 
               ${
-                hintShown && hintText
-                  ? `<div class="callout-tip" style="margin:0"><strong>💡 Hint:</strong> ${formatRichText(hintText)}</div>`
+                hintLevel > 0
+                  ? `<div class="hint-box lesson-prose" style="margin:0">${renderMultiLevelHintsHtml(hintsArr, hintLevel, formatRichText)}</div>`
                   : ''
               }
 
@@ -1680,14 +1687,20 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
                   ? `<div class="hub-sol-details">
                       ${
                         checkpoints.length
-                          ? `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--border)">
-                              <div class="label-caps" style="margin-bottom:6px">Self-Marking Checkpoints</div>
-                              ${checkpoints
-                                .map(
-                                  (cp) =>
-                                    `<div style="font-size:12.5px;margin-bottom:4px"><strong class="mono" style="color:var(--emerald)">[${escapeHtml(cp.code)}]</strong> ${formatRichText(cp.label)}</div>`
-                                )
-                                .join('')}
+                          ? `<div class="m1a1-checklist" style="margin-bottom:10px">
+                              <div class="m1a1-head">✓ M1 / A1 / B1 Self-Marking Checklist (auto-sums to My Score)</div>
+                              <div class="m1a1-list">
+                                ${checkpoints
+                                  .map((cp) => {
+                                    const cpChecked = Boolean(drill.cpChecks?.[`${q.num}:${cp.id}`]);
+                                    return `<label class="m1a1-item">
+                                      <input type="checkbox" data-md-cp-q="${q.num}" data-md-cp-id="${escapeHtml(cp.id)}" data-md-cp-marks="${cp.marks}" ${cpChecked ? 'checked' : ''} />
+                                      <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
+                                      <span class="lesson-prose" style="display:inline">${formatRichText(cp.label).replace(/^<p>|<\/p>$/g, '')}</span>
+                                    </label>`;
+                                  })
+                                  .join('')}
+                              </div>
                             </div>`
                           : ''
                       }
@@ -1805,8 +1818,28 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
   body.querySelectorAll('[data-md-hint]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = `md:${drill.id}:q${btn.dataset.mdHint}`;
-      state.shownHints[key] = !state.shownHints[key];
+      state.shownHints[key] = nextHintLevel(state.shownHints[key]);
       callbacks.updateState?.({});
+    });
+  });
+
+  body.querySelectorAll('[data-md-cp-q]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const qNum = chk.dataset.mdCpQ;
+      const cpId = chk.dataset.mdCpId;
+      if (!drill.cpChecks) drill.cpChecks = {};
+      drill.cpChecks[`${qNum}:${cpId}`] = chk.checked;
+      let sum = 0;
+      body.querySelectorAll(`[data-md-cp-q="${qNum}"]`).forEach((b) => {
+        if (b.checked) sum += Number(b.dataset.mdCpMarks) || 0;
+      });
+      const q = questions.find((x) => String(x.num) === String(qNum));
+      if (q) {
+        const clamped = Math.min(q.marks, Math.round(sum * 100) / 100);
+        updateScore(q.num, clamped, false);
+        const inp = body.querySelector(`[data-md-score="${qNum}"]`);
+        if (inp) inp.value = String(clamped);
+      }
     });
   });
 

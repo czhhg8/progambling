@@ -269,6 +269,207 @@ export function getProgressiveHint({ prompt = '', solution = '', topic = '', isP
 }
 
 /**
+ * Splits `text` into clean sequential mathematical steps without ever splitting
+ * inside `$ ... $` or `$$ ... $$` math delimiters.
+ */
+function splitSolutionStepsSafe(seg) {
+  const s = String(seg || '').replace(/\r\n?/g, '\n').trim();
+  if (!s) return [];
+  const rawChunks = [];
+  let cur = '';
+  let inSingle = false;
+  let inDouble = false;
+
+  const flush = () => {
+    const t = cur.replace(/\s+/g, ' ').trim();
+    if (t) rawChunks.push(t);
+    cur = '';
+  };
+
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length) {
+      cur += ch + s[i + 1];
+      i++;
+      continue;
+    }
+    if (ch === '$' && s[i + 1] === '$' && !inSingle) {
+      inDouble = !inDouble;
+      cur += '$$';
+      i++;
+      continue;
+    }
+    if (ch === '$' && !inDouble) {
+      inSingle = !inSingle;
+      cur += '$';
+      continue;
+    }
+    if (!inSingle && !inDouble) {
+      if (ch === '\n') {
+        flush();
+        continue;
+      }
+      if ((ch === ';' || ch === '.') && (i + 1 >= s.length || /\s/.test(s[i + 1]))) {
+        // Avoid splitting on "e.g.", "i.e.", "vs.", "Eq.", "Fig."
+        const tail = cur.slice(-5).toLowerCase();
+        if (ch === '.' && /(?:e\.g|i\.e|vs|eq|fig|approx|const)$/.test(tail)) {
+          cur += ch;
+          continue;
+        }
+        flush();
+        continue;
+      }
+    }
+    cur += ch;
+  }
+  flush();
+  return rawChunks.filter((c) => c.length >= 4);
+}
+
+function stripMarkTags(text) {
+  return String(text || '')
+    .replace(/\[(?:[MAB]\d+)\]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/[,;:\s]+$/, '')
+    .trim();
+}
+
+function balanceTruncate(text, maxLen = 115) {
+  let t = String(text || '').replace(/\$\$/g, '$').replace(/\s+/g, ' ').trim();
+  if (!t) return '';
+  if (t.length > maxLen) {
+    // Try not to truncate in the middle of $...$
+    let cut = t.slice(0, maxLen - 1);
+    const dollars = (cut.match(/(?<!\\)\$/g) || []).length;
+    if (dollars % 2 === 1) {
+      const nextDollar = t.indexOf('$', cut.length);
+      if (nextDollar !== -1 && nextDollar <= maxLen + 28) {
+        cut = t.slice(0, nextDollar + 1);
+      } else {
+        const prevDollar = cut.lastIndexOf('$');
+        if (prevDollar > 12) cut = cut.slice(0, prevDollar);
+      }
+    } else {
+      cut = cut.replace(/\s+\S*$/, '');
+    }
+    t = cut.trim() + '…';
+  }
+  const finalDollars = (t.match(/(?<!\\)\$/g) || []).length;
+  if (finalDollars % 2 === 1) {
+    const last = t.lastIndexOf('$');
+    if (last >= 0) t = t.slice(0, last).trim();
+  }
+  return t.replace(/[,;:\s]+$/, '').trim();
+}
+
+/**
+ * Returns 3 escalating, question-specific, KaTeX-safe hints:
+ *   [0] Level 1 — Strategy Nudge (zero spoiler)
+ *   [1] Level 2 — First Key Step / Opening Setup (question-specific from solution)
+ *   [2] Level 3 — Mid-Solution Milestone / Next-Part Bridge (question-specific from solution)
+ */
+export function getMultiLevelHints({ prompt = '', solution = '', topic = '', isPhysics = false } = {}) {
+  const safePrompt = String(prompt || '');
+  const safeSolution = String(solution || '');
+
+  // Level 1: High-level strategic nudge (no spoilers)
+  const level1 = getProgressiveHint({ prompt: safePrompt, solution: '', topic, isPhysics });
+
+  // Extract clean sequential steps across the solution (stripping [M1]/[A1]/[B1] tags)
+  const cleanSol = stripMarkTags(safeSolution);
+  const steps = splitSolutionStepsSafe(cleanSol)
+    .map((st) => st.replace(/^\s*(?:\*\*)?\([a-z]\)(?:\([ivx]+\))?(?:\*\*)?\s*[:\-]?\s*/i, '').trim())
+    .filter((st) => st.length >= 10);
+
+  // Level 2: Opening concrete setup / equation from this specific question
+  let level2 = '';
+  if (steps.length > 0) {
+    // Strip the very last "= final" if step 0 is short & contains the whole answer
+    let s0 = steps[0];
+    if (steps.length === 1 && s0.includes('\\implies')) {
+      s0 = s0.split(/\\implies/)[0].trim();
+      const d = (s0.match(/(?<!\\)\$/g) || []).length;
+      if (d % 2 === 1) s0 += '$';
+    }
+    level2 = `Opening step: ${balanceTruncate(s0, 140)}`;
+  } else {
+    level2 = isPhysics
+      ? 'Write down the exact governing equation linking the given quantities first, check all SI unit conversions, and isolate the target unknown symbolically.'
+      : 'Write down the governing equation or definition from the given conditions, check any domain/sign restrictions, and simplify before solving.';
+  }
+
+  // Level 3: Mid-solution checkpoint or Part (b) opening setup
+  let level3 = '';
+  const partBSeg = extractSolutionSegment(cleanSol, '(b)');
+  if (partBSeg) {
+    const bSteps = splitSolutionStepsSafe(partBSeg);
+    if (bSteps.length > 0) {
+      let b0 = bSteps[0];
+      if (bSteps.length === 1 && b0.includes('\\implies')) {
+        b0 = b0.split(/\\implies/)[0].trim();
+        const d = (b0.match(/(?<!\\)\$/g) || []).length;
+        if (d % 2 === 1) b0 += '$';
+      }
+      level3 = `For Part (b) / continuation: ${balanceTruncate(b0, 145)}`;
+    }
+  }
+  if (!level3 && steps.length >= 3) {
+    const midIdx = Math.floor(steps.length / 2);
+    level3 = `Key intermediate milestone: ${balanceTruncate(steps[midIdx], 145)}`;
+  } else if (!level3 && steps.length === 2) {
+    let s1 = steps[1];
+    if (s1.includes('\\implies')) {
+      s1 = s1.split(/\\implies/)[0].trim();
+      const d = (s1.match(/(?<!\\)\$/g) || []).length;
+      if (d % 2 === 1) s1 += '$';
+    }
+    level3 = `Next step to connect: ${balanceTruncate(s1, 145)}`;
+  }
+  if (!level3) {
+    level3 = isPhysics
+      ? 'Check sign conventions, substitute known constants carefully, and verify your final answer has the right order of magnitude and SI units.'
+      : 'Check all roots/cases against the domain constraints, verify boundary or equality conditions, and simplify to exact form.';
+  }
+
+  return [
+    { level: 1, title: 'Level 1 · Strategy', text: level1 },
+    { level: 2, title: 'Level 2 · First Key Step', text: level2 },
+    { level: 3, title: 'Level 3 · Key Milestone', text: level3 }
+  ];
+}
+
+export function normalizeHintLevel(raw) {
+  if (raw === true) return 1;
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 0 && n <= 3 ? n : 0;
+}
+
+export function nextHintLevel(raw) {
+  const cur = normalizeHintLevel(raw);
+  return cur >= 3 ? 0 : cur + 1;
+}
+
+export function getHintButtonLabel(raw) {
+  const lvl = normalizeHintLevel(raw);
+  if (lvl === 0) return '💡 Hint';
+  if (lvl === 1) return '💡 Next Hint (1/3)';
+  if (lvl === 2) return '💡 Next Hint (2/3)';
+  return '💡 Hide Hints (3/3)';
+}
+
+export function renderMultiLevelHintsHtml(hints, rawLevel, formatRichTextFn) {
+  const lvl = normalizeHintLevel(rawLevel);
+  if (lvl <= 0 || !Array.isArray(hints) || !hints.length) return '';
+  return hints
+    .slice(0, lvl)
+    .map(
+      (h) =>
+        `<div class="hint-level-row" style="margin-bottom:${h.level < lvl ? '8px;padding-bottom:8px;border-bottom:1px dashed var(--border)' : '0'}"><strong>💡 ${h.title}:</strong> ${formatRichTextFn(h.text)}</div>`
+    )
+    .join('');
+}
+
+/**
  * Detects the primary SEAB / NUS command word in a sub-part prompt snippet
  * and returns its pedagogical marking emphasis.
  */
@@ -296,19 +497,33 @@ function detectCommandWord(snippet, isPhysics) {
   return { word: '', conceptual: false, cue: '' };
 }
 
-function balanceTruncate(text, maxLen = 96) {
-  let t = String(text || '').replace(/\s+/g, ' ').trim();
-  if (!t) return '';
-  if (t.length > maxLen) {
-    t = t.slice(0, maxLen - 1).replace(/\s+\S*$/, '').trim() + '…';
+/**
+ * Extracts explicit inline `[M1]`, `[A1]`, `[B1]`, `[M2]`, `[A2]`, `[B2]` tags
+ * directly from a solution segment when present (all 35 Prelim papers!).
+ */
+function extractInlineTaggedSteps(solutionSeg) {
+  const seg = String(solutionSeg || '').trim();
+  if (!seg || !/\[[MAB]\d+\]/.test(seg)) return null;
+
+  const rx = /((?:\[[MAB]\d+\]\s*)+)/g;
+  const out = [];
+  let lastEnd = 0;
+  let match;
+  while ((match = rx.exec(seg)) !== null) {
+    const clause = stripMarkTags(seg.slice(lastEnd, match.index)).replace(/^[.,;:\s]+/, '').trim();
+    const tagMatches = [...match[1].matchAll(/\[([MAB])(\d+)\]/g)];
+    for (const tm of tagMatches) {
+      const code = `${tm[1]}${tm[2]}`;
+      const pts = parseInt(tm[2], 10) || 1;
+      out.push({
+        code,
+        marks: pts,
+        text: balanceTruncate(clause || 'Valid step & justification', 120)
+      });
+    }
+    lastEnd = match.index + match[0].length;
   }
-  // Ensure balanced unescaped $ delimiters so KaTeX never breaks
-  const dollars = (t.match(/(?<!\\)\$/g) || []).length;
-  if (dollars % 2 === 1) {
-    const last = t.lastIndexOf('$');
-    if (last >= 0) t = t.slice(0, last).trim();
-  }
-  return t.replace(/[,;:\s]+$/, '').trim();
+  return out.length ? out : null;
 }
 
 /**
@@ -325,38 +540,30 @@ function extractSolutionSegment(solution, partLabel) {
   if (!m) return '';
   const from = m.index + m[0].length;
   const rest = sol.slice(from);
-  // Stop at the next top-level part marker like "\n(b)" or "\n(a)(ii)"
   const nextPart = rest.search(/\r?\n\s*(?:\*\*)?\([a-z]\)(?:\([ivx]+\))?(?:\*\*)?\s/i);
   return (nextPart >= 0 ? rest.slice(0, nextPart) : rest).trim();
 }
 
 function extractAnswerKeyPreview(seg) {
   if (!seg) return '';
-  const cleaned = seg.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
-  // Prefer the concluding clause after "implies", "therefore", "=>", or last sentence
+  const cleaned = stripMarkTags(seg).replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
   const parts = cleaned.split(/(?:\\implies|\\Rightarrow|⇒|therefore|thus|hence|giving|so\s+)/i);
   let tail = parts.length > 1 ? parts[parts.length - 1].trim() : cleaned;
   const lastSentence = tail.split(/(?<=[.!?])\s+/).filter(Boolean).pop() || tail;
   tail = lastSentence.trim();
-  // If splitting on \implies cut inside $...$, restore leading $ so KaTeX renders cleanly
   const firstDollar = tail.indexOf('$');
   const dollarCount = (tail.match(/(?<!\\)\$/g) || []).length;
   if (dollarCount % 2 === 1 && firstDollar > 0) {
     tail = '$' + tail;
   }
-  return balanceTruncate(tail, 92);
-}
-
-function extractMethodPreview(seg) {
-  if (!seg) return '';
-  const cleaned = seg.replace(/\r?\n+/g, ' ').replace(/\s+/g, ' ').trim();
-  const first = cleaned.split(/(?<=[.;])\s+|\\implies|\\Rightarrow|⇒/i)[0] || cleaned;
-  return balanceTruncate(first, 84);
+  return balanceTruncate(tail, 108);
 }
 
 /**
- * Builds M1 / A1 / B1 checkpoints for a single part of `marks` marks,
- * incorporating command-word emphasis and specific answer keys from `solutionSeg`.
+ * Builds question-specific M1 / A1 / B1 answer-scheme checkpoints for a single part of `marks` marks:
+ * 1. If `solutionSeg` has explicit `[M1]`/`[A1]`/`[B1]` inline tags matching `marks`, uses those exact steps verbatim.
+ * 2. Otherwise decomposes `solutionSeg` into its concrete mathematical/physical steps so every mark slot
+ *    shows the exact expression, method, or answer key required for THIS question.
  */
 function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isPhysics, startIndex }) {
   const m = Math.max(0, Math.round(marks));
@@ -366,10 +573,6 @@ function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isP
   const cmdTag = cmd.word ? `[${cmd.word}] ` : '';
   const prefix = partLabel ? `Part ${partLabel} ${cmdTag}— ` : cmdTag ? `${cmdTag}— ` : '';
   const conceptual = cmd.conceptual;
-  const keyAns = extractAnswerKeyPreview(solutionSeg);
-  const keyMethod = extractMethodPreview(solutionSeg);
-  const ansSuffix = keyAns ? ` (Key: ${keyAns})` : '';
-  const methodSuffix = keyMethod && keyMethod !== keyAns ? ` — e.g. ${keyMethod}` : '';
 
   const items = [];
   let idx = startIndex;
@@ -383,66 +586,80 @@ function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isP
     });
   };
 
+  // Tier 1: Exact inline [M1]/[A1]/[B1] tags in solution (all Prelim papers + any tagged solution)
+  const tagged = extractInlineTaggedSteps(solutionSeg);
+  if (tagged && tagged.reduce((s, t) => s + t.marks, 0) === m) {
+    for (const t of tagged) {
+      push(t.code, t.text, t.marks);
+    }
+    return items;
+  }
+
+  // Tier 2: Question-specific step decomposition from solutionSeg
+  const cleanSeg = stripMarkTags(solutionSeg);
+  const steps = splitSolutionStepsSafe(cleanSeg);
+  const keyAns = extractAnswerKeyPreview(cleanSeg);
+
   if (m === 1) {
-    if (conceptual) {
-      push('B1', `${cmd.cue || (isPhysics ? 'Accurate definition / principle' : 'Clear statement')}${ansSuffix}`, 1);
-    } else {
-      push('A1', `${cmd.cue || (isPhysics ? 'Correct value, units & s.f.' : 'Exact final answer')}${ansSuffix}`, 1);
-    }
+    const code = conceptual ? 'B1' : 'A1';
+    const desc = keyAns || (steps[0] ? balanceTruncate(steps[0], 115) : cmd.cue || 'Exact final answer');
+    push(code, desc, 1);
     return items;
   }
 
-  if (m === 2) {
-    if (conceptual) {
-      push('B1', `${cmd.cue || 'Key principle / condition identified'}${methodSuffix}`, 1);
-      push('B1', `${isPhysics ? 'Causal link to observed effect' : 'Complete conclusion'}${ansSuffix}`, 1);
-    } else {
-      push('M1', `${isPhysics ? 'Valid equation & substitution' : 'Valid setup / method'}${methodSuffix}`, 1);
-      push('A1', `${isPhysics ? 'Exact answer, SI units & s.f.' : 'Exact final answer'}${ansSuffix}`, 1);
-    }
-    return items;
-  }
-
-  if (m === 3) {
-    if (conceptual && isPhysics) {
-      push('B1', `Relevant physical law / definition stated${methodSuffix}`, 1);
-      push('B1', `${cmd.cue || 'Application to the given physical context'}`, 1);
-      push('B1', `Clear concluding effect / comparison${ansSuffix}`, 1);
-    } else {
-      push('M1', `${isPhysics ? 'Governing formula / setup' : 'Opening setup / formula'}${methodSuffix}`, 1);
-      push('M1', cmd.cue || 'Correct algebraic / logical progression', 1);
-      push('A1', `${isPhysics ? 'Exact final answer, units & s.f.' : 'Exact final answer & justification'}${ansSuffix}`, 1);
-    }
-    return items;
-  }
-
+  // Distribute concrete solution steps cleanly across m slots
+  const targetSlots = m <= 6 ? m : 5;
+  const slotMarks = [];
   if (m <= 6) {
-    push('M1', `${isPhysics ? 'Governing principle & setup' : 'Initial formulation'}${methodSuffix}`, 1);
-    const middleCount = m - 2;
-    for (let i = 0; i < middleCount; i++) {
-      if (i === middleCount - 1 && m >= 5) {
-        push('B1', cmd.cue || (isPhysics ? 'Sign convention, boundary condition & assumptions' : 'Domain, boundary & edge-case justification'), 1);
-      } else {
-        push('M1', `Step ${i + 1}: valid algebraic / logical derivation`, 1);
-      }
+    for (let i = 0; i < m; i++) slotMarks.push(1);
+  } else {
+    const base = Math.floor(m / targetSlots);
+    let rem = m - base * targetSlots;
+    for (let i = 0; i < targetSlots; i++) {
+      slotMarks.push(base + (rem > 0 ? 1 : 0));
+      if (rem > 0) rem--;
     }
-    push('A1', `${isPhysics ? 'Final answer with SI units & s.f.' : 'Final answer & conclusion'}${ansSuffix}`, 1);
-    return items;
   }
 
-  // Large single-part question (7m–20m)
-  const setupMarks = Math.max(1, Math.floor(m * 0.2));
-  const finalMarks = Math.max(1, Math.min(2, Math.floor(m * 0.15)));
-  const checkMarks = Math.max(1, Math.floor(m * 0.15));
-  const remaining = m - setupMarks - finalMarks - checkMarks;
-  const mid1 = Math.ceil(remaining / 2);
-  const mid2 = remaining - mid1;
+  for (let s = 0; s < targetSlots; s++) {
+    const pts = slotMarks[s];
+    const isFirst = s === 0;
+    const isLast = s === targetSlots - 1;
+    const code = conceptual
+      ? `B${pts}`
+      : isLast
+        ? `A${pts}`
+        : `M${pts}`;
 
-  push('M1', `${isPhysics ? 'Governing principles & initial setup' : 'Opening formulation & key observation'}${methodSuffix}`, setupMarks);
-  if (mid1 > 0) push('M1', isPhysics ? 'Core derivation & intermediate calculations' : 'Core derivation / main lemma established', mid1);
-  if (mid2 > 0) push('M1', isPhysics ? 'Secondary derivation & synthesis' : 'Completing main cases & algebraic progression', mid2);
-  push('B1', cmd.cue || (isPhysics ? 'Physical justification, limits & unit consistency' : 'Edge cases, equality conditions & rigor'), checkMarks);
-  push('A1', `${isPhysics ? 'Final result with units & s.f.' : 'Complete final answer / Q.E.D.'}${ansSuffix}`, finalMarks);
+    let desc = '';
+    if (steps.length > 0) {
+      if (isLast && keyAns) {
+        desc = `Final result: ${keyAns}`;
+      } else if (steps.length >= targetSlots) {
+        const stepIdx = Math.min(steps.length - 1, Math.floor((s / targetSlots) * steps.length));
+        desc = balanceTruncate(steps[stepIdx], 115);
+      } else {
+        const stepIdx = Math.min(steps.length - 1, s);
+        if (s < steps.length) {
+          desc = balanceTruncate(steps[stepIdx], 115);
+        } else if (isLast && keyAns) {
+          desc = `Final result: ${keyAns}`;
+        } else {
+          desc = isFirst
+            ? `${cmd.cue || 'Setup & governing equation'}`
+            : `Complete derivation leading to ${keyAns || 'final result'}`;
+        }
+      }
+    } else {
+      desc = isFirst
+        ? cmd.cue || (isPhysics ? 'Governing physical law & setup' : 'Opening formulation & setup')
+        : isLast
+          ? isPhysics ? 'Final value with SI units & appropriate s.f.' : 'Exact simplified final answer & conclusion'
+          : 'Valid intermediate algebraic / logical progression';
+    }
+
+    push(code, desc, pts);
+  }
 
   return items;
 }
