@@ -54,9 +54,79 @@ const RAW_ALL_EXAMS = {
   ...OLYMPIAD_EXAMS
 };
 
+const ALEVEL_FULL_LABELS = {
+  // H2 Mathematics (9758)
+  'exam-h2-9758-p1-prelim':  { code: '9758 Paper 1A', title: 'H2 Mathematics — Paper 1A (11 Qs · 100 Marks)' },
+  'exam-h2-9758-p2-prelim':  { code: '9758 Paper 2A', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2A (11 Qs · 100 Marks)' },
+  'exam-h2-9758-p1b-prelim': { code: '9758 Paper 1B', title: 'H2 Mathematics — Paper 1B (11 Qs · 100 Marks)' },
+  'exam-h2-9758-p2b-prelim': { code: '9758 Paper 2B', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2B (11 Qs · 100 Marks)' },
+  'exam-h2-9758-p1':         { code: '9758 Paper 1C', title: 'H2 Mathematics — Paper 1C (15 Qs · 100 Marks)' },
+  'exam-h2-9758-p2':         { code: '9758 Paper 2C', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2C (10 Qs · 100 Marks)' },
+  'exam-h2-9758-p1b':        { code: '9758 Paper 1D', title: 'H2 Mathematics — Paper 1D (10 Qs · 100 Marks)' },
+  'exam-h2-9758-p2b':        { code: '9758 Paper 2D', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2D (11 Qs · 100 Marks)' },
+  // H2 Further Mathematics (9649)
+  'exam-fm-9649-p1-prelim':  { code: '9649 Paper 1A', title: 'H2 Further Mathematics — Paper 1A (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p2-prelim':  { code: '9649 Paper 2A', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2A (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p1b-prelim': { code: '9649 Paper 1B', title: 'H2 Further Mathematics — Paper 1B (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p2b-prelim': { code: '9649 Paper 2B', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2B (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p1':         { code: '9649 Paper 1C', title: 'H2 Further Mathematics — Paper 1C (11 Qs · 100 Marks)' },
+  'exam-fm-9649-p2':         { code: '9649 Paper 2C', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2C (11 Qs · 100 Marks)' },
+  'exam-fm-9649-p1b':        { code: '9649 Paper 1D', title: 'H2 Further Mathematics — Paper 1D (12 Qs · 100 Marks)' },
+  'exam-fm-9649-p2b':        { code: '9649 Paper 2D', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2D (10 Qs · 100 Marks)' },
+  // H3 Mathematics (9820 — Paper 1 only)
+  'exam-h3-9820-p1-prelim':  { code: '9820 Paper 1A', title: 'H3 Mathematics — Paper 1A (6 Qs · 80 Marks)' },
+  'exam-h3-9820-p1b-prelim': { code: '9820 Paper 1B', title: 'H3 Mathematics — Paper 1B (6 Qs · 80 Marks)' },
+  'exam-h3-9820-p1':         { code: '9820 Paper 1C', title: 'H3 Mathematics — Paper 1C (6 Qs · 80 Marks)' },
+  'exam-h3-9820-p1b':        { code: '9820 Paper 1D', title: 'H3 Mathematics — Paper 1D (6 Qs · 80 Marks)' }
+};
+
+function normalizeExamDisplay(id, ex) {
+  if (hasOwn(ALEVEL_FULL_LABELS, id)) {
+    const lbl = ALEVEL_FULL_LABELS[id];
+    return { ...ex, code: lbl.code, title: lbl.title };
+  }
+  if (id.endsWith('-prelim') && /^(h2-9758-|fm-9649-|h3-9820-)/.test(id)) {
+    const qCount = (ex.questions || []).length;
+    const cleanCode = String(ex.code || '').replace(/\s*Prelim\b/i, ' Exam C');
+    const cleanTitle = String(ex.title || '')
+      .replace(/\s*—\s*Prelim\s*Final\s*\([^)]*\)/i, ` — Mastery Paper C (${qCount} Qs · ${ex.totalMarks || 50} Marks)`)
+      .replace(/\s*\(Prelim\)/i, '');
+    return { ...ex, code: cleanCode, title: cleanTitle };
+  }
+  return ex;
+}
+
 export const ALL_EXAMS = Object.fromEntries(
-  Object.entries(RAW_ALL_EXAMS).filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
+  Object.entries(RAW_ALL_EXAMS)
+    .filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
+    .map(([id, ex]) => [id, normalizeExamDisplay(id, ex)])
 );
+
+const TOPIC_PREFIX_ORDER = [
+  'h2-9758-func-graphs',
+  'h2-9758-seq-series',
+  'h2-9758-vectors',
+  'h2-9758-complex',
+  'h2-9758-calculus',
+  'h2-9758-6-1-prob',
+  'h2-9758-6-2-drv-binomial',
+  'h2-9758-6-3-normal',
+  'h2-9758-6-4-sampling',
+  'h2-9758-6-5-hyptest',
+  'h2-9758-6-6-regression',
+  'fm-9649-complex-polar',
+  'fm-9649-calc-num',
+  'fm-9649-mvc',
+  'fm-9649-linalg-rec-de',
+  'fm-9649-3-1-drv',
+  'fm-9649-3-2-crv',
+  'fm-9649-3-3-tests-ci',
+  'fm-9649-3-4-nonparam',
+  'h3-9820-logic-proof',
+  'h3-9820-heuristics-nt',
+  'h3-9820-ineq-calc',
+  'h3-9820-comb-invest'
+];
 
 const FULL_SYLLABUS_ORDER = [
   // H2 Mathematics (9758)
@@ -142,26 +212,28 @@ export function buildExamCatalog() {
     };
   });
 
-  const topicList = [
-    ...Object.entries(H2_TOPICS_PRELIM_PURE),
-    ...Object.entries(H2_TOPICS_PRELIM_STATS),
-    ...Object.entries(H2_TOPIC_EXAMS),
-    ...Object.entries(FM_H3_TOPICS_PRELIM),
-    ...Object.entries(FM_H3_TOPIC_EXAMS)
-  ].map(([key, ex]) => ({
-    id: key,
-    code: ex.code,
-    title: ex.title,
-    pillar: ex.pillar,
-    totalMarks: ex.totalMarks,
-    durationMins: ex.durationMins,
-    qCount: ex.questions.length,
-    isNus: false,
-    isALevel: true,
-    isOlympiad: false,
-    isPrelim: ex.difficulty === 'prelim',
-    examType: 'topic'
-  }));
+  const topicOrderIds = TOPIC_PREFIX_ORDER.flatMap((prefix) => [
+    `${prefix}-a`,
+    `${prefix}-b`,
+    `${prefix}-prelim`
+  ]).filter((id) => hasOwn(ALL_EXAMS, id));
+
+  const topicList = topicOrderIds.map((key) => {
+    const ex = ALL_EXAMS[key];
+    return {
+      id: key,
+      code: ex.code,
+      title: ex.title,
+      pillar: ex.pillar,
+      totalMarks: ex.totalMarks,
+      durationMins: ex.durationMins,
+      qCount: ex.questions.length,
+      isNus: false,
+      isALevel: true,
+      isOlympiad: false,
+      examType: 'topic'
+    };
+  });
 
   const olyFullList = [
     ...Object.values(OLYMPIAD_R1_EXAMS),
@@ -415,7 +487,6 @@ export function renderExamView(container, state, callbacks) {
         <div class="exam-paper-header">
           <div class="exam-banner-top">
             <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isOlympiad ? `OLYMPIAD · ${exam.code}` : examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
-            ${exam.difficulty === 'prelim' ? `<span class="score-pill low" style="font-weight:700">🔥 Prelim Mode</span>` : ''}
             <span class="difficulty-tag">Total: ${exam.totalMarks} Marks · ${exam.durationMins} Minutes</span>
           </div>
           <h2><span class="title-course-code">${exam.code}</span> ${exam.title}</h2>
