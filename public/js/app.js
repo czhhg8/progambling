@@ -1,7 +1,7 @@
 // Main Application Controller for "Professional Gambling"
 import { ALL_MODULES, isSafeImageDataUrl, renderCurriculumView } from './components/curriculum-view.js';
 import { renderQuizView } from './components/quiz-view.js';
-import { ALL_EXAMS, renderExamView, stopExamTimer } from './components/exam-view.js';
+import { ALL_EXAMS, buildExamCatalog, renderExamView, stopExamTimer } from './components/exam-view.js';
 import { renderFormulaSheetView, clearFlashcardKeyHandler } from './components/formula-sheet-view.js';
 import { unmountMathLab } from './components/math-labs.js';
 import { openScratchpad } from './components/scratchpad-view.js';
@@ -1169,6 +1169,11 @@ function closeSettingsModal() {
 
 // Bootstrap
 document.addEventListener('DOMContentLoaded', () => {
+  const examsTab = document.querySelector('.nav-tab[data-tab="exams"]');
+  if (examsTab) {
+    const totalExams = buildExamCatalog().length;
+    examsTab.innerHTML = `<span class="nav-icon">📝</span> Final Exams (${totalExams})`;
+  }
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
   });

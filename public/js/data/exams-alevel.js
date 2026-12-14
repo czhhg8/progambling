@@ -94,89 +94,180 @@ export const ALEVEL_EXAMS = {
     moduleId: 'exam-h2-9758-p2',
     pillar: 'h2math',
     code: '9758 Paper 2',
-    title: 'H2 Mathematics — Pure (40m) + Prob & Stats (60m) (16 Qs · 100m)',
+    title: 'H2 Mathematics — Pure (40m) + Prob & Stats (60m) (10 Qs · 100 Marks)',
     durationMins: 180,
     totalMarks: 100,
     questions: [
       {
-        num: 1, marks: 6, topic: 'Pure: Connected Rates',
-        prompt: `An inverted cone of height $12\\text{ cm}$ and base radius $4\\text{ cm}$ is filled with water at $6\\text{ cm}^3/\\text{s}$.\n(a) [3m] Find the exact rate of rise of the water level $h$ when $h = 6\\text{ cm}$.\n(b) [3m] Find the exact rate of increase of the wetted curved surface area when $h = 6\\text{ cm}$.`,
-        solution: `(a) $r = h/3 \\implies V = \\frac{\\pi}{27}h^3 \\implies \\frac{dh}{dt} = \\frac{6}{\\frac{\\pi}{9}(36)} = \\frac{3}{2\\pi}\\text{ cm/s}$.\n(b) $S = \\pi r \\sqrt{r^2+h^2} = \\frac{\\pi\\sqrt{10}}{9}h^2 \\implies \\frac{dS}{dt} = \\frac{2\\pi\\sqrt{10}}{9}(6)\\left(\\frac{3}{2\\pi}\\right) = 2\\sqrt{10}\\text{ cm}^2/\\text{s}$.`
+        num: 1, marks: 9, topic: 'Pure: Functions, Self-Inverse Parameter & Composite Domain Analysis',
+        prompt: `Functions $f$ and $g$ are defined by
+$$f(x) = \\frac{ax + b}{x - 2}, \\quad x \\in \\mathbb{R},\\ x \\neq 2,$$
+where $a, b$ are real constants with $2a + b \\neq 0$, and
+$$g(x) = \\sqrt{x + 5} - 1, \\quad x \\in \\mathbb{R},\\ x \\ge -5.$$
+(a) [3m] Express $f(x)$ in the form $a + \\frac{2a + b}{x - 2}$, and hence determine the condition on $a$ for $f$ to be self-inverse (i.e., $f^{-1}(x) = f(x)$ for all $x \\neq 2$).
+(b) [6m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why the composite function $fg$ does not exist, and find the largest subset of the domain of $g$, in the form $[-5, k) \\cup (k, \\infty)$, on which $fg$ is defined. On this restricted domain, find the exact range of $fg$ and solve the equation $fg(x) = g(x)$ exactly.`,
+        solution: `(a) Writing $ax + b = a(x - 2) + (2a + b)$ gives $f(x) = a + \\frac{2a + b}{x - 2}$ [B1].
+Let $y = \\frac{ax + b}{x - 2} \\implies xy - 2y = ax + b \\implies x(y - a) = 2y + b \\implies f^{-1}(x) = \\frac{2x + b}{x - a}$ for $x \\neq a$ [M1].
+For $f^{-1}(x) = f(x)$ identically (with $2a + b \\neq 0$), we require $a = 2$ (and $b \\neq -4$) [A1].
+(b) Since $g(x) = \\sqrt{x + 5} - 1$ for $x \\ge -5$, its range is $R_g = [-1, \\infty)$. Because $2 \\in R_g$ whereas $2 \\notin D_f = \\mathbb{R} \\setminus \\{2\\}$, $R_g \\not\\subseteq D_f$, so $fg$ does not exist [B1].
+To define $fg$, we must exclude $g(x) = 2 \\iff \\sqrt{x + 5} = 3 \\iff x = 4$. Thus the largest restricted domain is $[-5, 4) \\cup (4, \\infty)$ (so $k = 4$) [A1].
+On this restricted domain, the range of $g$ is $[-1, 2) \\cup (2, \\infty)$. Since $f(u) = 2 + \\frac{5}{u - 2}$ is strictly decreasing on $[-1, 2)$ from $f(-1) = \\frac{1}{3}$ to $-\\infty$ and strictly decreasing on $(2, \\infty)$ from $+\\infty$ to $2$ [M1], the exact range of $fg$ is $\\left(-\\infty, \\frac{1}{3}\\right] \\cup (2, \\infty)$ [A1].
+To solve $fg(x) = g(x)$, let $u = g(x) \\in [-1, \\infty) \\setminus \\{2\\}$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
+Both $2 + \\sqrt{5} \\approx 4.236$ and $2 - \\sqrt{5} \\approx -0.236$ lie in $[-1, \\infty) \\setminus \\{2\\}$. Setting $\\sqrt{x + 5} = u + 1 = 3 \\pm \\sqrt{5} > 0$ and squaring gives $x + 5 = (3 \\pm \\sqrt{5})^2 = 14 \\pm 6\\sqrt{5}$, so $x = 9 + 6\\sqrt{5}$ or $x = 9 - 6\\sqrt{5}$ (both exceed $-5$ and neither equals $4$) [A1].`
       },
       {
-        num: 2, marks: 6, topic: 'Pure: Integration by Substitution',
-        prompt: `(a) [4m] Using the substitution $x = 2\\sin\\theta$, evaluate $\\int_0^{\\sqrt{3}} \\frac{x^2}{\\sqrt{4 - x^2}}\\,dx$ exactly.\n(b) [2m] Deduce the exact value of $\\int_0^{\\sqrt{3}} \\sqrt{4 - x^2}\\,dx$.`,
-        solution: `(a) $\\int_0^{\\pi/3} 4\\sin^2\\theta\\,d\\theta = \\int_0^{\\pi/3} (2 - 2\\cos 2\\theta)\\,d\\theta = \\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2}$.\n(b) $\\int_0^{\\sqrt{3}} \\frac{4 - x^2}{\\sqrt{4 - x^2}}\\,dx = 4\\left[\\sin^{-1}\\frac{x}{2}\\right]_0^{\\sqrt{3}} - \\left(\\frac{2\\pi}{3} - \\frac{\\sqrt{3}}{2}\\right) = \\frac{2\\pi}{3} + \\frac{\\sqrt{3}}{2}$.`
+        num: 2, marks: 10, topic: 'Pure: Arithmetic & Geometric Progressions Synthesis',
+        prompt: `A geometric progression has first term $a > 0$ and common ratio $r$ ($r \\neq 1$). An arithmetic progression with non-zero common difference $d$ has its first, second, and fifth terms equal to the first, third, and second terms of the geometric progression respectively.
+(a) [3m] Show that $r = -\\frac{3}{4}$ and express $d$ in terms of $a$.
+(b) [3m] Given that the sum to infinity $S_\\infty$ of the geometric progression is $16$, find the exact value of $a$ and the exact sum of the first $20$ terms of the arithmetic progression.
+(c) [4m] Let $S_n$ denote the sum of the first $n$ terms of the geometric progression. Find the least positive integer $n$ such that $|S_\\infty - S_n| < 0.01$.`,
+        solution: `(a) The AP terms satisfy $u_1 = a$, $u_2 = a + d = ar^2$, and $u_5 = a + 4d = ar$, so $d = a(r^2 - 1)$ and $4d = a(r - 1)$ [M1].
+Eliminating $d$ (with $a > 0$): $4(r^2 - 1) = r - 1 \\implies (r - 1)(4r + 3) = 0$. Since $r \\neq 1$, $r = -\\frac{3}{4}$ [A1].
+Substituting back gives $d = a\\left(\\frac{9}{16} - 1\\right) = -\\frac{7}{16}a$ [A1].
+(b) Since $|r| = \\frac{3}{4} < 1$, $S_\\infty = \\frac{a}{1 - (-3/4)} = \\frac{4a}{7} = 16 \\implies a = 28$ [M1].
+Hence $d = -\\frac{7}{16}(28) = -\\frac{49}{4}$ [A1].
+The sum of the first $20$ terms of the AP is $S_{20}^{\\text{AP}} = \\frac{20}{2}\\left(2(28) + 19\\left(-\\frac{49}{4}\\right)\\right) = 10\\left(56 - \\frac{931}{4}\\right) = -\\frac{3535}{2}$ (or $-1767.5$) [A1].
+(c) Since $S_n = \\frac{a(1 - r^n)}{1 - r} = S_\\infty(1 - r^n)$, we have $S_\\infty - S_n = S_\\infty r^n = 16\\left(-\\frac{3}{4}\\right)^n$ [M1].
+Thus $|S_\\infty - S_n| < 0.01 \\iff 16\\left(\\frac{3}{4}\\right)^n < 0.01 \\iff \\left(\\frac{3}{4}\\right)^n < \\frac{1}{1600}$ [M1].
+Taking logarithms (noting $\\ln(3/4) < 0$ reverses the inequality): $n > \\frac{\\ln(1/1600)}{\\ln(3/4)} = \\frac{\\ln 1600}{\\ln(4/3)} \\approx 25.645$ [M1].
+Hence the least positive integer is $n = 26$ [A1].`
       },
       {
-        num: 3, marks: 5, topic: 'Pure: Vectors Ratio & Area',
-        prompt: `Triangle $OAB$ has $\\overrightarrow{OA} = \\mathbf{a}$, $\\overrightarrow{OB} = \\mathbf{b}$, $|\\mathbf{a}| = 4$, $|\\mathbf{b}| = 5$, and $\\angle AOB = 60^\\circ$. Point $M$ divides $AB$ in the ratio $1:3$.\n(a) [3m] Find the exact value of $|\\overrightarrow{OM}|$.\n(b) [2m] Find the exact area of $\\triangle OAM$.`,
-        solution: `(a) $\\overrightarrow{OM} = \\frac{3}{4}\\mathbf{a} + \\frac{1}{4}\\mathbf{b}$; $|\\overrightarrow{OM}|^2 = 9 + \\frac{25}{16} + \\frac{3}{8}(10) = \\frac{229}{16} \\implies |\\overrightarrow{OM}| = \\frac{\\sqrt{229}}{4}$.\n(b) Area $\\triangle OAM = \\frac{1}{4}\\left(\\frac{1}{2}\\cdot 4\\cdot 5\\sin 60^\\circ\\right) = \\frac{5\\sqrt{3}}{4}$.`
+        num: 3, marks: 10, topic: 'Pure: Implicit Differentiation, Maclaurin Series & Substitution Integration',
+        prompt: `A curve $C$ passing through the origin $(0, 0)$ is defined implicitly for $x$ near $0$ by
+$$e^y + xy = 1 + x^2.$$
+(a) [3m] Show that $(e^y + x)\\frac{dy}{dx} + y = 2x$, and hence prove that $(0, 0)$ is a local minimum point of $C$.
+(b) [4m] Find the Maclaurin series for $y$ up to and including the term in $x^3$, and use this polynomial approximation to estimate $\\int_0^{0.5} y\\,dx$ correct to $4$ decimal places.
+(c) [3m] Independently, using the substitution $u = 1 + e^x$, evaluate $\\int_0^{\\ln 2} \\frac{e^{2x}}{(1 + e^x)^2}\\,dx$ exactly.`,
+        solution: `(a) Differentiating $e^y + xy = 1 + x^2$ implicitly with respect to $x$: $e^y\\frac{dy}{dx} + y + x\\frac{dy}{dx} = 2x \\implies (e^y + x)\\frac{dy}{dx} + y = 2x$ [M1].
+At $(0, 0)$: $(1 + 0)y'(0) + 0 = 0 \\implies y'(0) = 0$. Differentiating again: $(e^y + x)y'' + (e^y y' + 1)y' + y' = 2 \\implies (e^y + x)y'' + e^y(y')^2 + 2y' = 2$ [M1].
+At $(0, 0)$: $1\\cdot y''(0) + 0 + 0 = 2 \\implies y''(0) = 2 > 0$, so $(0, 0)$ is a local minimum point of $C$ [A1].
+(b) Differentiating $(e^y + x)y'' + e^y(y')^2 + 2y' = 2$ with respect to $x$:
+$(e^y + x)y''' + (e^y y' + 1)y'' + e^y(y')^3 + 2e^y y' y'' + 2y'' = 0$ [M1].
+At $(0, 0)$ with $y(0) = 0, y'(0) = 0, y''(0) = 2$: $y'''(0) + (1)(2) + 0 + 0 + 2(2) = 0 \\implies y'''(0) = -6$ [A1].
+Hence $y = 0 + 0\\cdot x + \\frac{2}{2!}x^2 + \\frac{-6}{3!}x^3 + \\dots = x^2 - x^3 + \\dots$ [A1].
+Therefore $\\int_0^{0.5} y\\,dx \\approx \\int_0^{0.5} (x^2 - x^3)\\,dx = \\left[\\frac{x^3}{3} - \\frac{x^4}{4}\\right]_0^{0.5} = \\frac{1}{24} - \\frac{1}{64} = \\frac{5}{192} \\approx 0.0260$ [A1].
+(c) Let $u = 1 + e^x$, so $du = e^x\\,dx$, $e^x = u - 1$, and limits $x = 0 \\to u = 2$, $x = \\ln 2 \\to u = 3$ [M1].
+The integral becomes $\\int_2^3 \\frac{u - 1}{u^2}\\,du = \\int_2^3 \\left(\\frac{1}{u} - \\frac{1}{u^2}\\right)\\,du = \\left[\\ln u + \\frac{1}{u}\\right]_2^3$ [M1] $= \\left(\\ln 3 + \\frac{1}{3}\\right) - \\left(\\ln 2 + \\frac{1}{2}\\right) = \\ln\\frac{3}{2} - \\frac{1}{6}$ [A1].`
       },
       {
-        num: 4, marks: 5, topic: 'Pure: Complex Geometry',
-        prompt: `Given $w = 1 + i\\sqrt{3}$,\n(a) [2m] compute $w^3$ in Cartesian form and deduce $w^{12}$.\n(b) [3m] On an Argand diagram, points $A$ and $B$ represent $w$ and $w^2$ respectively. Find the exact lengths $|w|$, $|w^2|$, and $|w^2 - w|$, and hence classify $\\triangle OAB$.`,
-        solution: `(a) $w^3 = -8 \\implies w^{12} = (-8)^4 = 4096$.\n(b) $|w|=2, |w^2|=4, |w^2-w|=|w||w-1|=2\\sqrt{3}$. Since $2^2 + (2\\sqrt{3})^2 = 4^2$, $\\triangle OAB$ is right-angled at $A$.`
+        num: 4, marks: 11, topic: 'Pure: 3D Vectors (Planes, Area, Tetrahedron Volume & Foot of Perpendicular)',
+        prompt: `Relative to the origin $O$, points $A$, $B$, and $C$ have position vectors
+$$\\mathbf{a} = \\begin{pmatrix} 2 \\\\ 1 \\\\ -1 \\end{pmatrix}, \\quad \\mathbf{b} = \\begin{pmatrix} 4 \\\\ 3 \\\\ 1 \\end{pmatrix}, \\quad \\mathbf{c} = \\begin{pmatrix} 3 \\\\ 0 \\\\ 2 \\end{pmatrix}.$$
+(a) [3m] Find a Cartesian equation of the plane $\\pi$ passing through $A$, $B$, and $C$.
+(b) [2m] Find the exact area of $\\triangle ABC$.
+(c) [6m] Point $D$ has position vector $\\begin{pmatrix} 6 \\\\ k \\\\ -2 \\end{pmatrix}$, where $k \\in \\mathbb{R}$. Given that the volume of the tetrahedron $ABCD$ is $8\\text{ units}^3$ and that $D$ lies on the same side of $\\pi$ as the origin $O$, find the exact value of $k$, the coordinates of the foot of the perpendicular $F$ from $D$ to $\\pi$, and the acute angle that the line $AD$ makes with $\\pi$ (correct to $0.1^\\circ$).`,
+        solution: `(a) $\\overrightarrow{AB} = \\begin{pmatrix} 2 \\\\ 2 \\\\ 2 \\end{pmatrix}$ and $\\overrightarrow{AC} = \\begin{pmatrix} 1 \\\\ -1 \\\\ 3 \\end{pmatrix}$ [M1].
+A normal vector to $\\pi$ is $\\begin{pmatrix} 1 \\\\ 1 \\\\ 1 \\end{pmatrix} \\times \\begin{pmatrix} 1 \\\\ -1 \\\\ 3 \\end{pmatrix} = \\begin{pmatrix} 4 \\\\ -2 \\\\ -2 \\end{pmatrix} \\parallel \\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$ [M1].
+Using $A(2, 1, -1)$: $2(2) - 1 - (-1) = 4$, so $\\pi$ has Cartesian equation $2x - y - z = 4$ [A1].
+(b) $\\overrightarrow{AB} \\times \\overrightarrow{AC} = 2\\begin{pmatrix} 4 \\\\ -2 \\\\ -2 \\end{pmatrix} = \\begin{pmatrix} 8 \\\\ -4 \\\\ -4 \\end{pmatrix}$ [M1], so $\\text{Area}(\\triangle ABC) = \\frac{1}{2}\\sqrt{64 + 16 + 16} = \\frac{1}{2}\\sqrt{96} = 2\\sqrt{6}$ [A1].
+(c) Since $\\text{Volume}(ABCD) = \\frac{1}{3} \\times \\text{Area}(\\triangle ABC) \\times h = 8$, the perpendicular height $h$ from $D$ to $\\pi$ satisfies $\\frac{1}{3}(2\\sqrt{6})h = 8 \\implies h = \\frac{12}{\\sqrt{6}} = 2\\sqrt{6}$ [M1].
+The distance from $D(6, k, -2)$ to $\\pi$ is $\\frac{|2(6) - k - (-2) - 4|}{\\sqrt{2^2 + (-1)^2 + (-1)^2}} = \\frac{|10 - k|}{\\sqrt{6}} = 2\\sqrt{6} \\implies |10 - k| = 12$, giving $k = -2$ or $k = 22$ [M1].
+Evaluating $2x - y - z - 4$ at $O(0, 0, 0)$ gives $-4 < 0$. For $D$ to lie on the same side of $\\pi$ as $O$, we require $10 - k < 0 \\implies k > 10$, hence $k = 22$ [A1].
+Line through $D(6, 22, -2)$ perpendicular to $\\pi$: $\\mathbf{r} = \\begin{pmatrix} 6 \\\\ 22 \\\\ -2 \\end{pmatrix} + t\\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$. Substituting into $\\pi$: $2(6 + 2t) - (22 - t) - (-2 - t) = 4 \\implies 6t - 8 = 4 \\implies t = 2$ [M1], giving $F(10, 20, -4)$ [A1].
+Finally, $\\overrightarrow{AD} = \\begin{pmatrix} 4 \\\\ 21 \\\\ -1 \\end{pmatrix}$ has length $\\sqrt{16 + 441 + 1} = \\sqrt{458}$. The acute angle $\\alpha$ between $AD$ and $\\pi$ satisfies $\\sin\\alpha = \\frac{DF}{AD} = \\frac{2\\sqrt{6}}{\\sqrt{458}} = \\sqrt{\\frac{12}{229}} \\implies \\alpha \\approx 13.2^\\circ$ [A1].`
       },
       {
-        num: 5, marks: 6, topic: 'Pure: Systems of Linear Equations',
-        prompt: `A bakery sells three gift boxes containing macarons, tarts, and brownies. Box A ($4$ macarons, $2$ tarts, $1$ brownie) costs $\\$23$; Box B ($2$ macarons, $3$ tarts, $2$ brownies) costs $\\$24$; Box C ($6$ macarons, $1$ tart, $3$ brownies) costs $\\$31$.\n(a) [2m] Form a system of linear equations and find the unit price of each item.\n(b) [2m] A Deluxe Box containing $k$ macarons, $2$ tarts, and $k - 1$ brownies costs $\\$35$. Find $k$.\n(c) [2m] If macaron prices rise by $10\\%$ while brownie prices fall by $10\\%$, find the new cost of Box C.`,
-        solution: `(a) Solving $4m+2t+b=23$, $2m+3t+2b=24$, $6m+t+3b=31$ gives $m = \\$3, t = \\$4, b = \\$3$.\n(b) $3k + 8 + 3(k-1) = 35 \\implies 6k = 30 \\implies k = 5$.\n(c) New cost $= 6(3.30) + 4.00 + 3(2.70) = \\$31.90$.`
+        num: 5, marks: 8, topic: 'Stats: Permutations, Combinations & Conditional Probability',
+        prompt: `The $10$ letters of the word \`STATISTICS\` are arranged in a row.
+(a) [2m] Find the total number of distinct arrangements of all $10$ letters.
+(b) [3m] Find the number of distinct arrangements in which the two \`I\`s are adjacent and no two \`S\`s are adjacent.
+(c) [3m] Four letters are chosen from the $10$ letters to form a $4$-letter code. Find the number of distinct $4$-letter codes that contain at least two \`T\`s.`,
+        solution: `(a) The multiset has $3$ \`S\`s, $3$ \`T\`s, $2$ \`I\`s, $1$ \`A\`, and $1$ \`C\`, so the total number of distinct arrangements is $\\frac{10!}{3!\\,3!\\,2!}$ [M1] $= \\frac{3628800}{72} = 50400$ [A1].
+(b) Treat the two adjacent \`I\`s as a single unit \`[II]\`. First arrange the $6$ units \`T, T, T, [II], A, C\` in $\\frac{6!}{3!} = 120$ ways [M1].
+These $6$ units create $7$ gaps into which the $3$ identical \`S\`s are placed in $\\binom{7}{3} = 35$ ways [M1].
+Total arrangements $= 120 \\times 35 = 4200$ [A1].
+(c) Split into disjoint cases by the letter composition:
+- Three \`T\`s and $1$ other letter ($4$ choices from \`S, I, A, C\`): $4 \\times \\frac{4!}{3!} = 16$ codes [M1].
+- Two \`T\`s and $2$ identical other letters ($2$ choices: \`SS\` or \`II\`): $2 \\times \\frac{4!}{2!\\,2!} = 12$ codes [M1].
+- Two \`T\`s and $2$ distinct other letters ($\\binom{4}{2} = 6$ choices from \`S, I, A, C\`): $6 \\times \\frac{4!}{2!} = 72$ codes.
+Hence total $= 16 + 12 + 72 = 100$ distinct codes [A1].`
       },
       {
-        num: 6, marks: 6, topic: 'Pure: AP & GP Combined',
-        prompt: `The $1\\text{st}$, $4\\text{th}$, and $10\\text{th}$ terms of a non-constant arithmetic progression (with common difference $d \\neq 0$) form the first three consecutive terms of a geometric progression.\n(a) [3m] Show that the common ratio of the geometric progression is $2$, and express $d$ in terms of the first term $a$.\n(b) [3m] Given that the sum of the first $20$ terms of the arithmetic progression is $500$, find $a$ and the sum of the first $10$ terms of the geometric progression.`,
-        solution: `(a) $(a+3d)^2 = a(a+9d) \\implies 9d^2 = 3ad \\implies d = a/3$ ($d \\neq 0$), so $r = \\frac{a+3d}{a} = 2$.\n(b) $10(2a + 19\\cdot\\frac{a}{3}) = 500 \\implies \\frac{250}{3}a = 500 \\implies a = 6$. GP sum $= 6(2^{10} - 1) = 6138$.`
+        num: 6, marks: 9, topic: 'Stats: Discrete Random Variables & Game Expectation',
+        prompt: `A bag contains $5$ red balls and $k$ blue balls, where $k \\ge 2$ is an integer. Two balls are drawn at random without replacement. Let $X$ be the number of red balls drawn.
+(a) [3m] Write down the probability distribution of $X$ in terms of $k$, and show that $E(X) = \\frac{10}{k + 5}$.
+(b) [2m] Given that $P(X = 1) = \\frac{5}{9}$, find the possible values of $k$.
+(c) [4m] Taking $k = 5$, find the exact value of $\\text{Var}(X)$. In a carnival game using this bag ($k = 5$), a player pays $c$ dollars to play one round and receives $3X^2$ dollars. Find the exact value of $c$ for which the game is fair, and find the standard deviation of the player's total net gain over $10$ independent rounds (correct to $2$ decimal places).`,
+        solution: `(a) $P(X = 0) = \\frac{k(k - 1)}{(k + 5)(k + 4)}$, $P(X = 1) = \\frac{10k}{(k + 5)(k + 4)}$, $P(X = 2) = \\frac{20}{(k + 5)(k + 4)}$ [B1].
+Then $E(X) = 0 + \\frac{10k}{(k + 5)(k + 4)} + 2\\cdot\\frac{20}{(k + 5)(k + 4)} = \\frac{10k + 40}{(k + 5)(k + 4)}$ [M1] $= \\frac{10(k + 4)}{(k + 5)(k + 4)} = \\frac{10}{k + 5}$ [A1].
+(b) $\\frac{10k}{(k + 5)(k + 4)} = \\frac{5}{9} \\implies 18k = k^2 + 9k + 20 \\implies k^2 - 9k + 20 = 0 \\implies (k - 4)(k - 5) = 0$ [M1].
+Thus $k = 4$ or $k = 5$ (both satisfy $k \\ge 2$) [A1].
+(c) For $k = 5$: $P(X = 0) = \\frac{2}{9}$, $P(X = 1) = \\frac{5}{9}$, $P(X = 2) = \\frac{2}{9}$, with $E(X) = 1$.
+$E(X^2) = 0 + \\frac{5}{9} + 4\\left(\\frac{2}{9}\\right) = \\frac{13}{9}$, so $\\text{Var}(X) = \\frac{13}{9} - 1^2 = \\frac{4}{9}$ [A1].
+For a fair game, $c = E(3X^2) = 3\\left(\\frac{13}{9}\\right) = \\frac{13}{3}$ dollars [A1].
+Next, $E(X^4) = 0 + \\frac{5}{9} + 16\\left(\\frac{2}{9}\\right) = \\frac{37}{9}$, so $\\text{Var}(X^2) = \\frac{37}{9} - \\left(\\frac{13}{9}\\right)^2 = \\frac{164}{81}$ and $\\text{Var}(3X^2 - c) = 9\\cdot\\frac{164}{81} = \\frac{164}{9}$ [M1].
+Over $10$ independent rounds, $\\text{Var}(W_{10}) = 10\\cdot\\frac{164}{9} = \\frac{1640}{9}$, giving $\\text{SD} = \\frac{\\sqrt{1640}}{3} \\approx 13.50$ dollars [A1].`
       },
       {
-        num: 7, marks: 6, topic: 'Pure: Differential Equations',
-        prompt: `Consider the differential equation $(1 + x^2)\\frac{dy}{dx} = 2xy + 2x$, with $y = 2$ when $x = 0$.\n(a) [4m] Solve the differential equation, expressing $y$ explicitly in terms of $x$.\n(b) [2m] Sketch the solution curve for $x \\in \\mathbb{R}$, stating the coordinates of its turning point.`,
-        solution: `(a) $\\int \\frac{dy}{y+1} = \\int \\frac{2x}{1+x^2}\\,dx \\implies y + 1 = A(1 + x^2)$. At $(0, 2)$, $A = 3 \\implies y = 3x^2 + 2$.\n(b) Upward-opening parabola with minimum turning point at $(0, 2)$.`
+        num: 7, marks: 10, topic: 'Stats: Binomial Distribution (Unknown p, Conditional & Batch Acceptance)',
+        prompt: `An autonomous drone manufacturer tests its obstacle-avoidance sensor in batches of $15$ flights. Let $X$ be the number of successful flights in a batch, where each flight succeeds with probability $p$ ($0 < p < 1$).
+(a) [2m] State two assumptions needed for $X$ to be modelled by a binomial distribution in this context.
+(b) [3m] Given that $P(X = 12) = P(X = 13)$, find the exact value of $p$.
+(c) [2m] Using $p = 0.8$ instead, find $P(X \\ge 12)$ and $P(X = 14 \\mid X \\ge 12)$ correct to $4$ decimal places.
+(d) [3m] Still using $p = 0.8$, a batch is accepted if at least $12$ flights succeed. Five independent batches are tested on a given day. Find the probability that at least $4$ batches are accepted (to $4$ decimal places), and state the expected total number of successful flights across all $5$ batches.`,
+        solution: `(a) (1) The outcome (success or failure) of each flight is independent of every other flight [B1]. (2) The probability $p$ of a successful flight is constant across all $15$ flights in the batch [B1].
+(b) $\\binom{15}{12}p^{12}(1 - p)^3 = \\binom{15}{13}p^{13}(1 - p)^2$ [M1].
+Dividing by $p^{12}(1 - p)^2$ (since $0 < p < 1$): $455(1 - p) = 105p \\implies 13(1 - p) = 3p$ [M1] $\\implies 16p = 13 \\implies p = \\frac{13}{16} = 0.8125$ [A1].
+(c) With $X \\sim B(15, 0.8)$: $P(X \\ge 12) = 1 - P(X \\le 11) \\approx 0.6482$ [A1].
+$P(X = 14 \\mid X \\ge 12) = \\frac{P(X = 14)}{P(X \\ge 12)} = \\frac{0.131941}{0.648162} \\approx 0.2036$ [A1].
+(d) Let $Y \\sim B(5, q)$ where $q = P(X \\ge 12) = 0.648162$ [M1].
+$P(Y \\ge 4) = 5q^4(1 - q) + q^5 \\approx 0.4249$ [A1].
+Expected total successful flights across $5$ batches $= 5 \\times E(X) = 5 \\times (15 \\times 0.8) = 60$ [B1].`
       },
       {
-        num: 8, marks: 6, topic: 'Stats: P&C with Restrictions',
-        prompt: `Five-letter codewords are formed from the letters of \`PROBABILITY\`.\n(a) [3m] Find the number of codewords containing exactly two \`B\`s and at most one \`I\`.\n(b) [1m] Deduce the number of codewords containing either exactly two \`B\`s or exactly two \`I\`s, but not both.\n(c) [2m] Find the number of codewords in which all 5 letters are distinct.`,
-        solution: `(a) Letters: B(2), I(2), and 7 singles. Choose 3 from 8 distinct types (7 singles + I) and permute: $\\binom{8}{3}\\frac{5!}{2!} = 3360$.\n(b) By symmetry, $2 \\times 3360 = 6720$.\n(c) Choose 5 from 9 distinct letter types and permute: $\\binom{9}{5}5! = 15120$.`
+        num: 8, marks: 10, topic: 'Stats: Normal Distribution & Linear Combinations',
+        prompt: `The masses of large apples $L$ and small apples $S$ (in grams) sold at an orchard follow independent normal distributions $L \\sim N(\\mu, \\sigma^2)$ and $S \\sim N(120, 8^2)$.
+(a) [3m] Given that $P(L < 188) = 0.1587$ and $P(L > 224) = 0.0228$, find $\\mu$ and $\\sigma$ to the nearest integer.
+(b) [3m] Using $L \\sim N(200, 12^2)$, a gift box consists of $4$ randomly chosen large apples and $6$ randomly chosen small apples packed in an empty box of fixed mass $150\\text{ g}$. Find the probability that the total mass of a randomly chosen gift box exceeds $1700\\text{ g}$.
+(c) [2m] Find the probability that the mass of one randomly chosen large apple is less than $1.6$ times the mass of one randomly chosen small apple.
+(d) [2m] Compare $P(\\bar{L}_4 > 206)$ with $P(L > 206)$, where $\\bar{L}_4$ is the mean mass of $4$ randomly chosen large apples, explaining clearly why the two probabilities differ.`,
+        solution: `(a) Standardising: $\\frac{188 - \\mu}{\\sigma} = \\Phi^{-1}(0.1587) = -1.00$ and $\\frac{224 - \\mu}{\\sigma} = \\Phi^{-1}(0.9772) = 2.00$ [M1].
+Subtracting: $3\\sigma = 36 \\implies \\sigma = 12$ [A1], and $\\mu = 188 + 12 = 200$ [A1].
+(b) Let $T = 150 + \\sum_{i=1}^4 L_i + \\sum_{j=1}^6 S_j$. Then $E(T) = 150 + 4(200) + 6(120) = 1670$ [B1], and $\\text{Var}(T) = 4(12^2) + 6(8^2) = 576 + 384 = 960$, so $T \\sim N(1670, 960)$ [M1].
+$P(T > 1700) = P\\left(Z > \\frac{1700 - 1670}{\\sqrt{960}}\\right) = P(Z > 0.9682) \\approx 0.1665$ [A1].
+(c) Let $D = L - 1.6S \\sim N(200 - 1.6(120), 12^2 + 1.6^2(8^2)) = N(8, 307.84)$ [M1].
+$P(D < 0) = P\\left(Z < \\frac{-8}{\\sqrt{307.84}}\\right) = P(Z < -0.4560) \\approx 0.3242$ [A1].
+(d) $\\bar{L}_4 \\sim N(200, 12^2/4) = N(200, 6^2)$, so $P(\\bar{L}_4 > 206) = P(Z > 1) \\approx 0.1587$, whereas $P(L > 206) = P(Z > 0.5) \\approx 0.3085$ [M1].
+Averaging $4$ independent apples reduces the variance by a factor of $4$ (halving the standard deviation), making the distribution of $\\bar{L}_4$ more tightly concentrated around $200\\text{ g}$ so $P(\\bar{L}_4 > 206) < P(L > 206)$ [A1].`
       },
       {
-        num: 9, marks: 6, topic: 'Stats: Conditional Probability',
-        prompt: `Events $A$ and $B$ satisfy $P(A) = 0.4$, $P(B \\mid A) = 0.3$, and $P(B \\mid A') = 0.2$.\n(a) [2m] Find $P(B)$.\n(b) [2m] Find $P(A \\mid B)$.\n(c) [1m] State, with justification, whether $A$ and $B$ are independent.\n(d) [1m] Find $P(A \\cup B)$.`,
-        solution: `(a) $P(B) = 0.4(0.3) + 0.6(0.2) = 0.24$.\n(b) $P(A \\mid B) = 0.12/0.24 = 0.5$.\n(c) Since $P(A \\mid B) = 0.5 \\neq 0.4 = P(A)$, $A$ and $B$ are NOT independent.\n(d) $P(A \\cup B) = 0.4 + 0.24 - 0.12 = 0.52$.`
+        num: 9, marks: 11, topic: 'Stats: Sampling, Unbiased Estimates, CLT & Hypothesis Testing',
+        prompt: `A coffee roaster claims that the mean mass of coffee beans in its standard packets is $250\\text{ g}$. A consumer watchdog suspects that the packets are underfilled and weighs a random sample of $50$ packets. Letting $x$ denote the mass of a packet in grams, the summary data are
+$$\\sum (x - 250) = -90, \\qquad \\sum (x - 250)^2 = 1620.$$
+(a) [3m] Calculate the unbiased estimates of the population mean $\\mu$ and population variance $\\sigma^2$.
+(b) [4m] Test the consumer watchdog's suspicion at the $1\\%$ significance level, stating your hypotheses, test statistic, and $p$-value clearly.
+(c) [2m] Explain whether it was necessary to assume that the packet masses follow a normal distribution in order to perform the test in (b).
+(d) [2m] Suppose instead that the watchdog had tested whether the mean mass differs from $250\\text{ g}$ (two-tailed) at the $1\\%$ significance level using the same sample. State the $p$-value and conclusion of this two-tailed test.`,
+        solution: `(a) Unbiased estimate of $\\mu$: $\\bar{x} = 250 + \\frac{-90}{50} = 248.2\\text{ g}$ [B1].
+Unbiased estimate of $\\sigma^2$: $s^2 = \\frac{1}{49}\\left(1620 - \\frac{(-90)^2}{50}\\right)$ [M1] $= \\frac{1620 - 162}{49} = \\frac{1458}{49} \\approx 29.755\\text{ g}^2$ [A1].
+(b) Hypotheses: $H_0: \\mu = 250$ vs $H_1: \\mu < 250$ [B1].
+Under $H_0$, by the Central Limit Theorem ($n = 50$ is large), $\\bar{X} \\sim N\\left(250, \\frac{s^2}{50}\\right)$ approximately, with standard error $\\sqrt{\\frac{1458}{49 \\times 50}} = \\sqrt{\\frac{729}{1225}} = \\frac{27}{35} \\approx 0.7714$ [M1].
+Test statistic: $z = \\frac{248.2 - 250}{27/35} = -\\frac{7}{3} \\approx -2.3333$, giving one-tailed $p$-value $= P(Z < -2.3333) \\approx 0.00982$ [A1].
+Since $p = 0.00982 < 0.01$, we reject $H_0$ at the $1\\%$ significance level: there is sufficient evidence that the packets are underfilled [A1].
+(c) No [B1]. Because the sample size $n = 50$ is sufficiently large, the Central Limit Theorem guarantees that the sample mean $\\bar{X}$ is approximately normally distributed regardless of the underlying population distribution [B1].
+(d) For $H_1: \\mu \\neq 250$, the two-tailed $p$-value is $2 \\times 0.00982 = 0.0196$ [A1].
+Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (insufficient evidence that $\\mu \\neq 250$) [A1].`
       },
       {
-        num: 10, marks: 6, topic: 'Stats: Binomial Distribution',
-        prompt: `In a large production batch of microchips, $8\\%$ are defective. A box contains $25$ randomly selected chips.\n(a) [2m] Find the probability that a box contains at least $3$ defective chips.\n(b) [3m] Find the smallest number of boxes $k$ such that the probability of at least one box having $3$ or more defective chips exceeds $0.95$.\n(c) [1m] State one assumption required for the probability model in (a) to be valid.`,
-        solution: `(a) $X \\sim B(25, 0.08) \\implies P(X \\ge 3) = 1 - P(X \\le 2) \\approx 0.3232$.\n(b) $1 - (1 - 0.3232)^k > 0.95 \\implies k > 7.67 \\implies k = 8$.\n(c) Each chip is defective independently of all other chips (with constant probability $0.08$).`
-      },
-      {
-        num: 11, marks: 7, topic: 'Stats: Discrete Random Variables',
-        prompt: `A discrete random variable $X$ takes values $1, 2, 3, 4$ with $P(X = x) = \\frac{kx}{10}$ for $x = 1, 2, 3$ and $P(X = 4) = 0.4$.\n(a) [2m] Find the exact value of $k$.\n(b) [3m] Compute $\\mathbb{E}(X)$ and $\\text{Var}(X)$ exactly.\n(c) [2m] Deduce $\\mathbb{E}(2X - 5)$ and $\\text{Var}(2X - 5)$.`,
-        solution: `(a) $0.6k + 0.4 = 1 \\implies k = 1$.\n(b) $\\mathbb{E}(X) = 1(0.1)+2(0.2)+3(0.3)+4(0.4) = 3$; $\\mathbb{E}(X^2) = 1(0.1)+4(0.2)+9(0.3)+16(0.4) = 10 \\implies \\text{Var}(X) = 10 - 9 = 1$.\n(c) $\\mathbb{E}(2X-5) = 1$; $\\text{Var}(2X-5) = 4\\text{Var}(X) = 4$.`
-      },
-      {
-        num: 12, marks: 6, topic: 'Stats: Normal Distribution',
-        prompt: `Exam scores follow $X \\sim N(\\mu, \\sigma^2)$ with $P(X > 80) = 0.10$ and $P(X < 50) = 0.25$.\n(a) [4m] Find $\\mu$ and $\\sigma$ to 2 decimal places.\n(b) [2m] Find $P(|X - \\mu| < 10)$.`,
-        solution: `(a) $80 - \\mu = 1.2816\\sigma$, $50 - \\mu = -0.6745\\sigma \\implies \\sigma \\approx 15.34, \\mu \\approx 60.34$.\n(b) $P(|Z| < 10/15.34) \\approx 0.486$.`
-      },
-      {
-        num: 13, marks: 7, topic: 'Stats: Hypothesis Testing (Known Variance)',
-        prompt: `Coffee cups filled by a machine have volume $X \\sim N(\\mu, 6^2)\\text{ ml}$, claimed to have mean $\\mu = 250\\text{ ml}$. A random sample of $n = 16$ cups gives $\\bar{x} = 247.2\\text{ ml}$.\n(a) [4m] Carry out a 2-tail test of the claim at the $5\\%$ significance level.\n(b) [2m] Find the range of values of $\\bar{x}$ that would lead to rejecting $H_0$.\n(c) [1m] State what is meant by the "$5\\%$ significance level" in this context.`,
-        solution: `(a) $H_0: \\mu = 250$, $H_1: \\mu \\neq 250$; $z = \\frac{247.2 - 250}{6/4} = -1.867$, $|z| < 1.96$ ($p = 0.0620 > 0.05$) $\\implies$ do not reject $H_0$.\n(b) Reject iff $\\bar{x} \\le 247.06$ or $\\bar{x} \\ge 252.94$.\n(c) There is a $0.05$ probability of wrongly rejecting the true mean of $250\\text{ ml}$.`
-      },
-      {
-        num: 14, marks: 7, topic: 'Stats: Hypothesis Testing (Large Sample)',
-        prompt: `A battery manufacturer claims the mean lifespan of a new cell is at least $500\\text{ hours}$. A consumer group tests a random sample of $n = 64$ cells and obtains $\\sum x = 31\\,680$ and $\\sum (x - \\bar{x})^2 = 25\\,200$.\n(a) [2m] Calculate unbiased estimates of the population mean and variance.\n(b) [4m] Test the manufacturer's claim at the $5\\%$ significance level.\n(c) [1m] State why no assumption about the population distribution of lifespans is needed for the test in (b).`,
-        solution: `(a) $\\bar{x} = 495$, $s^2 = \\frac{25200}{63} = 400$ ($s = 20$).\n(b) $H_0: \\mu = 500$, $H_1: \\mu < 500$; $z = \\frac{495 - 500}{20/8} = -2.00$, $p = 0.0228 < 0.05 \\implies$ reject $H_0$; sufficient evidence that mean lifespan is below $500\\text{ hours}$.\n(c) Since $n = 64$ is large, $\\bar{X}$ is approximately Normal by the Central Limit Theorem.`
-      },
-      {
-        num: 15, marks: 5, topic: 'Stats: Correlation & Linearisation',
-        prompt: `Bivariate data $(x, y)$ is suspected to follow $y = a e^{bx}$ rather than a linear model $y = c + dx$.\n(a) [2m] Explain how to linearise $y = a e^{bx}$.\n(b) [2m] Explain how comparing $|r|$ of $(x, \\ln y)$ against $(x, y)$ assesses which model fits better.\n(c) [1m] Explain why predicting $y$ far outside the observed $x$-range is unreliable.`,
-        solution: `(a) Take natural logs to obtain $\\ln y = \\ln a + bx$, which is linear in $x$ and $\\ln y$.\n(b) The model whose linearised variables have $|r|$ closer to $1$ exhibits a stronger linear fit to the data.\n(c) Extrapolation assumes the exponential relationship continues unchanged beyond the observed data range, which may not hold.`
-      },
-      {
-        num: 16, marks: 10, topic: 'Stats: Real-World Application (Sampling + Linear Combos)',
-        prompt: `A drone delivers packages whose individual weights follow $W \\sim N(1.8, 0.25^2)\\text{ kg}$. The drone's maximum payload is $10\\text{ kg}$.\n(a) [3m] Find the probability that $5$ independent packages exceed $10\\text{ kg}$.\n(b) [3m] A random sample of $36$ deliveries has sample mean $\\bar{W}$. Find $P(1.75 < \\bar{W} < 1.85)$.\n(c) [4m] Calculate the probability that $5$ identical copies of a single randomly chosen item ($5W$) exceed $10\\text{ kg}$, and explain why this differs from (a).`,
-        solution: `(a) $\\sum_{i=1}^5 W_i \\sim N(9, 5\\cdot 0.0625) = N(9, 0.3125) \\implies P(>10) = P(Z > 1.789) \\approx 0.0368$.\n(b) $\\bar{W} \\sim N(1.8, 0.25^2/36) \\implies P(|Z| < 1.2) \\approx 0.770$.\n(c) $5W \\sim N(9, 25\\cdot 0.0625) = N(9, 1.5625) \\implies P(5W > 10) = P(Z > 0.8) \\approx 0.212$. Variance is $5\\times$ larger because identical copies have no cancellation of independent fluctuations.`
+        num: 10, marks: 12, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
+        prompt: `An agricultural scientist measures the cumulative crop height $y$ (in cm) of a fast-growing bamboo species at $x$ days after germination:
+| $x$ (days) | $2$ | $4$ | $8$ | $12$ | $20$ | $30$ |
+| --- | --- | --- | --- | --- | --- | --- |
+| $y$ (cm) | $12.1$ | $16.4$ | $20.8$ | $23.2$ | $26.5$ | $29.0$ |
+(a) [2m] Sketch a scatter diagram of $y$ against $x$, and explain visually why a linear model $y = a + bx$ is less appropriate than a concave increasing model.
+(b) [3m] Compute the product-moment correlation coefficient $r_1$ between $x$ and $y$, and the product-moment correlation coefficient $r_2$ between $\\ln x$ and $y$ (each to $4$ decimal places). State which model provides the better fit.
+(c) [3m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$ (coefficients to $4$ significant figures), and interpret the gradient in context.
+(d) [4m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate. Also explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $r_2 = \\pm 1$.`,
+        solution: `(a) The scatter plot shows $y$ increasing with $x$ at a decreasing rate (concave curve flattening out as $x$ increases) [B1], so a straight line would systematically underestimate mid-range values and overestimate extreme values [B1].
+(b) For $(x, y)$: $r_1 \\approx 0.9344$ [A1].
+For $(\\ln x, y)$: $r_2 \\approx 1.0000$ ($0.99997$) [A1].
+Since $|r_2|$ is much closer to $1$ than $|r_1|$, the logarithmic model $y = a + b\\ln x$ provides a far better fit [B1].
+(c) Least-squares regression of $y$ on $\\ln x$: $y = 7.763 + 6.244\\ln x$ [M1][A1].
+Gradient interpretation: each unit increase in $\\ln x$ (i.e., multiplying the number of days $x$ by $e \\approx 2.718$) is associated with an average increase of about $6.24\\text{ cm}$ in crop height [B1].
+(d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$ [A1]; this is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
+At $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1]; this is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity).
+The regression of $\\ln x$ on $y$ minimises horizontal residuals in $\\ln x$ rather than vertical prediction errors in $y$, so it is biased for predicting $y$ given $x$ unless $|r_2| = 1$ [B1].`
       }
     ]
   },
@@ -185,84 +276,189 @@ export const ALEVEL_EXAMS = {
     moduleId: 'exam-fm-9649-p1',
     pillar: 'h2fm',
     code: '9649 Paper 1',
-    title: 'H2 Further Math — Creative Pure Math (15 Non-Routine Qs · 100m)',
+    title: 'H2 Further Mathematics — Pure Mathematics (11 Qs · 100 Marks)',
     durationMins: 180,
     totalMarks: 100,
     questions: [
       {
-        num: 1, marks: 6, topic: 'de Moivre & Root Sums',
-        prompt: `(a) [2m] Solve $z^5 = -1$ in exponential form and plot all 5 roots on an Argand diagram.\n(b) [2m] Deduce the exact value of $\\cos\\frac{\\pi}{5} + \\cos\\frac{3\\pi}{5}$.\n(c) [2m] Find the exact value of $\\cos\\frac{\\pi}{5}\\cos\\frac{3\\pi}{5}$.`,
-        solution: `(a) Roots $e^{i(2k+1)\\pi/5}$ ($k = 0,1,2,3,4$) on unit circle.\n(b) Sum of roots $= 0 \\implies -1 + 2(\\cos\\frac{\\pi}{5}+\\cos\\frac{3\\pi}{5}) = 0 \\implies \\frac{1}{2}$.\n(c) Pairing conjugate quadratics gives product $= -\\frac{1}{4}$.`
+        num: 1, marks: 6, topic: 'Polar Curves — Tangents & Exact Area (r ≥ 0)',
+        prompt: `A curve $C$ has polar equation $r = a(1 + \\sin\\theta)$ for $0 \\le \\theta < 2\\pi$, where $a > 0$.
+(a) [3m] Find the exact polar coordinates $(r, \\theta)$ of all points on $C$ where the tangent is parallel to the initial line $\\theta = 0$, justifying the exclusion of the pole.
+(b) [3m] Find the exact area of the region lying inside $C$ and outside the circle $r = \\frac{3a}{2}$.`,
+        solution: `(a) $y = r\\sin\\theta = a(\\sin\\theta + \\sin^2\\theta) \\implies \\frac{dy}{d\\theta} = a\\cos\\theta(1 + 2\\sin\\theta) = 0$ [M1].
+This gives $\\theta = \\frac{\\pi}{2}, \\frac{3\\pi}{2}, \\frac{7\\pi}{6}, \\frac{11\\pi}{6}$. Note $\\frac{dx}{d\\theta} = a(1 + \\sin\\theta)(1 - 2\\sin\\theta)$ vanishes at $\\theta = \\frac{3\\pi}{2}$ (the pole, where $\\frac{dy}{dx} = \\frac{\\cos\\theta(1+2\\sin\\theta)}{(1+\\sin\\theta)(1-2\\sin\\theta)} \\to \\infty$, a vertical cusp tangent), so exclude $\\theta = \\frac{3\\pi}{2}$ [A1].
+Hence the required points are $\\left(2a, \\frac{\\pi}{2}\\right)$, $\\left(\\frac{a}{2}, \\frac{7\\pi}{6}\\right)$, and $\\left(\\frac{a}{2}, \\frac{11\\pi}{6}\\right)$ [A1].
+(b) Intersections: $a(1 + \\sin\\theta) = \\frac{3a}{2} \\implies \\sin\\theta = \\frac{1}{2} \\implies \\theta = \\frac{\\pi}{6}, \\frac{5\\pi}{6}$ [M1].
+By symmetry about $\\theta = \\frac{\\pi}{2}$:
+$\\text{Area} = 2\\cdot\\frac{1}{2}\\int_{\\pi/6}^{\\pi/2} a^2\\left((1 + \\sin\\theta)^2 - \\frac{9}{4}\\right)\\,d\\theta = a^2\\int_{\\pi/6}^{\\pi/2}\\left(-\\frac{3}{4} + 2\\sin\\theta - \\frac{1}{2}\\cos 2\\theta\\right)\\,d\\theta$ [M1]
+$= a^2\\left[-\\frac{3}{4}\\theta - 2\\cos\\theta - \\frac{1}{4}\\sin 2\\theta\\right]_{\\pi/6}^{\\pi/2} = a^2\\left(-\\frac{3\\pi}{8} + \\frac{\\pi}{8} + \\sqrt{3} + \\frac{\\sqrt{3}}{8}\\right) = a^2\\left(\\frac{9\\sqrt{3}}{8} - \\frac{\\pi}{4}\\right)$ [A1].`
       },
       {
-        num: 2, marks: 6, topic: 'Complex Loci Optimisation',
-        prompt: `A complex number $z$ satisfies $|z - (3 + 4i)| \\le 2$. Find the exact maximum and minimum values of\n(a) [2m] $|z|$,\n(b) [4m] $\\arg(z)$.`,
-        solution: `Circle centre $(3,4)$ (dist $5$ from $O$), radius $2$.\n(a) $|z| \\in [3, 7]$.\n(b) Tangent half-angle $\\sin\\alpha = 2/5$, centre angle $\\tan^{-1}(4/3)$, so $\\arg(z) \\in [\\tan^{-1}(4/3) - \\sin^{-1}(2/5),\\; \\tan^{-1}(4/3) + \\sin^{-1}(2/5)]$.`
+        num: 2, marks: 7, topic: 'Complex Numbers — 7th Roots of Unity & Trigonometric Products',
+        prompt: `Consider the equation $z^7 = 1$.
+(a) [2m] List all $7$ roots in exponential form $e^{i\\theta}$ with $-\\pi < \\theta \\le \\pi$, and hence express $z^7 - 1$ as the product of $(z - 1)$ and three real quadratic factors.
+(b) [5m] By considering $\\frac{z^7 - 1}{z - 1} = 1 + z + z^2 + z^3 + z^4 + z^5 + z^6$, prove that
+$$\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$$
+and find the exact value of $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7}$.`,
+        solution: `(a) The roots are $1, e^{\\pm 2\\pi i/7}, e^{\\pm 4\\pi i/7}, e^{\\pm 6\\pi i/7}$ [B1].
+Pairing conjugates via $(z - e^{i\\alpha})(z - e^{-i\\alpha}) = z^2 - 2z\\cos\\alpha + 1$:
+$z^7 - 1 = (z - 1)\\left(z^2 - 2z\\cos\\frac{2\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{4\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{6\\pi}{7} + 1\\right)$ [A1].
+(b) Comparing the coefficient of $z^5$ in $\\frac{z^7 - 1}{z - 1} = z^6 + z^5 + \\dots + 1$ with the product of the three quadratics gives $-2\\left(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}\\right) = 1$ [M1], hence $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$ [A1].
+Next, substituting $z = 1$ into $\\frac{z^7 - 1}{z - 1}$ gives $7 = \\prod_{k=1}^3\\left(2 - 2\\cos\\frac{2k\\pi}{7}\\right)$ [M1].
+Using $2 - 2\\cos 2\\phi = 4\\sin^2\\phi$: $7 = 64\\sin^2\\frac{\\pi}{7}\\sin^2\\frac{2\\pi}{7}\\sin^2\\frac{3\\pi}{7}$ [M1].
+Since $\\sin\\frac{k\\pi}{7} > 0$ for $k = 1, 2, 3$, taking the positive square root yields $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7} = \\frac{\\sqrt{7}}{8}$ [A1].`
       },
       {
-        num: 3, marks: 6, topic: 'Polar Curve Intersection & Area',
-        prompt: `(a) [2m] Find the polar coordinates of the points of intersection of the circle $r = 3\\cos\\theta$ and the cardioid $r = 1 + \\cos\\theta$.\n(b) [4m] Find the exact area of the region lying **inside** $r = 3\\cos\\theta$ and **outside** $r = 1 + \\cos\\theta$.`,
-        solution: `(a) $3\\cos\\theta = 1+\\cos\\theta \\implies \\theta = \\pm\\pi/3$, giving $(3/2, \\pi/3)$ and $(3/2, -\\pi/3)$ (plus the pole).\n(b) Area $= 2\\cdot\\frac{1}{2}\\int_0^{\\pi/3}[9\\cos^2\\theta - (1+\\cos\\theta)^2]d\\theta = \\int_0^{\\pi/3}(8\\cos^2\\theta - 2\\cos\\theta - 1)d\\theta = \\pi$.`
+        num: 3, marks: 8, topic: 'Conics — Ellipse Tangents, Vieta & Director Circle',
+        prompt: `An ellipse $E$ has equation $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$, where $a > b > 0$.
+(a) [3m] Prove that the straight line $y = mx + c$ is tangent to $E$ if and only if $c^2 = a^2 m^2 + b^2$.
+(b) [5m] From an external point $P(x_0, y_0)$ with $|x_0| \\neq a$, two tangents are drawn to $E$ with gradients $m_1$ and $m_2$. Form a quadratic equation in $m$ whose roots are $m_1$ and $m_2$, and hence prove that the locus of $P$ such that the two tangents are perpendicular is the circle $x^2 + y^2 = a^2 + b^2$ (also verifying geometrically that the four points $(\\pm a, \\pm b)$ belong to this locus).`,
+        solution: `(a) Substituting $y = mx + c$ into $b^2 x^2 + a^2 y^2 = a^2 b^2$ yields $(b^2 + a^2 m^2)x^2 + 2a^2 mc x + a^2(c^2 - b^2) = 0$ [M1].
+Tangency holds iff the discriminant is zero: $(2a^2 mc)^2 - 4(b^2 + a^2 m^2)a^2(c^2 - b^2) = 0$ [M1].
+Dividing by $4a^2 b^2 > 0$: $a^2 m^2 c^2 - (b^2 + a^2 m^2)(c^2 - b^2) = 0 \\implies b^2(a^2 m^2 + b^2 - c^2) = 0 \\iff c^2 = a^2 m^2 + b^2$ [A1].
+(b) Since the tangent $y = mx + c$ passes through $P(x_0, y_0)$, $c = y_0 - mx_0$. Substituting into $c^2 = a^2 m^2 + b^2$ gives $(y_0 - mx_0)^2 = a^2 m^2 + b^2$ [M1].
+Rearranging: $(x_0^2 - a^2)m^2 - 2x_0 y_0 m + (y_0^2 - b^2) = 0$ (a quadratic since $|x_0| \\neq a$) [A1].
+By Vieta's formulas, the tangents are perpendicular iff $m_1 m_2 = -1 \\iff \\frac{y_0^2 - b^2}{x_0^2 - a^2} = -1$ [M1].
+Simplifying gives $y_0^2 - b^2 = a^2 - x_0^2 \\implies x_0^2 + y_0^2 = a^2 + b^2$ [A1].
+At the four points $(\\pm a, \\pm b)$, the tangents to $E$ are the vertical line $x = \\pm a$ and the horizontal line $y = \\pm b$, which are perpendicular and satisfy $(\\pm a)^2 + (\\pm b)^2 = a^2 + b^2$, completing the full circle $x^2 + y^2 = a^2 + b^2$ [B1].`
       },
       {
-        num: 4, marks: 6, topic: 'Arc Length & Surface Area',
-        prompt: `Consider the curve $y = \\frac{1}{3}(x^2 + 2)^{3/2}$ on $[0, 1]$.\n(a) [2m] Show that $1 + (y')^2 = (x^2 + 1)^2$.\n(b) [2m] Compute the exact arc length of the curve on $[0, 1]$.\n(c) [2m] Compute the exact surface area generated when this arc is revolved $2\\pi$ radians about the $y$-axis.`,
-        solution: `(a) $y' = x\\sqrt{x^2+2} \\implies 1 + (y')^2 = x^4 + 2x^2 + 1 = (x^2+1)^2$.\n(b) Arc length $= \\int_0^1 (x^2+1)\\,dx = \\frac{4}{3}$.\n(c) Surface area $= 2\\pi\\int_0^1 x(x^2+1)\\,dx = \\frac{3\\pi}{2}$.`
+        num: 4, marks: 8, topic: 'Linear Transformations — Image, Kernel & Rank-Nullity (R³ → R³)',
+        prompt: `A linear transformation $T: \\mathbb{R}^3 \\to \\mathbb{R}^3$ is represented by the matrix
+$$\\mathbf{A} = \\begin{pmatrix} 1 & 2 & k \\\\ 2 & 5 & 2k + 1 \\\\ 1 & 1 & k - 1 \\end{pmatrix},$$
+where $k \\in \\mathbb{R}$.
+(a) [4m] By row-reducing $\\mathbf{A}$, show that $\\text{rank}(T) = 2$ for every $k \\in \\mathbb{R}$, and find both a basis for $\\text{im}(T)$ and a Cartesian equation of the plane $\\text{im}(T)$.
+(b) [4m] Find a basis for $\\ker(T)$ in terms of $k$, verify the Rank-Nullity Theorem, and determine the unique value of $k$ for which $\\ker(T) \\subseteq \\text{im}(T)$ (stating $\\text{rank}(T^2)$ for this value of $k$).`,
+        solution: `(a) Applying $R_2 \\to R_2 - 2R_1$ and $R_3 \\to R_3 - R_1$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & -1 & -1 \\end{pmatrix}$; then $R_3 \\to R_3 + R_2$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$ [M1].
+There are always $2$ non-zero pivot rows (columns $1$ and $2$) regardless of $k$, so $\\text{rank}(T) = 2$ for all $k \\in \\mathbb{R}$ [A1].
+A basis for $\\text{im}(T)$ is the pivot columns $\\left\\{\\begin{pmatrix} 1 \\\\ 2 \\\\ 1 \\end{pmatrix}, \\begin{pmatrix} 2 \\\\ 5 \\\\ 1 \\end{pmatrix}\\right\\}$ [B1].
+A normal to $\\text{im}(T)$ is $(1, 2, 1)^\\top \\times (2, 5, 1)^\\top = (-3, 1, 1)^\\top$, so $\\text{im}(T)$ has equation $-3x + y + z = 0$ (or $3x - y - z = 0$) [A1].
+(b) Solving $\\mathbf{A}\\mathbf{x} = \\mathbf{0}$ from the echelon form: $y + z = 0 \\implies y = -z$, and $x + 2y + kz = 0 \\implies x = (2 - k)z$. Thus a basis for $\\ker(T)$ is $\\left\\{\\begin{pmatrix} 2 - k \\\\ -1 \\\\ 1 \\end{pmatrix}\\right\\}$ [A1].
+Here $\\text{nullity}(T) = 1$, and $\\text{rank}(T) + \\text{nullity}(T) = 2 + 1 = 3 = \\dim(\\mathbb{R}^3)$, verifying the Rank-Nullity Theorem [B1].
+For $\\ker(T) \\subseteq \\text{im}(T)$, the basis vector of $\\ker(T)$ must satisfy $3x - y - z = 0$: $3(2 - k) - (-1) - 1 = 0 \\implies 6 - 3k = 0 \\implies k = 2$ [A1].
+When $k = 2$, $T$ maps the $1$-dimensional subspace $\\ker(T) \\subset \\text{im}(T)$ to $\\mathbf{0}$, so $\\text{rank}(T^2) = \\dim(\\text{im}(T)) - 1 = 1$ [B1].`
       },
       {
-        num: 5, marks: 7, topic: '2-Variable Surface & Gradient',
-        prompt: `Let $f(x, y) = e^{x - y}(x^2 - 2y^2)$.\n(a) [3m] Find all stationary points of $f$.\n(b) [2m] Classify each stationary point.\n(c) [2m] Find the unit direction of steepest ascent at $(1, 1)$.`,
-        solution: `(a) $f_x = e^{x-y}(x^2 - 2y^2 + 2x)=0$, $f_y = e^{x-y}(-x^2 + 2y^2 - 4y)=0 \\implies x = 2y$, giving $(0,0)$ and $(-4, -2)$.\n(b) At $(0,0)$, $D = -8 < 0$ (saddle); at $(-4,-2)$, $f_{xx} = -6e^{-2} < 0$ and $D = 8e^{-4} > 0$ (local max).\n(c) At $(1,1)$, $\\nabla f = (1, -3) \\implies \\hat{\\mathbf{u}} = \\frac{1}{\\sqrt{10}}(1, -3)$.`
+        num: 5, marks: 9, topic: 'Matrices — Non-Diagonalisability & Closed-Form Matrix Powers',
+        prompt: `Consider the $2 \\times 2$ matrix $\\mathbf{M} = \\begin{pmatrix} 3 & 1 \\\\ -1 & 1 \\end{pmatrix}$.
+(a) [3m] Find the characteristic equation of $\\mathbf{M}$, show that $\\mathbf{M}$ has a repeated eigenvalue $\\lambda = 2$, and prove that $\\mathbf{M}$ is not diagonalisable.
+(b) [6m] Let $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I}$. Compute $\\mathbf{N}^2$, and by writing $\\mathbf{M} = 2\\mathbf{I} + \\mathbf{N}$ and expanding via the Binomial Theorem, derive a closed-form expression for $\\mathbf{M}^n$ for any positive integer $n$. Hence state all invariant lines through the origin under $\\mathbf{M}^n$, and evaluate $\\lim_{n\\to\\infty} \\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n$.`,
+        solution: `(a) $\\det(\\mathbf{M} - \\lambda\\mathbf{I}) = (3 - \\lambda)(1 - \\lambda) - (1)(-1) = \\lambda^2 - 4\\lambda + 4 = (\\lambda - 2)^2 = 0$, giving repeated eigenvalue $\\lambda = 2$ [M1].
+Solving $(\\mathbf{M} - 2\\mathbf{I})\\mathbf{v} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}\\mathbf{v} = \\mathbf{0}$ yields $v_1 + v_2 = 0$, so all eigenvectors are scalar multiples of $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
+Since the eigenspace is only $1$-dimensional, $\\mathbf{M}$ does not possess $2$ linearly independent eigenvectors and is therefore not diagonalisable [B1].
+(b) $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$, so $\\mathbf{N}^2 = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}\\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix} = \\mathbf{0}$ [A1].
+Since $2\\mathbf{I}$ and $\\mathbf{N}$ commute ($2\\mathbf{I}\\mathbf{N} = \\mathbf{N}(2\\mathbf{I})$) and $\\mathbf{N}^k = \\mathbf{0}$ for all $k \\ge 2$ [M1], the Binomial Theorem gives
+$\\mathbf{M}^n = (2\\mathbf{I} + \\mathbf{N})^n = 2^n\\mathbf{I} + n\\,2^{n-1}\\mathbf{N}$ [M1]
+$= 2^{n-1}\\begin{pmatrix} 2 + n & n \\\\ -n & 2 - n \\end{pmatrix}$ [A1].
+The only eigenspace of $\\mathbf{M}^n$ (for $n \\ge 1$) is spanned by $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$, so the unique invariant line through the origin is $y = -x$ [B1].
+Finally, $\\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n = \\frac{2}{n}\\mathbf{I} + \\mathbf{N} \\to \\mathbf{N} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$ as $n \\to \\infty$ [A1].`
       },
       {
-        num: 6, marks: 6, topic: '2nd-Order ODE with Substitution',
-        prompt: `Consider the differential equation $x y'' + 2y' + x y = 0$ for $x > 0$.\n(a) [3m] Using $u = xy$, transform the equation into a constant-coefficient ODE in $u$ and hence find the general solution $y(x)$.\n(b) [3m] Given that $y(\\pi/2) = 2/\\pi$ and $y(x)$ remains bounded as $x \\to 0^+$, find the particular solution and $\\lim_{x\\to 0^+} y(x)$.`,
-        solution: `(a) $u'' = xy'' + 2y' \\implies u'' + u = 0 \\implies y = \\frac{A\\cos x + B\\sin x}{x}$.\n(b) Boundedness as $x \\to 0^+$ forces $A = 0$; $y(\\pi/2) = \\frac{2B}{\\pi} = \\frac{2}{\\pi} \\implies B = 1 \\implies y = \\frac{\\sin x}{x} \\to 1$.`
+        num: 6, marks: 9, topic: 'Coupled First-Order Matrix Recurrences (Reservoir Exchange)',
+        prompt: `Two interconnected reservoirs $A$ and $B$ contain $a_n$ and $b_n$ megalitres of water at the end of day $n$, satisfying the coupled recurrence relations
+$$a_{n+1} = 0.7a_n + 0.2b_n, \\qquad b_{n+1} = 0.3a_n + 0.8b_n \\qquad (n \\ge 0),$$
+with initial volumes $a_0 = 100$ and $b_0 = 0$.
+(a) [4m] Write the system in the form $\\mathbf{v}_{n+1} = \\mathbf{P}\\mathbf{v}_n$, find the eigenvalues and corresponding eigenvectors of $\\mathbf{P}$, and express $\\mathbf{P} = \\mathbf{Q}\\mathbf{D}\\mathbf{Q}^{-1}$.
+(b) [3m] Derive closed-form expressions for $a_n$ and $b_n$ in terms of $n$, and state the long-term equilibrium volumes as $n \\to \\infty$.
+(c) [2m] Find the least positive integer $n$ such that $|a_n - 40| < 0.05$.`,
+        solution: `(a) $\\mathbf{v}_n = \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$ and $\\mathbf{P} = \\begin{pmatrix} 0.7 & 0.2 \\\\ 0.3 & 0.8 \\end{pmatrix}$ [B1].
+Characteristic equation: $(0.7 - \\lambda)(0.8 - \\lambda) - 0.06 = \\lambda^2 - 1.5\\lambda + 0.5 = (\\lambda - 1)(\\lambda - 0.5) = 0 \\implies \\lambda_1 = 1, \\lambda_2 = 0.5$ [A1].
+For $\\lambda_1 = 1$: $\\begin{pmatrix} -0.3 & 0.2 \\\\ 0.3 & -0.2 \\end{pmatrix}\\mathbf{e}_1 = \\mathbf{0} \\implies \\mathbf{e}_1 = \\begin{pmatrix} 2 \\\\ 3 \\end{pmatrix}$. For $\\lambda_2 = 0.5$: $\\begin{pmatrix} 0.2 & 0.2 \\\\ 0.3 & 0.3 \\end{pmatrix}\\mathbf{e}_2 = \\mathbf{0} \\implies \\mathbf{e}_2 = \\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
+Thus $\\mathbf{Q} = \\begin{pmatrix} 2 & 1 \\\\ 3 & -1 \\end{pmatrix}$, $\\mathbf{D} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0.5 \\end{pmatrix}$, and $\\mathbf{Q}^{-1} = \\frac{1}{5}\\begin{pmatrix} 1 & 1 \\\\ 3 & -2 \\end{pmatrix}$ [A1].
+(b) $\\mathbf{v}_n = \\mathbf{Q}\\mathbf{D}^n\\mathbf{Q}^{-1}\\begin{pmatrix} 100 \\\\ 0 \\end{pmatrix} = \\begin{pmatrix} 2 & 1 \\\\ 3 & -1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & 0.5^n \\end{pmatrix}\\begin{pmatrix} 20 \\\\ 60 \\end{pmatrix}$ [M1] $= \\begin{pmatrix} 40 + 60(0.5)^n \\\\ 60 - 60(0.5)^n \\end{pmatrix}$ [A1].
+As $n \\to \\infty$, $(0.5)^n \\to 0$, so $a_n \\to 40$ megalitres and $b_n \\to 60$ megalitres [B1].
+(c) $|a_n - 40| = 60(0.5)^n < 0.05 \\iff 2^n > 1200$ [M1].
+Since $2^{10} = 1024 < 1200 < 2048 = 2^{11}$, the least positive integer is $n = 11$ [A1].`
       },
       {
-        num: 7, marks: 7, topic: 'Logistic Harvesting & Bifurcation',
-        prompt: `A pest population $P(t)$ obeys $\\frac{dP}{dt} = rP(1 - P/K) - hP$ (proportional harvesting, $r, K, h > 0$).\n(a) [2m] Find the exact threshold $h_c$ for eradication.\n(b) [3m] Solve for $P(t)$ explicitly when $h < r$, given $P(0) = P_0 > 0$.\n(c) [2m] Compare the stability of equilibria here with that of constant harvesting.`,
-        solution: `(a) $\\frac{dP}{dt} = (r - h)P\\left(1 - \\frac{P}{K^*}\\right)$ where $K^* = K(1 - h/r)$: eradication iff $h \\ge r$ ($h_c = r$).\n(b) Separating variables gives $P(t) = \\frac{K^*}{1 + \\left(\\frac{K^*}{P_0} - 1\\right)e^{-(r-h)t}}$.\n(c) Unlike constant harvesting, there is no unstable positive tipping point — $K^*$ is globally stable for all $P_0 > 0$.`
+        num: 7, marks: 10, topic: 'Numerical Methods — Fixed-Point Iteration & Newton-Raphson Sensitivity',
+        prompt: `Consider the cubic equation $f(x) = x^3 - 3x + 1 = 0$.
+(a) [3m] Prove that $f(x) = 0$ has a unique root $\\alpha \\in (0, 1)$. Two fixed-point rearrangements are proposed:
+$$g_1(x) = \\frac{1}{3}(x^3 + 1) \\qquad \\text{and} \\qquad g_2(x) = (3x - 1)^{1/3}.$$
+Using the convergence criterion $|g'(\\alpha)|$, explain why $x_{n+1} = g_1(x_n)$ converges to $\\alpha$ from $x_0 = 0.5$ whereas $x_{n+1} = g_2(x_n)$ diverges, and state whether $g_1$ produces a staircase or cobweb diagram.
+(b) [4m] Starting from $x_0 = 0.5$, apply the Newton-Raphson method to $f(x) = 0$ to compute $x_1, x_2, x_3$ correct to $5$ decimal places, and hence state $\\alpha$ correct to $4$ decimal places.
+(c) [3m] Explain geometrically why Newton-Raphson fails at $x_0 = 1$, and determine the root (to $4$ decimal places) to which Newton-Raphson converges when started at $x_0 = 1.01$, commenting on the sensitivity to initial estimates.`,
+        solution: `(a) $f$ is continuous on $[0, 1]$ with $f(0) = 1 > 0$ and $f(1) = -1 < 0$, so by the Intermediate Value Theorem there is at least one root $\\alpha \\in (0, 1)$; since $f'(x) = 3(x^2 - 1) < 0$ on $(0, 1)$, $f$ is strictly decreasing so $\\alpha$ is unique [B1].
+$g_1'(x) = x^2 \\in (0, 1)$ for all $x \\in (0, 1)$, so $0 < g_1'(\\alpha) < 1$: $g_1$ converges monotonically to $\\alpha$ via a staircase diagram [A1].
+For $g_2(x) = (3x - 1)^{1/3}$, $g_2'(x) = (3x - 1)^{-2/3}$; since $3\\alpha - 1 = \\alpha^3$, $|g_2'(\\alpha)| = \\frac{1}{\\alpha^2} > 1$, so $g_2$ diverges away from $\\alpha$ [A1].
+(b) Newton-Raphson: $x_{n+1} = x_n - \\frac{x_n^3 - 3x_n + 1}{3x_n^2 - 3}$ [M1].
+$x_0 = 0.5 \\implies x_1 = 0.5 - \\frac{-0.375}{-2.25} = \\frac{1}{3} \\approx 0.33333$ [A1].
+$x_2 = \\frac{1}{3} - \\frac{1/27}{-8/3} = \\frac{25}{72} \\approx 0.34722$ [A1].
+$x_3 \\approx 0.34730$ (and $x_4 \\approx 0.34730$), hence $\\alpha \\approx 0.3473$ (4 d.p.) [A1].
+(c) At $x_0 = 1$, $f'(1) = 0$, so the tangent to $y = f(x)$ is horizontal and never intersects the $x$-axis (causing division by zero) [B1].
+At $x_0 = 1.01$, $f(1.01) \\approx -0.9997$ and $f'(1.01) \\approx 0.0603$, throwing $x_1 \\approx 17.58$ far to the right [M1], from which Newton-Raphson converges to the largest positive root $\\beta \\approx 1.5321$ rather than $\\alpha$, illustrating high sensitivity near a stationary point [A1].`
       },
       {
-        num: 8, marks: 6, topic: 'Matrix Diagonalisation & Coupled System',
-        prompt: `Two interacting populations satisfy $x_{n+1} = 3x_n - y_n$ and $y_{n+1} = 2x_n$, with $(x_0, y_0) = (3, 4)$.\n(a) [4m] Find exact closed-form expressions for $x_n$ and $y_n$ for all $n \\ge 0$.\n(b) [2m] Deduce $\\lim_{n\\to\\infty} x_n / y_n$.`,
-        solution: `(a) Eigenvalues $1, 2$; eigenvectors $(1,2)^\\top, (1,1)^\\top$. $\\mathbf{v}_0 = 1(1,2)^\\top + 2(1,1)^\\top \\implies (x_n, y_n) = (1 + 2^{n+1},\\; 2 + 2^{n+1})$.\n(b) $\\lim_{n\\to\\infty} \\frac{1 + 2^{n+1}}{2 + 2^{n+1}} = 1$.`
+        num: 8, marks: 10, topic: 'Integration — Reduction Formula & Volume of Revolution',
+        prompt: `For integers $n \\ge 0$, define $I_n = \\int_0^{\\pi/4} \\tan^n x\\,dx$.
+(a) [3m] Show that $I_n + I_{n-2} = \\frac{1}{n - 1}$ for all integers $n \\ge 2$.
+(b) [3m] Evaluate $I_0$ and $I_1$ exactly, and hence deduce the exact values of $I_4$ and $I_5$.
+(c) [4m] Region $R$ is bounded by the curve $y = \\frac{x^2}{\\sqrt{1 + x^2}}$, the $x$-axis, and the lines $x = 0$ and $x = 1$. Using the substitution $x = \\tan\\theta$ together with your result in (b), find the exact volume generated when $R$ is rotated $2\\pi$ radians about the $x$-axis.`,
+        solution: `(a) For $n \\ge 2$, write $\\tan^n x = \\tan^{n-2} x(\\sec^2 x - 1)$ [M1].
+Thus $I_n + I_{n-2} = \\int_0^{\\pi/4} \\tan^{n-2} x \\sec^2 x\\,dx$ [M1] $= \\left[\\frac{\\tan^{n-1} x}{n - 1}\\right]_0^{\\pi/4} = \\frac{1}{n - 1}$ [A1].
+(b) $I_0 = \\int_0^{\\pi/4} 1\\,dx = \\frac{\\pi}{4}$ and $I_1 = \\int_0^{\\pi/4} \\tan x\\,dx = \\big[\\ln|\\sec x|\\big]_0^{\\pi/4} = \\frac{1}{2}\\ln 2$ [B1].
+Using (a): $I_2 = 1 - \\frac{\\pi}{4} \\implies I_4 = \\frac{1}{3} - I_2 = \\frac{\\pi}{4} - \\frac{2}{3}$ [A1].
+Similarly, $I_3 = \\frac{1}{2} - \\frac{1}{2}\\ln 2 \\implies I_5 = \\frac{1}{4} - I_3 = \\frac{1}{2}\\ln 2 - \\frac{1}{4}$ [A1].
+(c) Volume $V = \\pi\\int_0^1 y^2\\,dx = \\pi\\int_0^1 \\frac{x^4}{1 + x^2}\\,dx$ [M1].
+Let $x = \\tan\\theta$, so $dx = \\sec^2\\theta\\,d\\theta = (1 + x^2)\\,d\\theta$, with limits $x = 0 \\to \\theta = 0$ and $x = 1 \\to \\theta = \\frac{\\pi}{4}$ [M1].
+Hence $V = \\pi\\int_0^{\\pi/4} \\frac{\\tan^4\\theta}{\\sec^2\\theta}\\sec^2\\theta\\,d\\theta = \\pi I_4$ [M1] $= \\pi\\left(\\frac{\\pi}{4} - \\frac{2}{3}\\right)$ [A1].`
       },
       {
-        num: 9, marks: 6, topic: 'Abstract Linear Spaces & Rank-Nullity',
-        prompt: `Let $T: \\mathbb{R}^3 \\to \\mathbb{R}^3$ be $T(x,y,z) = (x + 2y - z,\\; 2x + 4y - 2z,\\; -x - 2y + z)$.\n(a) [3m] Find bases for $\\text{Range}(T)$ and $\\text{Null}(T)$.\n(b) [1m] Verify the Rank-Nullity theorem for $T$.\n(c) [2m] Describe the image of the unit cube $[0, 1]^3$ under $T$ geometrically.`,
-        solution: `(a) $\\text{Range}(T) = \\text{Span}\\{(1, 2, -1)^\\top\\}$; $\\text{Null}(T) = \\text{Span}\\{(-2,1,0)^\\top, (1,0,1)^\\top\\}$.\n(b) $\\text{rank}(T) + \\text{nullity}(T) = 1 + 2 = 3 = \\dim(\\mathbb{R}^3)$.\n(c) The unit cube collapses onto the line segment $\\{t(1, 2, -1)^\\top : -1 \\le t \\le 3\\}$.`
+        num: 9, marks: 10, topic: 'Functions of Two Variables — Tangent Planes, Linear Approximation & Saddle Points',
+        prompt: `A surface $S$ is defined by $z = f(x, y) = x^3 + y^3 - 3xy + 2$ for $(x, y) \\in \\mathbb{R}^2$.
+(a) [3m] Find $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$, and determine the coordinates of all stationary points of $S$.
+(b) [3m] Find a Cartesian equation of the tangent plane to $S$ at the point $P(2, 1, 5)$, and use linear approximation to estimate $f(2.02, 0.97)$.
+(c) [4m] Consider the cross-sectional curves formed by intersecting $S$ with the planes $y = x$ and $y = -x$. Classify $(0, 0, 2)$ on each cross-section separately, and hence deduce that $(0, 0, 2)$ is a saddle point of $S$. Also verify that $(1, 1, 1)$ is a local minimum along the cross-section $y = x$.`,
+        solution: `(a) $\\frac{\\partial f}{\\partial x} = 3x^2 - 3y$ and $\\frac{\\partial f}{\\partial y} = 3y^2 - 3x$ [B1].
+Setting both to $0$: $y = x^2$ and $x = y^2 \\implies x^4 - x = x(x - 1)(x^2 + x + 1) = 0$ [M1].
+The real solutions are $x = 0$ ($y = 0$) and $x = 1$ ($y = 1$), giving stationary points $(0, 0, 2)$ and $(1, 1, 1)$ [A1].
+(b) At $(2, 1)$: $f_x(2, 1) = 12 - 3 = 9$ and $f_y(2, 1) = 3 - 6 = -3$ [M1].
+Tangent plane: $z - 5 = 9(x - 2) - 3(y - 1) \\implies 9x - 3y - z = 10$ [A1].
+Linear approximation: $f(2.02, 0.97) \\approx 5 + 9(0.02) - 3(-0.03) = 5.27$ [A1].
+(c) On $y = x$: $g(x) = 2x^3 - 3x^2 + 2$, so $g'(x) = 6x^2 - 6x$ and $g''(x) = 12x - 6$ [M1].
+At $x = 0$, $g'(0) = 0$ and $g''(0) = -6 < 0$, so $(0, 0, 2)$ is a local maximum along $y = x$; at $x = 1$, $g'(1) = 0$ and $g''(1) = 6 > 0$, so $(1, 1, 1)$ is a local minimum along $y = x$ [A1].
+On $y = -x$: $h(x) = x^3 - x^3 + 3x^2 + 2 = 3x^2 + 2$, which has a strict local minimum at $x = 0$ [A1].
+Since $(0, 0, 2)$ is a stationary point of $S$ that is a local maximum along $y = x$ and a local minimum along $y = -x$, it is a saddle point of $S$ [B1].`
       },
       {
-        num: 10, marks: 7, topic: 'Conic Sections (Hyperbola Tangents)',
-        prompt: `The hyperbola $H$ has equation $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ ($a, b > 0$).\n(a) [3m] Show that the tangent to $H$ at $P(a\\sec\\theta, b\\tan\\theta)$ has equation $\\frac{x\\sec\\theta}{a} - \\frac{y\\tan\\theta}{b} = 1$.\n(b) [4m] This tangent meets the asymptotes $y = \\pm\\frac{b}{a}x$ at points $Q$ and $R$. Prove that $P$ is the midpoint of $QR$ and that the area of $\\triangle OQR$ is independent of $\\theta$, finding this exact area.`,
-        solution: `(a) Differentiating gives $\\frac{dy}{dx} = \\frac{b^2 x}{a^2 y} = \\frac{b\\sec\\theta}{a\\tan\\theta}$; simplifying $y - b\\tan\\theta = \\frac{b\\sec\\theta}{a\\tan\\theta}(x - a\\sec\\theta)$ yields $\\frac{x\\sec\\theta}{a} - \\frac{y\\tan\\theta}{b} = 1$.\n(b) $Q = (a(\\sec\\theta+\\tan\\theta),\\; b(\\sec\\theta+\\tan\\theta))$ and $R = (a(\\sec\\theta-\\tan\\theta),\\; -b(\\sec\\theta-\\tan\\theta))$. Midpoint is $(a\\sec\\theta, b\\tan\\theta) = P$, and $\\text{Area}(\\triangle OQR) = \\frac{1}{2}|x_Q y_R - x_R y_Q| = ab(\\sec^2\\theta - \\tan^2\\theta) = ab$.`
+        num: 10, marks: 11, topic: 'Differential Equations — Second-Order Resonance & Improved Euler Method',
+        prompt: `(a) [5m] Solve the second-order differential equation
+$$\\frac{d^2 y}{dx^2} + 4\\frac{dy}{dx} + 4y = 6e^{-2x}$$
+subject to the initial conditions $y(0) = 1$ and $y'(0) = 0$.
+(b) [2m] Find the exact coordinates of the stationary point of $y(x)$ for $x > 0$ and classify its nature.
+(c) [4m] Independently, consider the first-order initial value problem $\\frac{dw}{dx} = x - w^2$, $w(0) = 1$. Use the Improved Euler (Heun's) method with step size $h = 0.2$ to estimate $w(0.4)$ correct to $4$ decimal places.`,
+        solution: `(a) Auxiliary equation: $m^2 + 4m + 4 = (m + 2)^2 = 0 \\implies m = -2$ (repeated), so $y_c = (A + Bx)e^{-2x}$ [B1].
+Since $e^{-2x}$ and $xe^{-2x}$ are already in $y_c$, try particular integral $y_p = Cx^2 e^{-2x}$ [M1].
+Then $y_p' = C(2x - 2x^2)e^{-2x}$ and $y_p'' = C(2 - 8x + 4x^2)e^{-2x}$, so $y_p'' + 4y_p' + 4y_p = 2Ce^{-2x} = 6e^{-2x} \\implies C = 3$ [A1].
+General solution: $y = (A + Bx + 3x^2)e^{-2x}$. Using $y(0) = 1 \\implies A = 1$; $y'(0) = B - 2A = 0 \\implies B = 2$ [M1].
+Exact solution: $y = (1 + 2x + 3x^2)e^{-2x}$ [A1].
+(b) $y'(x) = (2 + 6x - 2 - 4x - 6x^2)e^{-2x} = 2x(1 - 3x)e^{-2x} = 0 \\implies x = \\frac{1}{3}$ (for $x > 0$) [M1].
+Since $y' > 0$ on $(0, 1/3)$ and $y' < 0$ on $(1/3, \\infty)$, $\\left(\\frac{1}{3}, 2e^{-2/3}\\right)$ is a local maximum [A1].
+(c) Improved Euler with $f(x, w) = x - w^2$, $h = 0.2$:
+Step 1 ($x_0 = 0, w_0 = 1$): $k_1 = 0 - 1^2 = -1$, $w_1^* = 1 + 0.2(-1) = 0.8$, $k_2 = 0.2 - 0.8^2 = -0.44$ [M1], so $w_1 = 1 + 0.1(-1 - 0.44) = 0.8560$ [A1].
+Step 2 ($x_1 = 0.2, w_1 = 0.8560$): $k_1 = 0.2 - 0.8560^2 = -0.532736$, $w_2^* = 0.8560 + 0.2(-0.532736) = 0.749453$, $k_2 = 0.4 - 0.749453^2 = -0.161679$ [M1].
+Thus $w(0.4) \\approx w_2 = 0.8560 + 0.1(-0.532736 - 0.161679) = 0.7866$ (4 d.p.) [A1].`
       },
       {
-        num: 11, marks: 7, topic: 'Reduction Formula',
-        prompt: `Let $I_n = \\int_0^{\\pi/2} \\sin^n x\\,dx$ for integers $n \\ge 0$.\n(a) [4m] Show that $n I_n = (n - 1) I_{n-2}$ for all integers $n \\ge 2$.\n(b) [3m] Hence evaluate $I_6$ and $\\int_0^{\\pi/2} \\sin^4 x \\cos^2 x\\,dx$ exactly.`,
-        solution: `(a) Parts ($u = \\sin^{n-1}x, dv = \\sin x\\,dx$): $I_n = (n-1)\\int_0^{\\pi/2}\\sin^{n-2}x(1-\\sin^2 x)\\,dx = (n-1)(I_{n-2} - I_n) \\implies n I_n = (n-1)I_{n-2}$.\n(b) $I_0 = \\frac{\\pi}{2}, I_2 = \\frac{\\pi}{4}, I_4 = \\frac{3\\pi}{16}, I_6 = \\frac{5\\pi}{32}$; $\\int_0^{\\pi/2}\\sin^4 x\\cos^2 x\\,dx = I_4 - I_6 = \\frac{\\pi}{32}$.`
-      },
-      {
-        num: 12, marks: 7, topic: 'Complex Mappings',
-        prompt: `Consider the transformation $w = \\frac{z - 1}{z + 1}$ ($z \\neq -1$).\n(a) [3m] Find the image of the imaginary axis $\\text{Re}(z) = 0$ in the $w$-plane.\n(b) [4m] Find the image of the right half-plane $\\text{Re}(z) > 0$ and the image of the circle $|z| = 1$ ($z \\neq -1$) in the $w$-plane.`,
-        solution: `(a) For $z = iy$, $|w| = \\frac{|iy-1|}{|iy+1|} = 1$ with $w \\neq 1$: the unit circle $|w|=1$ excluding $w=1$.\n(b) $\\text{Re}(z) > 0 \\iff |z-1| < |z+1| \\iff |w| < 1$ (open unit disc). Since $z = \\frac{1+w}{1-w}$, $|z|=1 \\iff |1+w| = |1-w| \\iff \\text{Re}(w) = 0$ (the imaginary axis).`
-      },
-      {
-        num: 13, marks: 6, topic: 'Symmetric Matrices & Geometry',
-        prompt: `A linear transformation $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ has matrix $M = \\begin{pmatrix} 5 & -2 \\\\ -2 & 2 \\end{pmatrix}$.\n(a) [3m] Find the eigenvalues and unit eigenvectors of $M$, verifying that the eigenvectors are orthogonal.\n(b) [3m] Hence describe the geometric image of the unit circle $x^2 + y^2 = 1$ under $T$, stating the exact lengths of its semi-axes.`,
-        solution: `(a) $\\lambda^2 - 7\\lambda + 6 = 0 \\implies \\lambda = 6, 1$; unit eigenvectors $\\mathbf{u}_1 = \\frac{1}{\\sqrt{5}}(2, -1)^\\top$, $\\mathbf{u}_2 = \\frac{1}{\\sqrt{5}}(1, 2)^\\top$, with $\\mathbf{u}_1 \\cdot \\mathbf{u}_2 = 0$.\n(b) An ellipse centred at the origin with semi-major axis $6$ along $\\mathbf{u}_1$ and semi-minor axis $1$ along $\\mathbf{u}_2$.`
-      },
-      {
-        num: 14, marks: 7, topic: 'Linear Operators on Polynomial Spaces',
-        prompt: `Let $\\mathcal{P}_2$ be the real vector space of polynomials of degree at most $2$, and define $L: \\mathcal{P}_2 \\to \\mathcal{P}_2$ by $L(p(x)) = p(x) + x p'(x)$.\n(a) [3m] Find the matrix $A$ of $L$ with respect to the standard basis $\\{1, x, x^2\\}$.\n(b) [2m] Explain why $L$ is invertible and find $L^{-1}(3 - 4x + 9x^2)$.\n(c) [2m] Find all non-zero polynomials $p \\in \\mathcal{P}_2$ such that $L(p) = 2p$.`,
-        solution: `(a) $L(1)=1, L(x)=2x, L(x^2)=3x^2 \\implies A = \\text{diag}(1, 2, 3)$.\n(b) $\\det(A) = 6 \\neq 0 \\implies$ invertible; $L^{-1}(3 - 4x + 9x^2) = 3 - 2x + 3x^2$.\n(c) Eigenspace for $\\lambda = 2$: $p(x) = cx$ ($c \\in \\mathbb{R} \\setminus \\{0\\}$).`
-      },
-      {
-        num: 15, marks: 10, topic: 'Real-World Application (Forced Damped Oscillator)',
-        prompt: `A damped harmonic oscillator with external forcing satisfies $\\ddot{x} + 2\\zeta\\omega_0 \\dot{x} + \\omega_0^2 x = F_0\\cos(\\omega t)$ ($0 < \\zeta < 1$, $\\omega_0 > 0$).\n(a) [5m] Show that the steady-state particular integral has amplitude $A(\\omega) = \\frac{F_0}{\\sqrt{(\\omega_0^2 - \\omega^2)^2 + (2\\zeta\\omega_0\\omega)^2}}$.\n(b) [3m] For $0 < \\zeta < 1/\\sqrt{2}$, find the exact forcing frequency $\\omega_{\\text{res}}$ maximising $A(\\omega)$.\n(c) [2m] Deduce the maximum amplitude $A(\\omega_{\\text{res}})$ and state the behaviour of $A(\\omega)$ when $\\zeta \\ge 1/\\sqrt{2}$.`,
-        solution: `(a) Trial $\\text{Re}(Ce^{i\\omega t})$: $C = \\frac{F_0}{(\\omega_0^2 - \\omega^2) + 2i\\zeta\\omega_0\\omega} \\implies |C| = A(\\omega)$.\n(b) Minimise denominator in $u = \\omega^2$: $u = \\omega_0^2(1 - 2\\zeta^2) \\implies \\omega_{\\text{res}} = \\omega_0\\sqrt{1 - 2\\zeta^2}$.\n(c) $A(\\omega_{\\text{res}}) = \\frac{F_0}{2\\zeta\\omega_0^2\\sqrt{1 - \\zeta^2}}$. For $\\zeta \\ge 1/\\sqrt{2}$, $A(\\omega)$ is strictly decreasing for $\\omega \\ge 0$ (no resonance peak).`
+        num: 11, marks: 12, topic: 'Contextual Modelling Finale — Rainwater Cistern Geometry, ODE & Drainage',
+        prompt: `A rainwater harvesting cistern is designed as a vertical solid of revolution obtained by rotating the curve $x = k\\sqrt{y}$ ($0 \\le y \\le 4$, $k > 0$) about the $y$-axis, where $y$ is the vertical height (in metres) above the bottom apex and $x$ is the horizontal radius (in metres). At height $y = 4\\text{ m}$, the circular rim has radius $2\\text{ m}$.
+(a) [2m] Find the value of $k$, and show that when the water depth is $h$ metres ($0 \\le h \\le 4$), the volume of water in the cistern is $V = \\frac{\\pi}{2}h^2\\text{ m}^3$.
+(b) [3m] During a storm, rainwater enters the cistern at a constant rate of $\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$, while an automated bottom valve drains water at a rate of $\\frac{\\pi}{10}h\\text{ m}^3/\\text{min}$. Starting from $\\frac{dV}{dt}$, derive the differential equation
+$$\\frac{dh}{dt} = \\frac{2 - h}{10h} \\qquad (h > 0),$$
+and explain physically what happens if the initial water depth is $h(0) = 2\\text{ m}$.
+(c) [5m] Given that the cistern initially has water depth $h(0) = 0.5\\text{ m}$, solve the differential equation to express $t$ explicitly in terms of $h$, and find the exact time taken for the water depth to rise to $1.5\\text{ m}$.
+(d) [2m] Suppose the storm later ceases completely (inflow drops to $0$) when the water depth is $h_1$ metres, while the drainage valve remains open. Using the rate equation with zero inflow, find the exact time required for the cistern to empty completely in terms of $h_1$, and explain physically why the cistern empties in finite time even though the volumetric outflow approaches $0$ as $h \\to 0$.`,
+        solution: `(a) At $y = 4$, $x = 2 \\implies 2 = k\\sqrt{4} \\implies k = 1$ [B1].
+Volume of revolution about the $y$-axis: $V = \\pi\\int_0^h x^2\\,dy = \\pi\\int_0^h y\\,dy = \\frac{\\pi}{2}h^2\\text{ m}^3$ [A1].
+(b) Net volumetric rate: $\\frac{dV}{dt} = \\frac{\\pi}{5} - \\frac{\\pi}{10}h = \\frac{\\pi(2 - h)}{10}$ [M1].
+By the chain rule, $\\frac{dV}{dt} = \\frac{dV}{dh}\\frac{dh}{dt} = \\pi h\\frac{dh}{dt}$, so $\\pi h\\frac{dh}{dt} = \\frac{\\pi(2 - h)}{10} \\implies \\frac{dh}{dt} = \\frac{2 - h}{10h}$ [A1].
+If $h(0) = 2$, then $\\frac{dh}{dt} = 0$: inflow equals outflow ($\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$), so the water depth stays constant at the equilibrium height of $2\\text{ m}$ [B1].
+(c) Separating variables: $\\int \\frac{10h}{2 - h}\\,dh = \\int dt$ [M1].
+Using $\\frac{10h}{2 - h} = -10 + \\frac{20}{2 - h}$ [M1], integrating gives $-10h - 20\\ln|2 - h| = t + C$ [A1].
+Since $0 < h < 2$ and $h(0) = 0.5$: $C = -5 - 20\\ln(1.5)$, so $t = 5 - 10h + 20\\ln\\left(\\frac{1.5}{2 - h}\\right) = 5 - 10h + 20\\ln\\left(\\frac{3}{4 - 2h}\\right)$ [A1].
+At $h = 1.5$: $t = 5 - 15 + 20\\ln 3 = 20\\ln 3 - 10\\text{ min}$ ($\\approx 11.97\\text{ min}$) [A1].
+(d) With zero inflow, $\\pi h\\frac{dh}{dt} = -\\frac{\\pi}{10}h \\implies \\frac{dh}{dt} = -\\frac{1}{10}\\text{ m/min}$ (constant), so the cistern empties completely in $T = 10h_1\\text{ min}$ [A1].
+Although the outflow rate $\\frac{\\pi}{10}h \\to 0$ as $h \\to 0$, the horizontal cross-sectional area $\\pi x^2 = \\pi h$ shrinks at the exact same linear rate, keeping the vertical drop speed $|dh/dt| = 0.1\\text{ m/min}$ constant so complete drainage occurs in finite time [B1].`
       }
     ]
   },
@@ -271,89 +467,187 @@ export const ALEVEL_EXAMS = {
     moduleId: 'exam-fm-9649-p2',
     pillar: 'h2fm',
     code: '9649 Paper 2',
-    title: 'H2 Further Math — Pure (50m) + Further Stats (50m) (16 Creative Qs · 100m)',
+    title: 'H2 Further Mathematics — Pure (50m) + Further Stats (50m) (11 Qs · 100 Marks)',
     durationMins: 180,
     totalMarks: 100,
     questions: [
       {
-        num: 1, marks: 7, topic: 'Pure: 2nd-Order Recurrence & Golden Ratio',
-        prompt: `The Fibonacci sequence satisfies $u_{n+2} - u_{n+1} - u_n = 0$ with $u_0 = 0, u_1 = 1$.\n(a) [3m] Solve for $u_n$ in closed form.\n(b) [2m] Prove that $\\lim_{n\\to\\infty} \\frac{u_{n+1}}{u_n} = \\phi = \\frac{1+\\sqrt{5}}{2}$.\n(c) [2m] Prove Cassini's identity: $u_{n+1}u_{n-1} - u_n^2 = (-1)^n$ for $n \\ge 1$.`,
-        solution: `(a) $u_n = \\frac{\\phi^n - \\psi^n}{\\sqrt{5}}$ where $\\psi = \\frac{1-\\sqrt{5}}{2}$.\n(b) Since $|\\psi/\\phi| < 1$, $\\frac{u_{n+1}}{u_n} \\to \\phi$.\n(c) $\\det\\begin{pmatrix}1&1\\\\1&0\\end{pmatrix}^n = \\det\\begin{pmatrix}u_{n+1}&u_n\\\\u_n&u_{n-1}\\end{pmatrix} = (-1)^n$.`
+        num: 1, marks: 9, topic: 'Pure — Complex Numbers (De Moivre & Argand Loci)',
+        prompt: `(a) [4m] Use De Moivre's theorem to express $\\cos 5\\theta$ as a polynomial in $\\cos\\theta$, and hence find all $5$ roots of $16x^5 - 20x^3 + 5x = \\frac{1}{2}$ in exact trigonometric form.
+(b) [5m] On an Argand diagram, the locus $C_1$ is defined by $|z - 2 - 2i| = \\sqrt{2}$ and the locus $C_2$ is defined by $\\arg(z - 1) = \\frac{\\pi}{4}$. Find the exact Cartesian coordinates of the point(s) of intersection of $C_1$ and $C_2$, and find the exact maximum and minimum values of $\\arg(z)$ for $z$ on $C_1$.`,
+        solution: `(a) $\\cos 5\\theta = \\text{Re}(\\cos\\theta + i\\sin\\theta)^5 = \\cos^5\\theta - 10\\cos^3\\theta\\sin^2\\theta + 5\\cos\\theta\\sin^4\\theta$ [M1].
+Substituting $\\sin^2\\theta = 1 - \\cos^2\\theta$: $\\cos 5\\theta = 16\\cos^5\\theta - 20\\cos^3\\theta + 5\\cos\\theta$ [A1].
+Setting $x = \\cos\\theta$, the equation becomes $\\cos 5\\theta = \\frac{1}{2} \\implies 5\\theta = \\pm\\frac{\\pi}{3} + 2k\\pi$ [M1].
+Taking $5$ distinct cosines gives $x = \\cos\\frac{\\pi}{15}, \\cos\\frac{\\pi}{3}, \\cos\\frac{7\\pi}{15}, \\cos\\frac{11\\pi}{15}, \\cos\\frac{13\\pi}{15}$ [A1].
+(b) $C_1$ is the circle $(x - 2)^2 + (y - 2)^2 = 2$ and $C_2$ is the half-line $y = x - 1$ for $x > 1$ [B1].
+Substituting $y = x - 1$: $(x - 2)^2 + (x - 3)^2 = 2 \\implies 2x^2 - 10x + 11 = 0 \\implies x = \\frac{5 \\pm \\sqrt{3}}{2}$ [M1].
+Both values exceed $1$, giving intersections $\\left(\\frac{5 + \\sqrt{3}}{2}, \\frac{3 + \\sqrt{3}}{2}\\right)$ and $\\left(\\frac{5 - \\sqrt{3}}{2}, \\frac{3 - \\sqrt{3}}{2}\\right)$ [A1].
+The centre $K(2, 2)$ of $C_1$ has $|OK| = 2\\sqrt{2}$ and $\\arg(2 + 2i) = \\frac{\\pi}{4}$. The tangent from $O$ to $C_1$ makes angle $\\alpha$ with $OK$ where $\\sin\\alpha = \\frac{\\sqrt{2}}{2\\sqrt{2}} = \\frac{1}{2} \\implies \\alpha = \\frac{\\pi}{6}$ [M1].
+Hence $\\min\\arg(z) = \\frac{\\pi}{4} - \\frac{\\pi}{6} = \\frac{\\pi}{12}$ and $\\max\\arg(z) = \\frac{\\pi}{4} + \\frac{\\pi}{6} = \\frac{5\\pi}{12}$ [A1].`
       },
       {
-        num: 2, marks: 6, topic: 'Pure: Numerical Failure & Fixed-Point Analysis',
-        prompt: `(a) [2m] For $f(x) = x^{1/3}$, show that Newton-Raphson starting from any $x_0 \\neq 0$ produces $x_{n+1} = -2x_n$ and diverges.\n(b) [4m] Construct a convergent fixed-point scheme $x_{n+1} = F(x_n)$ for $x^3 + x - 1 = 0$ on $[0, 1]$ and prove $|F'(x)| < 1$ on $[0, 1]$.`,
-        solution: `(a) $x_{n+1} = x_n - \\frac{x_n^{1/3}}{\\frac{1}{3}x_n^{-2/3}} = -2x_n \\implies |x_n| = 2^n|x_0| \\to \\infty$.\n(b) $F(x) = \\frac{1}{1+x^2}$ satisfies $|F'(x)| = \\frac{2x}{(1+x^2)^2} \\le \\frac{3\\sqrt{3}}{8} < 0.65 < 1$ on $[0, 1]$.`
+        num: 2, marks: 10, topic: 'Pure — Conics (Parabola Normals, Focal Chords & Midpoint Locus)',
+        prompt: `A parabola $P$ has equation $y^2 = 4ax$ ($a > 0$), with focus $S(a, 0)$ and general point $Q(at^2, 2at)$.
+(a) [3m] Show that the equation of the normal to $P$ at $Q$ is $y + tx = 2at + at^3$.
+(b) [4m] The normal at $Q$ ($t \\neq 0$) meets $P$ again at $R(as^2, 2as)$. Show that $s = -t - \\frac{2}{t}$, and hence find the exact minimum possible value of $|s|$ as $t$ varies over $\\mathbb{R} \\setminus \\{0\\}$.
+(c) [3m] The focal chord through $Q$ and $S$ meets $P$ again at $Q'(au^2, 2au)$. Show that $tu = -1$, and find a Cartesian equation of the locus of the midpoint $M$ of $QQ'$ as $t$ varies.`,
+        solution: `(a) $\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt} = \\frac{2a}{2at} = \\frac{1}{t}$, so the normal gradient is $-t$ [M1].
+Equation of normal: $y - 2at = -t(x - at^2)$ [M1] $\\implies y + tx = 2at + at^3$ [A1].
+(b) Substituting $(as^2, 2as)$ into the normal: $2as + tas^2 = 2at + at^3 \\implies 2(s - t) + t(s - t)(s + t) = 0$ [M1].
+Since $s \\neq t$, dividing by $(s - t)$ gives $2 + t(s + t) = 0 \\implies s = -t - \\frac{2}{t}$ [A1].
+Thus $|s| = |t| + \\frac{2}{|t|} \\ge 2\\sqrt{|t|\\cdot\\frac{2}{|t|}} = 2\\sqrt{2}$ by AM-GM (or setting $\\frac{d}{d|t|}(|t| + 2/|t|) = 0$) [M1], with exact minimum $2\\sqrt{2}$ attained at $t = \\pm\\sqrt{2}$ [A1].
+(c) The chord $QQ'$ has gradient $\\frac{2a(t - u)}{a(t^2 - u^2)} = \\frac{2}{t + u}$ and equation $y - 2at = \\frac{2}{t + u}(x - at^2)$. Passing through $S(a, 0)$ gives $-2at(t + u) = 2a(1 - t^2) \\implies -tu = 1 \\implies tu = -1$ [A1].
+With $u = -1/t$, the midpoint $M(x, y)$ satisfies $x = \\frac{a}{2}(t^2 + t^{-2})$ and $y = a(t - t^{-1})$ [M1].
+Using $(t - t^{-1})^2 = t^2 + t^{-2} - 2$ gives $\\frac{y^2}{a^2} = \\frac{2x}{a} - 2 \\implies y^2 = 2a(x - a)$ [A1].`
       },
       {
-        num: 3, marks: 5, topic: 'Pure: Simpson’s Rule & Exactness',
-        prompt: `(a) [3m] Prove that Simpson’s Rule on $[-h, h]$ integrates every cubic polynomial $ax^3 + bx^2 + cx + d$ **exactly**.\n(b) [2m] Show that it is not exact for $f(x) = x^4$ by computing the exact error in terms of $h$.`,
-        solution: `(a) Exact $\\int_{-h}^h (ax^3+bx^2+cx+d)\\,dx = \\frac{2}{3}bh^3 + 2dh$; Simpson gives $\\frac{h}{3}[(2bh^2+2d) + 4d] = \\frac{2}{3}bh^3 + 2dh$.\n(b) For $x^4$: exact $= \\frac{2}{5}h^5$, Simpson $= \\frac{2}{3}h^5$, error $= \\frac{4}{15}h^5$.`
+        num: 3, marks: 10, topic: 'Pure — Second-Order Recurrence Relation (Complex Roots & Periodicity)',
+        prompt: `A sequence $\\{u_n\\}$ ($n \\ge 0$) satisfies $u_{n+2} - 2u_{n+1} + 2u_n = 0$ with $u_0 = 1$ and $u_1 = 3$.
+(a) [4m] Solve the recurrence relation to show that
+$$u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$$
+for all integers $n \\ge 0$.
+(b) [3m] Express $u_n$ in the form $R\\,2^{n/2}\\cos\\left(\\frac{n\\pi}{4} - \\alpha\\right)$, stating the exact value of $R > 0$ and $\\alpha \\in (0, \\pi/2)$ to $4$ decimal places, and prove that $u_{n+4} = -4u_n$ for all $n \\ge 0$.
+(c) [3m] Using $u_{n+4} = -4u_n$, find the exact values of $u_{12}$ and $\\sum_{k=0}^{11} u_k$ without evaluating all $12$ terms individually.`,
+        solution: `(a) Auxiliary equation: $r^2 - 2r + 2 = 0 \\implies r = 1 \\pm i = \\sqrt{2}e^{\\pm i\\pi/4}$ [M1].
+General solution: $u_n = 2^{n/2}\\left(A\\cos\\frac{n\\pi}{4} + B\\sin\\frac{n\\pi}{4}\\right)$ [M1].
+$u_0 = 1 \\implies A = 1$; $u_1 = \\sqrt{2}\\left(\\frac{1}{\\sqrt{2}} + \\frac{B}{\\sqrt{2}}\\right) = 1 + B = 3 \\implies B = 2$ [M1].
+Hence $u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$ [A1].
+(b) $R = \\sqrt{1^2 + 2^2} = \\sqrt{5}$ and $\\alpha = \\tan^{-1}(2) \\approx 1.1071\\text{ rad}$ [A1].
+For $n + 4$: $u_{n+4} = 2^{(n+4)/2}\\left(\\cos\\left(\\frac{n\\pi}{4} + \\pi\\right) + 2\\sin\\left(\\frac{n\\pi}{4} + \\pi\\right)\\right)$ [M1] $= 4\\cdot 2^{n/2}\\left(-\\cos\\frac{n\\pi}{4} - 2\\sin\\frac{n\\pi}{4}\\right) = -4u_n$ [A1].
+(c) $u_{12} = (-4)^3 u_0 = -64(1) = -64$ [A1].
+Compute the first four terms: $u_0 = 1, u_1 = 3, u_2 = 2(3) - 2(1) = 4, u_3 = 2(4) - 2(3) = 2$, so $S_4 = 1 + 3 + 4 + 2 = 10$ [M1].
+Grouping into three blocks of $4$: $\\sum_{k=0}^{11} u_k = S_4 + (-4)S_4 + (-4)^2 S_4 = 10(1 - 4 + 16) = 130$ [A1].`
       },
       {
-        num: 4, marks: 6, topic: 'Pure: 3×3 RREF Geometric Interpretation',
-        prompt: `Consider the system $x + y + z = 2$, $2x + 3y + z = 5$, $x + 2y + az = b$.\n(a) [3m] Reduce the augmented matrix to row-echelon form.\n(b) [3m] Find all values of $a, b$ for which the three planes intersect in (i) a unique point, (ii) a common line, (iii) a triangular prism.`,
-        solution: `(a) Row 3 reduces to $(0, 0, a \\mid b - 3)$.\n(b) (i) Unique point: $a \\neq 0$; (ii) common line: $a = 0, b = 3$; (iii) triangular prism (inconsistent, no two planes parallel): $a = 0, b \\neq 3$.`
+        num: 4, marks: 10, topic: 'Pure — Cartesian Arc Length & Surface Area of Revolution',
+        prompt: `A curve $C$ has Cartesian equation $y = \\frac{x^3}{6} + \\frac{1}{2x}$ for $1 \\le x \\le 2$.
+(a) [4m] Show that $1 + \\left(\\frac{dy}{dx}\\right)^2 = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$, and hence find the exact arc length of $C$.
+(b) [6m] Find the exact curved surface area generated when $C$ is rotated $2\\pi$ radians about the $x$-axis, and also find the exact curved surface area generated when $C$ is instead rotated $2\\pi$ radians about the $y$-axis.`,
+        solution: `(a) $\\frac{dy}{dx} = \\frac{x^2}{2} - \\frac{1}{2x^2}$ [B1].
+Then $1 + \\left(\\frac{dy}{dx}\\right)^2 = 1 + \\frac{x^4}{4} - \\frac{1}{2} + \\frac{1}{4x^4} = \\frac{x^4}{4} + \\frac{1}{2} + \\frac{1}{4x^4} = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$ [M1].
+Since $\\frac{x^2}{2} + \\frac{1}{2x^2} > 0$, arc length $L = \\int_1^2 \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx = \\left[\\frac{x^3}{6} - \\frac{1}{2x}\\right]_1^2$ [M1] $= \\left(\\frac{4}{3} - \\frac{1}{4}\\right) - \\left(\\frac{1}{6} - \\frac{1}{2}\\right) = \\frac{17}{12}$ [A1].
+(b) About the $x$-axis: $S_x = 2\\pi\\int_1^2 y\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 \\left(\\frac{x^3}{6} + \\frac{1}{2x}\\right)\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
+$= 2\\pi\\int_1^2 \\left(\\frac{x^5}{12} + \\frac{x}{3} + \\frac{1}{4x^3}\\right)\\,dx = 2\\pi\\left[\\frac{x^6}{72} + \\frac{x^2}{6} - \\frac{1}{8x^2}\\right]_1^2$ [M1]
+$= 2\\pi\\left(\\frac{63}{72} + \\frac{3}{6} + \\frac{3}{32}\\right) = 2\\pi\\cdot\\frac{47}{32} = \\frac{47\\pi}{16}$ [A1].
+About the $y$-axis: $S_y = 2\\pi\\int_1^2 x\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 x\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
+$= 2\\pi\\int_1^2 \\left(\\frac{x^3}{2} + \\frac{1}{2x}\\right)\\,dx = 2\\pi\\left[\\frac{x^4}{8} + \\frac{1}{2}\\ln x\\right]_1^2$ [M1]
+$= 2\\pi\\left(\\frac{15}{8} + \\frac{1}{2}\\ln 2\\right) = \\pi\\left(\\frac{15}{4} + \\ln 2\\right)$ [A1].`
       },
       {
-        num: 5, marks: 6, topic: 'Pure: 2-Var Quadratic Approximation',
-        prompt: `(a) [4m] Find the quadratic Taylor approximation of $f(x, y) = \\ln(1 + x + 2y)$ around $(0, 0)$.\n(b) [2m] Use it to estimate $\\ln(1.12)$ at $(0.02, 0.05)$ and compare with the exact value to 4 d.p.`,
-        solution: `(a) $f(0,0)=0, f_x=1, f_y=2, f_{xx}=-1, f_{xy}=-2, f_{yy}=-4 \\implies Q(x,y) = (x+2y) - \\frac{1}{2}(x+2y)^2$.\n(b) At $(0.02, 0.05)$: $0.12 - 0.0072 = 0.1128$ (exact $\\ln(1.12) \\approx 0.1133$, error $0.0005$).`
+        num: 5, marks: 11, topic: 'Pure — Linear Transformations, Invariant Lines & Matrix Diagonalisation',
+        prompt: `A linear transformation $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ is represented by the matrix $\\mathbf{A} = \\begin{pmatrix} 5 & -3 \\\\ 6 & -4 \\end{pmatrix}$.
+(a) [3m] Find the eigenvalues and corresponding eigenvectors of $\\mathbf{A}$, and write down the equations of all invariant lines through the origin under $T$.
+(b) [4m] Determine whether $T$ has any invariant lines of the form $y = mx + c$ with $c \\neq 0$, proving your answer algebraically.
+(c) [4m] Express $\\mathbf{A}^n$ in closed form for any positive integer $n$. A polygon of area $15\\text{ units}^2$ is transformed $n$ times by $T$. Find the least positive integer $n$ for which the image polygon has area exceeding $10^4\\text{ units}^2$, and explain the geometric significance of $\\det(\\mathbf{A}) < 0$.`,
+        solution: `(a) $\\det(\\mathbf{A} - \\lambda\\mathbf{I}) = (5 - \\lambda)(-4 - \\lambda) + 18 = \\lambda^2 - \\lambda - 2 = (\\lambda - 2)(\\lambda + 1) = 0 \\implies \\lambda = 2, -1$ [A1].
+For $\\lambda = 2$: $\\mathbf{e}_1 = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$; for $\\lambda = -1$: $\\mathbf{e}_2 = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$ [A1].
+Invariant lines through the origin: $y = x$ and $y = 2x$ [B1].
+(b) The image of $(x, mx + c)^\\top$ is $\\begin{pmatrix} (5 - 3m)x - 3c \\\\ (6 - 4m)x - 4c \\end{pmatrix}$ [M1].
+For this to lie on $y = mx + c$ for all $x \\in \\mathbb{R}$: $(6 - 4m)x - 4c = m((5 - 3m)x - 3c) + c$ [M1].
+Comparing $x$-coefficients: $3m^2 - 9m + 6 = 0 \\implies m = 1$ or $m = 2$ [A1].
+Comparing constant terms: $-4c = (1 - 3m)c \\implies (3m - 5)c = 0$. Since $c \\neq 0$, this requires $m = \\frac{5}{3}$, contradicting $m \\in \\{1, 2\\}$. Hence no invariant lines with $c \\neq 0$ exist [A1].
+(c) With $\\mathbf{Q} = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$ and $\\mathbf{Q}^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$:
+$\\mathbf{A}^n = \\mathbf{Q}\\begin{pmatrix} 2^n & 0 \\\\ 0 & (-1)^n \\end{pmatrix}\\mathbf{Q}^{-1}$ [M1] $= \\begin{pmatrix} 2^{n+1} - (-1)^n & (-1)^n - 2^n \\\\ 2^{n+1} - 2(-1)^n & 2(-1)^n - 2^n \\end{pmatrix}$ [A1].
+Area after $n$ transformations $= 15|\\det\\mathbf{A}|^n = 15\\cdot 2^n > 10^4 \\iff 2^n > \\frac{2000}{3} \\approx 666.7 \\implies n = 10$ (since $2^9 = 512, 2^{10} = 1024$) [A1].
+Since $\\det(\\mathbf{A}) = -2 < 0$, each application of $T$ reverses orientation (clockwise $\\leftrightarrow$ anticlockwise), so orientation is reversed for odd $n$ and preserved for even $n$ [B1].`
       },
       {
-        num: 6, marks: 7, topic: 'Pure: Euler’s Method & Error Analysis',
-        prompt: `Consider the initial value problem $\\frac{dy}{dx} = x + y$, $y(0) = 1$.\n(a) [3m] Use Euler's method with step size $h = 0.2$ to estimate $y(0.6)$.\n(b) [3m] Find the exact solution $y(x)$ and compute the percentage error at $x = 0.6$ to 2 d.p.\n(c) [1m] Explain geometrically why Euler's method underestimates $y(0.6)$.`,
-        solution: `(a) $y_1 = 1.2$, $y_2 = 1.2 + 0.2(1.4) = 1.48$, $y_3 = 1.48 + 0.2(1.88) = 1.856$.\n(b) Integrating factor $e^{-x}$ gives $y = 2e^x - x - 1$; $y(0.6) = 2e^{0.6} - 1.6 \\approx 2.0442$, percentage error $\\approx 9.21\\%$.\n(c) Since $y'' = 2e^x > 0$, the solution curve is strictly concave upwards, so tangent segments lie below the curve.`
+        num: 6, marks: 7, topic: 'Stats — Contextual Counting Process & Thinning',
+        prompt: `At a coastal monitoring buoy, rogue waves are detected independently and randomly at a constant average rate of $1.8$ per day.
+(a) [2m] State a suitable probability distribution for the number of rogue waves $W$ detected in a $5$-day period, giving its parameter(s), and find $P(W \\ge 10)$ correct to $4$ decimal places.
+(b) [3m] Each detected rogue wave independently triggers an emergency alert with probability $\\frac{1}{3}$. Find the probability that in a given $5$-day period, exactly $2$ emergency alerts are triggered (to $4$ decimal places).
+(c) [2m] Given that a total of $5$ rogue waves were detected during a particular $5$-day period, find the exact probability that at most $1$ emergency alert was triggered.`,
+        solution: `(a) $W \\sim \\text{Po}(1.8 \\times 5) = \\text{Po}(9)$ [B1].
+$P(W \\ge 10) = 1 - P(W \\le 9) \\approx 0.4126$ [A1].
+(b) By independent thinning of a Poisson process, the number of emergency alerts $A$ in $5$ days follows $A \\sim \\text{Po}\\left(9 \\times \\frac{1}{3}\\right) = \\text{Po}(3)$ [M1].
+Thus $P(A = 2) = \\frac{3^2 e^{-3}}{2!}$ [M1] $= \\frac{9}{2}e^{-3} \\approx 0.2240$ [A1].
+(c) Conditional on $W = 5$, each of the $5$ detected waves independently triggers an alert with probability $\\frac{1}{3}$, so $A \\mid (W = 5) \\sim B\\left(5, \\frac{1}{3}\\right)$ [M1].
+$P(A \\le 1 \\mid W = 5) = \\left(\\frac{2}{3}\\right)^5 + 5\\left(\\frac{1}{3}\\right)\\left(\\frac{2}{3}\\right)^4 = \\frac{32 + 80}{243} = \\frac{112}{243}$ [A1].`
       },
       {
-        num: 7, marks: 7, topic: 'Pure: Non-Homogeneous Recurrence',
-        prompt: `A sequence satisfies $u_{n+1} = 3u_n + 2^n$ for $n \\ge 0$, with $u_0 = 4$.\n(a) [4m] Find a closed-form expression for $u_n$ in terms of $n$.\n(b) [3m] Hence find the exact value of $\\sum_{k=0}^{n-1} u_k$ in terms of $n$.`,
-        solution: `(a) Particular $u_n^{(p)} = -2^n$; general $u_n = A\\cdot 3^n - 2^n$; $u_0 = 4 \\implies u_n = 5\\cdot 3^n - 2^n$.\n(b) $\\sum_{k=0}^{n-1} u_k = 5\\frac{3^n - 1}{2} - (2^n - 1) = \\frac{5\\cdot 3^n - 2^{n+1} - 3}{2}$.`
+        num: 7, marks: 8, topic: 'Stats — Contextual Waiting-Time Distribution & Memoryless Property',
+        prompt: `An automated scanner inspects circuit boards one by one until it detects a defective board. Each board is independently defective with probability $p$ ($0 < p < 1$). Let $N$ be the number of boards inspected up to and including the first defective board.
+(a) [2m] State the probability distribution of $N$, and show that $P(N > k) = (1 - p)^k$ for any positive integer $k$.
+(b) [3m] Prove that $P(N > m + k \\mid N > m) = P(N > k)$ for all positive integers $m, k$, and interpret this property in the context of the scanner.
+(c) [3m] Given that $\\text{Var}(N) = 20$, find the exact value of $p$, and hence find the exact probability that $N$ is even.`,
+        solution: `(a) $N \\sim \\text{Geo}(p)$ with $P(N = r) = (1 - p)^{r-1}p$ for $r = 1, 2, \\dots$ [B1].
+$N > k$ occurs iff the first $k$ boards are all non-defective, which has probability $(1 - p)^k$ (or $\\sum_{r=k+1}^\\infty (1-p)^{r-1}p = (1-p)^k$) [A1].
+(b) $P(N > m + k \\mid N > m) = \\frac{P(N > m + k \\cap N > m)}{P(N > m)} = \\frac{P(N > m + k)}{P(N > m)}$ [M1] $= \\frac{(1 - p)^{m+k}}{(1 - p)^m} = (1 - p)^k = P(N > k)$ [A1].
+Interpretation: given that the first $m$ boards were non-defective, the number of additional boards needed to find the first defective board has the exact same distribution as starting afresh [B1].
+(c) $\\text{Var}(N) = \\frac{1 - p}{p^2} = 20 \\implies 20p^2 + p - 1 = (5p - 1)(4p + 1) = 0$ [M1].
+Since $0 < p < 1$, $p = \\frac{1}{5} = 0.2$ [A1].
+$P(N\\text{ is even}) = \\sum_{j=1}^\\infty (1 - p)^{2j-1}p = \\frac{p(1 - p)}{1 - (1 - p)^2} = \\frac{1 - p}{2 - p} = \\frac{0.8}{1.8} = \\frac{4}{9}$ [A1].`
       },
       {
-        num: 8, marks: 6, topic: 'Pure: Polar Inner Loop Area',
-        prompt: `A curve has polar equation $r = 1 + 2\\cos\\theta$ for $-\\pi < \\theta \\le \\pi$.\n(a) [2m] Find the exact values of $\\theta$ at which the curve passes through the pole $O$.\n(b) [4m] Find the exact area of the inner loop of the curve.`,
-        solution: `(a) $1 + 2\\cos\\theta = 0 \\implies \\theta = \\pm \\frac{2\\pi}{3}$.\n(b) Area $= 2\\cdot\\frac{1}{2}\\int_{2\\pi/3}^{\\pi} (1 + 2\\cos\\theta)^2\\,d\\theta = \\left[3\\theta + 4\\sin\\theta + \\sin 2\\theta\\right]_{2\\pi/3}^{\\pi} = \\pi - \\frac{3\\sqrt{3}}{2}$.`
+        num: 8, marks: 8, topic: 'Stats — Continuous Random Variables & Transformation',
+        prompt: `The lifetime $X$ (in thousands of hours) of an optical sensor has probability density function
+$$f(x) = \\begin{cases} \\dfrac{k}{x^3}, & 1 \\le x \\le 2, \\\\ 0, & \\text{otherwise.} \\end{cases}$$
+(a) [2m] Show that $k = \\frac{8}{3}$ and find the cumulative distribution function $F(x)$ for all $x \\in \\mathbb{R}$.
+(b) [3m] Find the exact mean $E(X)$ and exact median $m$ of $X$.
+(c) [3m] Define the sensor's degradation index by $Y = \\frac{1}{X^2}$. Find the probability density function $g(y)$ of $Y$, and hence identify the distribution of $Y$.`,
+        solution: `(a) $\\int_1^2 k x^{-3}\\,dx = k\\left[-\\frac{1}{2x^2}\\right]_1^2 = \\frac{3k}{8} = 1 \\implies k = \\frac{8}{3}$ [A1].
+For $1 \\le x \\le 2$: $F(x) = \\int_1^x \\frac{8}{3}t^{-3}\\,dt = \\frac{4}{3}\\left(1 - \\frac{1}{x^2}\\right)$, with $F(x) = 0$ for $x < 1$ and $F(x) = 1$ for $x > 2$ [A1].
+(b) $E(X) = \\int_1^2 x\\cdot\\frac{8}{3x^3}\\,dx = \\frac{8}{3}\\left[-\\frac{1}{x}\\right]_1^2 = \\frac{4}{3}$ [A1].
+For the median $m$: $F(m) = \\frac{1}{2} \\implies \\frac{4}{3}\\left(1 - \\frac{1}{m^2}\\right) = \\frac{1}{2} \\implies \\frac{1}{m^2} = \\frac{5}{8}$ [M1], so $m = \\sqrt{\\frac{8}{5}} = \\frac{2\\sqrt{10}}{5}$ [A1].
+(c) As $x \\in [1, 2]$, $y = \\frac{1}{x^2} \\in \\left[\\frac{1}{4}, 1\\right]$. For $y \\in \\left[\\frac{1}{4}, 1\\right]$:
+$G(y) = P(Y \\le y) = P\\left(X \\ge \\frac{1}{\\sqrt{y}}\\right) = 1 - F\\left(\\frac{1}{\\sqrt{y}}\\right) = 1 - \\frac{4}{3}(1 - y) = \\frac{4y - 1}{3}$ [M1].
+Differentiating gives $g(y) = \\frac{4}{3}$ for $\\frac{1}{4} \\le y \\le 1$, and $0$ otherwise [A1], so $Y \\sim U\\left(\\frac{1}{4}, 1\\right)$ (continuous uniform distribution on $[\\frac{1}{4}, 1]$) [B1].`
       },
       {
-        num: 9, marks: 6, topic: 'Stats: Geometric & Poisson',
-        prompt: `(a) [3m] Prove the memoryless property of $X \\sim \\text{Geo}(p)$: $P(X > m + n \\mid X > m) = P(X > n)$.\n(b) [3m] Independent errors occur randomly at constant average rates of $1.2$/page (typos) and $0.8$/page (formatting). Find the probability that a 3-page report has at most 4 total errors.`,
-        solution: `(a) $(1-p)^{m+n}/(1-p)^m = (1-p)^n = P(X > n)$.\n(b) Total $Y \\sim \\text{Po}(3(1.2+0.8)) = \\text{Po}(6) \\implies P(Y \\le 4) \\approx 0.2851$.`
+        num: 9, marks: 9, topic: 'Stats — Contextual Two-Sample Comparison & Confidence Interval',
+        prompt: `A battery engineer compares the discharge times (in hours) of two independent battery designs, Design $A$ and Design $B$, which are assumed to follow normal distributions with possibly unequal population variances. Random samples give:
+- Design $A$: $n_A = 10$, $\\bar{x}_A = 14.6$, $s_A^2 = 2.40$
+- Design $B$: $n_B = 12$, $\\bar{x}_B = 13.1$, $s_B^2 = 1.60$
+
+(a) [5m] Carry out an appropriate hypothesis test at the $5\\%$ significance level to determine whether Design $A$ has a strictly greater mean discharge time than Design $B$. (Round the degrees of freedom down to the nearest integer.)
+(b) [2m] Construct a $95\\%$ confidence interval for $\\mu_A - \\mu_B$ (to $3$ decimal places), and explain how this interval relates to a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level.
+(c) [2m] Explain why assuming equal population variances without prior justification is risky here, and state how the validity of the test would be affected if the discharge times were strongly skewed.`,
+        solution: `(a) Hypotheses: $H_0: \\mu_A = \\mu_B$ vs $H_1: \\mu_A > \\mu_B$ [B1].
+Using Welch's two-sample $t$-test (unequal variances): $\\text{SE} = \\sqrt{\\frac{2.40}{10} + \\frac{1.60}{12}} = \\sqrt{0.24 + 0.13333} \\approx 0.6110$ [M1].
+Test statistic: $t = \\frac{14.6 - 13.1}{0.6110} \\approx 2.455$ [A1].
+Degrees of freedom: $\\nu = \\frac{(0.24 + 4/30)^2}{0.24^2/9 + (4/30)^2/11} \\approx 17.39 \\to \\nu = 17$ [A1].
+One-tailed $5\\%$ critical value $t_{17, 0.05} \\approx 1.740$ ($p \\approx 0.0126 < 0.05$). Since $2.455 > 1.740$, reject $H_0$: there is sufficient evidence at the $5\\%$ level that Design $A$ has a strictly greater mean discharge time [A1].
+(b) With $t_{17, 0.025} \\approx 2.110$, the $95\\%$ CI is $1.5 \\pm 2.110(0.6110) = (0.211, 2.789)$ [A1].
+Since $0$ lies outside $(0.211, 2.789)$, a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level would also reject $H_0$ [B1].
+(c) Assuming equal variances when $\\sigma_A^2 \\neq \\sigma_B^2$ (especially with unequal sample sizes) can distort the standard error and inflate or deflate the false-rejection rate [B1].
+Because both sample sizes ($10$ and $12$) are small, the Central Limit Theorem does not apply, so strong skewness violates the normality assumption and invalidates the $t$-distribution critical values [B1].`
       },
       {
-        num: 10, marks: 6, topic: 'Stats: Continuous RV Transformation',
-        prompt: `Wait time $T \\sim \\text{Exp}(\\lambda)$ with $\\lambda = 0.5$. Let $Y = \\min(T, 4)$ be the capped waiting time.\n(a) [4m] Compute $\\mathbb{E}(Y)$ exactly.\n(b) [2m] Explain why $Y$ is neither purely discrete nor purely continuous, stating $P(Y = 4)$.`,
-        solution: `(a) $\\mathbb{E}[\\min(T, 4)] = \\int_0^4 t\\lambda e^{-\\lambda t}\\,dt + 4 e^{-4\\lambda} = 2(1 - e^{-2}) \\approx 1.7293$.\n(b) $Y$ has a continuous density on $[0, 4)$ together with a discrete point mass $P(Y = 4) = P(T \\ge 4) = e^{-2}$.`
+        num: 10, marks: 9, topic: 'Stats — Contextual Distribution Fit Assessment',
+        prompt: `A logistics manager records the number of damaged parcels $X$ per delivery van across $100$ randomly chosen vans:
+| Damaged parcels $x$ | $0$ | $1$ | $2$ | $3$ | $\\ge 4$ |
+| --- | --- | --- | --- | --- | --- |
+| Observed vans | $42$ | $31$ | $18$ | $6$ | $3$ |
+
+The manager claims that damaged parcels occur independently and randomly at a constant average rate of $1.0$ per van.
+(a) [6m] Carry out an appropriate test at the $5\\%$ significance level to determine whether the manager's claim fits the observed data, showing clearly any necessary grouping of classes.
+(b) [3m] Suppose instead that the manager had not specified the average rate of $1.0$ in advance, and had estimated the mean rate from the ungrouped raw data. State how the degrees of freedom of the test would change, and explain why the $5\\%$ critical value decreases.`,
+        solution: `(a) Under the manager's claim, $X \\sim \\text{Po}(1.0)$; test $H_0$: $X \\sim \\text{Po}(1.0)$ vs $H_1$: $X$ does not follow $\\text{Po}(1.0)$ [B1].
+Expected frequencies $E_x = 100\\cdot\\frac{e^{-1}}{x!}$: $E_0 = 36.79$, $E_1 = 36.79$, $E_2 = 18.39$, $E_3 = 6.13$, $E_{\\ge 4} = 100 - 98.10 = 1.90$ [M1].
+Since $E_{\\ge 4} = 1.90 < 5$, combine $x = 3$ and $x \\ge 4$ into a single class $x \\ge 3$ with $O_{\\ge 3} = 9$ and $E_{\\ge 3} = 8.03 \\ge 5$ [B1].
+Test statistic: $\\chi^2_{\\text{calc}} = \\frac{(42 - 36.79)^2}{36.79} + \\frac{(31 - 36.79)^2}{36.79} + \\frac{(18 - 18.39)^2}{18.39} + \\frac{(9 - 8.03)^2}{8.03}$ [M1] $= 0.738 + 0.911 + 0.008 + 0.117 \\approx 1.775$ [A1].
+With $4$ combined classes and $0$ estimated parameters, $\\nu = 4 - 1 = 3$. At $5\\%$, $\\chi^2_{3, 0.05} = 7.815$. Since $1.775 < 7.815$, do not reject $H_0$: there is insufficient evidence against the $\\text{Po}(1.0)$ model [A1].
+(b) Estimating $1$ parameter ($\\lambda$) from the data reduces the degrees of freedom by $1$, from $\\nu = 3$ to $\\nu = 4 - 1 - 1 = 2$ [B1].
+The $5\\%$ critical value decreases from $7.815$ to $\\chi^2_{2, 0.05} = 5.991$ [B1].
+This happens because fitting $\\hat{\\lambda}$ to the sample pulls the expected frequencies closer to the observed frequencies, naturally lowering $\\chi^2_{\\text{calc}}$ even when $H_0$ is false; a smaller critical value compensates for this extra flexibility [B1].`
       },
       {
-        num: 11, marks: 6, topic: 'Stats: Paired $t$-Test & CI Duality',
-        prompt: `Eight athletes recorded sprint times before and after training. Assuming the differences $d = \\text{Before} - \\text{After}$ follow a Normal distribution, the sample yields $\\sum d = 1.60$ and $\\sum d^2 = 0.68$.\n(a) [4m] Construct a $95\\%$ confidence interval for the mean improvement $\\mu_D$.\n(b) [2m] Hence conclude a 2-tail test of $H_0: \\mu_D = 0$ at the $5\\%$ significance level.`,
-        solution: `(a) $\\bar{d} = 0.20, s_d^2 = \\frac{1}{7}(0.68 - 0.32) = 0.05143 \\implies 0.20 \\pm 2.365\\sqrt{0.05143/8} = [0.010, 0.390]$.\n(b) Since $0 \\notin [0.010, 0.390]$, reject $H_0$ at the $5\\%$ level.`
-      },
-      {
-        num: 12, marks: 6, topic: 'Stats: $\\chi^2$ Goodness-of-Fit',
-        prompt: `A 6-sided die is rolled $120$ times, yielding observed counts $[14, 24, 18, 26, 15, 23]$ for faces $1$ to $6$.\n(a) [5m] Carry out an appropriate statistical test at the $5\\%$ significance level for whether the die is fair.\n(b) [1m] State how the degrees of freedom change if one instead tests goodness of fit to a 1-parameter distribution whose mean is estimated from the sample.`,
-        solution: `(a) $E_i = 20$; $\\chi^2 = \\frac{36+16+4+36+25+9}{20} = 6.30 < 11.07$ ($\\nu = 5$) $\\implies$ do not reject fairness.\n(b) Estimating 1 parameter reduces the degrees of freedom by $1$ to $k - 2$.`
-      },
-      {
-        num: 13, marks: 7, topic: 'Stats: Non-Parametric Tests',
-        prompt: `Nine paired differences are $+1.2, -0.4, +3.5, +0.9, -2.1, +4.0, +0.2, +2.8, +1.7$.\n(a) [3m] Carry out a non-parametric 1-tail test of $H_0: m = 0$ against $H_1: m > 0$ at the $5\\%$ significance level that makes no assumption about symmetry.\n(b) [3m] Carry out a second non-parametric 1-tail test at the $5\\%$ level assuming the differences are symmetrically distributed.\n(c) [1m] Explain briefly why the two tests reach different conclusions.`,
-        solution: `(a) Sign test: $S = 7$ positives out of $9$, $P(B(9,0.5) \\ge 7) = 0.0898 > 0.05 \\implies$ do not reject $H_0$.\n(b) Wilcoxon signed-rank: negatives $-0.4$ (rank 2), $-2.1$ (rank 6) $\\implies T^- = 8 \\le 8$ (5% critical value) $\\implies$ reject $H_0$.\n(c) Wilcoxon incorporates the relative magnitudes of the differences via ranks, giving higher statistical power.`
-      },
-      {
-        num: 14, marks: 7, topic: 'Stats: Continuous PDF & Transformation',
-        prompt: `A continuous random variable $X$ has probability density function $f(x) = kx(2 - x)$ for $0 \\le x \\le 2$, and $0$ otherwise.\n(a) [2m] Show that $k = \\frac{3}{4}$.\n(b) [2m] State the median of $X$ by symmetry and find $\\text{Var}(X)$ exactly.\n(c) [3m] Find the probability density function of $Y = X^2$ for $0 \\le y \\le 4$.`,
-        solution: `(a) $\\int_0^2 x(2-x)\\,dx = \\frac{4}{3} \\implies k = \\frac{3}{4}$.\n(b) Median $= \\mathbb{E}(X) = 1$; $\\mathbb{E}(X^2) = \\frac{3}{4}\\int_0^2(2x^3-x^4)\\,dx = \\frac{6}{5} \\implies \\text{Var}(X) = \\frac{1}{5}$.\n(c) $F_Y(y) = F_X(\\sqrt{y}) \\implies f_Y(y) = f_X(\\sqrt{y})\\cdot\\frac{1}{2\\sqrt{y}} = \\frac{3}{8}(2 - \\sqrt{y})$ for $0 \\le y \\le 4$.`
-      },
-      {
-        num: 15, marks: 6, topic: 'Stats: Contingency Table Test',
-        prompt: `A survey of $200$ commuters records preferred transport mode across age groups: Under 30 (Train $72$, Bus $28$); 30 and above (Train $48$, Bus $52$).\n(a) [4m] Carry out a test of independence between age group and preferred transport mode at the $1\\%$ significance level (without Yates' correction).\n(b) [2m] Comment on what the result implies about commuter preferences across the two age groups.`,
-        solution: `(a) Expected counts: Under 30 ($60, 40$), 30+ ($60, 40$). $\\chi^2 = \\frac{144}{60}+\\frac{144}{40}+\\frac{144}{60}+\\frac{144}{40} = 12.0 > 6.635$ ($\\nu = 1$) $\\implies$ reject $H_0$.\n(b) Strong evidence of association: younger commuters prefer Train noticeably more than older commuters.`
-      },
-      {
-        num: 16, marks: 6, topic: 'Stats: Two-Sample Comparison',
-        prompt: `Two fertilisers A and B are tested on independent random plots of crops, with yields assumed Normal and having equal population variances. Fertiliser A ($n_1 = 6$) gives $\\bar{x}_1 = 42.5, s_1^2 = 12.0$; Fertiliser B ($n_2 = 8$) gives $\\bar{x}_2 = 38.0, s_2^2 = 16.0$.\n(a) [2m] Compute the pooled unbiased estimate of the common variance $s_p^2$.\n(b) [4m] Test at the $5\\%$ significance level whether Fertiliser A produces a higher mean yield than Fertiliser B.`,
-        solution: `(a) $s_p^2 = \\frac{5(12) + 7(16)}{12} = \\frac{43}{3} \\approx 14.33$.\n(b) $H_0: \\mu_A = \\mu_B$, $H_1: \\mu_A > \\mu_B$; $t = \\frac{42.5 - 38.0}{\\sqrt{\\frac{43}{3}(\\frac{1}{6}+\\frac{1}{8})}} \\approx 2.201 > 1.782$ ($t_{12, 0.05}$) $\\implies$ reject $H_0$.`
+        num: 11, marks: 9, topic: 'Stats — Contextual Non-Parametric Paired Comparison',
+        prompt: `A clinical nutritionist investigates whether a new dietary supplement reduces resting systolic blood pressure. For $9$ randomly selected patients, the reductions in blood pressure (in mmHg, defined as $\\text{Before} - \\text{After}$) are:
+$$12,\\ -3,\\ 8,\\ 15,\\ -1,\\ 6,\\ 11,\\ -4,\\ 9.$$
+(a) [5m] Carry out an appropriate non-parametric test that uses both the signs and magnitudes of the differences at the $5\\%$ significance level to determine whether the supplement reduces median resting systolic blood pressure. (You may use the exact $5\\%$ one-tailed critical value $8$ for $n = 9$.)
+(b) [2m] State the distributional assumption required for the test in (a) to be valid, and explain why a parametric test on the mean might be unsuitable if the population of differences has heavy tails.
+(c) [2m] If instead a simpler non-parametric test using only the signs of the $9$ differences had been carried out at the $5\\%$ significance level, show that the conclusion would differ, and explain why the test in (a) was more sensitive here.`,
+        solution: `(a) Let $m$ be the population median reduction; test $H_0: m = 0$ vs $H_1: m > 0$ using a Wilcoxon signed-rank test [B1].
+Ranking the $9$ distinct absolute differences $|d_i|$ from $1$ to $9$:
+$|-1| \\to 1(-)$, $|-3| \\to 2(-)$, $|-4| \\to 3(-)$, $|6| \\to 4(+)$, $|8| \\to 5(+)$, $|9| \\to 6(+)$, $|11| \\to 7(+)$, $|12| \\to 8(+)$, $|15| \\to 9(+)$ [M1].
+Rank sums: $W_- = 1 + 2 + 3 = 6$ and $W_+ = 4 + 5 + 6 + 7 + 8 + 9 = 39$ (check $6 + 39 = 45$) [A1].
+For $H_1: m > 0$, the test statistic is $T = W_- = 6$ [B1].
+Since $T = 6 \\le 8$ (exact $p$-value $= \\frac{14}{512} \\approx 0.0273 < 0.05$), reject $H_0$ at the $5\\%$ significance level: there is sufficient evidence that the supplement reduces median blood pressure [A1].
+(b) The Wilcoxon signed-rank test assumes that the population distribution of differences is symmetric about its median $m$ [B1].
+A paired $t$-test relies on normality of differences for small $n = 9$; heavy tails or outliers inflate the sample variance and distort the $t$-distribution [B1].
+(c) For the sign test, $6$ of the $9$ differences are positive; under $H_0$, $X \\sim B(9, 0.5)$ gives $P(X \\ge 6) = \\frac{84 + 36 + 9 + 1}{512} = \\frac{130}{512} \\approx 0.2539 > 0.05$, so $H_0$ would not be rejected [A1].
+Because the $3$ negative differences ($-1, -3, -4$) were very small in magnitude while the $6$ positive differences ($6$ to $15$) were much larger, the signed-rank test leveraged magnitude information that the sign test discarded [B1].`
       }
     ]
   },
@@ -362,69 +656,160 @@ export const ALEVEL_EXAMS = {
     moduleId: 'exam-h3-9820-p1',
     pillar: 'h3math',
     code: '9820 Paper 1 (80m)',
-    title: 'H3 Mathematics — Official-Style Proof & Text Paper (12 Qs · 80 Marks)',
+    title: 'H3 Mathematics — Proof & Mathematical Text Paper (6 Qs · 80 Marks)',
     durationMins: 180,
     totalMarks: 80,
     questions: [
       {
-        num: 1, marks: 5, topic: 'Geometry & Existence',
-        prompt: `Five points are placed inside or on the boundary of an equilateral triangle of side length $2$. Prove that there exist two points whose distance apart is at most $1$.`,
-        solution: `Connect midpoints of the 3 sides to partition the triangle into $4$ congruent equilateral sub-triangles of side length $1$. By Pigeonhole, 2 of the 5 points lie in the same sub-triangle, whose maximum diameter is $1$.`
+        num: 1, marks: 12, topic: 'Proof Techniques — Strong Induction, Invariants & Double Counting',
+        prompt: `A single pile of $n$ stones ($n \\ge 1$) is repeatedly split into smaller piles. In each move, a player selects any pile of size $s \\ge 2$, splits it into two non-empty piles of sizes $a$ and $b$ ($a + b = s$), and earns a score equal to $ab$. The process ends when $n$ piles of size $1$ remain.
+(a) [4m] Prove by strong mathematical induction on $n$ that the total score earned is always $\\binom{n}{2}$, regardless of how the splits are chosen.
+(b) [4m] Give an alternative direct combinatorial proof of the same result without using induction.
+(c) [4m] Suppose instead that splitting a pile of size $a + b$ into piles of sizes $a$ and $b$ earns a score of $ab(a + b)$. Prove that the total score is again independent of the sequence of splits, and find its exact closed form in terms of $n$.`,
+        solution: `(a) Let $P(n)$ be the statement that any sequence of splits of $n$ stones yields total score $\\binom{n}{2}$.
+Base case $n = 1$: no splits are possible, total score is $0 = \\binom{1}{2}$, so $P(1)$ holds [B1].
+Inductive hypothesis: assume $P(k)$ holds for all integers $1 \\le k < n$ ($n \\ge 2$) [B1].
+Inductive step: suppose the first split divides $n$ into $a$ and $b$ ($1 \\le a, b < n$, $a + b = n$). By the inductive hypothesis, splitting the two sub-piles independently earns $\\binom{a}{2}$ and $\\binom{b}{2}$, so total score is
+$ab + \\binom{a}{2} + \\binom{b}{2} = \\frac{2ab + a(a - 1) + b(b - 1)}{2}$ [M1]
+$= \\frac{(a + b)^2 - (a + b)}{2} = \\frac{n(n - 1)}{2} = \\binom{n}{2}$. Thus $P(n)$ holds, completing the strong induction [A1].
+(b) Model the $n$ stones as $n$ vertices of a graph, initially forming a complete graph $K_n$ with $\\binom{n}{2}$ edges (one edge between every unordered pair of stones) [M1].
+Whenever a pile of size $a + b$ is split into two piles of sizes $a$ and $b$, the number of edges connecting a stone in the $a$-pile to a stone in the $b$-pile is exactly $ab$ — we delete precisely those $ab$ edges [M1].
+Every pair of stones starts in the same pile and ends in different piles of size $1$, so each of the $\\binom{n}{2}$ edges is deleted in exactly one move [M1].
+Hence the sum of scores $ab$ over all moves equals the total number of edges deleted, which is $\\binom{n}{2}$ [A1].
+(c) Observe the algebraic identity $(a + b)^3 - a^3 - b^3 = 3ab(a + b)$ [M1].
+Define the potential function $\\Phi = \\sum_{\\text{piles } i} s_i^3$ [M1].
+Each split of a pile of size $a + b$ into $a$ and $b$ decreases $\\Phi$ by $(a + b)^3 - a^3 - b^3 = 3ab(a + b)$, which is $3$ times the move's score [M1].
+Initially $\\Phi_{\\text{start}} = n^3$ and at termination $\\Phi_{\\text{end}} = n\\cdot 1^3 = n$. Summing over all moves telescopes to $3(\\text{Total Score}) = n^3 - n$, so the total score is always $\\frac{n^3 - n}{3} = \\frac{n(n - 1)(n + 1)}{3}$ [A1].`
       },
       {
-        num: 2, marks: 6, topic: 'Number Theory & Modular Invariants',
-        prompt: `(a) [4m] Prove that for every positive integer $n$, the number $n^5 - n$ is divisible by $30$.\n(b) [2m] Hence prove that for any integers $a, b, c$, $30 \\mid (a^5 + b^5 + c^5) \\iff 30 \\mid (a + b + c)$.`,
-        solution: `(a) $n^5 - n = n(n-1)(n+1)(n^2+1)$ is divisible by 2 and 3 (3 consecutive integers), and by 5 (check $n \\equiv 0, \\pm 1, \\pm 2 \\pmod 5$: $n^2+1 \\equiv 0$ when $n \\equiv \\pm 2$). Since $\\gcd(2,3,5)=1$, $30 \\mid (n^5 - n)$.\n(b) $a^5+b^5+c^5 \\equiv a+b+c \\pmod{30}$.`
+        num: 2, marks: 12, topic: 'Number Theory — Quadratic Residues, Diophantine Equations & Primes',
+        prompt: `(a) [3m] Prove that for any integer $n$, $n^2 \\equiv 0$ or $1 \\pmod{4}$, and deduce that no integer of the form $4k + 3$ ($k \\in \\mathbb{Z}$) can be written as the sum of two integer squares.
+(b) [5m] Prove that if a prime $p \\equiv 3 \\pmod{4}$ divides $a^2 + b^2$ for integers $a, b$, then $p$ divides both $a$ and $b$. Hence prove that the Diophantine equation
+$$y^2 = x^3 + 7$$
+has no integer solutions $(x, y)$.
+(c) [4m] Using the lemma in (b), prove that there are infinitely many primes of the form $4k + 1$.`,
+        solution: `(a) Writing $n = 2m$ gives $n^2 = 4m^2 \\equiv 0 \\pmod 4$, and writing $n = 2m + 1$ gives $n^2 = 4m(m + 1) + 1 \\equiv 1 \\pmod 4$ [B1].
+Hence for any integers $a, b$, $a^2 + b^2 \\equiv 0 + 0, 0 + 1, 1 + 0$, or $1 + 1 \\pmod 4$, i.e. $a^2 + b^2 \\in \\{0, 1, 2\} \\pmod 4$ [M1].
+Therefore $a^2 + b^2$ can never be congruent to $3 \\pmod 4$ [A1].
+(b) Suppose $p \\equiv 3 \\pmod 4$ divides $a^2 + b^2$ but $p \\nmid a$. Then $p \\nmid b$ as well, and $a^2 \\equiv -b^2 \\pmod p$. Raising to the odd power $\\frac{p - 1}{2}$ and applying Fermat's Little Theorem: $1 \\equiv a^{p-1} \\equiv (-1)^{(p-1)/2} b^{p-1} \\equiv -1 \\pmod p$, impossible since $p > 2$ [M1][A1].
+Now suppose $(x, y)$ is an integer solution to $y^2 = x^3 + 7$. If $x$ is even, $y^2 \\equiv 7 \\equiv 3 \\pmod 4$, impossible by (a). Thus $x$ must be odd [B1].
+Rewrite as $y^2 + 1 = x^3 + 8 = (x + 2)(x^2 - 2x + 4)$ [M1].
+Since $x$ is odd, $x - 1$ is even, so $x^2 - 2x + 4 = (x - 1)^2 + 3 \\equiv 3 \\pmod 4$ and is positive. Since a product of primes $\\equiv 1 \\pmod 4$ is $\\equiv 1 \\pmod 4$, $x^2 - 2x + 4$ must have a prime factor $p \\equiv 3 \\pmod 4$. Then $p \\mid (y^2 + 1^2)$, so by the lemma $p \\mid 1$, contradiction. Hence no integer solutions exist [A1].
+(c) Assume for contradiction that there are only finitely many primes of the form $4k + 1$, say $p_1, p_2, \\dots, p_m$ [B1].
+Consider $N = (2p_1 p_2 \\cdots p_m)^2 + 1 > 1$ [M1].
+Since $N$ is odd, every prime factor $q$ of $N$ is odd and satisfies $q \\mid (2p_1\\cdots p_m)^2 + 1^2$. By the lemma in (b), $q$ cannot satisfy $q \\equiv 3 \\pmod 4$ (otherwise $q \\mid 1$), so $q \\equiv 1 \\pmod 4$ [M1].
+However, $N \\equiv 1 \\pmod{p_i}$ for every $i = 1, \\dots, m$, so $q \\notin \\{p_1, \\dots, p_m\\}$, contradicting the assumption that the list was complete. Thus there are infinitely many primes of the form $4k + 1$ [A1].`
       },
       {
-        num: 3, marks: 6, topic: 'Cyclic Inequality',
-        prompt: `Given positive real numbers $x, y, z$ with $xyz = 1$, prove that $\\frac{1}{x^3(y+z)} + \\frac{1}{y^3(z+x)} + \\frac{1}{z^3(x+y)} \\ge \\frac{3}{2}$, and find all equality cases.`,
-        solution: `Set $a = 1/x, b = 1/y, c = 1/z$ ($abc = 1$). Term becomes $\\frac{a^2}{b+c}$. By Cauchy-Schwarz (Engel): $\\sum\\frac{a^2}{b+c} \\ge \\frac{(a+b+c)^2}{2(a+b+c)} = \\frac{a+b+c}{2} \\ge \\frac{3(abc)^{1/3}}{2} = \\frac{3}{2}$ (AM-GM). Equality iff $x=y=z=1$.`
+        num: 3, marks: 13, topic: 'Inequalities — Titu’s Lemma, Young’s Inequality & Hölder’s Inequality',
+        prompt: `(a) [4m] Prove that for all positive real numbers $a, b, c$ satisfying $abc = 1$,
+$$\\frac{a^2}{b + c} + \\frac{b^2}{c + a} + \\frac{c^2}{a + b} \\ge \\frac{3}{2},$$
+and determine all cases of equality.
+(b) [4m] Prove that $\\ln x \\le x - 1$ for all $x > 0$ with equality if and only if $x = 1$. Hence prove Young's inequality: for all $u, v > 0$ and real numbers $p, q > 1$ satisfying $\\frac{1}{p} + \\frac{1}{q} = 1$,
+$$uv \\le \\frac{u^p}{p} + \\frac{v^q}{q}.$$
+(c) [5m] Using Young's inequality, prove Hölder's inequality for positive real numbers $a_1, \\dots, a_n$ and $b_1, \\dots, b_n$ with $\\frac{1}{p} + \\frac{1}{q} = 1$ ($p, q > 1$):
+$$\\sum_{i=1}^n a_i b_i \\le \\left(\\sum_{i=1}^n a_i^p\\right)^{1/p}\\left(\\sum_{i=1}^n b_i^q\\right)^{1/q},$$
+and hence find the exact maximum value of $x + 2y + 3z$ subject to $x^3 + y^3 + z^3 = 1$ ($x, y, z > 0$).`,
+        solution: `(a) By the Cauchy-Schwarz inequality,
+$\\left(\\frac{a^2}{b+c} + \\frac{b^2}{c+a} + \\frac{c^2}{a+b}\\right)\\big((b+c) + (c+a) + (a+b)\\big) \\ge (a + b + c)^2$ [M1].
+Dividing by $2(a + b + c) > 0$ gives $\\sum_{\\text{cyc}} \\frac{a^2}{b+c} \\ge \\frac{a + b + c}{2}$ [A1].
+By AM-GM, $a + b + c \\ge 3(abc)^{1/3} = 3$, so $\\sum_{\\text{cyc}} \\frac{a^2}{b+c} \\ge \\frac{3}{2}$ [M1].
+Equality holds iff $a = b = c$ (from AM-GM) and $abc = 1$, i.e. $a = b = c = 1$ (which also achieves equality in Cauchy-Schwarz) [A1].
+(b) Let $h(x) = x - 1 - \\ln x$ ($x > 0$). Then $h'(x) = 1 - \\frac{1}{x}$, which is $< 0$ on $(0, 1)$, $0$ at $x = 1$, and $> 0$ on $(1, \\infty)$. Thus $h(x) \\ge h(1) = 0$ with equality iff $x = 1$, i.e. $\\ln x \\le x - 1$ [M1][A1].
+Let $A = \\frac{u^p}{p} + \\frac{v^q}{q} > 0$. Applying $\\ln x \\le x - 1$ to $x_1 = \\frac{u^p}{A}$ and $x_2 = \\frac{v^q}{A}$ with weights $\\frac{1}{p}, \\frac{1}{q}$:
+$\\frac{1}{p}\\ln\\left(\\frac{u^p}{A}\\right) + \\frac{1}{q}\\ln\\left(\\frac{v^q}{A}\\right) \\le \\frac{1}{p}\\left(\\frac{u^p}{A} - 1\\right) + \\frac{1}{q}\\left(\\frac{v^q}{A} - 1\\right) = \\frac{A}{A} - \\left(\\frac{1}{p} + \\frac{1}{q}\\right) = 0$ [M1].
+The LHS simplifies to $\\ln\\left(\\frac{uv}{A}\\right) \\le 0 \\implies uv \\le A = \\frac{u^p}{p} + \\frac{v^q}{q}$ [A1].
+(c) Let $S_a = \\left(\\sum_{i=1}^n a_i^p\\right)^{1/p}$ and $S_b = \\left(\\sum_{i=1}^n b_i^q\\right)^{1/q}$, and set $u_i = \\frac{a_i}{S_a}$, $v_i = \\frac{b_i}{S_b}$ [M1].
+Applying Young's inequality to each pair $(u_i, v_i)$ and summing over $i = 1, \\dots, n$:
+$\\frac{1}{S_a S_b}\\sum_{i=1}^n a_i b_i \\le \\frac{1}{p}\\sum_{i=1}^n \\frac{a_i^p}{S_a^p} + \\frac{1}{q}\\sum_{i=1}^n \\frac{b_i^q}{S_b^q} = \\frac{1}{p}(1) + \\frac{1}{q}(1) = 1$ [M1],
+giving $\\sum_{i=1}^n a_i b_i \\le S_a S_b$ [A1].
+Now apply Hölder's inequality with $p = 3$, $q = \\frac{3}{2}$, $(a_1, a_2, a_3) = (x, y, z)$, and $(b_1, b_2, b_3) = (1, 2, 3)$:
+$x + 2y + 3z \\le (x^3 + y^3 + z^3)^{1/3}(1^{3/2} + 2^{3/2} + 3^{3/2})^{2/3} = (1 + 2\\sqrt{2} + 3\\sqrt{3})^{2/3}$ [M1].
+Equality is attained when $x^3 : y^3 : z^3 = 1 : 2\\sqrt{2} : 3\\sqrt{3}$ with $x^3 + y^3 + z^3 = 1$, so the exact maximum is $(1 + 2\\sqrt{2} + 3\\sqrt{3})^{2/3}$ [A1].`
       },
       {
-        num: 4, marks: 6, topic: 'Series & Limits',
-        prompt: `(a) [3m] Show that $\\tan^{-1}\\!\\left(\\frac{1}{2r^2}\\right) = \\tan^{-1}(2r + 1) - \\tan^{-1}(2r - 1)$ for all positive integers $r$.\n(b) [3m] Hence evaluate $\\sum_{r=1}^\\infty \\tan^{-1}\\!\\left(\\frac{1}{2r^2}\\right)$ exactly.`,
-        solution: `(a) $\\tan(\\tan^{-1}(2r+1) - \\tan^{-1}(2r-1)) = \\frac{2}{1 + (4r^2 - 1)} = \\frac{1}{2r^2}$ (both sides in $(0, \\pi/2)$).\n(b) Telescoping gives $\\tan^{-1}(2n+1) - \\tan^{-1}(1) \\to \\frac{\\pi}{2} - \\frac{\\pi}{4} = \\frac{\\pi}{4}$.`
+        num: 4, marks: 12, topic: 'Analysis — Mean Value Theorem, Alternating Harmonic Series & Riemann Sums',
+        prompt: `(a) [4m] Apply the Mean Value Theorem to $f(x) = \\ln x$ on $[n, n + 1]$ to prove that
+$$\\frac{1}{n + 1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$$
+for every positive integer $n$, and deduce that $\\left(1 + \\frac{1}{n}\\right)^n < e < \\left(1 + \\frac{1}{n}\\right)^{n+1}$.
+(b) [4m] Prove that for all $t \\in [0, 1]$ and every positive integer $m$,
+$$0 \\le \\frac{1}{1 + t} - \\sum_{k=0}^{2m-1} (-1)^k t^k = \\frac{t^{2m}}{1 + t} \\le t^{2m}.$$
+By integrating over $[0, 1]$, prove that $\\sum_{k=1}^{\\infty} \\frac{(-1)^{k-1}}{k} = \\ln 2$.
+(c) [4m] By expressing each limit as a definite integral (Riemann sum), evaluate exactly:
+$$\\text{(i) } \\lim_{n\\to\\infty} \\sum_{k=1}^n \\frac{1}{n + k}, \\qquad \\text{(ii) } \\lim_{n\\to\\infty} \\frac{1}{n}\\sum_{k=1}^n \\ln\\left(1 + \\frac{k}{n}\\right).$$`,
+        solution: `(a) Since $f(x) = \\ln x$ is continuous on $[n, n + 1]$ and differentiable on $(n, n + 1)$, the MVT guarantees $\\exists c \\in (n, n + 1)$ such that $\\frac{\\ln(n + 1) - \\ln n}{(n + 1) - n} = f'(c) = \\frac{1}{c}$ [M1].
+Because $n < c < n + 1$, $\\frac{1}{n + 1} < \\frac{1}{c} < \\frac{1}{n}$, giving $\\frac{1}{n + 1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$ [A1].
+From $\\ln(1 + 1/n) < 1/n$: $n\\ln(1 + 1/n) < 1 \\implies (1 + 1/n)^n < e$ [M1].
+From $1/(n + 1) < \\ln(1 + 1/n)$: $1 < (n + 1)\\ln(1 + 1/n) \\implies e < (1 + 1/n)^{n+1}$ [A1].
+(b) By the finite geometric sum with ratio $-t$: $\\sum_{k=0}^{2m-1}(-t)^k = \\frac{1 - (-t)^{2m}}{1 + t} = \\frac{1 - t^{2m}}{1 + t}$ [M1].
+Subtracting from $\\frac{1}{1 + t}$ yields $\\frac{t^{2m}}{1 + t}$; for $t \\in [0, 1]$, $1 + t \\ge 1$, so $0 \\le \\frac{t^{2m}}{1 + t} \\le t^{2m}$ [A1].
+Integrating over $[0, 1]$: $0 \\le \\ln 2 - \\sum_{k=1}^{2m} \\frac{(-1)^{k-1}}{k} \\le \\int_0^1 t^{2m}\\,dt = \\frac{1}{2m + 1}$ [M1].
+As $m \\to \\infty$, $\\frac{1}{2m+1} \\to 0$ (and the odd partial sums $S_{2m+1} = S_{2m} + \\frac{1}{2m+1}$ also converge to $\\ln 2$), so by the Squeeze Theorem $\\sum_{k=1}^\\infty \\frac{(-1)^{k-1}}{k} = \\ln 2$ [A1].
+(c) (i) $\\sum_{k=1}^n \\frac{1}{n + k} = \\frac{1}{n}\\sum_{k=1}^n \\frac{1}{1 + k/n} \\to \\int_0^1 \\frac{1}{1 + x}\\,dx = \\big[\\ln(1 + x)\\big]_0^1 = \\ln 2$ [M1][A1].
+(ii) $\\frac{1}{n}\\sum_{k=1}^n \\ln\\left(1 + \\frac{k}{n}\\right) \\to \\int_0^1 \\ln(1 + x)\\,dx = \\big[(1 + x)\\ln(1 + x) - x\\big]_0^1$ [M1] $= 2\\ln 2 - 1 = \\ln\\frac{4}{e}$ [A1].`
       },
       {
-        num: 5, marks: 7, topic: 'Reduction Formula & Improper Integral',
-        prompt: `Let $J_n = \\int_0^\\infty x^n e^{-x}\\,dx$ ($n \\in \\mathbb{Z}_{\\ge 0}$).\n(a) [4m] Prove rigorously (using explicit limits) that $J_n = n J_{n-1}$ for $n \\ge 1$, and deduce $J_n = n!$.\n(b) [3m] Hence evaluate $\\int_0^1 (\\ln x)^4\\,dx$.`,
-        solution: `(a) Parts on $[0, R]$: $[-x^n e^{-x}]_0^R + n\\int_0^R x^{n-1}e^{-x}\\,dx$; since $R^n/e^R \\to 0$, $J_n = n J_{n-1} = n!$.\n(b) Sub $t = -\\ln x$: $\\int_0^1 (\\ln x)^4\\,dx = \\int_0^\\infty t^4 e^{-t}\\,dt = 4! = 24$.`
+        num: 5, marks: 13, topic: 'Combinatorics — Non-Consecutive Subsets, Fibonacci & Lucas Identities',
+        prompt: `The Fibonacci sequence is defined by $F_1 = 1$, $F_2 = 1$, and $F_{k+2} = F_{k+1} + F_k$ for all $k \\ge 1$.
+(a) [4m] Let $a_n$ be the number of subsets of $\\{1, 2, \\dots, n\\}$ containing no two consecutive integers (including the empty set). Prove that $a_n = F_{n+2}$ for all $n \\ge 1$.
+(b) [4m] By establishing a bijection (or using stars and bars) to count the $k$-element subsets of $\\{1, 2, \\dots, n\\}$ containing no two consecutive integers, prove that for all $n \\ge 1$,
+$$F_{n+2} = \\sum_{k=0}^{\\lfloor (n+1)/2 \\rfloor} \\binom{n + 1 - k}{k}.$$
+(c) [5m] Now arrange $\\{1, 2, \\dots, n\\}$ ($n \\ge 3$) in a circle so that $1$ and $n$ are also considered consecutive, and let $L_n$ be the number of subsets containing no two circularly consecutive integers. Prove that $L_n = F_{n+1} + F_{n-1}$. Furthermore, give a combinatorial proof that $F_{m+n} = F_m F_{n+1} + F_{m-1} F_n$ for all integers $m \\ge 2, n \\ge 1$, and deduce that $F_{2n} = F_n L_n$ for all $n \\ge 3$.`,
+        solution: `(a) Check base cases: for $n = 1$, valid subsets are $\\emptyset, \\{1\\} \\implies a_1 = 2 = F_3$; for $n = 2$, $\\emptyset, \\{1\\}, \\{2\\} \\implies a_2 = 3 = F_4$ [B1].
+For $n \\ge 3$, partition the valid subsets of $\\{1, \\dots, n\\}$ by whether $n$ is included:
+- If $n$ is excluded, we choose any valid subset of $\\{1, \\dots, n - 1\\}$: $a_{n-1}$ subsets [M1].
+- If $n$ is included, $n - 1$ must be excluded, so we choose any valid subset of $\\{1, \\dots, n - 2\\}$: $a_{n-2}$ subsets [M1].
+Thus $a_n = a_{n-1} + a_{n-2}$ with $a_1 = F_3, a_2 = F_4$, so $a_n = F_{n+2}$ for all $n \\ge 1$ [A1].
+(b) A $k$-element non-consecutive subset $1 \\le x_1 < x_2 < \\dots < x_k \\le n$ satisfies $x_{i+1} - x_i \\ge 2$ [M1].
+Define the map $y_i = x_i - (i - 1)$ for $1 \\le i \\le k$. Then $1 \\le y_1 < y_2 < \\dots < y_k \\le n - k + 1$, giving a bijection with arbitrary $k$-element subsets of $\\{1, 2, \\dots, n + 1 - k\\}$ [M1].
+Hence there are $\\binom{n + 1 - k}{k}$ such subsets (non-zero for $0 \\le k \\le \\lfloor (n+1)/2 \\rfloor$) [A1].
+Summing over all possible subset sizes $k$ equals $a_n = F_{n+2}$, yielding $F_{n+2} = \\sum_{k=0}^{\\lfloor (n+1)/2 \\rfloor} \\binom{n + 1 - k}{k}$ [A1].
+(c) Partition circularly non-consecutive subsets of $\\{1, \\dots, n\\}$ ($n \\ge 3$) by whether $n$ is included:
+- If $n$ is excluded, any linearly non-consecutive subset of $\\{1, \\dots, n - 1\\}$ works: $a_{n-1} = F_{n+1}$ subsets.
+- If $n$ is included, both $1$ and $n - 1$ are excluded, leaving any linearly non-consecutive subset of $\\{2, \\dots, n - 2\\}$ ($n - 3$ elements, with $a_0 = 1 = F_2$): $a_{n-3} = F_{n-1}$ subsets.
+Thus $L_n = F_{n+1} + F_{n-1}$ [M1][A1].
+Next, note $F_{k+1}$ counts tilings of a $1 \\times k$ strip using $1 \\times 1$ squares and $1 \\times 2$ dominoes (equivalently, non-consecutive subsets of $\\{1, \\dots, k-1\\}$). Consider tilings of a $1 \\times (m + n - 1)$ strip ($F_{m+n}$ tilings) split after cell $m - 1$:
+- If no domino crosses between cells $m - 1$ and $m$, we independently tile a $1 \\times (m - 1)$ strip ($F_m$ ways) and a $1 \\times n$ strip ($F_{n+1}$ ways): $F_m F_{n+1}$ tilings [M1].
+- If a domino covers cells $m - 1$ and $m$, we independently tile the left $1 \\times (m - 2)$ strip ($F_{m-1}$ ways) and the right $1 \\times (n - 1)$ strip ($F_n$ ways): $F_{m-1} F_n$ tilings [A1].
+Thus $F_{m+n} = F_m F_{n+1} + F_{m-1} F_n$. Setting $m = n$ ($n \\ge 3$) gives $F_{2n} = F_n F_{n+1} + F_{n-1} F_n = F_n(F_{n+1} + F_{n-1}) = F_n L_n$ [A1].`
       },
       {
-        num: 6, marks: 7, topic: 'Derangements',
-        prompt: `(a) [4m] Prove that the number of derangements of $n$ distinct objects is $D_n = n!\\sum_{k=0}^n \\frac{(-1)^k}{k!}$.\n(b) [3m] Give a combinatorial proof that $D_n = (n-1)(D_{n-1} + D_{n-2})$ for $n \\ge 3$.`,
-        solution: `(a) PIE over $A_i = \\{\\text{fixed } i\\}$ gives $n! - \\sum_{k=1}^n (-1)^{k-1}\\binom{n}{k}(n-k)!$.\n(b) Element $1$ goes to $j$ ($n-1$ choices); either $j \\to 1$ ($D_{n-2}$ ways) or $j \\not\\to 1$ ($D_{n-1}$ ways).`
-      },
-      {
-        num: 7, marks: 6, topic: 'Functional Equation',
-        prompt: `Find all functions $f: \\mathbb{R} \\to \\mathbb{R}$ such that $f(x + y) + f(x - y) = 2f(x)\\cos y$ for all $x, y \\in \\mathbb{R}$, given $f(0) = 1$ and $f(\\pi/2) = 2$.`,
-        solution: `Set $x = 0$: $f(y) + f(-y) = 2\\cos y$. Set $x = \\pi/2$: $f(\\pi/2+y) + f(\\pi/2-y) = 4\\cos y$. Setting $y = \\pi/2 - x$ in the original equation and combining gives $f(x) = \\cos x + 2\\sin x$ (verify by direct substitution).`
-      },
-      {
-        num: 8, marks: 6, topic: 'Binomial Identities & Double Counting',
-        prompt: `(a) [3m] Prove algebraically that $\\sum_{k=1}^n k\\binom{n}{k} = n 2^{n-1}$ for every integer $n \\ge 1$.\n(b) [3m] Give a combinatorial proof of the same identity.`,
-        solution: `(a) Differentiate $(1+x)^n = \\sum_{k=0}^n \\binom{n}{k}x^k$ and set $x = 1$.\n(b) Count ways to choose a non-empty committee with a designated chair from $n$ people: either pick size $k$ and chair ($\\sum k\\binom{n}{k}$), or pick the chair first ($n$ ways) and any subset of the remaining $n-1$ people ($2^{n-1}$ ways).`
-      },
-      {
-        num: 9, marks: 6, topic: 'Irrationality & Diophantine Impossibility',
-        prompt: `(a) [3m] Prove that $\\log_2 3$ is irrational.\n(b) [3m] Prove that there do not exist integers $a, b$ such that $a^2 - 4b = 3$.`,
-        solution: `(a) Suppose $\\log_2 3 = p/q$ ($p,q \\in \\mathbb{Z}^+$); then $2^p = 3^q$, impossible since LHS is even and RHS is odd.\n(b) Modulo $4$, $a^2 \\equiv 0 \\text{ or } 1 \\pmod 4$, whereas $4b + 3 \\equiv 3 \\pmod 4$, contradiction.`
-      },
-      {
-        num: 10, marks: 6, topic: 'Calculus & Inequalities',
-        prompt: `(a) [4m] Prove that $e^x \\ge 1 + x$ for all $x \\in \\mathbb{R}$, with equality if and only if $x = 0$.\n(b) [2m] Deduce that $\\left(1 + \\frac{1}{n}\\right)^n < e$ for all positive integers $n$.`,
-        solution: `(a) Let $g(x) = e^x - 1 - x$; $g'(x) = e^x - 1 < 0$ for $x < 0$ and $> 0$ for $x > 0$, so $g$ has unique global minimum $g(0) = 0$.\n(b) Setting $x = 1/n > 0$ gives $1 + 1/n < e^{1/n}$; raising to the $n$-th power gives $(1 + 1/n)^n < e$.`
-      },
-      {
-        num: 11, marks: 7, topic: 'Graph Parity & Counting',
-        prompt: `At a conference of $n \\ge 2$ mathematicians, some pairs shake hands (no pair shakes hands more than once).\n(a) [3m] Prove that the number of mathematicians who shake hands an odd number of times is even.\n(b) [4m] Prove that there exist at least two mathematicians who have shaken hands with the exact same number of people.`,
-        solution: `(a) Sum of all handshake counts equals $2E$ (even), so the number of odd terms must be even.\n(b) Possible counts lie in $\\{0, 1, \\dots, n-1\\}$, but $0$ and $n-1$ cannot both occur simultaneously. Thus $n$ people take at most $n-1$ distinct values, so at least two match.`
-      },
-      {
-        num: 12, marks: 12, topic: 'H3 Mathematical Text Reading: Continued Fractions',
-        prompt: `**READ THIS TEXT:** A finite simple continued fraction $[a_0; a_1, \\dots, a_n]$ ($a_0 \\in \\mathbb{Z}, a_i \\in \\mathbb{Z}^+$) denotes $a_0 + \\cfrac{1}{a_1 + \\cfrac{1}{\\ddots + 1/a_n}}$. Its $k$-th convergent $p_k / q_k$ satisfies $p_k = a_k p_{k-1} + p_{k-2}$ and $q_k = a_k q_{k-1} + q_{k-2}$ ($p_{-1}=1, q_{-1}=0, p_0=a_0, q_0=1$).\n(a) [3m] Express $43/19$ as a continued fraction and list all convergents.\n(b) [5m] Prove that $p_k q_{k-1} - p_{k-1} q_k = (-1)^{k-1}$ for all $k \\ge 0$.\n(c) [4m] Deduce that every convergent $p_k/q_k$ is in lowest terms ($\\gcd(p_k, q_k) = 1$), and use (b) to find an integer solution to $43x - 19y = 1$.`,
-        solution: `(a) $[2; 3, 1, 4]$; convergents $2/1, 7/3, 9/4, 43/19$.\n(b) Induction: $p_{k+1}q_k - p_k q_{k+1} = (a_{k+1}p_k + p_{k-1})q_k - p_k(a_{k+1}q_k + q_{k-1}) = -(p_k q_{k-1} - p_{k-1}q_k) = (-1)^k$.\n(c) Any common divisor of $p_k, q_k$ divides $\\pm 1$, so $\\gcd = 1$. From $43(4) - 19(9) = 172 - 171 = 1$, $(x, y) = (4, 9)$.`
+        num: 6, marks: 18, topic: 'Reading a Short Mathematical Text — Zeckendorf’s Theorem & Fibonacci Nim',
+        prompt: `**Read the following mathematical text carefully and answer the questions that follow.**
+
+> **Zeckendorf Representations and Fibonacci Nim**
+>
+> Recall the Fibonacci sequence $F_1 = 1, F_2 = 1, F_3 = 2, F_4 = 3, F_5 = 5, F_6 = 8, \\dots$, defined by $F_{k+2} = F_{k+1} + F_k$ for $k \\ge 1$. A **Zeckendorf representation** of a positive integer $N$ is a sum of distinct, non-consecutive Fibonacci numbers with indices at least $2$:
+> $$N = F_{k_1} + F_{k_2} + \\dots + F_{k_r}, \\quad \\text{where } 2 \\le k_1 < k_2 < \\dots < k_r \\text{ and } k_{i+1} - k_i \\ge 2 \\text{ for all } 1 \\le i < r.$$
+> (Note that $F_1 = 1$ is excluded to avoid duplicating $F_2 = 1$.) The **greedy algorithm** constructs a sum by repeatedly subtracting the largest Fibonacci number not exceeding the remaining value.
+>
+> Zeckendorf representations govern a two-player impartial game called **Fibonacci Nim**. Starting with a single pile of $N \\ge 2$ stones:
+> 1. On the first move, Player 1 must remove at least $1$ stone and at most $N - 1$ stones.
+> 2. On every subsequent move, if the previous player removed $m$ stones, the current player must remove at least $1$ stone and at most $2m$ stones (and cannot take more stones than remain).
+> 3. The player who removes the last stone wins.
+
+(a) [3m] Find the Zeckendorf representations of $N = 50$ and $N = 100$.
+(b) [4m] Prove by strong induction on $N$ that every positive integer $N$ has at least one Zeckendorf representation (justifying why the greedy algorithm never selects two consecutive Fibonacci numbers).
+(c) [5m] Prove **Lemma 1**: for every integer $m \\ge 2$, the sum of any set of non-consecutive Fibonacci numbers (indices $\\ge 2$) whose largest index is at most $m$ is strictly less than $F_{m+1}$. Hence prove that the Zeckendorf representation of every positive integer $N$ is **unique**.
+(d) [6m] Let $N = F_{k_1} + F_{k_2} + \\dots + F_{k_r}$ ($2 \\le k_1 < \\dots < k_r$) be the Zeckendorf representation of $N \\ge 2$, and denote its smallest term by $s(N) = F_{k_1}$.
+(i) Prove that $F_{k_{i+1}} > 2F_{k_i}$ for all $1 \\le i < r$.
+(ii) Consider a general game position $(N, M)$ where $N \\ge 1$ stones remain and the current player may remove at most $M \\ge 1$ stones. Prove by strong induction on $N$ that the current player has a winning strategy if and only if $M \\ge s(N)$, and hence deduce that in Fibonacci Nim starting with $N \\ge 2$ stones, Player 1 wins if and only if $N$ is **not** a Fibonacci number.`,
+        solution: `(a) Listing Fibonacci numbers: $F_2=1, F_3=2, F_4=3, F_5=5, F_6=8, F_7=13, F_8=21, F_9=34, F_{10}=55, F_{11}=89$.
+$50 = 34 + 13 + 3 = F_9 + F_7 + F_4$ [A1].
+$100 = 89 + 8 + 3 = F_{11} + F_6 + F_4$ [A1]. (Both have index gaps $\\ge 2$ and all indices $\\ge 2$ [B1].)
+(b) Base case $N = 1 = F_2$ is a valid Zeckendorf representation [B1].
+Inductive hypothesis: assume every integer $1 \\le t < N$ has a Zeckendorf representation. Let $F_k$ ($k \\ge 2$) be the largest Fibonacci number with $F_k \\le N$, so $F_k \\le N < F_{k+1}$ [M1].
+If $N = F_k$, done. Otherwise $1 \\le N - F_k < F_{k+1} - F_k = F_{k-1}$ [M1].
+By the inductive hypothesis, $N - F_k$ has a Zeckendorf representation; every term in it is $\\le N - F_k < F_{k-1}$, so its largest index is at most $k - 2$. Appending $F_k$ preserves index gap $\\ge 2$, giving a valid Zeckendorf representation of $N$ [A1].
+(c) **Lemma 1** by strong induction on $m \\ge 2$: for $m = 2$, max sum is $F_2 = 1 < 2 = F_3$; for $m = 3$, max sum is $F_3 = 2 < 3 = F_4$ [B1].
+For $m \\ge 4$, any valid sum with largest index $\\le m$ either excludes $F_m$ (so by IH its sum is $< F_m < F_{m+1}$) or includes $F_m$ and excludes $F_{m-1}$ (so remaining terms have indices $\\le m - 2$ and sum $< F_{m-1}$ by IH, giving total $< F_m + F_{m-1} = F_{m+1}$) [M1][A1].
+**Uniqueness**: suppose $N$ has two distinct Zeckendorf representations. Cancel all common terms on both sides [M1]. Let $F_m$ be the largest remaining Fibonacci number appearing in either side (say the LHS). Then $\\text{LHS} \\ge F_m$, whereas all remaining terms on the RHS have indices $\\le m - 1$, so by Lemma 1 $\\text{RHS} < F_m$, a contradiction. Hence the representation is unique [A1].
+(d) (i) Since $k_{i+1} \\ge k_i + 2$ and $k_i \\ge 2$, $F_{k_{i+1}} \\ge F_{k_i + 2} = F_{k_i + 1} + F_{k_i}$. For $k_i = 2$, $F_3 = 2 > 1 = F_2$; for $k_i \\ge 3$, $F_{k_i + 1} > F_{k_i}$. In all cases $F_{k_i + 1} > F_{k_i}$, so $F_{k_{i+1}} > 2F_{k_i}$ [A1].
+(ii) Base case $N = 1$: $s(1) = 1 \\le M$ always, and the current player takes $1$ stone and wins.
+Inductive step for $N \\ge 2$:
+- **Case 1 ($M \\ge s(N) = F_{k_1}$)**: if $N = F_{k_1}$, take all $N$ stones and win. Otherwise $r \\ge 2$; take $m = F_{k_1} \\le M$ stones, leaving $N' = F_{k_2} + \\dots + F_{k_r} < N$ with $s(N') = F_{k_2}$. The opponent's maximum move is $M' = 2F_{k_1} < F_{k_2} = s(N')$ by (i), so by strong induction the opponent loses [M1][A1].
+- **Case 2 ($M < s(N) = F_{k_1}$)**: any legal move $1 \\le m \\le M < F_{k_1}$ leaves $N' = (F_{k_1} - m) + F_{k_2} + \\dots + F_{k_r}$. Since $F_{k_1} - m < F_{k_1}$, its Zeckendorf representation uses only indices $\\le k_1 - 1$, which are non-consecutive with $k_2 \\ge k_1 + 2$; thus $s(N') = s(F_{k_1} - m)$. We claim $s(F_b - m) \\le 2m$ for any $b \\ge 3$ and $1 \\le m < F_b$: if $F_b - m < F_{b-1}$, then $m > F_{b-2}$ while $s(F_b - m) \\le F_{b-2} < m < 2m$; if $F_b - m = F_{b-1}$, then $m = F_{b-2}$ and $2F_{b-2} \\ge F_{b-1} = s(F_b - m)$; if $F_b - m > F_{b-1}$, its largest term is $F_{b-1}$ so $s(F_b - m) = s(F_{b-2} - m) \\le 2m$ by induction on $b$ [M1]. Hence the opponent faces $M' = 2m \\ge s(N')$ and wins by strong induction [A1].
+Finally, on the first move of Fibonacci Nim, $M = N - 1$. Thus Player 1 wins iff $N - 1 \\ge s(N)$, which holds iff $s(N) < N$, i.e. iff $N$ is **not** a Fibonacci number (when $N = F_m$, $s(N) = N > N - 1$, so Player 2 wins) [B1].`
       }
     ]
   },

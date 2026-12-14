@@ -58,70 +58,35 @@ export const ALL_EXAMS = Object.fromEntries(
   Object.entries(RAW_ALL_EXAMS).filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
 );
 
-const PRELIM_SYLLABUS_ORDER = [
+const FULL_SYLLABUS_ORDER = [
+  // H2 Mathematics (9758)
   'exam-h2-9758-p1-prelim',
   'exam-h2-9758-p2-prelim',
   'exam-h2-9758-p1b-prelim',
   'exam-h2-9758-p2b-prelim',
-  'exam-fm-9649-p1-prelim',
-  'exam-fm-9649-p2-prelim',
-  'exam-fm-9649-p1b-prelim',
-  'exam-fm-9649-p2b-prelim',
-  'exam-h3-9820-p1-prelim',
-  'exam-h3-9820-p1b-prelim'
-];
-
-const ORIGINAL_SYLLABUS_ORDER = [
   'exam-h2-9758-p1',
   'exam-h2-9758-p2',
   'exam-h2-9758-p1b',
   'exam-h2-9758-p2b',
+  // H2 Further Mathematics (9649)
+  'exam-fm-9649-p1-prelim',
+  'exam-fm-9649-p2-prelim',
+  'exam-fm-9649-p1b-prelim',
+  'exam-fm-9649-p2b-prelim',
   'exam-fm-9649-p1',
   'exam-fm-9649-p2',
   'exam-fm-9649-p1b',
   'exam-fm-9649-p2b',
+  // H3 Mathematics (9820 — Paper 1 only)
+  'exam-h3-9820-p1-prelim',
+  'exam-h3-9820-p1b-prelim',
   'exam-h3-9820-p1',
   'exam-h3-9820-p1b'
 ];
 
-export const ORIGINAL_ALEVEL_EXAMS = Object.fromEntries(
-  Object.entries({
-    ...ALEVEL_EXAMS,
-    ...ALEVEL_EXAMS_SET2,
-    ...H2_TOPIC_EXAMS,
-    ...FM_H3_TOPIC_EXAMS
-  }).filter(([id]) => !H3_EXCLUDED_P2_IDS.has(id))
-);
-
-export const ORIGINAL_ALEVEL_CATALOG = [
-  ...ORIGINAL_SYLLABUS_ORDER.filter((id) => hasOwn(ALL_EXAMS, id)).map((id) => {
-    const ex = ALL_EXAMS[id];
-    return {
-      id: ex.moduleId,
-      code: ex.code,
-      title: ex.title,
-      pillar: ex.pillar,
-      totalMarks: ex.totalMarks,
-      durationMins: ex.durationMins,
-      qCount: ex.questions.length,
-      examType: 'syllabus'
-    };
-  }),
-  ...[...Object.entries(H2_TOPIC_EXAMS), ...Object.entries(FM_H3_TOPIC_EXAMS)].map(([key, ex]) => ({
-    id: key,
-    code: ex.code,
-    title: ex.title,
-    pillar: ex.pillar,
-    totalMarks: ex.totalMarks,
-    durationMins: ex.durationMins,
-    qCount: ex.questions.length,
-    examType: 'topic'
-  }))
-];
-
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
-function buildExamCatalog() {
+export function buildExamCatalog() {
   const nusList = [];
   for (const m of ALL_MODULES) {
     if (NON_NUS_PILLARS.has(m.pillar)) continue;
@@ -159,7 +124,7 @@ function buildExamCatalog() {
     }
   }
 
-  const syllabusList = PRELIM_SYLLABUS_ORDER.filter((id) => hasOwn(ALL_EXAMS, id)).map((id) => {
+  const syllabusList = FULL_SYLLABUS_ORDER.filter((id) => hasOwn(ALL_EXAMS, id)).map((id) => {
     const ex = ALL_EXAMS[id];
     return {
       id: ex.moduleId,
@@ -172,7 +137,7 @@ function buildExamCatalog() {
       isNus: false,
       isALevel: true,
       isOlympiad: false,
-      isPrelim: true,
+      isPrelim: ex.difficulty === 'prelim',
       examType: 'syllabus'
     };
   });
@@ -180,7 +145,9 @@ function buildExamCatalog() {
   const topicList = [
     ...Object.entries(H2_TOPICS_PRELIM_PURE),
     ...Object.entries(H2_TOPICS_PRELIM_STATS),
-    ...Object.entries(FM_H3_TOPICS_PRELIM)
+    ...Object.entries(H2_TOPIC_EXAMS),
+    ...Object.entries(FM_H3_TOPICS_PRELIM),
+    ...Object.entries(FM_H3_TOPIC_EXAMS)
   ].map(([key, ex]) => ({
     id: key,
     code: ex.code,
@@ -192,7 +159,7 @@ function buildExamCatalog() {
     isNus: false,
     isALevel: true,
     isOlympiad: false,
-    isPrelim: true,
+    isPrelim: ex.difficulty === 'prelim',
     examType: 'topic'
   }));
 
@@ -299,7 +266,6 @@ export function renderExamView(container, state, callbacks) {
   const catalog = buildExamCatalog();
   const examId = hasOwn(ALL_EXAMS, state.selectedExamId) ? state.selectedExamId : catalog[0].id;
   const exam = ALL_EXAMS[examId];
-  const isPracticePaper = hasOwn(ORIGINAL_ALEVEL_EXAMS, examId);
   const examMeta =
     catalog.find((c) => c.id === examId) || {
       id: examId,
@@ -450,7 +416,6 @@ export function renderExamView(container, state, callbacks) {
           <div class="exam-banner-top">
             <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isOlympiad ? `OLYMPIAD · ${exam.code}` : examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
             ${exam.difficulty === 'prelim' ? `<span class="score-pill low" style="font-weight:700">🔥 Prelim Mode</span>` : ''}
-            ${isPracticePaper ? `<span class="score-pill mid" style="font-weight:700">📄 Practice Paper (Standard / TYS)</span><button class="btn btn-xs btn-outline" id="btnBackToPracticePapers" type="button">← Back to Practice Papers</button>` : ''}
             <span class="difficulty-tag">Total: ${exam.totalMarks} Marks · ${exam.durationMins} Minutes</span>
           </div>
           <h2><span class="title-course-code">${exam.code}</span> ${exam.title}</h2>
@@ -770,12 +735,6 @@ export function renderExamView(container, state, callbacks) {
   }
 
   // Bind events
-  container.querySelector('#btnBackToPracticePapers')?.addEventListener('click', () => {
-    stopExamTimer();
-    callbacks.updateState({ quizMode: 'practicePapers', examTimerRunning: false }, { skipRerender: true });
-    callbacks.switchTab?.('quiz');
-  });
-
   container.querySelectorAll('.pill[data-efilter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       savedExamSidebarScrollTop = 0;
