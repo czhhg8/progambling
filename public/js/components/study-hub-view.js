@@ -987,6 +987,7 @@ function renderMistakeBankSubtab(body, allMistakes, meta, callbacks) {
         key: item.scratchpadKey,
         title: item.scratchpadTitle,
         prompt: item.prompt,
+        diagramSvg: item.diagramSvg || '',
         attachMode: true
       });
     });
@@ -1857,6 +1858,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
         key: q.scratchpadKey,
         title: `Mixed Drill Q${q.num} [${q.marks}m]`,
         prompt: q.prompt,
+        diagramSvg: q.diagramSvg || '',
         attachMode: true
       });
     });

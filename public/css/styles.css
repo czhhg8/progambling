@@ -2287,6 +2287,18 @@ html, body {
   user-select: text;
   -webkit-user-select: text;
 }
+.sp-prompt-banner.has-diagram {
+  max-height: 36vh;
+}
+.sp-prompt-diagram {
+  margin-top: 8px;
+}
+.sp-prompt-diagram svg {
+  max-width: 500px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .sp-prompt-banner.collapsed {
   display: none;
 }

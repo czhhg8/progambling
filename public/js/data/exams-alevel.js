@@ -105,22 +105,24 @@ $$f(x) = \\frac{ax + b}{x - 2}, \\quad x \\in \\mathbb{R},\\ x \\neq 2,$$
 where $a, b$ are real constants with $2a + b \\neq 0$, and
 $$g(x) = \\sqrt{x + 5} - 1, \\quad x \\in \\mathbb{R},\\ x \\ge -5.$$
 (a) [3m] Express $f(x)$ in the form $a + \\frac{2a + b}{x - 2}$, and hence determine the condition on $a$ for $f$ to be self-inverse (i.e., $f^{-1}(x) = f(x)$ for all $x \\neq 2$).
-(b) [6m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why the composite function $fg$ does not exist, and find the largest subset of the domain of $g$, in the form $[-5, k) \\cup (k, \\infty)$, on which $fg$ is defined. On this restricted domain, find the exact range of $fg$ and solve the equation $fg(x) = g(x)$ exactly.`,
+(b) [2m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why the composite function $fg$ does not exist, and find the largest subset of the domain of $g$, in the form $[-5, k) \\cup (k, \\infty)$, on which $fg$ is defined.
+(c) [2m] On this restricted domain, find the exact range of $fg$.
+(d) [2m] Solve the equation $fg(x) = g(x)$ exactly.`,
         solution: `(a) Writing $ax + b = a(x - 2) + (2a + b)$ gives $f(x) = a + \\frac{2a + b}{x - 2}$ [B1].
 Let $y = \\frac{ax + b}{x - 2} \\implies xy - 2y = ax + b \\implies x(y - a) = 2y + b \\implies f^{-1}(x) = \\frac{2x + b}{x - a}$ for $x \\neq a$ [M1].
 For $f^{-1}(x) = f(x)$ identically (with $2a + b \\neq 0$), we require $a = 2$ (and $b \\neq -4$) [A1].
 (b) Since $g(x) = \\sqrt{x + 5} - 1$ for $x \\ge -5$, its range is $R_g = [-1, \\infty)$. Because $2 \\in R_g$ whereas $2 \\notin D_f = \\mathbb{R} \\setminus \\{2\\}$, $R_g \\not\\subseteq D_f$, so $fg$ does not exist [B1].
 To define $fg$, we must exclude $g(x) = 2 \\iff \\sqrt{x + 5} = 3 \\iff x = 4$. Thus the largest restricted domain is $[-5, 4) \\cup (4, \\infty)$ (so $k = 4$) [A1].
-On this restricted domain, the range of $g$ is $[-1, 2) \\cup (2, \\infty)$. Since $f(u) = 2 + \\frac{5}{u - 2}$ is strictly decreasing on $[-1, 2)$ from $f(-1) = \\frac{1}{3}$ to $-\\infty$ and strictly decreasing on $(2, \\infty)$ from $+\\infty$ to $2$ [M1], the exact range of $fg$ is $\\left(-\\infty, \\frac{1}{3}\\right] \\cup (2, \\infty)$ [A1].
-To solve $fg(x) = g(x)$, let $u = g(x) \\in [-1, \\infty) \\setminus \\{2\\}$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
+(c) On this restricted domain, the range of $g$ is $[-1, 2) \\cup (2, \\infty)$. Since $f(u) = 2 + \\frac{5}{u - 2}$ is strictly decreasing on $[-1, 2)$ from $f(-1) = \\frac{1}{3}$ to $-\\infty$ and strictly decreasing on $(2, \\infty)$ from $+\\infty$ to $2$ [M1], the exact range of $fg$ is $\\left(-\\infty, \\frac{1}{3}\\right] \\cup (2, \\infty)$ [A1].
+(d) To solve $fg(x) = g(x)$, let $u = g(x) \\in [-1, \\infty) \\setminus \\{2\\}$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
 Both $2 + \\sqrt{5} \\approx 4.236$ and $2 - \\sqrt{5} \\approx -0.236$ lie in $[-1, \\infty) \\setminus \\{2\\}$. Setting $\\sqrt{x + 5} = u + 1 = 3 \\pm \\sqrt{5} > 0$ and squaring gives $x + 5 = (3 \\pm \\sqrt{5})^2 = 14 \\pm 6\\sqrt{5}$, so $x = 9 + 6\\sqrt{5}$ or $x = 9 - 6\\sqrt{5}$ (both exceed $-5$ and neither equals $4$) [A1].`
       },
       {
-        num: 2, marks: 10, topic: 'Pure: Arithmetic & Geometric Progressions Synthesis',
+        num: 2, marks: 9, topic: 'Pure: Arithmetic & Geometric Progressions Synthesis',
         prompt: `A geometric progression has first term $a > 0$ and common ratio $r$ ($r \\neq 1$). An arithmetic progression with non-zero common difference $d$ has its first, second, and fifth terms equal to the first, third, and second terms of the geometric progression respectively.
 (a) [3m] Show that $r = -\\frac{3}{4}$ and express $d$ in terms of $a$.
 (b) [3m] Given that the sum to infinity $S_\\infty$ of the geometric progression is $16$, find the exact value of $a$ and the exact sum of the first $20$ terms of the arithmetic progression.
-(c) [4m] Let $S_n$ denote the sum of the first $n$ terms of the geometric progression. Find the least positive integer $n$ such that $|S_\\infty - S_n| < 0.01$.`,
+(c) [3m] Let $S_n$ denote the sum of the first $n$ terms of the geometric progression. Find the least positive integer $n$ such that $|S_\\infty - S_n| < 0.01$.`,
         solution: `(a) The AP terms satisfy $u_1 = a$, $u_2 = a + d = ar^2$, and $u_5 = a + 4d = ar$, so $d = a(r^2 - 1)$ and $4d = a(r - 1)$ [M1].
 Eliminating $d$ (with $a > 0$): $4(r^2 - 1) = r - 1 \\implies (r - 1)(4r + 3) = 0$. Since $r \\neq 1$, $r = -\\frac{3}{4}$ [A1].
 Substituting back gives $d = a\\left(\\frac{9}{16} - 1\\right) = -\\frac{7}{16}a$ [A1].
@@ -128,8 +130,7 @@ Substituting back gives $d = a\\left(\\frac{9}{16} - 1\\right) = -\\frac{7}{16}a
 Hence $d = -\\frac{7}{16}(28) = -\\frac{49}{4}$ [A1].
 The sum of the first $20$ terms of the AP is $S_{20}^{\\text{AP}} = \\frac{20}{2}\\left(2(28) + 19\\left(-\\frac{49}{4}\\right)\\right) = 10\\left(56 - \\frac{931}{4}\\right) = -\\frac{3535}{2}$ (or $-1767.5$) [A1].
 (c) Since $S_n = \\frac{a(1 - r^n)}{1 - r} = S_\\infty(1 - r^n)$, we have $S_\\infty - S_n = S_\\infty r^n = 16\\left(-\\frac{3}{4}\\right)^n$ [M1].
-Thus $|S_\\infty - S_n| < 0.01 \\iff 16\\left(\\frac{3}{4}\\right)^n < 0.01 \\iff \\left(\\frac{3}{4}\\right)^n < \\frac{1}{1600}$ [M1].
-Taking logarithms (noting $\\ln(3/4) < 0$ reverses the inequality): $n > \\frac{\\ln(1/1600)}{\\ln(3/4)} = \\frac{\\ln 1600}{\\ln(4/3)} \\approx 25.645$ [M1].
+Thus $|S_\\infty - S_n| < 0.01 \\iff \\left(\\frac{3}{4}\\right)^n < \\frac{1}{1600} \\implies n > \\frac{\\ln 1600}{\\ln(4/3)} \\approx 25.645$ [M1].
 Hence the least positive integer is $n = 26$ [A1].`
       },
       {
@@ -151,12 +152,14 @@ Therefore $\\int_0^{0.5} y\\,dx \\approx \\int_0^{0.5} (x^2 - x^3)\\,dx = \\left
 The integral becomes $\\int_2^3 \\frac{u - 1}{u^2}\\,du = \\int_2^3 \\left(\\frac{1}{u} - \\frac{1}{u^2}\\right)\\,du = \\left[\\ln u + \\frac{1}{u}\\right]_2^3$ [M1] $= \\left(\\ln 3 + \\frac{1}{3}\\right) - \\left(\\ln 2 + \\frac{1}{2}\\right) = \\ln\\frac{3}{2} - \\frac{1}{6}$ [A1].`
       },
       {
-        num: 4, marks: 11, topic: 'Pure: 3D Vectors (Planes, Area, Tetrahedron Volume & Foot of Perpendicular)',
+        num: 4, marks: 12, topic: 'Pure: 3D Vectors (Planes, Area, Tetrahedron Volume & Foot of Perpendicular)',
         prompt: `Relative to the origin $O$, points $A$, $B$, and $C$ have position vectors
 $$\\mathbf{a} = \\begin{pmatrix} 2 \\\\ 1 \\\\ -1 \\end{pmatrix}, \\quad \\mathbf{b} = \\begin{pmatrix} 4 \\\\ 3 \\\\ 1 \\end{pmatrix}, \\quad \\mathbf{c} = \\begin{pmatrix} 3 \\\\ 0 \\\\ 2 \\end{pmatrix}.$$
 (a) [3m] Find a Cartesian equation of the plane $\\pi$ passing through $A$, $B$, and $C$.
 (b) [2m] Find the exact area of $\\triangle ABC$.
-(c) [6m] Point $D$ has position vector $\\begin{pmatrix} 6 \\\\ k \\\\ -2 \\end{pmatrix}$, where $k \\in \\mathbb{R}$. Given that the volume of the tetrahedron $ABCD$ is $8\\text{ units}^3$ and that $D$ lies on the same side of $\\pi$ as the origin $O$, find the exact value of $k$, the coordinates of the foot of the perpendicular $F$ from $D$ to $\\pi$, and the acute angle that the line $AD$ makes with $\\pi$ (correct to $0.1^\\circ$).`,
+(c) [3m] Point $D$ has position vector $\\begin{pmatrix} 6 \\\\ k \\\\ -2 \\end{pmatrix}$, where $k \\in \\mathbb{R}$. Given that the volume of the tetrahedron $ABCD$ is $8\\text{ units}^3$ and that $D$ lies on the same side of $\\pi$ as the origin $O$, find the exact value of $k$.
+(d) [2m] Find the coordinates of the foot of the perpendicular $F$ from $D$ to $\\pi$.
+(e) [2m] Find the acute angle that the line $AD$ makes with $\\pi$, giving your answer correct to $0.1^\\circ$.`,
         solution: `(a) $\\overrightarrow{AB} = \\begin{pmatrix} 2 \\\\ 2 \\\\ 2 \\end{pmatrix}$ and $\\overrightarrow{AC} = \\begin{pmatrix} 1 \\\\ -1 \\\\ 3 \\end{pmatrix}$ [M1].
 A normal vector to $\\pi$ is $\\begin{pmatrix} 1 \\\\ 1 \\\\ 1 \\end{pmatrix} \\times \\begin{pmatrix} 1 \\\\ -1 \\\\ 3 \\end{pmatrix} = \\begin{pmatrix} 4 \\\\ -2 \\\\ -2 \\end{pmatrix} \\parallel \\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$ [M1].
 Using $A(2, 1, -1)$: $2(2) - 1 - (-1) = 4$, so $\\pi$ has Cartesian equation $2x - y - z = 4$ [A1].
@@ -164,8 +167,8 @@ Using $A(2, 1, -1)$: $2(2) - 1 - (-1) = 4$, so $\\pi$ has Cartesian equation $2x
 (c) Since $\\text{Volume}(ABCD) = \\frac{1}{3} \\times \\text{Area}(\\triangle ABC) \\times h = 8$, the perpendicular height $h$ from $D$ to $\\pi$ satisfies $\\frac{1}{3}(2\\sqrt{6})h = 8 \\implies h = \\frac{12}{\\sqrt{6}} = 2\\sqrt{6}$ [M1].
 The distance from $D(6, k, -2)$ to $\\pi$ is $\\frac{|2(6) - k - (-2) - 4|}{\\sqrt{2^2 + (-1)^2 + (-1)^2}} = \\frac{|10 - k|}{\\sqrt{6}} = 2\\sqrt{6} \\implies |10 - k| = 12$, giving $k = -2$ or $k = 22$ [M1].
 Evaluating $2x - y - z - 4$ at $O(0, 0, 0)$ gives $-4 < 0$. For $D$ to lie on the same side of $\\pi$ as $O$, we require $10 - k < 0 \\implies k > 10$, hence $k = 22$ [A1].
-Line through $D(6, 22, -2)$ perpendicular to $\\pi$: $\\mathbf{r} = \\begin{pmatrix} 6 \\\\ 22 \\\\ -2 \\end{pmatrix} + t\\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$. Substituting into $\\pi$: $2(6 + 2t) - (22 - t) - (-2 - t) = 4 \\implies 6t - 8 = 4 \\implies t = 2$ [M1], giving $F(10, 20, -4)$ [A1].
-Finally, $\\overrightarrow{AD} = \\begin{pmatrix} 4 \\\\ 21 \\\\ -1 \\end{pmatrix}$ has length $\\sqrt{16 + 441 + 1} = \\sqrt{458}$. The acute angle $\\alpha$ between $AD$ and $\\pi$ satisfies $\\sin\\alpha = \\frac{DF}{AD} = \\frac{2\\sqrt{6}}{\\sqrt{458}} = \\sqrt{\\frac{12}{229}} \\implies \\alpha \\approx 13.2^\\circ$ [A1].`
+(d) Line through $D(6, 22, -2)$ perpendicular to $\\pi$: $\\mathbf{r} = \\begin{pmatrix} 6 \\\\ 22 \\\\ -2 \\end{pmatrix} + t\\begin{pmatrix} 2 \\\\ -1 \\\\ -1 \\end{pmatrix}$. Substituting into $\\pi$: $2(6 + 2t) - (22 - t) - (-2 - t) = 4 \\implies 6t - 8 = 4 \\implies t = 2$ [M1], giving $F(10, 20, -4)$ [A1].
+(e) $\\overrightarrow{AD} = \\begin{pmatrix} 4 \\\\ 21 \\\\ -1 \\end{pmatrix}$ has length $\\sqrt{16 + 441 + 1} = \\sqrt{458}$, so the acute angle $\\alpha$ between $AD$ and $\\pi$ satisfies $\\sin\\alpha = \\frac{DF}{AD} = \\frac{2\\sqrt{6}}{\\sqrt{458}} = \\sqrt{\\frac{12}{229}}$ [M1], giving $\\alpha \\approx 13.2^\\circ$ [A1].`
       },
       {
         num: 5, marks: 8, topic: 'Stats: Permutations, Combinations & Conditional Probability',
@@ -184,18 +187,19 @@ Total arrangements $= 120 \\times 35 = 4200$ [A1].
 Hence total $= 16 + 12 + 72 = 100$ distinct codes [A1].`
       },
       {
-        num: 6, marks: 9, topic: 'Stats: Discrete Random Variables & Game Expectation',
+        num: 6, marks: 10, topic: 'Stats: Discrete Random Variables & Game Expectation',
         prompt: `A bag contains $5$ red balls and $k$ blue balls, where $k \\ge 2$ is an integer. Two balls are drawn at random without replacement. Let $X$ be the number of red balls drawn.
 (a) [3m] Write down the probability distribution of $X$ in terms of $k$, and show that $E(X) = \\frac{10}{k + 5}$.
 (b) [2m] Given that $P(X = 1) = \\frac{5}{9}$, find the possible values of $k$.
-(c) [4m] Taking $k = 5$, find the exact value of $\\text{Var}(X)$. In a carnival game using this bag ($k = 5$), a player pays $c$ dollars to play one round and receives $3X^2$ dollars. Find the exact value of $c$ for which the game is fair, and find the standard deviation of the player's total net gain over $10$ independent rounds (correct to $2$ decimal places).`,
+(c) [2m] Taking $k = 5$, find the exact value of $\\text{Var}(X)$.
+(d) [3m] In a carnival game using this bag ($k = 5$), a player pays $c$ dollars to play one round and receives $3X^2$ dollars. Find the exact value of $c$ for which the game is fair, and find the standard deviation of the player's total net gain over $10$ independent rounds (correct to $2$ decimal places).`,
         solution: `(a) $P(X = 0) = \\frac{k(k - 1)}{(k + 5)(k + 4)}$, $P(X = 1) = \\frac{10k}{(k + 5)(k + 4)}$, $P(X = 2) = \\frac{20}{(k + 5)(k + 4)}$ [B1].
 Then $E(X) = 0 + \\frac{10k}{(k + 5)(k + 4)} + 2\\cdot\\frac{20}{(k + 5)(k + 4)} = \\frac{10k + 40}{(k + 5)(k + 4)}$ [M1] $= \\frac{10(k + 4)}{(k + 5)(k + 4)} = \\frac{10}{k + 5}$ [A1].
 (b) $\\frac{10k}{(k + 5)(k + 4)} = \\frac{5}{9} \\implies 18k = k^2 + 9k + 20 \\implies k^2 - 9k + 20 = 0 \\implies (k - 4)(k - 5) = 0$ [M1].
 Thus $k = 4$ or $k = 5$ (both satisfy $k \\ge 2$) [A1].
 (c) For $k = 5$: $P(X = 0) = \\frac{2}{9}$, $P(X = 1) = \\frac{5}{9}$, $P(X = 2) = \\frac{2}{9}$, with $E(X) = 1$.
-$E(X^2) = 0 + \\frac{5}{9} + 4\\left(\\frac{2}{9}\\right) = \\frac{13}{9}$, so $\\text{Var}(X) = \\frac{13}{9} - 1^2 = \\frac{4}{9}$ [A1].
-For a fair game, $c = E(3X^2) = 3\\left(\\frac{13}{9}\\right) = \\frac{13}{3}$ dollars [A1].
+$E(X^2) = 0 + \\frac{5}{9} + 4\\left(\\frac{2}{9}\\right) = \\frac{13}{9}$ [M1], so $\\text{Var}(X) = \\frac{13}{9} - 1^2 = \\frac{4}{9}$ [A1].
+(d) For a fair game, $c = E(3X^2) = 3\\left(\\frac{13}{9}\\right) = \\frac{13}{3}$ dollars [B1].
 Next, $E(X^4) = 0 + \\frac{5}{9} + 16\\left(\\frac{2}{9}\\right) = \\frac{37}{9}$, so $\\text{Var}(X^2) = \\frac{37}{9} - \\left(\\frac{13}{9}\\right)^2 = \\frac{164}{81}$ and $\\text{Var}(3X^2 - c) = 9\\cdot\\frac{164}{81} = \\frac{164}{9}$ [M1].
 Over $10$ independent rounds, $\\text{Var}(W_{10}) = 10\\cdot\\frac{164}{9} = \\frac{1640}{9}$, giving $\\text{SD} = \\frac{\\sqrt{1640}}{3} \\approx 13.50$ dollars [A1].`
       },
@@ -250,24 +254,25 @@ Since $p = 0.00982 < 0.01$, we reject $H_0$ at the $1\\%$ significance level: th
 Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (insufficient evidence that $\\mu \\neq 250$) [A1].`
       },
       {
-        num: 10, marks: 12, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
+        num: 10, marks: 11, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
         prompt: `An agricultural scientist measures the cumulative crop height $y$ (in cm) of a fast-growing bamboo species at $x$ days after germination:
 | $x$ (days) | $2$ | $4$ | $8$ | $12$ | $20$ | $30$ |
 | --- | --- | --- | --- | --- | --- | --- |
 | $y$ (cm) | $12.1$ | $16.4$ | $20.8$ | $23.2$ | $26.5$ | $29.0$ |
 (a) [2m] Sketch a scatter diagram of $y$ against $x$, and explain visually why a linear model $y = a + bx$ is less appropriate than a concave increasing model.
 (b) [3m] Compute the product-moment correlation coefficient $r_1$ between $x$ and $y$, and the product-moment correlation coefficient $r_2$ between $\\ln x$ and $y$ (each to $4$ decimal places). State which model provides the better fit.
-(c) [3m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$ (coefficients to $4$ significant figures), and interpret the gradient in context.
+(c) [2m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$ (coefficients to $4$ significant figures), and interpret the gradient in context.
 (d) [3m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate.
 (e) [1m] Explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $|r_2| = 1$.`,
         solution: `(a) The scatter plot shows $y$ increasing with $x$ at a decreasing rate (concave curve flattening out as $x$ increases) [B1], so a straight line would systematically underestimate mid-range values and overestimate extreme values [B1].
 (b) For $(x, y)$: $r_1 \\approx 0.9344$ [A1].
 For $(\\ln x, y)$: $r_2 \\approx 1.0000$ ($0.99997$) [A1].
 Since $|r_2|$ is much closer to $1$ than $|r_1|$, the logarithmic model $y = a + b\\ln x$ provides a far better fit [B1].
-(c) Least-squares regression of $y$ on $\\ln x$: $y = 7.763 + 6.244\\ln x$ [M1][A1].
+(c) Least-squares regression of $y$ on $\\ln x$: $y = 7.763 + 6.244\\ln x$ [B1].
 Gradient interpretation: each unit increase in $\\ln x$ (i.e., multiplying the number of days $x$ by $e \\approx 2.718$) is associated with an average increase of about $6.24\\text{ cm}$ in crop height [B1].
-(d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$ [A1]; this is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
-At $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1]; this is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity).
+(d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$, and at $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1].
+The estimate at $x = 16$ is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
+The estimate at $x = 80$ is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity) [B1].
 (e) The regression of $\\ln x$ on $y$ minimises horizontal residuals in $\\ln x$ rather than vertical prediction errors in $y$, so it is biased for predicting $y$ given $x$ unless $|r_2| = 1$ [B1].`
       }
     ]

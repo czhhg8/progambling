@@ -92,7 +92,7 @@ export function openScratchpad(opts) {
   let palmReject = prefs.palmReject;
   let colorIdx = prefs.colorIdx;
   let sizeIdx = prefs.sizeIdx;
-  let showPromptBanner = Boolean(opts.prompt);
+  let showPromptBanner = Boolean(opts.prompt || opts.diagramSvg);
 
   const getPalette = (theme = paperTheme) => (theme === 'light' ? INK_COLORS_LIGHT : INK_COLORS_DARK);
   const getColorHex = () => getPalette()[colorIdx]?.hex || getPalette()[0].hex;
@@ -160,7 +160,7 @@ export function openScratchpad(opts) {
 
         <div class="sp-actions-right">
           ${
-            opts.prompt
+            opts.prompt || opts.diagramSvg
               ? `<button type="button" class="btn btn-sm btn-outline" id="spBtnTogglePrompt">📄 Question</button>`
               : ''
           }
@@ -174,9 +174,10 @@ export function openScratchpad(opts) {
       </header>
 
       ${
-        opts.prompt
-          ? `<div class="sp-prompt-banner ${showPromptBanner ? '' : 'collapsed'}" id="spPromptBanner">
-              <div class="sp-prompt-inner lesson-prose">${formatRichText(opts.prompt)}</div>
+        opts.prompt || opts.diagramSvg
+          ? `<div class="sp-prompt-banner ${opts.diagramSvg ? 'has-diagram' : ''} ${showPromptBanner ? '' : 'collapsed'}" id="spPromptBanner">
+              <div class="sp-prompt-inner lesson-prose">${opts.prompt ? formatRichText(opts.prompt) : ''}</div>
+              ${opts.diagramSvg ? `<div class="exam-q-diagram sp-prompt-diagram">${opts.diagramSvg}</div>` : ''}
             </div>`
           : ''
       }

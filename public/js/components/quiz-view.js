@@ -483,6 +483,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
         key: `drill-${q.id}`,
         title: `${q.moduleCode} · ${q.courseName}`,
         prompt: q.question,
+        diagramSvg: q.diagramSvg || '',
         attachMode: true
       });
     });
@@ -497,6 +498,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
         key: el.dataset.hwEdit,
         title: `${q.moduleCode} · ${q.courseName}`,
         prompt: q.question,
+        diagramSvg: q.diagramSvg || '',
         attachMode: true
       });
     });

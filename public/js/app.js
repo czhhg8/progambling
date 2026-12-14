@@ -647,12 +647,13 @@ const callbacks = {
   showToast(msg, type) {
     showToast(msg, type);
   },
-  openScratchpadFor({ key, title, prompt, attachMode = true }) {
+  openScratchpadFor({ key, title, prompt, diagramSvg = '', attachMode = true }) {
     const initial = state.handwrittenAnswers[key] || {};
     openScratchpad({
       id: key,
       title,
       prompt,
+      diagramSvg,
       attachMode,
       initialStrokes: initial.strokes || [],
       initialPaperTheme: state.scratchpadTheme || 'light',

@@ -32,7 +32,7 @@ export const ALEVEL_PAPER_SETTING_RULES = Object.freeze({
     promptPhasingRule:
       'No "By _____," method-hinting stems unless it makes the question strictly more restrictive AND the same effect cannot be achieved using the word "Hence".',
     antiCrammingRule:
-      'No tacked-on "also find / also prove" fluff and no cramming 3+ separate asks into a single 2–3m sub-part; split cleanly into separate sub-parts or keep one focused multi-step ask.'
+      'No tacked-on "also find / also prove / and explain / and determine" fluff and no cramming 3+ separate asks into a single 2–3m sub-part; allocate fair marks (e.g. 3m for composite + range, 3m for Argand evaluation + triangle area, 4m for quadratic + non-obvious conjugate deduction), avoid unnatural rates like rate of change of displacement from the origin on implicit curves, and phrase u_n = S_n - S_{n-1} checks as "and determine whether your formula holds for n = 1" rather than "verifying explicitly".'
   },
   endingVariety: {
     maxLeastIntegerPerPaper: 1,

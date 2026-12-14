@@ -1088,6 +1088,7 @@ export function renderExamView(container, state, callbacks) {
         key: `exam-${examId}-q${qNum}`,
         title: `${exam.code} · Question ${qNum} [${q.marks}m]`,
         prompt: q.prompt,
+        diagramSvg: q.diagramSvg || '',
         attachMode: true
       });
     });
