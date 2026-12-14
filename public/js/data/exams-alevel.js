@@ -258,7 +258,8 @@ Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (
 (a) [2m] Sketch a scatter diagram of $y$ against $x$, and explain visually why a linear model $y = a + bx$ is less appropriate than a concave increasing model.
 (b) [3m] Compute the product-moment correlation coefficient $r_1$ between $x$ and $y$, and the product-moment correlation coefficient $r_2$ between $\\ln x$ and $y$ (each to $4$ decimal places). State which model provides the better fit.
 (c) [3m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$ (coefficients to $4$ significant figures), and interpret the gradient in context.
-(d) [4m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate. Also explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $r_2 = \\pm 1$.`,
+(d) [3m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate.
+(e) [1m] Explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $|r_2| = 1$.`,
         solution: `(a) The scatter plot shows $y$ increasing with $x$ at a decreasing rate (concave curve flattening out as $x$ increases) [B1], so a straight line would systematically underestimate mid-range values and overestimate extreme values [B1].
 (b) For $(x, y)$: $r_1 \\approx 0.9344$ [A1].
 For $(\\ln x, y)$: $r_2 \\approx 1.0000$ ($0.99997$) [A1].
@@ -267,7 +268,7 @@ Since $|r_2|$ is much closer to $1$ than $|r_1|$, the logarithmic model $y = a +
 Gradient interpretation: each unit increase in $\\ln x$ (i.e., multiplying the number of days $x$ by $e \\approx 2.718$) is associated with an average increase of about $6.24\\text{ cm}$ in crop height [B1].
 (d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$ [A1]; this is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
 At $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1]; this is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity).
-The regression of $\\ln x$ on $y$ minimises horizontal residuals in $\\ln x$ rather than vertical prediction errors in $y$, so it is biased for predicting $y$ given $x$ unless $|r_2| = 1$ [B1].`
+(e) The regression of $\\ln x$ on $y$ minimises horizontal residuals in $\\ln x$ rather than vertical prediction errors in $y$, so it is biased for predicting $y$ given $x$ unless $|r_2| = 1$ [B1].`
       }
     ]
   },
@@ -297,7 +298,7 @@ $= a^2\\left[-\\frac{3}{4}\\theta - 2\\cos\\theta - \\frac{1}{4}\\sin 2\\theta\\
         num: 2, marks: 7, topic: 'Complex Numbers — 7th Roots of Unity & Trigonometric Products',
         prompt: `Consider the equation $z^7 = 1$.
 (a) [2m] List all $7$ roots in exponential form $e^{i\\theta}$ with $-\\pi < \\theta \\le \\pi$, and hence express $z^7 - 1$ as the product of $(z - 1)$ and three real quadratic factors.
-(b) [5m] By considering $\\frac{z^7 - 1}{z - 1} = 1 + z + z^2 + z^3 + z^4 + z^5 + z^6$, prove that
+(b) [5m] Hence prove that
 $$\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$$
 and find the exact value of $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7}$.`,
         solution: `(a) The roots are $1, e^{\\pm 2\\pi i/7}, e^{\\pm 4\\pi i/7}, e^{\\pm 6\\pi i/7}$ [B1].
@@ -327,7 +328,7 @@ At the four points $(\\pm a, \\pm b)$, the tangents to $E$ are the vertical line
         prompt: `A linear transformation $T: \\mathbb{R}^3 \\to \\mathbb{R}^3$ is represented by the matrix
 $$\\mathbf{A} = \\begin{pmatrix} 1 & 2 & k \\\\ 2 & 5 & 2k + 1 \\\\ 1 & 1 & k - 1 \\end{pmatrix},$$
 where $k \\in \\mathbb{R}$.
-(a) [4m] By row-reducing $\\mathbf{A}$, show that $\\text{rank}(T) = 2$ for every $k \\in \\mathbb{R}$, and find both a basis for $\\text{im}(T)$ and a Cartesian equation of the plane $\\text{im}(T)$.
+(a) [4m] Show that $\\text{rank}(T) = 2$ for every $k \\in \\mathbb{R}$, and find both a basis for $\\text{im}(T)$ and a Cartesian equation of the plane $\\text{im}(T)$.
 (b) [4m] Find a basis for $\\ker(T)$ in terms of $k$, verify the Rank-Nullity Theorem, and determine the unique value of $k$ for which $\\ker(T) \\subseteq \\text{im}(T)$ (stating $\\text{rank}(T^2)$ for this value of $k$).`,
         solution: `(a) Applying $R_2 \\to R_2 - 2R_1$ and $R_3 \\to R_3 - R_1$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & -1 & -1 \\end{pmatrix}$; then $R_3 \\to R_3 + R_2$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$ [M1].
 There are always $2$ non-zero pivot rows (columns $1$ and $2$) regardless of $k$, so $\\text{rank}(T) = 2$ for all $k \\in \\mathbb{R}$ [A1].
@@ -522,14 +523,15 @@ Grouping into three blocks of $4$: $\\sum_{k=0}^{11} u_k = S_4 + (-4)S_4 + (-4)^
         num: 4, marks: 10, topic: 'Pure — Cartesian Arc Length & Surface Area of Revolution',
         prompt: `A curve $C$ has Cartesian equation $y = \\frac{x^3}{6} + \\frac{1}{2x}$ for $1 \\le x \\le 2$.
 (a) [4m] Show that $1 + \\left(\\frac{dy}{dx}\\right)^2 = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$, and hence find the exact arc length of $C$.
-(b) [6m] Find the exact curved surface area generated when $C$ is rotated $2\\pi$ radians about the $x$-axis, and also find the exact curved surface area generated when $C$ is instead rotated $2\\pi$ radians about the $y$-axis.`,
+(b) [3m] Find the exact curved surface area generated when $C$ is rotated $2\\pi$ radians about the $x$-axis.
+(c) [3m] Find the exact curved surface area generated when $C$ is instead rotated $2\\pi$ radians about the $y$-axis.`,
         solution: `(a) $\\frac{dy}{dx} = \\frac{x^2}{2} - \\frac{1}{2x^2}$ [B1].
 Then $1 + \\left(\\frac{dy}{dx}\\right)^2 = 1 + \\frac{x^4}{4} - \\frac{1}{2} + \\frac{1}{4x^4} = \\frac{x^4}{4} + \\frac{1}{2} + \\frac{1}{4x^4} = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$ [M1].
 Since $\\frac{x^2}{2} + \\frac{1}{2x^2} > 0$, arc length $L = \\int_1^2 \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx = \\left[\\frac{x^3}{6} - \\frac{1}{2x}\\right]_1^2$ [M1] $= \\left(\\frac{4}{3} - \\frac{1}{4}\\right) - \\left(\\frac{1}{6} - \\frac{1}{2}\\right) = \\frac{17}{12}$ [A1].
 (b) About the $x$-axis: $S_x = 2\\pi\\int_1^2 y\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 \\left(\\frac{x^3}{6} + \\frac{1}{2x}\\right)\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
 $= 2\\pi\\int_1^2 \\left(\\frac{x^5}{12} + \\frac{x}{3} + \\frac{1}{4x^3}\\right)\\,dx = 2\\pi\\left[\\frac{x^6}{72} + \\frac{x^2}{6} - \\frac{1}{8x^2}\\right]_1^2$ [M1]
 $= 2\\pi\\left(\\frac{63}{72} + \\frac{3}{6} + \\frac{3}{32}\\right) = 2\\pi\\cdot\\frac{47}{32} = \\frac{47\\pi}{16}$ [A1].
-About the $y$-axis: $S_y = 2\\pi\\int_1^2 x\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 x\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
+(c) About the $y$-axis: $S_y = 2\\pi\\int_1^2 x\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 x\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
 $= 2\\pi\\int_1^2 \\left(\\frac{x^3}{2} + \\frac{1}{2x}\\right)\\,dx = 2\\pi\\left[\\frac{x^4}{8} + \\frac{1}{2}\\ln x\\right]_1^2$ [M1]
 $= 2\\pi\\left(\\frac{15}{8} + \\frac{1}{2}\\ln 2\\right) = \\pi\\left(\\frac{15}{4} + \\ln 2\\right)$ [A1].`
       },
@@ -734,8 +736,8 @@ $$\\frac{1}{n + 1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$$
 for every positive integer $n$, and deduce that $\\left(1 + \\frac{1}{n}\\right)^n < e < \\left(1 + \\frac{1}{n}\\right)^{n+1}$.
 (b) [4m] Prove that for all $t \\in [0, 1]$ and every positive integer $m$,
 $$0 \\le \\frac{1}{1 + t} - \\sum_{k=0}^{2m-1} (-1)^k t^k = \\frac{t^{2m}}{1 + t} \\le t^{2m}.$$
-By integrating over $[0, 1]$, prove that $\\sum_{k=1}^{\\infty} \\frac{(-1)^{k-1}}{k} = \\ln 2$.
-(c) [4m] By expressing each limit as a definite integral (Riemann sum), evaluate exactly:
+Hence prove that $\\sum_{k=1}^{\\infty} \\frac{(-1)^{k-1}}{k} = \\ln 2$.
+(c) [4m] Evaluate exactly:
 $$\\text{(i) } \\lim_{n\\to\\infty} \\sum_{k=1}^n \\frac{1}{n + k}, \\qquad \\text{(ii) } \\lim_{n\\to\\infty} \\frac{1}{n}\\sum_{k=1}^n \\ln\\left(1 + \\frac{k}{n}\\right).$$`,
         solution: `(a) Since $f(x) = \\ln x$ is continuous on $[n, n + 1]$ and differentiable on $(n, n + 1)$, the MVT guarantees $\\exists c \\in (n, n + 1)$ such that $\\frac{\\ln(n + 1) - \\ln n}{(n + 1) - n} = f'(c) = \\frac{1}{c}$ [M1].
 Because $n < c < n + 1$, $\\frac{1}{n + 1} < \\frac{1}{c} < \\frac{1}{n}$, giving $\\frac{1}{n + 1} < \\ln\\left(1 + \\frac{1}{n}\\right) < \\frac{1}{n}$ [A1].
@@ -752,7 +754,7 @@ As $m \\to \\infty$, $\\frac{1}{2m+1} \\to 0$ (and the odd partial sums $S_{2m+1
         num: 5, marks: 13, topic: 'Combinatorics — Non-Consecutive Subsets, Fibonacci & Lucas Identities',
         prompt: `The Fibonacci sequence is defined by $F_1 = 1$, $F_2 = 1$, and $F_{k+2} = F_{k+1} + F_k$ for all $k \\ge 1$.
 (a) [4m] Let $a_n$ be the number of subsets of $\\{1, 2, \\dots, n\\}$ containing no two consecutive integers (including the empty set). Prove that $a_n = F_{n+2}$ for all $n \\ge 1$.
-(b) [4m] By establishing a bijection (or using stars and bars) to count the $k$-element subsets of $\\{1, 2, \\dots, n\\}$ containing no two consecutive integers, prove that for all $n \\ge 1$,
+(b) [4m] Find the number of $k$-element subsets of $\\{1, 2, \\dots, n\\}$ containing no two consecutive integers, and hence prove that for all $n \\ge 1$,
 $$F_{n+2} = \\sum_{k=0}^{\\lfloor (n+1)/2 \\rfloor} \\binom{n + 1 - k}{k}.$$
 (c) [5m] Now arrange $\\{1, 2, \\dots, n\\}$ ($n \\ge 3$) in a circle so that $1$ and $n$ are also considered consecutive, and let $L_n$ be the number of subsets containing no two circularly consecutive integers. Prove that $L_n = F_{n+1} + F_{n-1}$. Furthermore, give a combinatorial proof that $F_{m+n} = F_m F_{n+1} + F_{m-1} F_n$ for all integers $m \\ge 2, n \\ge 1$, and deduce that $F_{2n} = F_n L_n$ for all $n \\ge 3$.`,
         solution: `(a) Check base cases: for $n = 1$, valid subsets are $\\emptyset, \\{1\\} \\implies a_1 = 2 = F_3$; for $n = 2$, $\\emptyset, \\{1\\}, \\{2\\} \\implies a_2 = 3 = F_4$ [B1].

@@ -28,7 +28,11 @@ export const ALEVEL_PAPER_SETTING_RULES = Object.freeze({
       'Require unknown constants (a, b, k, p, d) forcing discriminant/case analysis',
       'Enforce strict domain checks (ln, inverse trig, square roots, division by zero)',
       'Include non-obvious "Hence deduce" variable substitutions (e.g. u = -|x| or z = w^-1)'
-    ]
+    ],
+    promptPhasingRule:
+      'No "By _____," method-hinting stems unless it makes the question strictly more restrictive AND the same effect cannot be achieved using the word "Hence".',
+    antiCrammingRule:
+      'No tacked-on "also find / also prove" fluff and no cramming 3+ separate asks into a single 2–3m sub-part; split cleanly into separate sub-parts or keep one focused multi-step ask.'
   },
   endingVariety: {
     maxLeastIntegerPerPaper: 1,
@@ -126,6 +130,7 @@ Generate a full 100-mark ${label} Paper ${paperNumber}${title ? ` — ${title}` 
 - Include several compressed 6–8 mark single sub-parts requiring ${p.compressedSubPartMarks.requiredSteps}.
 - Blend multiple syllabus topics within single questions (e.g. ${p.crossTopicSynthesisExamples.join('; ')}).
 - Require unknown constants (a, b, k, p, d) forcing discriminant/case analysis, strict domain checks, and non-obvious "Hence deduce" substitutions.
+- Prompt Phrasing Rule: ${p.promptPhasingRule}
 ${paperNumber === 1 ? `- End Paper 1 with a >= ${p.paper1ContextualFinaleMinMarks}-mark real-world contextual modelling question requiring deriving the model from physical/geometric rates before solving and interpreting limiting behaviour.` : '- Include contextual applied modelling without spoiling the distribution or statistical test name in the prompt.'}
 
 2. ENDING VARIETY & ANTI-REPETITION:
