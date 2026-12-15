@@ -99,29 +99,29 @@ export const ALEVEL_EXAMS = {
     totalMarks: 100,
     questions: [
       {
-        num: 1, marks: 9, topic: 'Pure: Functions, Self-Inverse Parameter & Composite Domain Analysis',
+        num: 1, marks: 9, topic: 'Pure: Functions, Self-Inverse Parameter & Composite Functions',
         prompt: `Functions $f$ and $g$ are defined by
 $$f(x) = \\frac{ax + b}{x - 2}, \\quad x \\in \\mathbb{R},\\ x \\neq 2,$$
 where $a, b$ are real constants with $2a + b \\neq 0$, and
-$$g(x) = \\sqrt{x + 5} - 1, \\quad x \\in \\mathbb{R},\\ x \\ge -5.$$
+$$g(x) = \\sqrt{x + 5} + 2, \\quad x \\in \\mathbb{R},\\ x > -5.$$
 (a) [3m] Express $f(x)$ in the form $a + \\frac{2a + b}{x - 2}$, and hence determine the condition on $a$ for $f$ to be self-inverse (i.e., $f^{-1}(x) = f(x)$ for all $x \\neq 2$).
-(b) [2m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why the composite function $fg$ does not exist, and find the largest subset of the domain of $g$, in the form $[-5, k) \\cup (k, \\infty)$, on which $fg$ is defined.
-(c) [2m] On this restricted domain, find the exact range of $fg$.
+(b) [2m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why $gf$ does not exist, and show that $fg$ exists.
+(c) [2m] Find the exact range of $fg$.
 (d) [2m] Solve the equation $fg(x) = g(x)$ exactly.`,
         solution: `(a) Writing $ax + b = a(x - 2) + (2a + b)$ gives $f(x) = a + \\frac{2a + b}{x - 2}$ [B1].
 Let $y = \\frac{ax + b}{x - 2} \\implies xy - 2y = ax + b \\implies x(y - a) = 2y + b \\implies f^{-1}(x) = \\frac{2x + b}{x - a}$ for $x \\neq a$ [M1].
 For $f^{-1}(x) = f(x)$ identically (with $2a + b \\neq 0$), we require $a = 2$ (and $b \\neq -4$) [A1].
-(b) Since $g(x) = \\sqrt{x + 5} - 1$ for $x \\ge -5$, its range is $R_g = [-1, \\infty)$. Because $2 \\in R_g$ whereas $2 \\notin D_f = \\mathbb{R} \\setminus \\{2\\}$, $R_g \\not\\subseteq D_f$, so $fg$ does not exist [B1].
-To define $fg$, we must exclude $g(x) = 2 \\iff \\sqrt{x + 5} = 3 \\iff x = 4$. Thus the largest restricted domain is $[-5, 4) \\cup (4, \\infty)$ (so $k = 4$) [A1].
-(c) On this restricted domain, the range of $g$ is $[-1, 2) \\cup (2, \\infty)$. Since $f(u) = 2 + \\frac{5}{u - 2}$ is strictly decreasing on $[-1, 2)$ from $f(-1) = \\frac{1}{3}$ to $-\\infty$ and strictly decreasing on $(2, \\infty)$ from $+\\infty$ to $2$ [M1], the exact range of $fg$ is $\\left(-\\infty, \\frac{1}{3}\\right] \\cup (2, \\infty)$ [A1].
-(d) To solve $fg(x) = g(x)$, let $u = g(x) \\in [-1, \\infty) \\setminus \\{2\\}$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
-Both $2 + \\sqrt{5} \\approx 4.236$ and $2 - \\sqrt{5} \\approx -0.236$ lie in $[-1, \\infty) \\setminus \\{2\\}$. Setting $\\sqrt{x + 5} = u + 1 = 3 \\pm \\sqrt{5} > 0$ and squaring gives $x + 5 = (3 \\pm \\sqrt{5})^2 = 14 \\pm 6\\sqrt{5}$, so $x = 9 + 6\\sqrt{5}$ or $x = 9 - 6\\sqrt{5}$ (both exceed $-5$ and neither equals $4$) [A1].`
+(b) Since $f(x) = 2 + \\frac{5}{x - 2}$ has $R_f = \\mathbb{R} \\setminus \\{2\\}$ and $D_g = (-5, \\infty)$, $R_f \\not\\subseteq D_g$ (e.g. $f(1) = -3$, $f(1.5) = -8 \\notin D_g$), so $gf$ does not exist [B1].
+For $x > -5$, $\\sqrt{x + 5} > 0$, so $R_g = (2, \\infty) \\subseteq \\mathbb{R} \\setminus \\{2\\} = D_f$; hence $fg$ exists [B1].
+(c) As $u = g(x)$ varies over $(2, \\infty)$, $f(u) = 2 + \\frac{5}{u - 2}$ strictly decreases from $+\\infty$ to $2$ [M1], so the exact range of $fg$ is $(2, \\infty)$ [A1].
+(d) Let $u = g(x) > 2$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
+Since $u > 2$, reject $2 - \\sqrt{5} < 0$; taking $u = 2 + \\sqrt{5}$ gives $\\sqrt{x + 5} + 2 = 2 + \\sqrt{5} \\implies \\sqrt{x + 5} = \\sqrt{5} \\implies x = 0$ [A1].`
       },
       {
         num: 2, marks: 9, topic: 'Pure: Arithmetic & Geometric Progressions Synthesis',
         prompt: `A geometric progression has first term $a > 0$ and common ratio $r$ ($r \\neq 1$). An arithmetic progression with non-zero common difference $d$ has its first, second, and fifth terms equal to the first, third, and second terms of the geometric progression respectively.
 (a) [3m] Show that $r = -\\frac{3}{4}$ and express $d$ in terms of $a$.
-(b) [3m] Given that the sum to infinity $S_\\infty$ of the geometric progression is $16$, find the exact value of $a$ and the exact sum of the first $20$ terms of the arithmetic progression.
+(b) [3m] Given that the sum to infinity $S_\\infty$ of the geometric progression is $16$, find the exact sum of the first $20$ terms of the arithmetic progression.
 (c) [3m] Let $S_n$ denote the sum of the first $n$ terms of the geometric progression. Find the least positive integer $n$ such that $|S_\\infty - S_n| < 0.01$.`,
         solution: `(a) The AP terms satisfy $u_1 = a$, $u_2 = a + d = ar^2$, and $u_5 = a + 4d = ar$, so $d = a(r^2 - 1)$ and $4d = a(r - 1)$ [M1].
 Eliminating $d$ (with $a > 0$): $4(r^2 - 1) = r - 1 \\implies (r - 1)(4r + 3) = 0$. Since $r \\neq 1$, $r = -\\frac{3}{4}$ [A1].
@@ -138,8 +138,9 @@ Hence the least positive integer is $n = 26$ [A1].`
         prompt: `A curve $C$ passing through the origin $(0, 0)$ is defined implicitly for $x$ near $0$ by
 $$e^y + xy = 1 + x^2.$$
 (a) [3m] Show that $(e^y + x)\\frac{dy}{dx} + y = 2x$, and hence prove that $(0, 0)$ is a local minimum point of $C$.
-(b) [4m] Find the Maclaurin series for $y$ up to and including the term in $x^3$, and use this polynomial approximation to estimate $\\int_0^{0.5} y\\,dx$ correct to $4$ decimal places.
-(c) [3m] Independently, using the substitution $u = 1 + e^x$, evaluate $\\int_0^{\\ln 2} \\frac{e^{2x}}{(1 + e^x)^2}\\,dx$ exactly.`,
+(b) [3m] Find the Maclaurin series for $y$ up to and including the term in $x^3$.
+(c) [1m] Hence estimate $\\int_0^{0.5} y\\,dx$ correct to $4$ decimal places.
+(d) [3m] Find the exact value of $\\int_0^{\\ln 2} \\frac{e^{2x}}{(1 + e^x)^2}\\,dx$ using the substitution $u = 1 + e^x$.`,
         solution: `(a) Differentiating $e^y + xy = 1 + x^2$ implicitly with respect to $x$: $e^y\\frac{dy}{dx} + y + x\\frac{dy}{dx} = 2x \\implies (e^y + x)\\frac{dy}{dx} + y = 2x$ [M1].
 At $(0, 0)$: $(1 + 0)y'(0) + 0 = 0 \\implies y'(0) = 0$. Differentiating again: $(e^y + x)y'' + (e^y y' + 1)y' + y' = 2 \\implies (e^y + x)y'' + e^y(y')^2 + 2y' = 2$ [M1].
 At $(0, 0)$: $1\\cdot y''(0) + 0 + 0 = 2 \\implies y''(0) = 2 > 0$, so $(0, 0)$ is a local minimum point of $C$ [A1].
@@ -147,8 +148,8 @@ At $(0, 0)$: $1\\cdot y''(0) + 0 + 0 = 2 \\implies y''(0) = 2 > 0$, so $(0, 0)$ 
 $(e^y + x)y''' + (e^y y' + 1)y'' + e^y(y')^3 + 2e^y y' y'' + 2y'' = 0$ [M1].
 At $(0, 0)$ with $y(0) = 0, y'(0) = 0, y''(0) = 2$: $y'''(0) + (1)(2) + 0 + 0 + 2(2) = 0 \\implies y'''(0) = -6$ [A1].
 Hence $y = 0 + 0\\cdot x + \\frac{2}{2!}x^2 + \\frac{-6}{3!}x^3 + \\dots = x^2 - x^3 + \\dots$ [A1].
-Therefore $\\int_0^{0.5} y\\,dx \\approx \\int_0^{0.5} (x^2 - x^3)\\,dx = \\left[\\frac{x^3}{3} - \\frac{x^4}{4}\\right]_0^{0.5} = \\frac{1}{24} - \\frac{1}{64} = \\frac{5}{192} \\approx 0.0260$ [A1].
-(c) Let $u = 1 + e^x$, so $du = e^x\\,dx$, $e^x = u - 1$, and limits $x = 0 \\to u = 2$, $x = \\ln 2 \\to u = 3$ [M1].
+(c) $\\int_0^{0.5} y\\,dx \\approx \\int_0^{0.5} (x^2 - x^3)\\,dx = \\left[\\frac{x^3}{3} - \\frac{x^4}{4}\\right]_0^{0.5} = \\frac{1}{24} - \\frac{1}{64} = \\frac{5}{192} \\approx 0.0260$ [A1].
+(d) Let $u = 1 + e^x$, so $du = e^x\\,dx$, $e^x = u - 1$, and limits $x = 0 \\to u = 2$, $x = \\ln 2 \\to u = 3$ [M1].
 The integral becomes $\\int_2^3 \\frac{u - 1}{u^2}\\,du = \\int_2^3 \\left(\\frac{1}{u} - \\frac{1}{u^2}\\right)\\,du = \\left[\\ln u + \\frac{1}{u}\\right]_2^3$ [M1] $= \\left(\\ln 3 + \\frac{1}{3}\\right) - \\left(\\ln 2 + \\frac{1}{2}\\right) = \\ln\\frac{3}{2} - \\frac{1}{6}$ [A1].`
       },
       {
@@ -171,7 +172,7 @@ Evaluating $2x - y - z - 4$ at $O(0, 0, 0)$ gives $-4 < 0$. For $D$ to lie on th
 (e) $\\overrightarrow{AD} = \\begin{pmatrix} 4 \\\\ 21 \\\\ -1 \\end{pmatrix}$ has length $\\sqrt{16 + 441 + 1} = \\sqrt{458}$, so the acute angle $\\alpha$ between $AD$ and $\\pi$ satisfies $\\sin\\alpha = \\frac{DF}{AD} = \\frac{2\\sqrt{6}}{\\sqrt{458}} = \\sqrt{\\frac{12}{229}}$ [M1], giving $\\alpha \\approx 13.2^\\circ$ [A1].`
       },
       {
-        num: 5, marks: 8, topic: 'Stats: Permutations, Combinations & Conditional Probability',
+        num: 5, marks: 8, topic: 'Stats: Permutations & Combinations',
         prompt: `The $10$ letters of the word \`STATISTICS\` are arranged in a row.
 (a) [2m] Find the total number of distinct arrangements of all $10$ letters.
 (b) [3m] Find the number of distinct arrangements in which the two \`I\`s are adjacent and no two \`S\`s are adjacent.
@@ -187,12 +188,13 @@ Total arrangements $= 120 \\times 35 = 4200$ [A1].
 Hence total $= 16 + 12 + 72 = 100$ distinct codes [A1].`
       },
       {
-        num: 6, marks: 10, topic: 'Stats: Discrete Random Variables & Game Expectation',
+        num: 6, marks: 11, topic: 'Stats: Discrete Random Variables & Game Expectation',
         prompt: `A bag contains $5$ red balls and $k$ blue balls, where $k \\ge 2$ is an integer. Two balls are drawn at random without replacement. Let $X$ be the number of red balls drawn.
 (a) [3m] Write down the probability distribution of $X$ in terms of $k$, and show that $E(X) = \\frac{10}{k + 5}$.
 (b) [2m] Given that $P(X = 1) = \\frac{5}{9}$, find the possible values of $k$.
 (c) [2m] Taking $k = 5$, find the exact value of $\\text{Var}(X)$.
-(d) [3m] In a carnival game using this bag ($k = 5$), a player pays $c$ dollars to play one round and receives $3X^2$ dollars. Find the exact value of $c$ for which the game is fair, and find the standard deviation of the player's total net gain over $10$ independent rounds (correct to $2$ decimal places).`,
+(d) [1m] In a carnival game using this bag ($k = 5$), a player pays $c$ dollars to play one round and receives $3X^2$ dollars. Find the exact value of $c$ for which the game is fair.
+(e) [3m] Find the standard deviation of the player's total net gain over $10$ independent rounds, correct to $2$ decimal places.`,
         solution: `(a) $P(X = 0) = \\frac{k(k - 1)}{(k + 5)(k + 4)}$, $P(X = 1) = \\frac{10k}{(k + 5)(k + 4)}$, $P(X = 2) = \\frac{20}{(k + 5)(k + 4)}$ [B1].
 Then $E(X) = 0 + \\frac{10k}{(k + 5)(k + 4)} + 2\\cdot\\frac{20}{(k + 5)(k + 4)} = \\frac{10k + 40}{(k + 5)(k + 4)}$ [M1] $= \\frac{10(k + 4)}{(k + 5)(k + 4)} = \\frac{10}{k + 5}$ [A1].
 (b) $\\frac{10k}{(k + 5)(k + 4)} = \\frac{5}{9} \\implies 18k = k^2 + 9k + 20 \\implies k^2 - 9k + 20 = 0 \\implies (k - 4)(k - 5) = 0$ [M1].
@@ -200,8 +202,8 @@ Thus $k = 4$ or $k = 5$ (both satisfy $k \\ge 2$) [A1].
 (c) For $k = 5$: $P(X = 0) = \\frac{2}{9}$, $P(X = 1) = \\frac{5}{9}$, $P(X = 2) = \\frac{2}{9}$, with $E(X) = 1$.
 $E(X^2) = 0 + \\frac{5}{9} + 4\\left(\\frac{2}{9}\\right) = \\frac{13}{9}$ [M1], so $\\text{Var}(X) = \\frac{13}{9} - 1^2 = \\frac{4}{9}$ [A1].
 (d) For a fair game, $c = E(3X^2) = 3\\left(\\frac{13}{9}\\right) = \\frac{13}{3}$ dollars [B1].
-Next, $E(X^4) = 0 + \\frac{5}{9} + 16\\left(\\frac{2}{9}\\right) = \\frac{37}{9}$, so $\\text{Var}(X^2) = \\frac{37}{9} - \\left(\\frac{13}{9}\\right)^2 = \\frac{164}{81}$ and $\\text{Var}(3X^2 - c) = 9\\cdot\\frac{164}{81} = \\frac{164}{9}$ [M1].
-Over $10$ independent rounds, $\\text{Var}(W_{10}) = 10\\cdot\\frac{164}{9} = \\frac{1640}{9}$, giving $\\text{SD} = \\frac{\\sqrt{1640}}{3} \\approx 13.50$ dollars [A1].`
+(e) $E(X^4) = 0 + \\frac{5}{9} + 16\\left(\\frac{2}{9}\\right) = \\frac{37}{9}$, so $\\text{Var}(X^2) = \\frac{37}{9} - \\left(\\frac{13}{9}\\right)^2 = \\frac{164}{81}$ [M1].
+Hence $\\text{Var}(3X^2 - c) = 9\\cdot\\frac{164}{81} = \\frac{164}{9}$ and over $10$ independent rounds $\\text{Var}(W_{10}) = 10\\cdot\\frac{164}{9} = \\frac{1640}{9}$ [M1], giving $\\text{SD} = \\frac{\\sqrt{1640}}{3} \\approx 13.50$ dollars [A1].`
       },
       {
         num: 7, marks: 10, topic: 'Stats: Binomial Distribution (Unknown p, Conditional & Batch Acceptance)',
@@ -209,7 +211,8 @@ Over $10$ independent rounds, $\\text{Var}(W_{10}) = 10\\cdot\\frac{164}{9} = \\
 (a) [2m] State two assumptions needed for $X$ to be modelled by a binomial distribution in this context.
 (b) [3m] Given that $P(X = 12) = P(X = 13)$, find the exact value of $p$.
 (c) [2m] Using $p = 0.8$ instead, find $P(X \\ge 12)$ and $P(X = 14 \\mid X \\ge 12)$ correct to $4$ decimal places.
-(d) [3m] Still using $p = 0.8$, a batch is accepted if at least $12$ flights succeed. Five independent batches are tested on a given day. Find the probability that at least $4$ batches are accepted (to $4$ decimal places), and state the expected total number of successful flights across all $5$ batches.`,
+(d) [2m] Still using $p = 0.8$, a batch is accepted if at least $12$ flights succeed. Five independent batches are tested on a given day. Find the probability that at least $4$ batches are accepted, correct to $4$ decimal places.
+(e) [1m] State the expected total number of successful flights across all $5$ batches.`,
         solution: `(a) (1) The outcome (success or failure) of each flight is independent of every other flight [B1]. (2) The probability $p$ of a successful flight is constant across all $15$ flights in the batch [B1].
 (b) $\\binom{15}{12}p^{12}(1 - p)^3 = \\binom{15}{13}p^{13}(1 - p)^2$ [M1].
 Dividing by $p^{12}(1 - p)^2$ (since $0 < p < 1$): $455(1 - p) = 105p \\implies 13(1 - p) = 3p$ [M1] $\\implies 16p = 13 \\implies p = \\frac{13}{16} = 0.8125$ [A1].
@@ -217,7 +220,7 @@ Dividing by $p^{12}(1 - p)^2$ (since $0 < p < 1$): $455(1 - p) = 105p \\implies 
 $P(X = 14 \\mid X \\ge 12) = \\frac{P(X = 14)}{P(X \\ge 12)} = \\frac{0.131941}{0.648162} \\approx 0.2036$ [A1].
 (d) Let $Y \\sim B(5, q)$ where $q = P(X \\ge 12) = 0.648162$ [M1].
 $P(Y \\ge 4) = 5q^4(1 - q) + q^5 \\approx 0.4249$ [A1].
-Expected total successful flights across $5$ batches $= 5 \\times E(X) = 5 \\times (15 \\times 0.8) = 60$ [B1].`
+(e) Expected total successful flights across $5$ batches $= 5 \\times E(X) = 5 \\times (15 \\times 0.8) = 60$ [B1].`
       },
       {
         num: 8, marks: 10, topic: 'Stats: Normal Distribution & Linear Combinations',
@@ -254,14 +257,14 @@ Since $p = 0.00982 < 0.01$, we reject $H_0$ at the $1\\%$ significance level: th
 Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (insufficient evidence that $\\mu \\neq 250$) [A1].`
       },
       {
-        num: 10, marks: 11, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
+        num: 10, marks: 10, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
         prompt: `An agricultural scientist measures the cumulative crop height $y$ (in cm) of a fast-growing bamboo species at $x$ days after germination:
 | $x$ (days) | $2$ | $4$ | $8$ | $12$ | $20$ | $30$ |
 | --- | --- | --- | --- | --- | --- | --- |
 | $y$ (cm) | $12.1$ | $16.4$ | $20.8$ | $23.2$ | $26.5$ | $29.0$ |
 (a) [2m] Sketch a scatter diagram of $y$ against $x$, and explain visually why a linear model $y = a + bx$ is less appropriate than a concave increasing model.
 (b) [3m] Compute the product-moment correlation coefficient $r_1$ between $x$ and $y$, and the product-moment correlation coefficient $r_2$ between $\\ln x$ and $y$ (each to $4$ decimal places). State which model provides the better fit.
-(c) [2m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$ (coefficients to $4$ significant figures), and interpret the gradient in context.
+(c) [1m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$, giving the coefficients to $4$ significant figures.
 (d) [3m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate.
 (e) [1m] Explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $|r_2| = 1$.`,
         solution: `(a) The scatter plot shows $y$ increasing with $x$ at a decreasing rate (concave curve flattening out as $x$ increases) [B1], so a straight line would systematically underestimate mid-range values and overestimate extreme values [B1].
@@ -269,7 +272,6 @@ Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (
 For $(\\ln x, y)$: $r_2 \\approx 1.0000$ ($0.99997$) [A1].
 Since $|r_2|$ is much closer to $1$ than $|r_1|$, the logarithmic model $y = a + b\\ln x$ provides a far better fit [B1].
 (c) Least-squares regression of $y$ on $\\ln x$: $y = 7.763 + 6.244\\ln x$ [B1].
-Gradient interpretation: each unit increase in $\\ln x$ (i.e., multiplying the number of days $x$ by $e \\approx 2.718$) is associated with an average increase of about $6.24\\text{ cm}$ in crop height [B1].
 (d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$, and at $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1].
 The estimate at $x = 16$ is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
 The estimate at $x = 80$ is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity) [B1].
@@ -303,14 +305,14 @@ $= a^2\\left[-\\frac{3}{4}\\theta - 2\\cos\\theta - \\frac{1}{4}\\sin 2\\theta\\
         num: 2, marks: 7, topic: 'Complex Numbers — 7th Roots of Unity & Trigonometric Products',
         prompt: `Consider the equation $z^7 = 1$.
 (a) [2m] List all $7$ roots in exponential form $e^{i\\theta}$ with $-\\pi < \\theta \\le \\pi$, and hence express $z^7 - 1$ as the product of $(z - 1)$ and three real quadratic factors.
-(b) [5m] Hence prove that
-$$\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$$
-and find the exact value of $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7}$.`,
+(b) [2m] Hence prove that
+$$\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}.$$
+(c) [3m] Find the exact value of $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7}$.`,
         solution: `(a) The roots are $1, e^{\\pm 2\\pi i/7}, e^{\\pm 4\\pi i/7}, e^{\\pm 6\\pi i/7}$ [B1].
 Pairing conjugates via $(z - e^{i\\alpha})(z - e^{-i\\alpha}) = z^2 - 2z\\cos\\alpha + 1$:
 $z^7 - 1 = (z - 1)\\left(z^2 - 2z\\cos\\frac{2\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{4\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{6\\pi}{7} + 1\\right)$ [A1].
 (b) Comparing the coefficient of $z^5$ in $\\frac{z^7 - 1}{z - 1} = z^6 + z^5 + \\dots + 1$ with the product of the three quadratics gives $-2\\left(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}\\right) = 1$ [M1], hence $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$ [A1].
-Next, substituting $z = 1$ into $\\frac{z^7 - 1}{z - 1}$ gives $7 = \\prod_{k=1}^3\\left(2 - 2\\cos\\frac{2k\\pi}{7}\\right)$ [M1].
+(c) Substituting $z = 1$ into $\\frac{z^7 - 1}{z - 1}$ gives $7 = \\prod_{k=1}^3\\left(2 - 2\\cos\\frac{2k\\pi}{7}\\right)$ [M1].
 Using $2 - 2\\cos 2\\phi = 4\\sin^2\\phi$: $7 = 64\\sin^2\\frac{\\pi}{7}\\sin^2\\frac{2\\pi}{7}\\sin^2\\frac{3\\pi}{7}$ [M1].
 Since $\\sin\\frac{k\\pi}{7} > 0$ for $k = 1, 2, 3$, taking the positive square root yields $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7} = \\frac{\\sqrt{7}}{8}$ [A1].`
       },
@@ -318,13 +320,14 @@ Since $\\sin\\frac{k\\pi}{7} > 0$ for $k = 1, 2, 3$, taking the positive square 
         num: 3, marks: 8, topic: 'Conics — Ellipse Tangents, Vieta & Director Circle',
         prompt: `An ellipse $E$ has equation $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$, where $a > b > 0$.
 (a) [3m] Prove that the straight line $y = mx + c$ is tangent to $E$ if and only if $c^2 = a^2 m^2 + b^2$.
-(b) [5m] From an external point $P(x_0, y_0)$ with $|x_0| \\neq a$, two tangents are drawn to $E$ with gradients $m_1$ and $m_2$. Form a quadratic equation in $m$ whose roots are $m_1$ and $m_2$, and hence prove that the locus of $P$ such that the two tangents are perpendicular is the circle $x^2 + y^2 = a^2 + b^2$ (also verifying geometrically that the four points $(\\pm a, \\pm b)$ belong to this locus).`,
+(b) [2m] From an external point $P(x_0, y_0)$ with $|x_0| \\neq a$, two tangents are drawn to $E$ with gradients $m_1$ and $m_2$. Form a quadratic equation in $m$ whose roots are $m_1$ and $m_2$.
+(c) [3m] Hence prove that the locus of $P$ such that the two tangents are perpendicular is the circle $x^2 + y^2 = a^2 + b^2$, including a geometric justification for the four points $(\\pm a, \\pm b)$.`,
         solution: `(a) Substituting $y = mx + c$ into $b^2 x^2 + a^2 y^2 = a^2 b^2$ yields $(b^2 + a^2 m^2)x^2 + 2a^2 mc x + a^2(c^2 - b^2) = 0$ [M1].
 Tangency holds iff the discriminant is zero: $(2a^2 mc)^2 - 4(b^2 + a^2 m^2)a^2(c^2 - b^2) = 0$ [M1].
 Dividing by $4a^2 b^2 > 0$: $a^2 m^2 c^2 - (b^2 + a^2 m^2)(c^2 - b^2) = 0 \\implies b^2(a^2 m^2 + b^2 - c^2) = 0 \\iff c^2 = a^2 m^2 + b^2$ [A1].
 (b) Since the tangent $y = mx + c$ passes through $P(x_0, y_0)$, $c = y_0 - mx_0$. Substituting into $c^2 = a^2 m^2 + b^2$ gives $(y_0 - mx_0)^2 = a^2 m^2 + b^2$ [M1].
 Rearranging: $(x_0^2 - a^2)m^2 - 2x_0 y_0 m + (y_0^2 - b^2) = 0$ (a quadratic since $|x_0| \\neq a$) [A1].
-By Vieta's formulas, the tangents are perpendicular iff $m_1 m_2 = -1 \\iff \\frac{y_0^2 - b^2}{x_0^2 - a^2} = -1$ [M1].
+(c) By Vieta's formulas, the tangents are perpendicular iff $m_1 m_2 = -1 \\iff \\frac{y_0^2 - b^2}{x_0^2 - a^2} = -1$ [M1].
 Simplifying gives $y_0^2 - b^2 = a^2 - x_0^2 \\implies x_0^2 + y_0^2 = a^2 + b^2$ [A1].
 At the four points $(\\pm a, \\pm b)$, the tangents to $E$ are the vertical line $x = \\pm a$ and the horizontal line $y = \\pm b$, which are perpendicular and satisfy $(\\pm a)^2 + (\\pm b)^2 = a^2 + b^2$, completing the full circle $x^2 + y^2 = a^2 + b^2$ [B1].`
       },
@@ -333,22 +336,26 @@ At the four points $(\\pm a, \\pm b)$, the tangents to $E$ are the vertical line
         prompt: `A linear transformation $T: \\mathbb{R}^3 \\to \\mathbb{R}^3$ is represented by the matrix
 $$\\mathbf{A} = \\begin{pmatrix} 1 & 2 & k \\\\ 2 & 5 & 2k + 1 \\\\ 1 & 1 & k - 1 \\end{pmatrix},$$
 where $k \\in \\mathbb{R}$.
-(a) [4m] Show that $\\text{rank}(T) = 2$ for every $k \\in \\mathbb{R}$, and find both a basis for $\\text{im}(T)$ and a Cartesian equation of the plane $\\text{im}(T)$.
-(b) [4m] Find a basis for $\\ker(T)$ in terms of $k$, verify the Rank-Nullity Theorem, and determine the unique value of $k$ for which $\\ker(T) \\subseteq \\text{im}(T)$ (stating $\\text{rank}(T^2)$ for this value of $k$).`,
+(a) [3m] Show that $\\text{rank}(T) = 2$ for every $k \\in \\mathbb{R}$, and state a basis for $\\text{im}(T)$.
+(b) [1m] Find a Cartesian equation of the plane $\\text{im}(T)$.
+(c) [2m] Find a basis for $\\ker(T)$ in terms of $k$.
+(d) [2m] Determine the unique value of $k$ for which $\\ker(T) \\subseteq \\text{im}(T)$, and state $\\text{rank}(T^2)$ for this value of $k$.`,
         solution: `(a) Applying $R_2 \\to R_2 - 2R_1$ and $R_3 \\to R_3 - R_1$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & -1 & -1 \\end{pmatrix}$; then $R_3 \\to R_3 + R_2$ gives $\\begin{pmatrix} 1 & 2 & k \\\\ 0 & 1 & 1 \\\\ 0 & 0 & 0 \\end{pmatrix}$ [M1].
 There are always $2$ non-zero pivot rows (columns $1$ and $2$) regardless of $k$, so $\\text{rank}(T) = 2$ for all $k \\in \\mathbb{R}$ [A1].
 A basis for $\\text{im}(T)$ is the pivot columns $\\left\\{\\begin{pmatrix} 1 \\\\ 2 \\\\ 1 \\end{pmatrix}, \\begin{pmatrix} 2 \\\\ 5 \\\\ 1 \\end{pmatrix}\\right\\}$ [B1].
-A normal to $\\text{im}(T)$ is $(1, 2, 1)^\\top \\times (2, 5, 1)^\\top = (-3, 1, 1)^\\top$, so $\\text{im}(T)$ has equation $-3x + y + z = 0$ (or $3x - y - z = 0$) [A1].
-(b) Solving $\\mathbf{A}\\mathbf{x} = \\mathbf{0}$ from the echelon form: $y + z = 0 \\implies y = -z$, and $x + 2y + kz = 0 \\implies x = (2 - k)z$. Thus a basis for $\\ker(T)$ is $\\left\\{\\begin{pmatrix} 2 - k \\\\ -1 \\\\ 1 \\end{pmatrix}\\right\\}$ [A1].
-Here $\\text{nullity}(T) = 1$, and $\\text{rank}(T) + \\text{nullity}(T) = 2 + 1 = 3 = \\dim(\\mathbb{R}^3)$, verifying the Rank-Nullity Theorem [B1].
-For $\\ker(T) \\subseteq \\text{im}(T)$, the basis vector of $\\ker(T)$ must satisfy $3x - y - z = 0$: $3(2 - k) - (-1) - 1 = 0 \\implies 6 - 3k = 0 \\implies k = 2$ [A1].
+(b) A normal to $\\text{im}(T)$ is $(1, 2, 1)^\\top \\times (2, 5, 1)^\\top = (-3, 1, 1)^\\top$, so $\\text{im}(T)$ has equation $-3x + y + z = 0$ (or $3x - y - z = 0$) [A1].
+(c) Solving $\\mathbf{A}\\mathbf{x} = \\mathbf{0}$ from the echelon form: $y + z = 0 \\implies y = -z$, and $x + 2y + kz = 0 \\implies x = (2 - k)z$ [M1].
+Thus a basis for $\\ker(T)$ is $\\left\\{\\begin{pmatrix} 2 - k \\\\ -1 \\\\ 1 \\end{pmatrix}\\right\\}$ [A1].
+(d) For $\\ker(T) \\subseteq \\text{im}(T)$, the basis vector of $\\ker(T)$ must satisfy $3x - y - z = 0$: $3(2 - k) - (-1) - 1 = 0 \\implies 6 - 3k = 0 \\implies k = 2$ [A1].
 When $k = 2$, $T$ maps the $1$-dimensional subspace $\\ker(T) \\subset \\text{im}(T)$ to $\\mathbf{0}$, so $\\text{rank}(T^2) = \\dim(\\text{im}(T)) - 1 = 1$ [B1].`
       },
       {
         num: 5, marks: 9, topic: 'Matrices — Non-Diagonalisability & Closed-Form Matrix Powers',
         prompt: `Consider the $2 \\times 2$ matrix $\\mathbf{M} = \\begin{pmatrix} 3 & 1 \\\\ -1 & 1 \\end{pmatrix}$.
-(a) [3m] Find the characteristic equation of $\\mathbf{M}$, show that $\\mathbf{M}$ has a repeated eigenvalue $\\lambda = 2$, and prove that $\\mathbf{M}$ is not diagonalisable.
-(b) [6m] Let $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I}$. Compute $\\mathbf{N}^2$, and by writing $\\mathbf{M} = 2\\mathbf{I} + \\mathbf{N}$ and expanding via the Binomial Theorem, derive a closed-form expression for $\\mathbf{M}^n$ for any positive integer $n$. Hence state all invariant lines through the origin under $\\mathbf{M}^n$, and evaluate $\\lim_{n\\to\\infty} \\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n$.`,
+(a) [3m] Show that $\\mathbf{M}$ has a repeated eigenvalue $\\lambda = 2$, and prove that $\\mathbf{M}$ is not diagonalisable.
+(b) [4m] Let $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I}$. Compute $\\mathbf{N}^2$, and hence derive a closed-form expression for $\\mathbf{M}^n$ for any positive integer $n$.
+(c) [1m] State all invariant lines through the origin under $\\mathbf{M}^n$.
+(d) [1m] Evaluate $\\lim_{n\\to\\infty} \\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n$.`,
         solution: `(a) $\\det(\\mathbf{M} - \\lambda\\mathbf{I}) = (3 - \\lambda)(1 - \\lambda) - (1)(-1) = \\lambda^2 - 4\\lambda + 4 = (\\lambda - 2)^2 = 0$, giving repeated eigenvalue $\\lambda = 2$ [M1].
 Solving $(\\mathbf{M} - 2\\mathbf{I})\\mathbf{v} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}\\mathbf{v} = \\mathbf{0}$ yields $v_1 + v_2 = 0$, so all eigenvectors are scalar multiples of $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
 Since the eigenspace is only $1$-dimensional, $\\mathbf{M}$ does not possess $2$ linearly independent eigenvectors and is therefore not diagonalisable [B1].
@@ -356,15 +363,15 @@ Since the eigenspace is only $1$-dimensional, $\\mathbf{M}$ does not possess $2$
 Since $2\\mathbf{I}$ and $\\mathbf{N}$ commute ($2\\mathbf{I}\\mathbf{N} = \\mathbf{N}(2\\mathbf{I})$) and $\\mathbf{N}^k = \\mathbf{0}$ for all $k \\ge 2$ [M1], the Binomial Theorem gives
 $\\mathbf{M}^n = (2\\mathbf{I} + \\mathbf{N})^n = 2^n\\mathbf{I} + n\\,2^{n-1}\\mathbf{N}$ [M1]
 $= 2^{n-1}\\begin{pmatrix} 2 + n & n \\\\ -n & 2 - n \\end{pmatrix}$ [A1].
-The only eigenspace of $\\mathbf{M}^n$ (for $n \\ge 1$) is spanned by $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$, so the unique invariant line through the origin is $y = -x$ [B1].
-Finally, $\\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n = \\frac{2}{n}\\mathbf{I} + \\mathbf{N} \\to \\mathbf{N} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$ as $n \\to \\infty$ [A1].`
+(c) The only eigenspace of $\\mathbf{M}^n$ (for $n \\ge 1$) is spanned by $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$, so the unique invariant line through the origin is $y = -x$ [B1].
+(d) $\\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n = \\frac{2}{n}\\mathbf{I} + \\mathbf{N} \\to \\mathbf{N} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$ as $n \\to \\infty$ [A1].`
       },
       {
         num: 6, marks: 9, topic: 'Coupled First-Order Matrix Recurrences (Reservoir Exchange)',
         prompt: `Two interconnected reservoirs $A$ and $B$ contain $a_n$ and $b_n$ megalitres of water at the end of day $n$, satisfying the coupled recurrence relations
 $$a_{n+1} = 0.7a_n + 0.2b_n, \\qquad b_{n+1} = 0.3a_n + 0.8b_n \\qquad (n \\ge 0),$$
 with initial volumes $a_0 = 100$ and $b_0 = 0$.
-(a) [4m] Write the system in the form $\\mathbf{v}_{n+1} = \\mathbf{P}\\mathbf{v}_n$, find the eigenvalues and corresponding eigenvectors of $\\mathbf{P}$, and express $\\mathbf{P} = \\mathbf{Q}\\mathbf{D}\\mathbf{Q}^{-1}$.
+(a) [4m] Write the system in the form $\\mathbf{v}_{n+1} = \\mathbf{P}\\mathbf{v}_n$, and express $\\mathbf{P}$ in the form $\\mathbf{Q}\\mathbf{D}\\mathbf{Q}^{-1}$ where $\\mathbf{D}$ is a diagonal matrix.
 (b) [3m] Derive closed-form expressions for $a_n$ and $b_n$ in terms of $n$, and state the long-term equilibrium volumes as $n \\to \\infty$.
 (c) [2m] Find the least positive integer $n$ such that $|a_n - 40| < 0.05$.`,
         solution: `(a) $\\mathbf{v}_n = \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$ and $\\mathbf{P} = \\begin{pmatrix} 0.7 & 0.2 \\\\ 0.3 & 0.8 \\end{pmatrix}$ [B1].
@@ -379,49 +386,50 @@ Since $2^{10} = 1024 < 1200 < 2048 = 2^{11}$, the least positive integer is $n =
       {
         num: 7, marks: 10, topic: 'Numerical Methods — Fixed-Point Iteration & Newton-Raphson Sensitivity',
         prompt: `Consider the cubic equation $f(x) = x^3 - 3x + 1 = 0$.
-(a) [3m] Prove that $f(x) = 0$ has a unique root $\\alpha \\in (0, 1)$. Two fixed-point rearrangements are proposed:
+(a) [2m] Show that $f(x) = 0$ has a unique root $\\alpha \\in (0, 1)$.
+(b) [2m] Two fixed-point rearrangements are proposed:
 $$g_1(x) = \\frac{1}{3}(x^3 + 1) \\qquad \\text{and} \\qquad g_2(x) = (3x - 1)^{1/3}.$$
-Using the convergence criterion $|g'(\\alpha)|$, explain why $x_{n+1} = g_1(x_n)$ converges to $\\alpha$ from $x_0 = 0.5$ whereas $x_{n+1} = g_2(x_n)$ diverges, and state whether $g_1$ produces a staircase or cobweb diagram.
-(b) [4m] Starting from $x_0 = 0.5$, apply the Newton-Raphson method to $f(x) = 0$ to compute $x_1, x_2, x_3$ correct to $5$ decimal places, and hence state $\\alpha$ correct to $4$ decimal places.
-(c) [3m] Explain geometrically why Newton-Raphson fails at $x_0 = 1$, and determine the root (to $4$ decimal places) to which Newton-Raphson converges when started at $x_0 = 1.01$, commenting on the sensitivity to initial estimates.`,
-        solution: `(a) $f$ is continuous on $[0, 1]$ with $f(0) = 1 > 0$ and $f(1) = -1 < 0$, so by the Intermediate Value Theorem there is at least one root $\\alpha \\in (0, 1)$; since $f'(x) = 3(x^2 - 1) < 0$ on $(0, 1)$, $f$ is strictly decreasing so $\\alpha$ is unique [B1].
-$g_1'(x) = x^2 \\in (0, 1)$ for all $x \\in (0, 1)$, so $0 < g_1'(\\alpha) < 1$: $g_1$ converges monotonically to $\\alpha$ via a staircase diagram [A1].
+Explain why $x_{n+1} = g_1(x_n)$ converges to $\\alpha$ from $x_0 = 0.5$ whereas $x_{n+1} = g_2(x_n)$ diverges, and state whether $g_1$ produces a staircase or cobweb diagram.
+(c) [3m] Starting from $x_0 = 0.5$, apply the Newton-Raphson method to $f(x) = 0$ to compute $x_1, x_2, x_3$ correct to $5$ decimal places, and hence state $\\alpha$ correct to $4$ decimal places.
+(d) [3m] Explain geometrically why Newton-Raphson fails at $x_0 = 1$, and determine the root (to $4$ decimal places) to which Newton-Raphson converges when started at $x_0 = 1.01$.`,
+        solution: `(a) $f$ is continuous on $[0, 1]$ with $f(0) = 1 > 0$ and $f(1) = -1 < 0$, so by the Intermediate Value Theorem there is at least one root $\\alpha \\in (0, 1)$ [M1].
+Since $f'(x) = 3(x^2 - 1) < 0$ on $(0, 1)$, $f$ is strictly decreasing so $\\alpha$ is unique [A1].
+(b) $g_1'(x) = x^2 \\in (0, 1)$ for all $x \\in (0, 1)$, so $0 < g_1'(\\alpha) < 1$: $g_1$ converges monotonically to $\\alpha$ via a staircase diagram [A1].
 For $g_2(x) = (3x - 1)^{1/3}$, $g_2'(x) = (3x - 1)^{-2/3}$; since $3\\alpha - 1 = \\alpha^3$, $|g_2'(\\alpha)| = \\frac{1}{\\alpha^2} > 1$, so $g_2$ diverges away from $\\alpha$ [A1].
-(b) Newton-Raphson: $x_{n+1} = x_n - \\frac{x_n^3 - 3x_n + 1}{3x_n^2 - 3}$ [M1].
-$x_0 = 0.5 \\implies x_1 = 0.5 - \\frac{-0.375}{-2.25} = \\frac{1}{3} \\approx 0.33333$ [A1].
-$x_2 = \\frac{1}{3} - \\frac{1/27}{-8/3} = \\frac{25}{72} \\approx 0.34722$ [A1].
+(c) Newton-Raphson: $x_{n+1} = x_n - \\frac{x_n^3 - 3x_n + 1}{3x_n^2 - 3}$ [M1].
+$x_0 = 0.5 \\implies x_1 = 0.5 - \\frac{-0.375}{-2.25} = \\frac{1}{3} \\approx 0.33333$, $x_2 = \\frac{1}{3} - \\frac{1/27}{-8/3} = \\frac{25}{72} \\approx 0.34722$ [A1].
 $x_3 \\approx 0.34730$ (and $x_4 \\approx 0.34730$), hence $\\alpha \\approx 0.3473$ (4 d.p.) [A1].
-(c) At $x_0 = 1$, $f'(1) = 0$, so the tangent to $y = f(x)$ is horizontal and never intersects the $x$-axis (causing division by zero) [B1].
-At $x_0 = 1.01$, $f(1.01) \\approx -0.9997$ and $f'(1.01) \\approx 0.0603$, throwing $x_1 \\approx 17.58$ far to the right [M1], from which Newton-Raphson converges to the largest positive root $\\beta \\approx 1.5321$ rather than $\\alpha$, illustrating high sensitivity near a stationary point [A1].`
+(d) At $x_0 = 1$, $f'(1) = 0$, so the tangent to $y = f(x)$ is horizontal and never intersects the $x$-axis (causing division by zero) [B1].
+At $x_0 = 1.01$, $f(1.01) \\approx -0.9997$ and $f'(1.01) \\approx 0.0603$, throwing $x_1 \\approx 17.59$ far to the right [M1], from which Newton-Raphson converges to the largest positive root $\\beta \\approx 1.5321$ rather than $\\alpha$ [A1].`
       },
       {
-        num: 8, marks: 10, topic: 'Integration — Reduction Formula & Volume of Revolution',
+        num: 8, marks: 9, topic: 'Integration — Reduction Formula & Volume of Revolution',
         prompt: `For integers $n \\ge 0$, define $I_n = \\int_0^{\\pi/4} \\tan^n x\\,dx$.
 (a) [3m] Show that $I_n + I_{n-2} = \\frac{1}{n - 1}$ for all integers $n \\ge 2$.
 (b) [3m] Evaluate $I_0$ and $I_1$ exactly, and hence deduce the exact values of $I_4$ and $I_5$.
-(c) [4m] Region $R$ is bounded by the curve $y = \\frac{x^2}{\\sqrt{1 + x^2}}$, the $x$-axis, and the lines $x = 0$ and $x = 1$. Using the substitution $x = \\tan\\theta$ together with your result in (b), find the exact volume generated when $R$ is rotated $2\\pi$ radians about the $x$-axis.`,
+(c) [3m] Region $R$ is bounded by the curve $y = \\frac{x^2}{\\sqrt{1 + x^2}}$, the $x$-axis, and the lines $x = 0$ and $x = 1$. Using the substitution $x = \\tan\\theta$, find the exact volume generated when $R$ is rotated $2\\pi$ radians about the $x$-axis.`,
         solution: `(a) For $n \\ge 2$, write $\\tan^n x = \\tan^{n-2} x(\\sec^2 x - 1)$ [M1].
 Thus $I_n + I_{n-2} = \\int_0^{\\pi/4} \\tan^{n-2} x \\sec^2 x\\,dx$ [M1] $= \\left[\\frac{\\tan^{n-1} x}{n - 1}\\right]_0^{\\pi/4} = \\frac{1}{n - 1}$ [A1].
 (b) $I_0 = \\int_0^{\\pi/4} 1\\,dx = \\frac{\\pi}{4}$ and $I_1 = \\int_0^{\\pi/4} \\tan x\\,dx = \\big[\\ln|\\sec x|\\big]_0^{\\pi/4} = \\frac{1}{2}\\ln 2$ [B1].
 Using (a): $I_2 = 1 - \\frac{\\pi}{4} \\implies I_4 = \\frac{1}{3} - I_2 = \\frac{\\pi}{4} - \\frac{2}{3}$ [A1].
 Similarly, $I_3 = \\frac{1}{2} - \\frac{1}{2}\\ln 2 \\implies I_5 = \\frac{1}{4} - I_3 = \\frac{1}{2}\\ln 2 - \\frac{1}{4}$ [A1].
 (c) Volume $V = \\pi\\int_0^1 y^2\\,dx = \\pi\\int_0^1 \\frac{x^4}{1 + x^2}\\,dx$ [M1].
-Let $x = \\tan\\theta$, so $dx = \\sec^2\\theta\\,d\\theta = (1 + x^2)\\,d\\theta$, with limits $x = 0 \\to \\theta = 0$ and $x = 1 \\to \\theta = \\frac{\\pi}{4}$ [M1].
-Hence $V = \\pi\\int_0^{\\pi/4} \\frac{\\tan^4\\theta}{\\sec^2\\theta}\\sec^2\\theta\\,d\\theta = \\pi I_4$ [M1] $= \\pi\\left(\\frac{\\pi}{4} - \\frac{2}{3}\\right)$ [A1].`
+Let $x = \\tan\\theta$, so $dx = \\sec^2\\theta\\,d\\theta$, with limits $x = 0 \\to \\theta = 0$ and $x = 1 \\to \\theta = \\frac{\\pi}{4}$, giving $V = \\pi\\int_0^{\\pi/4} \\frac{\\tan^4\\theta}{\\sec^2\\theta}\\sec^2\\theta\\,d\\theta = \\pi I_4$ [M1] $= \\pi\\left(\\frac{\\pi}{4} - \\frac{2}{3}\\right)$ [A1].`
       },
       {
         num: 9, marks: 10, topic: 'Functions of Two Variables — Tangent Planes, Linear Approximation & Saddle Points',
         prompt: `A surface $S$ is defined by $z = f(x, y) = x^3 + y^3 - 3xy + 2$ for $(x, y) \\in \\mathbb{R}^2$.
 (a) [3m] Find $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$, and determine the coordinates of all stationary points of $S$.
-(b) [3m] Find a Cartesian equation of the tangent plane to $S$ at the point $P(2, 1, 5)$, and use linear approximation to estimate $f(2.02, 0.97)$.
-(c) [4m] Consider the cross-sectional curves formed by intersecting $S$ with the planes $y = x$ and $y = -x$. Classify $(0, 0, 2)$ on each cross-section separately, and hence deduce that $(0, 0, 2)$ is a saddle point of $S$. Also verify that $(1, 1, 1)$ is a local minimum along the cross-section $y = x$.`,
+(b) [2m] Find a Cartesian equation of the tangent plane to $S$ at the point $P(2, 1, 5)$.
+(c) [1m] Hence estimate $f(2.02, 0.97)$ using linear approximation.
+(d) [4m] Consider the cross-sectional curves formed by intersecting $S$ with the planes $y = x$ and $y = -x$. Classify $(0, 0, 2)$ on each cross-section separately to deduce that $(0, 0, 2)$ is a saddle point of $S$, and classify $(1, 1, 1)$ along the cross-section $y = x$.`,
         solution: `(a) $\\frac{\\partial f}{\\partial x} = 3x^2 - 3y$ and $\\frac{\\partial f}{\\partial y} = 3y^2 - 3x$ [B1].
 Setting both to $0$: $y = x^2$ and $x = y^2 \\implies x^4 - x = x(x - 1)(x^2 + x + 1) = 0$ [M1].
 The real solutions are $x = 0$ ($y = 0$) and $x = 1$ ($y = 1$), giving stationary points $(0, 0, 2)$ and $(1, 1, 1)$ [A1].
 (b) At $(2, 1)$: $f_x(2, 1) = 12 - 3 = 9$ and $f_y(2, 1) = 3 - 6 = -3$ [M1].
 Tangent plane: $z - 5 = 9(x - 2) - 3(y - 1) \\implies 9x - 3y - z = 10$ [A1].
-Linear approximation: $f(2.02, 0.97) \\approx 5 + 9(0.02) - 3(-0.03) = 5.27$ [A1].
-(c) On $y = x$: $g(x) = 2x^3 - 3x^2 + 2$, so $g'(x) = 6x^2 - 6x$ and $g''(x) = 12x - 6$ [M1].
+(c) Linear approximation: $f(2.02, 0.97) \\approx 5 + 9(0.02) - 3(-0.03) = 5.27$ [A1].
+(d) On $y = x$: $g(x) = 2x^3 - 3x^2 + 2$, so $g'(x) = 6x^2 - 6x$ and $g''(x) = 12x - 6$ [M1].
 At $x = 0$, $g'(0) = 0$ and $g''(0) = -6 < 0$, so $(0, 0, 2)$ is a local maximum along $y = x$; at $x = 1$, $g'(1) = 0$ and $g''(1) = 6 > 0$, so $(1, 1, 1)$ is a local minimum along $y = x$ [A1].
 On $y = -x$: $h(x) = x^3 - x^3 + 3x^2 + 2 = 3x^2 + 2$, which has a strict local minimum at $x = 0$ [A1].
 Since $(0, 0, 2)$ is a stationary point of $S$ that is a local maximum along $y = x$ and a local minimum along $y = -x$, it is a saddle point of $S$ [B1].`
@@ -446,24 +454,25 @@ Step 2 ($x_1 = 0.2, w_1 = 0.8560$): $k_1 = 0.2 - 0.8560^2 = -0.532736$, $w_2^* =
 Thus $w(0.4) \\approx w_2 = 0.8560 + 0.1(-0.532736 - 0.161679) = 0.7866$ (4 d.p.) [A1].`
       },
       {
-        num: 11, marks: 12, topic: 'Contextual Modelling Finale — Rainwater Cistern Geometry, ODE & Drainage',
+        num: 11, marks: 13, topic: 'Contextual Modelling Finale — Rainwater Cistern Geometry, ODE & Drainage',
         prompt: `A rainwater harvesting cistern is designed as a vertical solid of revolution obtained by rotating the curve $x = k\\sqrt{y}$ ($0 \\le y \\le 4$, $k > 0$) about the $y$-axis, where $y$ is the vertical height (in metres) above the bottom apex and $x$ is the horizontal radius (in metres). At height $y = 4\\text{ m}$, the circular rim has radius $2\\text{ m}$.
 (a) [2m] Find the value of $k$, and show that when the water depth is $h$ metres ($0 \\le h \\le 4$), the volume of water in the cistern is $V = \\frac{\\pi}{2}h^2\\text{ m}^3$.
-(b) [3m] During a storm, rainwater enters the cistern at a constant rate of $\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$, while an automated bottom valve drains water at a rate of $\\frac{\\pi}{10}h\\text{ m}^3/\\text{min}$. Starting from $\\frac{dV}{dt}$, derive the differential equation
-$$\\frac{dh}{dt} = \\frac{2 - h}{10h} \\qquad (h > 0),$$
-and explain physically what happens if the initial water depth is $h(0) = 2\\text{ m}$.
-(c) [5m] Given that the cistern initially has water depth $h(0) = 0.5\\text{ m}$, solve the differential equation to express $t$ explicitly in terms of $h$, and find the exact time taken for the water depth to rise to $1.5\\text{ m}$.
-(d) [2m] Suppose the storm later ceases completely (inflow drops to $0$) when the water depth is $h_1$ metres, while the drainage valve remains open. Using the rate equation with zero inflow, find the exact time required for the cistern to empty completely in terms of $h_1$, and explain physically why the cistern empties in finite time even though the volumetric outflow approaches $0$ as $h \\to 0$.`,
+(b) [2m] During a storm, rainwater enters the cistern at a constant rate of $\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$, while an automated bottom valve drains water at a rate of $\\frac{\\pi}{10}h\\text{ m}^3/\\text{min}$. Derive the differential equation
+$$\\frac{dh}{dt} = \\frac{2 - h}{10h} \\qquad (h > 0).$$
+(c) [1m] State what happens physically to the water level if the initial water depth is $h(0) = 2\\text{ m}$.
+(d) [5m] Given that the cistern initially has water depth $h(0) = 0.5\\text{ m}$, solve the differential equation to express $t$ explicitly in terms of $h$, and hence find the exact time taken for the water depth to rise to $1.5\\text{ m}$.
+(e) [3m] Suppose the storm later ceases completely (inflow drops to $0$) when the water depth is $h_1$ metres, while the drainage valve remains open. Find the exact time required for the cistern to empty completely in terms of $h_1$, and explain physically why the cistern empties in finite time even though the volumetric outflow approaches $0$ as $h \\to 0$.`,
         solution: `(a) At $y = 4$, $x = 2 \\implies 2 = k\\sqrt{4} \\implies k = 1$ [B1].
 Volume of revolution about the $y$-axis: $V = \\pi\\int_0^h x^2\\,dy = \\pi\\int_0^h y\\,dy = \\frac{\\pi}{2}h^2\\text{ m}^3$ [A1].
 (b) Net volumetric rate: $\\frac{dV}{dt} = \\frac{\\pi}{5} - \\frac{\\pi}{10}h = \\frac{\\pi(2 - h)}{10}$ [M1].
 By the chain rule, $\\frac{dV}{dt} = \\frac{dV}{dh}\\frac{dh}{dt} = \\pi h\\frac{dh}{dt}$, so $\\pi h\\frac{dh}{dt} = \\frac{\\pi(2 - h)}{10} \\implies \\frac{dh}{dt} = \\frac{2 - h}{10h}$ [A1].
-If $h(0) = 2$, then $\\frac{dh}{dt} = 0$: inflow equals outflow ($\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$), so the water depth stays constant at the equilibrium height of $2\\text{ m}$ [B1].
-(c) Separating variables: $\\int \\frac{10h}{2 - h}\\,dh = \\int dt$ [M1].
+(c) If $h(0) = 2$, then $\\frac{dh}{dt} = 0$: inflow equals outflow ($\\frac{\\pi}{5}\\text{ m}^3/\\text{min}$), so the water depth stays constant at the equilibrium height of $2\\text{ m}$ [B1].
+(d) Separating variables: $\\int \\frac{10h}{2 - h}\\,dh = \\int dt$ [M1].
 Using $\\frac{10h}{2 - h} = -10 + \\frac{20}{2 - h}$ [M1], integrating gives $-10h - 20\\ln|2 - h| = t + C$ [A1].
 Since $0 < h < 2$ and $h(0) = 0.5$: $C = -5 - 20\\ln(1.5)$, so $t = 5 - 10h + 20\\ln\\left(\\frac{1.5}{2 - h}\\right) = 5 - 10h + 20\\ln\\left(\\frac{3}{4 - 2h}\\right)$ [A1].
 At $h = 1.5$: $t = 5 - 15 + 20\\ln 3 = 20\\ln 3 - 10\\text{ min}$ ($\\approx 11.97\\text{ min}$) [A1].
-(d) With zero inflow, $\\pi h\\frac{dh}{dt} = -\\frac{\\pi}{10}h \\implies \\frac{dh}{dt} = -\\frac{1}{10}\\text{ m/min}$ (constant), so the cistern empties completely in $T = 10h_1\\text{ min}$ [A1].
+(e) With zero inflow, $\\pi h\\frac{dh}{dt} = -\\frac{\\pi}{10}h \\implies \\frac{dh}{dt} = -\\frac{1}{10}\\text{ m/min}$ (constant) [M1].
+Integrating from $h_1$ to $0$ gives $T = 10h_1\\text{ min}$ [A1].
 Although the outflow rate $\\frac{\\pi}{10}h \\to 0$ as $h \\to 0$, the horizontal cross-sectional area $\\pi x^2 = \\pi h$ shrinks at the exact same linear rate, keeping the vertical drop speed $|dh/dt| = 0.1\\text{ m/min}$ constant so complete drainage occurs in finite time [B1].`
       }
     ]
@@ -480,7 +489,8 @@ Although the outflow rate $\\frac{\\pi}{10}h \\to 0$ as $h \\to 0$, the horizont
       {
         num: 1, marks: 9, topic: 'Pure — Complex Numbers (De Moivre & Argand Loci)',
         prompt: `(a) [4m] Use De Moivre's theorem to express $\\cos 5\\theta$ as a polynomial in $\\cos\\theta$, and hence find all $5$ roots of $16x^5 - 20x^3 + 5x = \\frac{1}{2}$ in exact trigonometric form.
-(b) [5m] On an Argand diagram, the locus $C_1$ is defined by $|z - 2 - 2i| = \\sqrt{2}$ and the locus $C_2$ is defined by $\\arg(z - 1) = \\frac{\\pi}{4}$. Find the exact Cartesian coordinates of the point(s) of intersection of $C_1$ and $C_2$, and find the exact maximum and minimum values of $\\arg(z)$ for $z$ on $C_1$.`,
+(b) [3m] On an Argand diagram, the locus $C_1$ is defined by $|z - 2 - 2i| = \\sqrt{2}$ and the locus $C_2$ is defined by $\\arg(z - 1) = \\frac{\\pi}{4}$. Find the exact Cartesian coordinates of the points of intersection of $C_1$ and $C_2$.
+(c) [2m] Find the exact maximum and minimum values of $\\arg(z)$ for $z$ on $C_1$.`,
         solution: `(a) $\\cos 5\\theta = \\text{Re}(\\cos\\theta + i\\sin\\theta)^5 = \\cos^5\\theta - 10\\cos^3\\theta\\sin^2\\theta + 5\\cos\\theta\\sin^4\\theta$ [M1].
 Substituting $\\sin^2\\theta = 1 - \\cos^2\\theta$: $\\cos 5\\theta = 16\\cos^5\\theta - 20\\cos^3\\theta + 5\\cos\\theta$ [A1].
 Setting $x = \\cos\\theta$, the equation becomes $\\cos 5\\theta = \\frac{1}{2} \\implies 5\\theta = \\pm\\frac{\\pi}{3} + 2k\\pi$ [M1].
@@ -488,7 +498,7 @@ Taking $5$ distinct cosines gives $x = \\cos\\frac{\\pi}{15}, \\cos\\frac{\\pi}{
 (b) $C_1$ is the circle $(x - 2)^2 + (y - 2)^2 = 2$ and $C_2$ is the half-line $y = x - 1$ for $x > 1$ [B1].
 Substituting $y = x - 1$: $(x - 2)^2 + (x - 3)^2 = 2 \\implies 2x^2 - 10x + 11 = 0 \\implies x = \\frac{5 \\pm \\sqrt{3}}{2}$ [M1].
 Both values exceed $1$, giving intersections $\\left(\\frac{5 + \\sqrt{3}}{2}, \\frac{3 + \\sqrt{3}}{2}\\right)$ and $\\left(\\frac{5 - \\sqrt{3}}{2}, \\frac{3 - \\sqrt{3}}{2}\\right)$ [A1].
-The centre $K(2, 2)$ of $C_1$ has $|OK| = 2\\sqrt{2}$ and $\\arg(2 + 2i) = \\frac{\\pi}{4}$. The tangent from $O$ to $C_1$ makes angle $\\alpha$ with $OK$ where $\\sin\\alpha = \\frac{\\sqrt{2}}{2\\sqrt{2}} = \\frac{1}{2} \\implies \\alpha = \\frac{\\pi}{6}$ [M1].
+(c) The centre $K(2, 2)$ of $C_1$ has $|OK| = 2\\sqrt{2}$ and $\\arg(2 + 2i) = \\frac{\\pi}{4}$. The tangent from $O$ to $C_1$ makes angle $\\alpha$ with $OK$ where $\\sin\\alpha = \\frac{\\sqrt{2}}{2\\sqrt{2}} = \\frac{1}{2} \\implies \\alpha = \\frac{\\pi}{6}$ [M1].
 Hence $\\min\\arg(z) = \\frac{\\pi}{4} - \\frac{\\pi}{6} = \\frac{\\pi}{12}$ and $\\max\\arg(z) = \\frac{\\pi}{4} + \\frac{\\pi}{6} = \\frac{5\\pi}{12}$ [A1].`
       },
       {
@@ -496,14 +506,16 @@ Hence $\\min\\arg(z) = \\frac{\\pi}{4} - \\frac{\\pi}{6} = \\frac{\\pi}{12}$ and
         prompt: `A parabola $P$ has equation $y^2 = 4ax$ ($a > 0$), with focus $S(a, 0)$ and general point $Q(at^2, 2at)$.
 (a) [3m] Show that the equation of the normal to $P$ at $Q$ is $y + tx = 2at + at^3$.
 (b) [4m] The normal at $Q$ ($t \\neq 0$) meets $P$ again at $R(as^2, 2as)$. Show that $s = -t - \\frac{2}{t}$, and hence find the exact minimum possible value of $|s|$ as $t$ varies over $\\mathbb{R} \\setminus \\{0\\}$.
-(c) [3m] The focal chord through $Q$ and $S$ meets $P$ again at $Q'(au^2, 2au)$. Show that $tu = -1$, and find a Cartesian equation of the locus of the midpoint $M$ of $QQ'$ as $t$ varies.`,
+(c) The focal chord through $Q$ and $S$ meets $P$ again at $Q'(au^2, 2au)$.
+(i) [1m] Show that $tu = -1$.
+(ii) [2m] Find a Cartesian equation of the locus of the midpoint $M$ of $QQ'$ as $t$ varies.`,
         solution: `(a) $\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt} = \\frac{2a}{2at} = \\frac{1}{t}$, so the normal gradient is $-t$ [M1].
 Equation of normal: $y - 2at = -t(x - at^2)$ [M1] $\\implies y + tx = 2at + at^3$ [A1].
 (b) Substituting $(as^2, 2as)$ into the normal: $2as + tas^2 = 2at + at^3 \\implies 2(s - t) + t(s - t)(s + t) = 0$ [M1].
 Since $s \\neq t$, dividing by $(s - t)$ gives $2 + t(s + t) = 0 \\implies s = -t - \\frac{2}{t}$ [A1].
 Thus $|s| = |t| + \\frac{2}{|t|} \\ge 2\\sqrt{|t|\\cdot\\frac{2}{|t|}} = 2\\sqrt{2}$ by AM-GM (or setting $\\frac{d}{d|t|}(|t| + 2/|t|) = 0$) [M1], with exact minimum $2\\sqrt{2}$ attained at $t = \\pm\\sqrt{2}$ [A1].
-(c) The chord $QQ'$ has gradient $\\frac{2a(t - u)}{a(t^2 - u^2)} = \\frac{2}{t + u}$ and equation $y - 2at = \\frac{2}{t + u}(x - at^2)$. Passing through $S(a, 0)$ gives $-2at(t + u) = 2a(1 - t^2) \\implies -tu = 1 \\implies tu = -1$ [A1].
-With $u = -1/t$, the midpoint $M(x, y)$ satisfies $x = \\frac{a}{2}(t^2 + t^{-2})$ and $y = a(t - t^{-1})$ [M1].
+(c)(i) The chord $QQ'$ has gradient $\\frac{2a(t - u)}{a(t^2 - u^2)} = \\frac{2}{t + u}$ and equation $y - 2at = \\frac{2}{t + u}(x - at^2)$. Passing through $S(a, 0)$ gives $-2at(t + u) = 2a(1 - t^2) \\implies -tu = 1 \\implies tu = -1$ [A1].
+(c)(ii) With $u = -1/t$, the midpoint $M(x, y)$ satisfies $x = \\frac{a}{2}(t^2 + t^{-2})$ and $y = a(t - t^{-1})$ [M1].
 Using $(t - t^{-1})^2 = t^2 + t^{-2} - 2$ gives $\\frac{y^2}{a^2} = \\frac{2x}{a} - 2 \\implies y^2 = 2a(x - a)$ [A1].`
       },
       {
@@ -512,15 +524,16 @@ Using $(t - t^{-1})^2 = t^2 + t^{-2} - 2$ gives $\\frac{y^2}{a^2} = \\frac{2x}{a
 (a) [4m] Solve the recurrence relation to show that
 $$u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$$
 for all integers $n \\ge 0$.
-(b) [3m] Express $u_n$ in the form $R\\,2^{n/2}\\cos\\left(\\frac{n\\pi}{4} - \\alpha\\right)$, stating the exact value of $R > 0$ and $\\alpha \\in (0, \\pi/2)$ to $4$ decimal places, and prove that $u_{n+4} = -4u_n$ for all $n \\ge 0$.
-(c) [3m] Using $u_{n+4} = -4u_n$, find the exact values of $u_{12}$ and $\\sum_{k=0}^{11} u_k$ without evaluating all $12$ terms individually.`,
+(b) [1m] Express $u_n$ in the form $R\\,2^{n/2}\\cos\\left(\\frac{n\\pi}{4} - \\alpha\\right)$, giving the exact value of $R > 0$ and $\\alpha \\in (0, \\pi/2)$ to $4$ decimal places.
+(c) [2m] Prove that $u_{n+4} = -4u_n$ for all integers $n \\ge 0$.
+(d) [3m] Hence find the exact values of $u_{12}$ and $\\sum_{k=0}^{11} u_k$.`,
         solution: `(a) Auxiliary equation: $r^2 - 2r + 2 = 0 \\implies r = 1 \\pm i = \\sqrt{2}e^{\\pm i\\pi/4}$ [M1].
 General solution: $u_n = 2^{n/2}\\left(A\\cos\\frac{n\\pi}{4} + B\\sin\\frac{n\\pi}{4}\\right)$ [M1].
 $u_0 = 1 \\implies A = 1$; $u_1 = \\sqrt{2}\\left(\\frac{1}{\\sqrt{2}} + \\frac{B}{\\sqrt{2}}\\right) = 1 + B = 3 \\implies B = 2$ [M1].
 Hence $u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$ [A1].
 (b) $R = \\sqrt{1^2 + 2^2} = \\sqrt{5}$ and $\\alpha = \\tan^{-1}(2) \\approx 1.1071\\text{ rad}$ [A1].
-For $n + 4$: $u_{n+4} = 2^{(n+4)/2}\\left(\\cos\\left(\\frac{n\\pi}{4} + \\pi\\right) + 2\\sin\\left(\\frac{n\\pi}{4} + \\pi\\right)\\right)$ [M1] $= 4\\cdot 2^{n/2}\\left(-\\cos\\frac{n\\pi}{4} - 2\\sin\\frac{n\\pi}{4}\\right) = -4u_n$ [A1].
-(c) $u_{12} = (-4)^3 u_0 = -64(1) = -64$ [A1].
+(c) For $n + 4$: $u_{n+4} = 2^{(n+4)/2}\\left(\\cos\\left(\\frac{n\\pi}{4} + \\pi\\right) + 2\\sin\\left(\\frac{n\\pi}{4} + \\pi\\right)\\right)$ [M1] $= 4\\cdot 2^{n/2}\\left(-\\cos\\frac{n\\pi}{4} - 2\\sin\\frac{n\\pi}{4}\\right) = -4u_n$ [A1].
+(d) $u_{12} = (-4)^3 u_0 = -64(1) = -64$ [A1].
 Compute the first four terms: $u_0 = 1, u_1 = 3, u_2 = 2(3) - 2(1) = 4, u_3 = 2(4) - 2(3) = 2$, so $S_4 = 1 + 3 + 4 + 2 = 10$ [M1].
 Grouping into three blocks of $4$: $\\sum_{k=0}^{11} u_k = S_4 + (-4)S_4 + (-4)^2 S_4 = 10(1 - 4 + 16) = 130$ [A1].`
       },
@@ -545,7 +558,8 @@ $= 2\\pi\\left(\\frac{15}{8} + \\frac{1}{2}\\ln 2\\right) = \\pi\\left(\\frac{15
         prompt: `A linear transformation $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ is represented by the matrix $\\mathbf{A} = \\begin{pmatrix} 5 & -3 \\\\ 6 & -4 \\end{pmatrix}$.
 (a) [3m] Find the eigenvalues and corresponding eigenvectors of $\\mathbf{A}$, and write down the equations of all invariant lines through the origin under $T$.
 (b) [4m] Determine whether $T$ has any invariant lines of the form $y = mx + c$ with $c \\neq 0$, proving your answer algebraically.
-(c) [4m] Express $\\mathbf{A}^n$ in closed form for any positive integer $n$. A polygon of area $15\\text{ units}^2$ is transformed $n$ times by $T$. Find the least positive integer $n$ for which the image polygon has area exceeding $10^4\\text{ units}^2$, and explain the geometric significance of $\\det(\\mathbf{A}) < 0$.`,
+(c) [2m] Express $\\mathbf{A}^n$ in closed form for any positive integer $n$.
+(d) [2m] A polygon of area $15\\text{ units}^2$ is transformed $n$ times by $T$. Find the least positive integer $n$ for which the image polygon has area exceeding $10^4\\text{ units}^2$, and state the geometric significance of $\\det(\\mathbf{A}) < 0$.`,
         solution: `(a) $\\det(\\mathbf{A} - \\lambda\\mathbf{I}) = (5 - \\lambda)(-4 - \\lambda) + 18 = \\lambda^2 - \\lambda - 2 = (\\lambda - 2)(\\lambda + 1) = 0 \\implies \\lambda = 2, -1$ [A1].
 For $\\lambda = 2$: $\\mathbf{e}_1 = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$; for $\\lambda = -1$: $\\mathbf{e}_2 = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$ [A1].
 Invariant lines through the origin: $y = x$ and $y = 2x$ [B1].
@@ -555,7 +569,7 @@ Comparing $x$-coefficients: $3m^2 - 9m + 6 = 0 \\implies m = 1$ or $m = 2$ [A1].
 Comparing constant terms: $-4c = (1 - 3m)c \\implies (3m - 5)c = 0$. Since $c \\neq 0$, this requires $m = \\frac{5}{3}$, contradicting $m \\in \\{1, 2\\}$. Hence no invariant lines with $c \\neq 0$ exist [A1].
 (c) With $\\mathbf{Q} = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$ and $\\mathbf{Q}^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$:
 $\\mathbf{A}^n = \\mathbf{Q}\\begin{pmatrix} 2^n & 0 \\\\ 0 & (-1)^n \\end{pmatrix}\\mathbf{Q}^{-1}$ [M1] $= \\begin{pmatrix} 2^{n+1} - (-1)^n & (-1)^n - 2^n \\\\ 2^{n+1} - 2(-1)^n & 2(-1)^n - 2^n \\end{pmatrix}$ [A1].
-Area after $n$ transformations $= 15|\\det\\mathbf{A}|^n = 15\\cdot 2^n > 10^4 \\iff 2^n > \\frac{2000}{3} \\approx 666.7 \\implies n = 10$ (since $2^9 = 512, 2^{10} = 1024$) [A1].
+(d) Area after $n$ transformations $= 15|\\det\\mathbf{A}|^n = 15\\cdot 2^n > 10^4 \\iff 2^n > \\frac{2000}{3} \\approx 666.7 \\implies n = 10$ (since $2^9 = 512, 2^{10} = 1024$) [A1].
 Since $\\det(\\mathbf{A}) = -2 < 0$, each application of $T$ reverses orientation (clockwise $\\leftrightarrow$ anticlockwise), so orientation is reversed for odd $n$ and preserved for even $n$ [B1].`
       },
       {
@@ -576,27 +590,29 @@ $P(A \\le 1 \\mid W = 5) = \\left(\\frac{2}{3}\\right)^5 + 5\\left(\\frac{1}{3}\
         prompt: `An automated scanner inspects circuit boards one by one until it detects a defective board. Each board is independently defective with probability $p$ ($0 < p < 1$). Let $N$ be the number of boards inspected up to and including the first defective board.
 (a) [2m] State the probability distribution of $N$, and show that $P(N > k) = (1 - p)^k$ for any positive integer $k$.
 (b) [3m] Prove that $P(N > m + k \\mid N > m) = P(N > k)$ for all positive integers $m, k$, and interpret this property in the context of the scanner.
-(c) [3m] Given that $\\text{Var}(N) = 20$, find the exact value of $p$, and hence find the exact probability that $N$ is even.`,
+(c) [2m] Given that $\\text{Var}(N) = 20$, find the exact value of $p$.
+(d) [1m] Hence find the exact probability that $N$ is even.`,
         solution: `(a) $N \\sim \\text{Geo}(p)$ with $P(N = r) = (1 - p)^{r-1}p$ for $r = 1, 2, \\dots$ [B1].
 $N > k$ occurs iff the first $k$ boards are all non-defective, which has probability $(1 - p)^k$ (or $\\sum_{r=k+1}^\\infty (1-p)^{r-1}p = (1-p)^k$) [A1].
 (b) $P(N > m + k \\mid N > m) = \\frac{P(N > m + k \\cap N > m)}{P(N > m)} = \\frac{P(N > m + k)}{P(N > m)}$ [M1] $= \\frac{(1 - p)^{m+k}}{(1 - p)^m} = (1 - p)^k = P(N > k)$ [A1].
 Interpretation: given that the first $m$ boards were non-defective, the number of additional boards needed to find the first defective board has the exact same distribution as starting afresh [B1].
 (c) $\\text{Var}(N) = \\frac{1 - p}{p^2} = 20 \\implies 20p^2 + p - 1 = (5p - 1)(4p + 1) = 0$ [M1].
 Since $0 < p < 1$, $p = \\frac{1}{5} = 0.2$ [A1].
-$P(N\\text{ is even}) = \\sum_{j=1}^\\infty (1 - p)^{2j-1}p = \\frac{p(1 - p)}{1 - (1 - p)^2} = \\frac{1 - p}{2 - p} = \\frac{0.8}{1.8} = \\frac{4}{9}$ [A1].`
+(d) $P(N\\text{ is even}) = \\sum_{j=1}^\\infty (1 - p)^{2j-1}p = \\frac{p(1 - p)}{1 - (1 - p)^2} = \\frac{1 - p}{2 - p} = \\frac{0.8}{1.8} = \\frac{4}{9}$ [A1].`
       },
       {
         num: 8, marks: 8, topic: 'Stats — Continuous Random Variables & Transformation',
         prompt: `The lifetime $X$ (in thousands of hours) of an optical sensor has probability density function
 $$f(x) = \\begin{cases} \\dfrac{k}{x^3}, & 1 \\le x \\le 2, \\\\ 0, & \\text{otherwise.} \\end{cases}$$
-(a) [2m] Show that $k = \\frac{8}{3}$ and find the cumulative distribution function $F(x)$ for all $x \\in \\mathbb{R}$.
-(b) [3m] Find the exact mean $E(X)$ and exact median $m$ of $X$.
-(c) [3m] Define the sensor's degradation index by $Y = \\frac{1}{X^2}$. Find the probability density function $g(y)$ of $Y$, and hence identify the distribution of $Y$.`,
+(a) [1m] Show that $k = \\frac{8}{3}$.
+(b) [1m] Find the cumulative distribution function $F(x)$ for all $x \\in \\mathbb{R}$.
+(c) [3m] Find the exact mean $E(X)$ and exact median $m$ of $X$.
+(d) [3m] Define the sensor's degradation index by $Y = \\frac{1}{X^2}$. Find the probability density function $g(y)$ of $Y$, and hence identify the distribution of $Y$.`,
         solution: `(a) $\\int_1^2 k x^{-3}\\,dx = k\\left[-\\frac{1}{2x^2}\\right]_1^2 = \\frac{3k}{8} = 1 \\implies k = \\frac{8}{3}$ [A1].
-For $1 \\le x \\le 2$: $F(x) = \\int_1^x \\frac{8}{3}t^{-3}\\,dt = \\frac{4}{3}\\left(1 - \\frac{1}{x^2}\\right)$, with $F(x) = 0$ for $x < 1$ and $F(x) = 1$ for $x > 2$ [A1].
-(b) $E(X) = \\int_1^2 x\\cdot\\frac{8}{3x^3}\\,dx = \\frac{8}{3}\\left[-\\frac{1}{x}\\right]_1^2 = \\frac{4}{3}$ [A1].
+(b) For $1 \\le x \\le 2$: $F(x) = \\int_1^x \\frac{8}{3}t^{-3}\\,dt = \\frac{4}{3}\\left(1 - \\frac{1}{x^2}\\right)$, with $F(x) = 0$ for $x < 1$ and $F(x) = 1$ for $x > 2$ [A1].
+(c) $E(X) = \\int_1^2 x\\cdot\\frac{8}{3x^3}\\,dx = \\frac{8}{3}\\left[-\\frac{1}{x}\\right]_1^2 = \\frac{4}{3}$ [A1].
 For the median $m$: $F(m) = \\frac{1}{2} \\implies \\frac{4}{3}\\left(1 - \\frac{1}{m^2}\\right) = \\frac{1}{2} \\implies \\frac{1}{m^2} = \\frac{5}{8}$ [M1], so $m = \\sqrt{\\frac{8}{5}} = \\frac{2\\sqrt{10}}{5}$ [A1].
-(c) As $x \\in [1, 2]$, $y = \\frac{1}{x^2} \\in \\left[\\frac{1}{4}, 1\\right]$. For $y \\in \\left[\\frac{1}{4}, 1\\right]$:
+(d) As $x \\in [1, 2]$, $y = \\frac{1}{x^2} \\in \\left[\\frac{1}{4}, 1\\right]$. For $y \\in \\left[\\frac{1}{4}, 1\\right]$:
 $G(y) = P(Y \\le y) = P\\left(X \\ge \\frac{1}{\\sqrt{y}}\\right) = 1 - F\\left(\\frac{1}{\\sqrt{y}}\\right) = 1 - \\frac{4}{3}(1 - y) = \\frac{4y - 1}{3}$ [M1].
 Differentiating gives $g(y) = \\frac{4}{3}$ for $\\frac{1}{4} \\le y \\le 1$, and $0$ otherwise [A1], so $Y \\sim U\\left(\\frac{1}{4}, 1\\right)$ (continuous uniform distribution on $[\\frac{1}{4}, 1]$) [B1].`
       },
@@ -608,7 +624,8 @@ Differentiating gives $g(y) = \\frac{4}{3}$ for $\\frac{1}{4} \\le y \\le 1$, an
 
 (a) [5m] Carry out an appropriate hypothesis test at the $5\\%$ significance level to determine whether Design $A$ has a strictly greater mean discharge time than Design $B$. (Round the degrees of freedom down to the nearest integer.)
 (b) [2m] Construct a $95\\%$ confidence interval for $\\mu_A - \\mu_B$ (to $3$ decimal places), and explain how this interval relates to a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level.
-(c) [2m] Explain why assuming equal population variances without prior justification is risky here, and state how the validity of the test would be affected if the discharge times were strongly skewed.`,
+(c) [1m] Explain why assuming equal population variances without prior justification is risky here.
+(d) [1m] State how the validity of the test would be affected if the discharge times were strongly skewed.`,
         solution: `(a) Hypotheses: $H_0: \\mu_A = \\mu_B$ vs $H_1: \\mu_A > \\mu_B$ [B1].
 Using Welch's two-sample $t$-test (unequal variances): $\\text{SE} = \\sqrt{\\frac{2.40}{10} + \\frac{1.60}{12}} = \\sqrt{0.24 + 0.13333} \\approx 0.6110$ [M1].
 Test statistic: $t = \\frac{14.6 - 13.1}{0.6110} \\approx 2.455$ [A1].
@@ -617,7 +634,7 @@ One-tailed $5\\%$ critical value $t_{17, 0.05} \\approx 1.740$ ($p \\approx 0.01
 (b) With $t_{17, 0.025} \\approx 2.110$, the $95\\%$ CI is $1.5 \\pm 2.110(0.6110) = (0.211, 2.789)$ [A1].
 Since $0$ lies outside $(0.211, 2.789)$, a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level would also reject $H_0$ [B1].
 (c) Assuming equal variances when $\\sigma_A^2 \\neq \\sigma_B^2$ (especially with unequal sample sizes) can distort the standard error and inflate or deflate the false-rejection rate [B1].
-Because both sample sizes ($10$ and $12$) are small, the Central Limit Theorem does not apply, so strong skewness violates the normality assumption and invalidates the $t$-distribution critical values [B1].`
+(d) Because both sample sizes ($10$ and $12$) are small, the Central Limit Theorem does not apply, so strong skewness violates the normality assumption and invalidates the $t$-distribution critical values [B1].`
       },
       {
         num: 10, marks: 9, topic: 'Stats — Contextual Distribution Fit Assessment',
@@ -643,8 +660,9 @@ This happens because fitting $\\hat{\\lambda}$ to the sample pulls the expected 
         prompt: `A clinical nutritionist investigates whether a new dietary supplement reduces resting systolic blood pressure. For $9$ randomly selected patients, the reductions in blood pressure (in mmHg, defined as $\\text{Before} - \\text{After}$) are:
 $$12,\\ -3,\\ 8,\\ 15,\\ -1,\\ 6,\\ 11,\\ -4,\\ 9.$$
 (a) [5m] Carry out an appropriate non-parametric test that uses both the signs and magnitudes of the differences at the $5\\%$ significance level to determine whether the supplement reduces median resting systolic blood pressure. (You may use the exact $5\\%$ one-tailed critical value $8$ for $n = 9$.)
-(b) [2m] State the distributional assumption required for the test in (a) to be valid, and explain why a parametric test on the mean might be unsuitable if the population of differences has heavy tails.
-(c) [2m] If instead a simpler non-parametric test using only the signs of the $9$ differences had been carried out at the $5\\%$ significance level, show that the conclusion would differ, and explain why the test in (a) was more sensitive here.`,
+(b) [1m] State the distributional assumption required for the test in (a) to be valid.
+(c) [1m] Explain why a parametric test on the mean might be unsuitable if the population of differences has heavy tails.
+(d) [2m] If instead a simpler non-parametric test using only the signs of the $9$ differences had been carried out at the $5\\%$ significance level, show that the conclusion would differ, and explain why the test in (a) was more sensitive here.`,
         solution: `(a) Let $m$ be the population median reduction; test $H_0: m = 0$ vs $H_1: m > 0$ using a Wilcoxon signed-rank test [B1].
 Ranking the $9$ distinct absolute differences $|d_i|$ from $1$ to $9$:
 $|-1| \\to 1(-)$, $|-3| \\to 2(-)$, $|-4| \\to 3(-)$, $|6| \\to 4(+)$, $|8| \\to 5(+)$, $|9| \\to 6(+)$, $|11| \\to 7(+)$, $|12| \\to 8(+)$, $|15| \\to 9(+)$ [M1].
@@ -652,8 +670,8 @@ Rank sums: $W_- = 1 + 2 + 3 = 6$ and $W_+ = 4 + 5 + 6 + 7 + 8 + 9 = 39$ (check $
 For $H_1: m > 0$, the test statistic is $T = W_- = 6$ [B1].
 Since $T = 6 \\le 8$ (exact $p$-value $= \\frac{14}{512} \\approx 0.0273 < 0.05$), reject $H_0$ at the $5\\%$ significance level: there is sufficient evidence that the supplement reduces median blood pressure [A1].
 (b) The Wilcoxon signed-rank test assumes that the population distribution of differences is symmetric about its median $m$ [B1].
-A paired $t$-test relies on normality of differences for small $n = 9$; heavy tails or outliers inflate the sample variance and distort the $t$-distribution [B1].
-(c) For the sign test, $6$ of the $9$ differences are positive; under $H_0$, $X \\sim B(9, 0.5)$ gives $P(X \\ge 6) = \\frac{84 + 36 + 9 + 1}{512} = \\frac{130}{512} \\approx 0.2539 > 0.05$, so $H_0$ would not be rejected [A1].
+(c) A paired $t$-test relies on normality of differences for small $n = 9$; heavy tails or outliers inflate the sample variance and distort the $t$-distribution [B1].
+(d) For the sign test, $6$ of the $9$ differences are positive; under $H_0$, $X \\sim B(9, 0.5)$ gives $P(X \\ge 6) = \\frac{84 + 36 + 9 + 1}{512} = \\frac{130}{512} \\approx 0.2539 > 0.05$, so $H_0$ would not be rejected [A1].
 Because the $3$ negative differences ($-1, -3, -4$) were very small in magnitude while the $6$ positive differences ($6$ to $15$) were much larger, the signed-rank test leveraged magnitude information that the sign test discarded [B1].`
       }
     ]

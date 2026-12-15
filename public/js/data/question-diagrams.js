@@ -275,3 +275,50 @@ export const QDIAG_DRILL_1D = wrapSvg(
 
   <text x="415" y="64" fill="var(--sky)" font-size="13" font-style="italic" font-weight="700">y = f(x)</text>`
 );
+
+/**
+ * 6. Graph of y = f(x) for 9758 Paper 1D (exam-h2-9758-p1b) Q2:
+ *    - Vertical asymptote x = 3
+ *    - Oblique asymptote y = x - 3
+ *    - y-intercept (0, -13/3), no x-intercepts
+ *    - Local maximum at (1, -4)
+ *    - Local minimum at (5, 4)
+ */
+export const QDIAG_P1D_Q2 = wrapSvg(
+  520,
+  300,
+  'Graph of y = f(x) with vertical asymptote x = 3, oblique asymptote y = x - 3, y-intercept (0, -13/3), local maximum (1, -4), and local minimum (5, 4)',
+  `${defs('qp1dq2')}
+  <!-- Axes: origin at (160, 150), scale x: 40px/unit, y: 15px/unit -->
+  <line x1="20" y1="150" x2="496" y2="150" stroke="var(--text)" stroke-width="1.5" marker-end="url(#qp1dq2-arr)"/>
+  <line x1="160" y1="286" x2="160" y2="18" stroke="var(--text)" stroke-width="1.5" marker-end="url(#qp1dq2-arr)"/>
+  <text x="498" y="154" fill="var(--text)" font-size="13" font-style="italic" font-weight="700">x</text>
+  <text x="166" y="24" fill="var(--text)" font-size="13" font-style="italic" font-weight="700">y</text>
+  <text x="145" y="166" fill="var(--muted)" font-size="11.5" font-style="italic">O</text>
+
+  <!-- VA x = 3 (x_px = 280) -->
+  <line x1="280" y1="22" x2="280" y2="282" stroke="var(--crimson)" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="286" y="34" fill="var(--crimson)" font-size="11.5" font-weight="700">x = 3</text>
+
+  <!-- Oblique asymptote y = x - 3: at x=-3 -> (-3,-6) [40,240]; at x=8 -> (8,5) [480,75] -->
+  <line x1="40" y1="240" x2="480" y2="75" stroke="var(--emerald)" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <text x="412" y="114" fill="var(--emerald)" font-size="11.5" font-weight="700">y = x − 3</text>
+
+  <!-- Left branch (x < 3): approaches y=x-3 from below as x->-inf, passes (0, -13/3) [160, 215], local max (1, -4) [200, 210], plunges to -inf at x=3- -->
+  <path d="M 32 254 C 95 234, 136 222, 160 215 C 178 211, 190 210, 200 210 C 232 210, 258 228, 274 282" fill="none" stroke="var(--sky)" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Right branch (x > 3): drops from +inf at x=3+, local min (5, 4) [360, 90], rises approaching y=x-3 from above -->
+  <path d="M 286 22 C 300 72, 326 90, 360 90 C 398 90, 440 76, 484 58" fill="none" stroke="var(--sky)" stroke-width="2.6" stroke-linecap="round"/>
+
+  <!-- Key points -->
+  <circle cx="160" cy="215" r="3.5" fill="var(--sky)"/>
+  <text x="96" y="212" fill="var(--text)" font-size="11" font-weight="600">(0, −13/3)</text>
+
+  <circle cx="200" cy="210" r="4" fill="var(--gold)"/>
+  <text x="172" y="198" fill="var(--text)" font-size="11.5" font-weight="700">Max (1, −4)</text>
+
+  <circle cx="360" cy="90" r="4" fill="var(--gold)"/>
+  <text x="336" y="110" fill="var(--text)" font-size="11.5" font-weight="700">Min (5, 4)</text>
+
+  <text x="415" y="42" fill="var(--sky)" font-size="13" font-style="italic" font-weight="700">y = f(x)</text>`
+);
