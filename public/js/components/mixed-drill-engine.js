@@ -1,11 +1,68 @@
-// Topic Tracker & 20-Min Mixed Drill Engine (74 Topics: 54 Quant Academy + 20 H2 Physics 9478)
+// Topic Tracker & Timed Mixed Drill Engine (20m / 40m / 1h · 74 Topics: 54 Quant Academy + 20 H2 Physics 9478)
 import { ALL_MODULES } from './curriculum-view.js';
 import { ALL_EXAMS } from './exam-view.js';
 import { OPEN_ENDED_DRILLS } from '../data/quizzes.js';
 import { ALL_PHYSICS_MODULES, ALL_PHYSICS_TESTS } from './physics-view.js';
 import { PHYSICS_PRACTICE_QUESTIONS } from '../data/physics-practice.js';
+import { HIDDEN_DRILL_BANK_H2 } from '../data/drill-bank-h2.js';
+import { HIDDEN_DRILL_BANK_FM } from '../data/drill-bank-fm.js';
+import { HIDDEN_DRILL_BANK_H3 } from '../data/drill-bank-h3.js';
+
+const HIDDEN_DRILL_BANK = {
+  ...HIDDEN_DRILL_BANK_H2,
+  ...HIDDEN_DRILL_BANK_FM,
+  ...HIDDEN_DRILL_BANK_H3
+};
 
 const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
+
+export const DRILL_DURATION_PRESETS = [
+  {
+    id: '20m',
+    durationMin: 20,
+    label: '20 Min',
+    shortLabel: '20-Min Drill',
+    topicCount: 2,
+    targetMarks: 13,
+    minMarks: 10,
+    maxMarks: 16,
+    desc: '2 topics · ~13 marks'
+  },
+  {
+    id: '40m',
+    durationMin: 40,
+    label: '40 Min',
+    shortLabel: '40-Min Drill',
+    topicCount: 3,
+    targetMarks: 25,
+    minMarks: 21,
+    maxMarks: 29,
+    desc: '3 topics · ~25 marks'
+  },
+  {
+    id: '60m',
+    durationMin: 60,
+    label: '1 Hour',
+    shortLabel: '1-Hour Drill',
+    topicCount: 4,
+    targetMarks: 36,
+    minMarks: 32,
+    maxMarks: 40,
+    desc: '4 topics · ~36 marks'
+  }
+];
+
+export function getDrillPreset(durationMin) {
+  const mins = Number(durationMin);
+  return DRILL_DURATION_PRESETS.find((p) => p.durationMin === mins) || DRILL_DURATION_PRESETS[0];
+}
+
+const ALEVEL_MATH_PILLARS = new Set(['h2math', 'h2fm', 'h3math']);
+const THRESHOLD_N_RE = /\b(?:least|smallest)\s+(?:positive\s+)?integer\s+(?:value\s+of\s+)?\$?[nk]\$?\b/i;
+
+function isThresholdNQuestion(q) {
+  return THRESHOLD_N_RE.test(String(q?.prompt || ''));
+}
 
 export const TRACKER_PILLARS = [
   { id: 'all', label: 'All Tracks' },
@@ -76,9 +133,38 @@ export function getTopicQuestionPool() {
   if (_cachedQuestionPool) return _cachedQuestionPool;
   const pool = new Map(ALL_TRACKABLE_TOPICS.map((t) => [t.id, []]));
 
-  // 1. Quant Academy Exams (module finals + topic exams)
+  // 1. Quant Academy Exams & Dedicated Hidden Drill Bank
   for (const mod of ALL_MODULES) {
     const bucket = pool.get(mod.id);
+
+    // For A-Level Math (9758, 9649, 9820), draw EXCLUSIVELY from the dedicated hidden timed-drill bank
+    // so zero Final Exam (full or topical) questions are ever repeated or spoiled.
+    if (ALEVEL_MATH_PILLARS.has(mod.pillar) && hasOwn(HIDDEN_DRILL_BANK, mod.id)) {
+      const hiddenQs = HIDDEN_DRILL_BANK[mod.id] || [];
+      for (const q of hiddenQs) {
+        const marks = Number(q.marks) || 0;
+        if (marks <= 0 || !q.prompt) continue;
+        bucket.push({
+          uid: `hidden:${q.id}`,
+          topicId: mod.id,
+          topicCode: mod.code,
+          topicTitle: mod.title,
+          pillar: mod.pillar,
+          domain: 'quant',
+          isPhysics: false,
+          sourceLabel: 'Hidden Drill Bank',
+          marks,
+          answerOnly: false,
+          prompt: q.prompt,
+          diagramSvg: q.diagramSvg || '',
+          solution: q.solution || '',
+          rubric: '',
+          scratchpadKey: `mixed-hidden-${q.id}`
+        });
+      }
+      continue;
+    }
+
     const examIds = [mod.id, `${mod.id}-prelim`, `${mod.id}-a`, `${mod.id}-b`];
     for (const examId of examIds) {
       if (!hasOwn(ALL_EXAMS, examId)) continue;
@@ -112,7 +198,7 @@ export function getTopicQuestionPool() {
       }
     }
 
-    // 2. Open-ended drills matching this module code (default 6 marks if needed)
+    // 2. Open-ended drills matching this module code (non-A-Level tracks only)
     for (const d of OPEN_ENDED_DRILLS) {
       if (d.moduleCode !== mod.code || !d.question) continue;
       bucket.push({
@@ -413,86 +499,157 @@ function weightedPickOne(items, rng = Math.random) {
   return items[items.length - 1];
 }
 
-function pickQuestionsForTwoTopics(qPoolA, qPoolB, targetMarks = 12, rng = Math.random) {
-  // Prefer non-MCQ structured questions up to 12m, fallback to full pool
-  const filterReasonable = (arr) => {
-    const struct = arr.filter((q) => !q.isMcq && q.marks >= 2 && q.marks <= 12);
-    if (struct.length > 0) return struct;
-    const anyStruct = arr.filter((q) => !q.isMcq);
-    return anyStruct.length > 0 ? anyStruct : arr;
-  };
+function shuffleArr(arr, rng = Math.random) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
 
-  const poolA = filterReasonable(qPoolA);
-  const poolB = filterReasonable(qPoolB);
-  if (!poolA.length || !poolB.length) return [];
+function filterReasonableQuestions(arr, maxPerQ = 14) {
+  const struct = arr.filter((q) => !q.isMcq && q.marks >= 2 && q.marks <= maxPerQ);
+  if (struct.length > 0) return struct;
+  const anyStruct = arr.filter((q) => !q.isMcq);
+  return anyStruct.length > 0 ? anyStruct : arr;
+}
 
-  // Sample up to 18 candidates per topic for fast exact subset search
-  const shuffle = (arr) => {
-    const copy = arr.slice();
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(rng() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
+/**
+ * Assemble a balanced mini-paper across N chosen topics following top-JC paper expectations:
+ * - Hits targetMarks within [minMarks, maxMarks]
+ * - Caps threshold-n ("least positive integer n") questions to at most 1 per drill
+ * - Encourages a warm-up (<=7m) + multi-stage capstone (>=9m/10m) spread on 40m/60m drills
+ * - Avoids recently seen drill questions where fresh alternatives exist
+ * - Orders questions in a realistic paper progression (lighter warm-up -> heavier finale)
+ */
+function pickQuestionsForTopics(topicPools, preset, recentUids = new Set(), rng = Math.random) {
+  const k = topicPools.length;
+  if (k === 0) return [];
+
+  const maxCandPerTopic = k <= 2 ? 16 : k === 3 ? 10 : 7;
+  const candidateLists = topicPools.map((rawPool) => {
+    const reasonable = filterReasonableQuestions(rawPool, preset.durationMin >= 60 ? 15 : 14);
+    if (!reasonable.length) return [];
+    const fresh = shuffleArr(reasonable.filter((q) => !recentUids.has(q.uid)), rng);
+    const seen = shuffleArr(reasonable.filter((q) => recentUids.has(q.uid)), rng);
+    // Keep a diverse mark spread inside the candidate sample so warm-ups and capstones are always represented
+    const combined = [...fresh, ...seen];
+    if (combined.length <= maxCandPerTopic) return combined;
+    const byMarks = combined.slice().sort((a, b) => a.marks - b.marks);
+    const picked = [];
+    const pickedUids = new Set();
+    const take = (q) => {
+      if (q && !pickedUids.has(q.uid) && picked.length < maxCandPerTopic) {
+        picked.push(q);
+        pickedUids.add(q.uid);
+      }
+    };
+    // Always include lightest + heaviest + median candidates alongside fresh random picks
+    take(byMarks[0]);
+    take(byMarks[byMarks.length - 1]);
+    take(byMarks[Math.floor(byMarks.length / 2)]);
+    for (const q of combined) take(q);
+    return picked;
+  });
+
+  if (candidateLists.some((c) => c.length === 0)) return [];
+
+  const { targetMarks, minMarks, maxMarks } = preset;
+  const wantCapstoneMarks = k >= 4 ? 10 : k === 3 ? 9 : 0;
+
+  const scoreCombo = (qs) => {
+    let sum = 0;
+    let thresholdCount = 0;
+    let recentHits = 0;
+    let minQ = Infinity;
+    let maxQ = -Infinity;
+    for (const q of qs) {
+      sum += q.marks;
+      if (q.marks < minQ) minQ = q.marks;
+      if (q.marks > maxQ) maxQ = q.marks;
+      if (isThresholdNQuestion(q)) thresholdCount += 1;
+      if (recentUids.has(q.uid)) recentHits += 1;
     }
-    return copy;
+    const diff = Math.abs(sum - targetMarks);
+    let penalty = diff * 12;
+    if (sum < minMarks || sum > maxMarks) penalty += 60;
+    // Enforce paper anti-repetition rule: at most 1 threshold-n question per drill
+    if (thresholdCount > 1) penalty += 500 * (thresholdCount - 1);
+    penalty += recentHits * 16;
+    // Encourage genuine paper progression (warm-up + multi-stage capstone) on 40m / 1h drills
+    if (k >= 3) {
+      if (minQ > 7) penalty += 14;
+      if (maxQ < wantCapstoneMarks) penalty += 14;
+    }
+    return { qs, sum, diff, penalty };
   };
-  const candA = shuffle(poolA).slice(0, 18);
-  const candB = shuffle(poolB).slice(0, 18);
 
   const combos = [];
-
-  // 2-question combinations (1 from A + 1 from B)
-  for (const a of candA) {
-    for (const b of candB) {
-      const sum = a.marks + b.marks;
-      const diff = Math.abs(sum - targetMarks);
-      combos.push({ qs: [a, b], sum, diff, penalty: diff * 10 + (sum < 9 || sum > 15 ? 25 : 0) });
+  const current = new Array(k);
+  const dfs = (idx) => {
+    if (idx === k) {
+      combos.push(scoreCombo(current.slice()));
+      return;
     }
-  }
+    const list = candidateLists[idx];
+    for (let i = 0; i < list.length; i++) {
+      current[idx] = list[i];
+      dfs(idx + 1);
+    }
+  };
+  dfs(0);
 
-  // 3-question combinations (2 from A + 1 from B, or 1 from A + 2 from B) if 2-Q combos aren't hitting 11-13m
-  for (let i = 0; i < Math.min(candA.length, 10); i++) {
-    for (let j = i + 1; j < Math.min(candA.length, 10); j++) {
-      for (let k = 0; k < Math.min(candB.length, 10); k++) {
-        const a1 = candA[i];
-        const a2 = candA[j];
-        const b1 = candB[k];
-        const sum = a1.marks + a2.marks + b1.marks;
-        if (sum > 16) continue;
-        const diff = Math.abs(sum - targetMarks);
-        combos.push({ qs: [a1, b1, a2], sum, diff, penalty: diff * 10 + 2 });
+  // For 2-topic sprints, also consider 3-question combos if 1-per-topic falls short of minMarks (e.g. small-mark tracks)
+  if (k === 2 && combos.length && Math.min(...combos.map((c) => c.penalty)) > 25) {
+    const [candA, candB] = candidateLists;
+    const limA = Math.min(candA.length, 8);
+    const limB = Math.min(candB.length, 8);
+    for (let i = 0; i < limA; i++) {
+      for (let j = i + 1; j < limA; j++) {
+        for (let m = 0; m < limB; m++) {
+          const c = scoreCombo([candA[i], candB[m], candA[j]]);
+          c.penalty += 4;
+          combos.push(c);
+        }
       }
     }
-  }
-  for (let i = 0; i < Math.min(candB.length, 10); i++) {
-    for (let j = i + 1; j < Math.min(candB.length, 10); j++) {
-      for (let k = 0; k < Math.min(candA.length, 10); k++) {
-        const b1 = candB[i];
-        const b2 = candB[j];
-        const a1 = candA[k];
-        const sum = a1.marks + b1.marks + b2.marks;
-        if (sum > 16) continue;
-        const diff = Math.abs(sum - targetMarks);
-        combos.push({ qs: [a1, b1, b2], sum, diff, penalty: diff * 10 + 2 });
+    for (let i = 0; i < limB; i++) {
+      for (let j = i + 1; j < limB; j++) {
+        for (let m = 0; m < limA; m++) {
+          const c = scoreCombo([candA[m], candB[i], candB[j]]);
+          c.penalty += 4;
+          combos.push(c);
+        }
       }
     }
   }
 
   combos.sort((x, y) => x.penalty - y.penalty);
   const bestPenalty = combos[0].penalty;
-  const topTied = combos.filter((c) => c.penalty <= bestPenalty + 3).slice(0, 6);
+  const topTied = combos.filter((c) => c.penalty <= bestPenalty + 4).slice(0, 6);
   const chosen = topTied[Math.floor(rng() * topTied.length)] || combos[0];
 
-  // Shuffle final question order so the student doesn't even know which topic is Q1 vs Q2
-  return shuffle(chosen.qs).map((q, idx) => ({
-    ...q,
-    num: idx + 1
-  }));
+  // Realistic paper order: ascending by marks (warm-up first, capstone last), random tie-breaks so topic order stays hidden
+  const ordered = chosen.qs
+    .map((q) => ({ q, tie: rng() }))
+    .sort((a, b) => (a.q.marks !== b.q.marks ? a.q.marks - b.q.marks : a.tie - b.tie))
+    .map((item, idx) => ({
+      ...item.q,
+      num: idx + 1
+    }));
+
+  return ordered;
 }
 
 /**
- * Generate a 20-Min Mixed Drill: 2 prioritized topics, ~12 marks total.
+ * Generate a timed Mixed Drill (20m / 40m / 1h) with scaling topic counts & paper-grade standards.
  */
-export function generateMixedDrill(state, { subjectFilter = 'all', onlyLearnt = true, rng = Math.random } = {}) {
+export function generateMixedDrill(
+  state,
+  { subjectFilter = 'all', onlyLearnt = true, durationMin = 20, rng = Math.random } = {}
+) {
+  const preset = getDrillPreset(durationMin);
   const pool = getTopicQuestionPool();
   const analytics = computeTopicAnalytics(state);
 
@@ -506,60 +663,95 @@ export function generateMixedDrill(state, { subjectFilter = 'all', onlyLearnt = 
     return { error: 'Need at least 2 topics with questions in this subject filter.' };
   }
 
+  const targetTopics = Math.min(preset.topicCount, eligibleAll.length);
   const learntPool = eligibleAll.filter((t) => t.status.learnt);
-  let pickPool = eligibleAll;
-  let fallbackNote = '';
+  const pickedTopics = [];
+  const pickedIds = new Set();
+  const notes = [];
+
+  if (targetTopics < preset.topicCount) {
+    notes.push(`This track has ${eligibleAll.length} topics, so all ${targetTopics} topics were included.`);
+  }
 
   if (onlyLearnt) {
-    if (learntPool.length >= 2) {
-      pickPool = learntPool;
-    } else if (learntPool.length === 1) {
-      fallbackNote = 'Only 1 topic was checked as Learnt in this track, so 1 additional priority topic was paired with it.';
+    if (learntPool.length >= targetTopics) {
+      let remaining = learntPool.slice();
+      while (pickedTopics.length < targetTopics && remaining.length > 0) {
+        const pick = weightedPickOne(remaining, rng);
+        pickedTopics.push(pick);
+        pickedIds.add(pick.id);
+        remaining = remaining.filter((t) => t.id !== pick.id);
+      }
+    } else if (learntPool.length > 0) {
+      for (const t of learntPool) {
+        pickedTopics.push(t);
+        pickedIds.add(t.id);
+      }
+      const needed = targetTopics - pickedTopics.length;
+      let rest = eligibleAll.filter((t) => !pickedIds.has(t.id));
+      while (pickedTopics.length < targetTopics && rest.length > 0) {
+        const pick = weightedPickOne(rest, rng);
+        pickedTopics.push(pick);
+        pickedIds.add(pick.id);
+        rest = rest.filter((t) => t.id !== pick.id);
+      }
+      notes.push(
+        `Only ${learntPool.length} ${learntPool.length === 1 ? 'topic was' : 'topics were'} checked as Learnt in this track, so ${needed} additional priority ${needed === 1 ? 'topic was' : 'topics were'} paired in.`
+      );
     } else {
-      fallbackNote = 'No topics were checked as Learnt in this track yet, so topics were drawn from the full track.';
+      let remaining = eligibleAll.slice();
+      while (pickedTopics.length < targetTopics && remaining.length > 0) {
+        const pick = weightedPickOne(remaining, rng);
+        pickedTopics.push(pick);
+        pickedIds.add(pick.id);
+        remaining = remaining.filter((t) => t.id !== pick.id);
+      }
+      notes.push('No topics were checked as Learnt in this track yet, so topics were drawn from the full track.');
+    }
+  } else {
+    let remaining = eligibleAll.slice();
+    while (pickedTopics.length < targetTopics && remaining.length > 0) {
+      const pick = weightedPickOne(remaining, rng);
+      pickedTopics.push(pick);
+      pickedIds.add(pick.id);
+      remaining = remaining.filter((t) => t.id !== pick.id);
     }
   }
 
-  let topicA;
-  let topicB;
-  if (onlyLearnt && learntPool.length === 1) {
-    topicA = learntPool[0];
-    const rest = eligibleAll.filter((t) => t.id !== topicA.id);
-    topicB = weightedPickOne(rest, rng);
-  } else {
-    topicA = weightedPickOne(pickPool, rng);
-    const rest = pickPool.filter((t) => t.id !== topicA.id);
-    topicB = weightedPickOne(rest, rng);
+  // Collect recently seen question UIDs from the last 3 saved drills to maximize freshness
+  const recentUids = new Set();
+  for (const h of (state?.mixedDrillHistory || []).slice(-3)) {
+    if (Array.isArray(h?.questionUids)) {
+      for (const uid of h.questionUids) recentUids.add(uid);
+    }
   }
 
-  const questions = pickQuestionsForTwoTopics(pool.get(topicA.id), pool.get(topicB.id), 12, rng);
+  const questions = pickQuestionsForTopics(
+    pickedTopics.map((t) => pool.get(t.id) || []),
+    preset,
+    recentUids,
+    rng
+  );
   const totalMarks = questions.reduce((acc, q) => acc + (Number(q.marks) || 0), 0);
 
   return {
     id: `md-${Date.now()}-${Math.floor(rng() * 10000)}`,
     startedAt: Date.now(),
-    durationSec: 20 * 60,
-    timerSec: 20 * 60,
+    durationMin: preset.durationMin,
+    durationLabel: preset.shortLabel,
+    durationSec: preset.durationMin * 60,
+    timerSec: preset.durationMin * 60,
     timerRunning: true,
     strictMode: false,
     subjectFilter,
-    fallbackNote,
-    topics: [
-      {
-        id: topicA.id,
-        code: topicA.code,
-        title: topicA.title,
-        pillar: topicA.pillar,
-        reasons: topicA.reasons
-      },
-      {
-        id: topicB.id,
-        code: topicB.code,
-        title: topicB.title,
-        pillar: topicB.pillar,
-        reasons: topicB.reasons
-      }
-    ],
+    fallbackNote: notes.join(' '),
+    topics: pickedTopics.map((t) => ({
+      id: t.id,
+      code: t.code,
+      title: t.title,
+      pillar: t.pillar,
+      reasons: t.reasons
+    })),
     totalMarks,
     questions,
     answers: {},

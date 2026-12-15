@@ -253,11 +253,17 @@ function sanitizeMixedDrillHistory(raw) {
             pillar: typeof t.pillar === 'string' ? t.pillar : 'math'
           }))
       : [];
+    const durationMin = [20, 40, 60].includes(Number(entry.durationMin)) ? Number(entry.durationMin) : 20;
+    const questionUids = Array.isArray(entry.questionUids)
+      ? entry.questionUids.filter((u) => typeof u === 'string' && u.length > 0 && u.length <= 120).slice(0, 12)
+      : [];
     out.push({
       id: typeof entry.id === 'string' ? entry.id : `md-${out.length + 1}`,
       finishedAt: Number.isFinite(Number(entry.finishedAt)) ? Number(entry.finishedAt) : Date.now(),
+      durationMin,
       subjectFilter: typeof entry.subjectFilter === 'string' ? entry.subjectFilter : 'all',
       topics,
+      questionUids,
       totalMarks: Math.round(totalMarks * 100) / 100,
       scoredMarks: Math.max(0, Math.min(totalMarks, Math.round(scoredMarks * 100) / 100)),
       perTopic
@@ -421,6 +427,7 @@ const state = {
   trackerStatusFilter: 'all',
   trackerSearch: '',
   drillScope: 'all',
+  drillDurationMin: 20,
   drillOnlyLearnt: true,
   activeRecallAnswers: {},
   shownHints: {},

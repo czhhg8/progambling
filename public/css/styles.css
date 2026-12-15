@@ -4082,3 +4082,50 @@ html[data-theme="light"] .gs-card {
   white-space: nowrap;
   user-select: none;
 }
+
+.tt-duration-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.tt-dur-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.tt-dur-btn:hover {
+  border-color: var(--emerald);
+  background: var(--surface-2);
+}
+.tt-dur-btn.active {
+  border-color: var(--emerald);
+  background: var(--emerald-dim);
+  box-shadow: inset 0 0 0 1px var(--emerald);
+}
+.tt-dur-time {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-strong);
+}
+.tt-dur-btn.active .tt-dur-time {
+  color: var(--emerald);
+}
+.tt-dur-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .tt-duration-row {
+    grid-template-columns: 1fr;
+  }
+}

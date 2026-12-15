@@ -17,6 +17,8 @@ import {
   ALL_TRACKABLE_TOPICS,
   TRACKER_PILLARS,
   DRILL_SCOPE_OPTIONS,
+  DRILL_DURATION_PRESETS,
+  getDrillPreset,
   computeTopicAnalytics,
   generateMixedDrill
 } from './mixed-drill-engine.js';
@@ -836,9 +838,9 @@ export function renderStudyHubView(container, state, callbacks = {}) {
     <div class="hub-shell">
       <div class="hub-hero">
         <div>
-          <div class="hub-hero-kicker">TOPIC TRACKER · 20-MIN MIXED DRILL · SPACED REPETITION · WEAKNESS RADAR</div>
+          <div class="hub-hero-kicker">TOPIC TRACKER · TIMED MIXED DRILLS (20M / 40M / 1H) · SPACED REPETITION · WEAKNESS RADAR</div>
           <h1 class="hub-hero-title">🎯 Review &amp; Radar</h1>
-          <p class="hub-hero-sub">Track which topics you've learnt, tested, or feel weak on — launch adaptive 20-minute Mixed Drills (~12 marks across 2 priority topics), clear your Mistake Bank, and monitor your Weakness Radar.</p>
+          <p class="hub-hero-sub">Track which topics you've learnt, tested, or feel weak on — launch adaptive 20-min, 40-min, or 1-hour Mixed Drills built to top-JC paper standards, clear your Mistake Bank, and monitor your Weakness Radar.</p>
         </div>
       </div>
 
@@ -868,7 +870,7 @@ export function renderStudyHubView(container, state, callbacks = {}) {
       <div class="subtab-bar">
         <div class="subtab-group">
           <button class="subtab ${subtab === 'tracker' ? 'active' : ''}" data-hub-sub="tracker" type="button">
-            📋 Topic Tracker &amp; 20m Mixed Drill${state?.activeMixedDrill ? ' (Live)' : ''}
+            📋 Topic Tracker &amp; Mixed Drills${state?.activeMixedDrill ? ' (Live)' : ''}
           </button>
           <button class="subtab ${subtab === 'mistakes' ? 'active' : ''}" data-hub-sub="mistakes" type="button">
             🎯 Mistake Bank &amp; SRS (${dueCount > 0 ? `${dueCount} due` : allMistakes.length})
@@ -1284,6 +1286,7 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
   const searchLower = search.trim().toLowerCase();
   const drillScope = state?.drillScope || 'all';
   const drillOnlyLearnt = state?.drillOnlyLearnt !== false;
+  const activePreset = getDrillPreset(state?.drillDurationMin || 20);
 
   const learntCount = allRows.filter((r) => r.status.learnt).length;
   const testedCount = allRows.filter((r) => r.status.tested).length;
@@ -1312,15 +1315,25 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
     <section class="tt-launcher">
       <div class="tt-launcher-top">
         <div>
-          <div class="hub-hero-kicker">ADAPTIVE 20-MINUTE PRACTICE · 2 TOPICS · ~12 MARKS</div>
-          <h2 style="margin:0;font-size:19px;font-weight:800;color:var(--text-strong)">🎲 20-Min Mixed Drill Generator</h2>
-          <p class="muted" style="margin:4px 0 0;font-size:13px;max-width:660px">
-            Picks <strong>2 topics</strong> and <strong>~12 marks</strong> of unseen questions (no topic spoilers until you reveal solutions). Strongly prioritizes topics marked <strong>Weak</strong> and topics where you scored lower in past <strong>Mixed Drills</strong> or <strong>PQs / Exams</strong>.
+          <div class="hub-hero-kicker">ADAPTIVE TIMED PRACTICE · ${activePreset.topicCount} TOPICS · ~${activePreset.targetMarks} MARKS · PAPER-GRADE ARC</div>
+          <h2 style="margin:0;font-size:19px;font-weight:800;color:var(--text-strong)">🎲 Timed Mixed Drill Generator</h2>
+          <p class="muted" style="margin:4px 0 0;font-size:13px;max-width:680px">
+            Pick <strong>20 min (2 topics)</strong>, <strong>40 min (3 topics)</strong>, or <strong>1 hour (4 topics)</strong> of unseen questions ordered from warm-up to multi-stage capstone (A-Level Math draws exclusively from a <strong>dedicated 92-question hidden drill bank</strong> with zero overlap with Final Exams). Prioritizes <strong>Weak</strong> topics and lower <strong>Mixed Drill / PQ</strong> scores.
           </p>
         </div>
         <button class="btn btn-primary" id="btnStartMixedDrill" type="button" style="font-size:14px;padding:10px 18px;font-weight:700">
-          🎲 Start 20-Min Mixed Drill
+          🎲 Start ${escapeHtml(activePreset.shortLabel)}
         </button>
+      </div>
+
+      <div class="tt-duration-row" role="group" aria-label="Drill duration">
+        ${DRILL_DURATION_PRESETS.map((p) => {
+          const isSel = p.durationMin === activePreset.durationMin;
+          return `<button class="tt-dur-btn ${isSel ? 'active' : ''}" data-drill-dur="${p.durationMin}" type="button">
+            <span class="tt-dur-time mono">${escapeHtml(p.label)}</span>
+            <span class="tt-dur-meta">${escapeHtml(p.desc)}</span>
+          </button>`;
+        }).join('')}
       </div>
 
       <div class="tt-launcher-controls">
@@ -1348,9 +1361,11 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
               ${recentDrills
                 .map((d) => {
                   const pct = d.totalMarks > 0 ? Math.round((d.scoredMarks / d.totalMarks) * 100) : 0;
-                  const tCodes = (d.topics || []).map((t) => t.code).filter(Boolean).join(' + ') || '2 Topics';
+                  const durBadge = d.durationMin === 60 ? '1h' : `${d.durationMin || 20}m`;
+                  const tCodes = (d.topics || []).map((t) => t.code).filter(Boolean).join(' + ') || `${(d.topics || []).length || 2} Topics`;
                   const dt = new Date(d.finishedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
                   return `<span class="tt-history-pill">
+                    <span class="muted mono" style="font-size:11px;font-weight:700">${escapeHtml(durBadge)}</span>
                     <span class="mono" style="font-weight:700">${escapeHtml(tCodes)}</span>
                     <span class="score-pill ${pctTone(pct)} mono">${d.scoredMarks}/${d.totalMarks} (${pct}%)</span>
                     <span class="muted" style="font-size:11px">${escapeHtml(dt)}</span>
@@ -1474,6 +1489,11 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
     </section>
   `;
 
+  body.querySelectorAll('[data-drill-dur]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      callbacks.updateState?.({ drillDurationMin: Number(btn.dataset.drillDur) || 20 });
+    });
+  });
   body.querySelector('#selDrillScope')?.addEventListener('change', (e) => {
     callbacks.updateState?.({ drillScope: e.target.value }, { skipRerender: true });
   });
@@ -1483,7 +1503,8 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
   body.querySelector('#btnStartMixedDrill')?.addEventListener('click', () => {
     const scope = body.querySelector('#selDrillScope')?.value || state?.drillScope || 'all';
     const onlyLearnt = body.querySelector('#chkDrillOnlyLearnt')?.checked ?? true;
-    const drill = generateMixedDrill(state, { subjectFilter: scope, onlyLearnt });
+    const durationMin = Number(state?.drillDurationMin) || 20;
+    const drill = generateMixedDrill(state, { subjectFilter: scope, onlyLearnt, durationMin });
     if (drill.error) {
       callbacks.showToast?.(drill.error, 'error');
       return;
@@ -1556,12 +1577,16 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
         ? `${earnedSum} / ${gradedPossible}m marked · ${gradedCount}/${questions.length} graded`
         : `${earnedSum} / ${drill.totalMarks}m (${Math.round((earnedSum / drill.totalMarks) * 100)}%)`;
 
+  const drillDurationMin = Number(drill.durationMin) || Math.max(20, Math.round((Number(drill.durationSec) || 1200) / 60));
+  const drillLabel = drill.durationLabel || getDrillPreset(drillDurationMin).shortLabel;
+  const topicCount = (drill.topics || []).length || 2;
+
   body.innerHTML = `
     <div class="md-runner">
       <div class="md-sticky-bar">
         <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
           <div>
-            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--emerald)">🎲 20-Min Mixed Drill · 2 Topics · ${drill.totalMarks} Marks</div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--emerald)">🎲 ${escapeHtml(drillLabel)} · ${topicCount} Topics · ${drill.totalMarks} Marks</div>
             <div class="muted" style="font-size:12px">
               ${
                 allRevealed
@@ -1739,7 +1764,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
       if (state.activeMixedDrill.timerSec === 0) {
         state.activeMixedDrill.timerRunning = false;
         stopMixedDrillTimer();
-        callbacks.showToast?.('⏰ 20-Minute Mixed Drill time is up! Reveal solutions and grade your work.', 'info');
+        callbacks.showToast?.(`⏰ ${drillLabel} time is up! Reveal solutions and grade your work.`, 'info');
         callbacks.updateState?.({});
       }
     }, 1000);
@@ -1758,7 +1783,8 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
   body.querySelector('#btnMdReroll')?.addEventListener('click', () => {
     const next = generateMixedDrill(state, {
       subjectFilter: drill.subjectFilter || state?.drillScope || 'all',
-      onlyLearnt: state?.drillOnlyLearnt !== false
+      onlyLearnt: state?.drillOnlyLearnt !== false,
+      durationMin: drillDurationMin
     });
     if (next.error) {
       callbacks.showToast?.(next.error, 'error');
@@ -1800,8 +1826,10 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
     callbacks.saveMixedDrillResult?.({
       id: drill.id,
       finishedAt: Date.now(),
+      durationMin: drillDurationMin,
       subjectFilter: drill.subjectFilter || 'all',
       topics: (drill.topics || []).map((t) => ({ id: t.id, code: t.code, title: t.title, pillar: t.pillar })),
+      questionUids: questions.map((q) => q.uid).filter(Boolean),
       totalMarks: Math.round(totalPossible * 100) / 100,
       scoredMarks: Math.round(totalScored * 100) / 100,
       perTopic
@@ -1876,7 +1904,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
           ? SEAB_ALEVEL_MATH_RULES
           : '';
       const text = [
-        `Grade my 20-Min Mixed Drill solution rigorously (Question ${q.num}, ${q.marks} marks).`,
+        `Grade my ${drillLabel} solution rigorously (Question ${q.num}, ${q.marks} marks).`,
         ...(syllabusRuleLine ? ['', syllabusRuleLine] : []),
         '',
         'PROBLEM:',
