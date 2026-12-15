@@ -3382,6 +3382,26 @@ html[data-theme="light"] .callout-tip {
   color: #1e293b;
 }
 
+html[data-theme="light"] .formula-back,
+html[data-theme="light"] .draft-preview-box {
+  background: var(--surface-2);
+  color: var(--text-strong);
+  border-color: var(--border);
+}
+
+html[data-theme="light"] .flashcard-box.flipped {
+  background: linear-gradient(180deg, rgba(5, 150, 105, 0.12), var(--surface));
+}
+
+html[data-theme="light"] .inline-code {
+  background: rgba(15, 23, 42, 0.07);
+  color: #0369a1;
+}
+
+html[data-theme="light"] .btn-success {
+  color: #047857;
+}
+
 html[data-theme="light"] code {
   background: rgba(15, 23, 42, 0.07);
   color: #0f172a;
