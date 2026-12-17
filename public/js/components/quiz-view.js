@@ -421,14 +421,9 @@ function inferBannerPillar(courseFilter, drillList) {
 
 function renderPacingSummaryCard(drillPacing) {
   const entries = Object.values(drillPacing || {}).filter((e) => e && e.elapsedSec > 0 && e.marks > 0);
-  const byTier = { technical: { sec: 0, marks: 0, cnt: 0 }, intermediate: { sec: 0, marks: 0, cnt: 0 }, prelim: { sec: 0, marks: 0, cnt: 0 } };
   let totalSec = 0;
   let totalMarks = 0;
   for (const e of entries) {
-    const t = byTier[e.tier] ? e.tier : 'intermediate';
-    byTier[t].sec += e.elapsedSec;
-    byTier[t].marks += e.marks;
-    byTier[t].cnt += 1;
     totalSec += e.elapsedSec;
     totalMarks += e.marks;
   }
@@ -444,27 +439,12 @@ function renderPacingSummaryCard(drillPacing) {
             overallMpm !== null
               ? `Your logged pace: <strong class="mono">${overallMpm.toFixed(2)} min/mark</strong> across ${entries.length} timed ${entries.length === 1 ? 'question' : 'questions'} · ${
                   savedPer100m >= 0
-                    ? `<span class="pos"><strong>+${savedPer100m} min banked</strong> per 100m paper for hard synthesis</span>`
+                    ? `<span class="pos"><strong>+${savedPer100m} min banked</strong> per 100m paper</span>`
                     : `<span class="neg"><strong>${savedPer100m} min</strong> vs 180-min paper budget</span>`
                 }`
-              : 'Time your Technical Reps faster than 1.8 min/mark so you bank extra minutes for Prelim synthesis questions.'
+              : 'Routine questions target faster than 1.8 min/mark so you bank extra time for heavier synthesis questions. Timer auto-starts when you open Stylus Mode.'
           }
         </div>
-      </div>
-      <div class="pacing-summary-tiers">
-        ${(['technical', 'intermediate', 'prelim']).map((tierKey) => {
-          const meta = TIER_META[tierKey];
-          const b = byTier[tierKey];
-          const actual = b.marks > 0 ? (b.sec / 60) / b.marks : null;
-          const tone = actual !== null ? pacingTone(actual, meta.targetMinPerMark) : '';
-          return `<div class="pacing-tier-chip">
-            <span style="font-weight:700">${meta.label}</span>
-            <span class="mono muted">Target ${meta.targetMinPerMark.toFixed(2)}m/mk</span>
-            <span class="mono ${tone ? (tone === 'good' ? 'pos' : tone === 'low' ? 'neg' : 'warn') : 'muted'}">
-              ${actual !== null ? `You: ${actual.toFixed(2)}m/mk` : 'Not timed yet'}
-            </span>
-          </div>`;
-        }).join('')}
       </div>
     </div>
   `;
@@ -537,7 +517,6 @@ function renderOpenEndedDrillMarkup({ state, drillList, drillFilter, drillTierFi
               <div class="drill-q-head">
                 <div class="course-badge-row">
                   <span class="mod-code pillar-${q.pillar}">${formatCodeBadge(q.pillar, q.moduleCode)}</span>
-                  <span class="tier-badge ${tMeta.badgeClass}">${tMeta.label}</span>
                   <span class="score-pill mid mono">[${marks}m]</span>
                 </div>
                 <span class="muted">Q${idx + 1} · ${escapeHtml(q.courseName || '')}</span>
@@ -552,7 +531,7 @@ function renderOpenEndedDrillMarkup({ state, drillList, drillFilter, drillTierFi
                   ${
                     actualMpm !== null
                       ? `<strong class="mono">${actualMpm.toFixed(2)} min/m</strong> (${actualMpm <= PAPER_AVG_MIN_PER_MARK ? `banked ${((PAPER_AVG_MIN_PER_MARK - actualMpm) * marks).toFixed(1)}m vs paper avg` : `+${((actualMpm - PAPER_AVG_MIN_PER_MARK) * marks).toFixed(1)}m vs paper avg`})`
-                      : escapeHtml(tMeta.note)
+                      : `Paper avg: ${PAPER_AVG_MIN_PER_MARK.toFixed(1)} min/m`
                   }
                 </span>
               </div>

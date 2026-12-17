@@ -573,11 +573,6 @@ export function renderCurriculumView(container, state, callbacks) {
             <button class="btn ${completed[activeMod.id] ? 'btn-success' : 'btn-primary'}" id="btnToggleComplete">
               ${completed[activeMod.id] ? '✓ Module Completed' : 'Mark Module Complete'}
             </button>
-            ${
-              isALevelMath
-                ? `<button class="btn btn-outline" id="btnJumpTechReps" type="button" title="Start with fast fluency reps for ${escapeHtml(activeMod.code)}">⚡ Technical Reps →</button>`
-                : ''
-            }
             <button class="btn btn-outline" id="btnJumpQuiz" type="button">✍️ Practice Questions →</button>
             <button class="btn btn-outline" id="btnJumpExam" type="button">${isTopicExamPillar ? '📝 Topical Exam →' : '📝 Sit 100-Mark Final →'}</button>
           </div>
@@ -783,7 +778,7 @@ export function renderCurriculumView(container, state, callbacks) {
             <button type="button" class="next-step-btn step-primary" data-next-step="all">
               <span class="next-step-num mono">STEP 1</span>
               <strong>✍️ Practice Questions</strong>
-              <span class="muted">${isALevelMath ? 'Technical reps → Intermediate → Prelim' : 'Topic drills &amp; worked bank'}</span>
+              <span class="muted">Topic practice questions &amp; worked bank</span>
             </button>
             <button type="button" class="next-step-btn" data-next-step="mixed">
               <span class="next-step-num mono">STEP 2</span>
