@@ -506,9 +506,10 @@ export function renderCurriculumView(container, state, callbacks) {
 
   const prog = computeProgress();
 
-  // Build quick jump TOC chips for active module
+  // Build quick jump TOC chips for active module (Intuition starts at H3 Math, Olympiad, NUS Uni & H2 Physics)
+  const showIntuition = Boolean(activeMod.eli5) && activeMod.pillar !== 'h2math' && activeMod.pillar !== 'h2fm';
   const tocChips = [];
-  if (activeMod.eli5) tocChips.push({ target: 'sec-eli5', label: '💡 Intuition' });
+  if (showIntuition) tocChips.push({ target: 'sec-eli5', label: '💡 Intuition' });
   if (MODULE_GLOSSARY[activeMod.id]?.length) tocChips.push({ target: 'sec-glossary', label: '📖 Symbols' });
   activeMod.sections.forEach((sec, i) => {
     const shortTitle = truncateHeadingKeepingMath(sec.heading, 26);
@@ -590,7 +591,7 @@ export function renderCurriculumView(container, state, callbacks) {
         ${activeMod.labId ? `<div id="embeddedLabHost" class="embedded-lab-host"></div>` : ''}
 
         ${
-          activeMod.eli5
+          showIntuition
             ? `<section class="eli5-card" id="sec-eli5">
                 <div class="eli5-head">
                   <span class="eli5-badge">💡 Intuition</span>
