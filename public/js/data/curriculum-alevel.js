@@ -16,6 +16,8 @@ export const H2_MATH_MODULES = [
     difficulty: 'H2 Core',
     readMinutes: 35,
     prerequisites: ['O-Level A-Math'],
+    eli5:
+      'A **function** is a vending machine: press one input button $x$ and it drops exactly one output $f(x)$. Its **inverse** $f^{-1}$ runs the machine in reverse — which only works if no two buttons drop the same snack (one-to-one!). **Graph transformations** stretch, flip, or slide the curve, and **rational inequalities** are solved by checking where the numerator and denominator change sign — never by blindly cross-multiplying!',
     summary:
       'Covers 9758 Topics 1.1–1.3: rigorous function existence conditions, conics & rational curve sketching, graph transformations, parametric curves, and algebraic/graphical inequalities.',
     sections: [
@@ -34,8 +36,8 @@ export const H2_MATH_MODULES = [
         body: `Master symmetry, axial intercepts, turning points, and asymptotes for:
 - **Conics**: Parabolas $y^2 = ax, x^2 = by$; Ellipses $\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1$; Hyperbolas $\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1$ (asymptotes $y = \\pm \\frac{b}{a}x$).
 - **Rational Functions**: $y = \\frac{ax+b}{cx+d}$ (horizontal + vertical asymptotes) and $y = \\frac{ax^2+bx+c}{dx+e}$ (divide to find **oblique asymptote** $y = px + q$).
-- **Transformations**: $a f(x)$ (scale parallel to $y$-axis), $f(x)+a$ (translate $y$), $f(x+a)$ (translate $-a$ along $x$), $f(ax)$ (scale $1/a$ parallel to $x$-axis). Order matters when combining!
-- **Derived Graphs**: $y = |f(x)|$ (reflect below $x$-axis upward), $y = f(|x|)$ (keep $x \\ge 0$ and mirror across $y$-axis), and $y = 1/f(x)$ (zeros $\\leftrightarrow$ vertical asymptotes, max $\\leftrightarrow$ min, $y=1$ invariant).`,
+- **Transformations**: $a f(x)$ (scale parallel to $y$-axis), $f(x)+a$ (translate $y$), $f(x+a)$ (translate $-a$ along $x$), $f(ax)$ (scale $1/a$ parallel to $x$-axis). Order matters when combining: to get $f(ax + b)$, either translate $-b$ along $x$ first then scale by $1/a$, OR scale by $1/a$ first then translate $-b/a$!
+- **Derived Graphs**: $y = |f(x)|$ (reflect below $x$-axis upward), $y = f(|x|)$ (keep $x \\ge 0$ and mirror across $y$-axis), and $y = 1/f(x)$ (zeros of $f$ become vertical asymptotes; **vertical asymptotes of $f$ become closed $x$-intercepts** in 9758; horizontal asymptote $y = c \\neq 0 \\to y = 1/c$; max $\\leftrightarrow$ min; $y = \\pm 1$ invariant).`,
         example: {
           title: 'Oblique Asymptote & Turning Points of a Rational Curve',
           problem: 'Find the equations of all asymptotes and the exact coordinates of the stationary points of $y = \\frac{x^2 + 3x + 5}{x + 1}$.',
@@ -70,6 +72,8 @@ export const H2_MATH_MODULES = [
     difficulty: 'H2 Core',
     readMinutes: 25,
     prerequisites: ['O-Level A-Math'],
+    eli5:
+      'A **sequence** is an ordered list of numbers ($u_1, u_2, u_3, \\dots$) and a **series** $S_n$ is their running total. An **AP** adds the same step $d$ each time (like climbing stairs), while a **GP** multiplies by the same ratio $r$ each time (like compound interest or a bouncing ball) — and if $|r| < 1$, the shrinking steps add up to a finite total $S_\\infty$!',
     summary:
       'Covers 9758 Topic 2.1: $u_n = S_n - S_{n-1}$, recurrence relations, Arithmetic & Geometric Progressions, and convergence of infinite geometric series.',
     sections: [
@@ -77,7 +81,7 @@ export const H2_MATH_MODULES = [
         heading: '1. Sequences, Partial Sums & Recurrences',
         body: `For any series $S_n = \\sum_{r=1}^n u_r$:
 $$u_1 = S_1, \\qquad u_n = S_n - S_{n-1} \\quad (n \\ge 2)$$
-Always check whether your formula for $u_n$ also matches $n = 1$! For recurrences $u_{n+1} = f(u_n)$, if $u_n \\to L$ as $n \\to \\infty$, then $L$ must satisfy the fixed-point equation $L = f(L)$.`,
+Always check whether your formula for $u_n$ also matches $n = 1$! For recurrences $u_{n+1} = f(u_n)$, if $u_n \\to L$ as $n \\to \\infty$ (verify convergence numerically on your GC first!), then $L$ must satisfy the fixed-point equation $L = f(L)$.`,
         example: {
           title: 'Deriving $u_n$ from $S_n$ with a Nonzero Constant Term',
           problem: 'The sum of the first $n$ terms of a series is $S_n = 3n^2 + 2n + 5$ for $n \\ge 1$. Find $u_n$ and determine whether the sequence is an AP.',
@@ -121,6 +125,8 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
     difficulty: 'H2 Core',
     readMinutes: 35,
     prerequisites: ['O-Level Math Vectors'],
+    eli5:
+      'A **3D vector** is an arrow with direction and length. The **dot product** $\\mathbf{a}\\cdot\\mathbf{b}$ measures how much two arrows point the same way (and equals $0$ when they are perpendicular), while the **cross product** $\\mathbf{a}\\times\\mathbf{b}$ builds a brand-new arrow perpendicular to BOTH — whose length gives the area of their parallelogram! Lines are built from a point plus a direction, and planes from a point plus a perpendicular normal.',
     summary:
       'Covers 9758 Topics 3.1–3.3: Ratio Theorem, geometric meaning of $|\\mathbf{a}\\cdot\\hat{\\mathbf{n}}|$ and $|\\mathbf{a}\\times\\hat{\\mathbf{n}}|$, vector/Cartesian lines & planes, reflections, and 3D intersections.',
     sections: [
@@ -171,6 +177,8 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
     difficulty: 'H2 Core',
     readMinutes: 25,
     prerequisites: ['O-Level Quadratics'],
+    eli5:
+      'When $x^2 = -1$ has no answer on the real number line, we invent $i = \\sqrt{-1}$ and step *sideways* into a 2D map called the **Argand diagram**, where $z = x + iy$ is just the point $(x, y)$. Multiplying by $i$ rotates any arrow $90^\\circ$ anticlockwise, and for polynomials with real coefficients, non-real roots always arrive in mirror-image **conjugate pairs** $a \\pm bi$!',
     summary:
       'Covers 9758 Topic 4.1: Cartesian complex arithmetic, conjugates, conjugate root theorem for real polynomials, and geometric effects on the Argand diagram (polar/exponential form is in H2 FM 9649).',
     sections: [
@@ -221,6 +229,8 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
     difficulty: 'H2 Core',
     readMinutes: 40,
     prerequisites: ['O-Level A-Math Calculus'],
+    eli5:
+      'Differentiation zooms in to find instantaneous slopes, even when $x$ and $y$ are tangled together (**implicit**) or driven by a hidden clock $t$ (**parametric**). **Maclaurin series** mimic curvy functions like $\\sin x$ or $e^x$ using simple polynomials near $x = 0$, **integration** adds up infinitely thin slices for areas and 3D volumes, and **differential equations** turn a rule about a *rate of change* back into the full curve!',
     summary:
       'Covers 9758 Topics 5.1–5.5: implicit/parametric calculus, Maclaurin expansions, standard integrals/by-parts/substitution, areas & volumes of revolution, and separable/substitution ODEs.',
     sections: [
@@ -239,7 +249,7 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
         example: {
           title: 'Maclaurin Series via Repeated Implicit Differentiation',
           problem: 'Given $y = \\ln(1 + \\sin x)$, show that $e^y\\frac{dy}{dx} = \\cos x$ and hence find the Maclaurin series of $y$ up to the $x^3$ term.',
-          solution: `Rewrite $e^y = 1 + \\sin x$ and differentiate: $e^y y\' = \\cos x$. Differentiating twice more gives $e^y y\'\' + e^y(y\')^2 = -\\sin x$ and $e^y y\'\'\' + 3e^y y\' y\'\' + e^y(y\')^3 = -\\cos x$. Evaluating at $x = 0$: $y(0) = 0$, $y\'(0) = 1$, $y\'\'(0) = -1$, and $y\'\'\'(0) + 3(1)(-1) + 1 = -1 \\implies y\'\'\'(0) = 1$. Thus $\\ln(1 + \\sin x) = x - \\frac{1}{2}x^2 + \\frac{1}{6}x^3 + \\dots$.`
+          solution: `Rewrite $e^y = 1 + \\sin x$ and differentiate: $e^y y\' = \\cos x$. Differentiating twice more (using the product rule each time) gives $e^y y\'\' + e^y(y\')^2 = -\\sin x$ and $e^y y\'\'\' + 3e^y y\' y\'\' + e^y(y\')^3 = -\\cos x$. Evaluating at $x = 0$: $y(0) = 0$, $y\'(0) = 1$, $y\'\'(0) = -1$, and $y\'\'\'(0) + 3(1)(-1) + 1 = -1 \\implies y\'\'\'(0) = 1$. Thus $\\ln(1 + \\sin x) = x - \\frac{1}{2}x^2 + \\frac{1}{6}x^3 + \\dots$.`
         }
       },
       {
@@ -304,9 +314,9 @@ Always check whether your formula for $u_n$ also matches $n = 1$! For recurrence
 - **Mutually Exclusive**: $P(A \\cap B) = 0$ (cannot both happen).
 - **Independent**: $P(A \\cap B) = P(A)P(B) \\iff P(A \\mid B) = P(A)$ (knowing $B$ does not change $A$'s chance).`,
         example: {
-          title: 'Circular Table with Both Grouping & Slotting',
-          problem: '5 men and 3 women sit at a round table. Men A and B must sit together, and no two women may sit adjacent. Find the number of arrangements.',
-          solution: `Tie A and B together ($2!$ ways) $\\implies$ 4 male units around a circle in $(4 - 1)! = 6$ ways. There are 4 gaps between these 4 units (none between A and B). Slot the 3 women into 4 gaps in $^4P_3 = 24$ ways. Total $= 6 \\times 2 \\times 24 = 288$.`
+          title: 'Conditional Probability & Testing Independence',
+          problem: 'In a class, $60\\%$ of students take Physics ($A$), $50\\%$ take Chemistry ($B$), and $80\\%$ take at least one of the two. Find $P(A \\cap B)$, $P(A \\mid B)$, and determine whether $A$ and $B$ are independent.',
+          solution: `Using $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$: $0.8 = 0.6 + 0.5 - P(A \\cap B) \\implies P(A \\cap B) = 0.3$. Then $P(A \\mid B) = \\frac{P(A \\cap B)}{P(B)} = \\frac{0.3}{0.5} = 0.6$. Since $P(A \\mid B) = 0.6 = P(A)$ (equivalently $P(A \\cap B) = 0.3 = 0.6 \\times 0.5 = P(A)P(B)$), events $A$ and $B$ are **independent**.`
         }
       }
     ],
@@ -565,6 +575,8 @@ export const H2_FM_MODULES = [
     difficulty: 'H2 FM Creative',
     readMinutes: 40,
     prerequisites: ['9758-4 Complex Numbers'],
+    eli5:
+      'Instead of giving directions as "walk $x$ east, $y$ north", **polar form** $re^{i\\theta}$ says "face angle $\\theta$ and walk distance $r$." Suddenly, multiplying complex numbers just multiplies lengths and *adds angles*, and taking an $n$th power (**de Moivre’s Theorem**) simply spins the angle $n$ times faster — turning messy algebra and $n$th roots into symmetric regular polygons!',
     summary:
       'Covers 9649 Topics 1.1–1.2: polar/exponential form $re^{i\\theta}$, complex loci, de Moivre’s Theorem & $n$th roots of unity, trig power/multiple-angle identities, and polar curve area & arc length.',
     sections: [
@@ -578,7 +590,7 @@ export const H2_FM_MODULES = [
         example: {
           title: 'Exact Value of $\\cos\\frac{2\\pi}{5}$ via 5th Roots of Unity',
           problem: 'Using the roots of $z^5 = 1$ and $z + z^{-1} = 2\\cos\\theta$, prove that $\\cos\\frac{2\\pi}{5} = \\frac{\\sqrt{5} - 1}{4}$.',
-          solution: `Let $\\omega = e^{i2\\pi/5}$. Since $\\omega^5 - 1 = (\\omega - 1)(\\omega^4 + \\omega^3 + \\omega^2 + \\omega + 1) = 0$ and $\\omega \\neq 1$, divide by $\\omega^2$: $(\\omega^2 + \\omega^{-2}) + (\\omega + \\omega^{-1}) + 1 = 0$. Setting $u = \\omega + \\omega^{-1} = 2\\cos\\frac{2\\pi}{5}$ gives $\\omega^2 + \\omega^{-2} = u^2 - 2$, so $u^2 + u - 1 = 0 \\implies u = \\frac{-1 \\pm \\sqrt{5}}{2}$. Because $0 < \\frac{2\\pi}{5} < \\frac{\\pi}{2}$, $\\cos\\frac{2\\pi}{5} > 0$, hence $\\cos\\frac{2\\pi}{5} = \\frac{\\sqrt{5} - 1}{4}$.`
+          solution: `Let $\\omega = e^{i2\\pi/5}$. Since $\\omega^5 - 1 = (\\omega - 1)(\\omega^4 + \\omega^3 + \\omega^2 + \\omega + 1) = 0$ and $\\omega \\neq 1$, divide by $\\omega^2$: $(\\omega^2 + \\omega^{-2}) + (\\omega + \\omega^{-1}) + 1 = 0$. Setting $u = \\omega + \\omega^{-1} = 2\\cos\\frac{2\\pi}{5}$, note that $u^2 = (\\omega + \\omega^{-1})^2 = \\omega^2 + 2 + \\omega^{-2}$, so $\\omega^2 + \\omega^{-2} = u^2 - 2$. Substituting gives $u^2 + u - 1 = 0 \\implies u = \\frac{-1 \\pm \\sqrt{5}}{2}$. Because $0 < \\frac{2\\pi}{5} < \\frac{\\pi}{2}$, $\\cos\\frac{2\\pi}{5} > 0$, hence $\\cos\\frac{2\\pi}{5} = \\frac{\\sqrt{5} - 1}{4}$.`
         }
       },
       {
@@ -609,12 +621,14 @@ export const H2_FM_MODULES = [
     difficulty: 'H2 FM Creative',
     readMinutes: 35,
     prerequisites: ['9758-5 Calculus'],
+    eli5:
+      'Think of **arc length** as laying a tiny string along a curve and adding up its straight-line Pythagorean pieces, **cylindrical shells** as peeling an onion into thin concentric tubes to find a 3D volume, and **surface area** as painting the outside of those ribbons. When an equation or integral has no neat exact formula, **numerical methods** home in on roots step by step (like sliding down tangents in Newton-Raphson) or approximate areas using trapeziums and parabolas!',
     summary:
       'Covers 9649 Topics 1.3 & 2.3 (Roots & Quadrature): Cartesian arc length, cylindrical shells, surface area of revolution, root-finding (Linear Interpolation, Newton-Raphson, Fixed-Point Iteration), and Trapezium & Simpson’s Rules.',
     sections: [
       {
         heading: '1.3 Arc Length, Cylindrical Shells & Surface Area of Revolution',
-        body: `- **Arc Length**: $L = \\int_a^b \\sqrt{1 + (dy/dx)^2}\\,dx$.
+        body: `- **Arc Length**: Cartesian $L = \\int_a^b \\sqrt{1 + (dy/dx)^2}\\,dx$; Parametric $L = \\int_{t_1}^{t_2} \\sqrt{(dx/dt)^2 + (dy/dt)^2}\\,dt$.
 - **Shell Method** (revolving around $y$-axis): $V = 2\\pi\\int_a^b x y\\,dx$ (often dramatically simpler than slicing discs when $x$ is hard to isolate!).
 - **Surface Area of Revolution**: about $x$-axis $S = 2\\pi\\int_a^b y\\sqrt{1 + (dy/dx)^2}\\,dx$; about $y$-axis $S = 2\\pi\\int_a^b x\\sqrt{1 + (dy/dx)^2}\\,dx$.`,
         example: {
@@ -626,7 +640,7 @@ export const H2_FM_MODULES = [
       {
         heading: '2.3 Numerical Root-Finding & Quadrature (Trapezium & Simpson’s)',
         body: `- **Root-Finding & Failure Analysis**:
-  - **Linear Interpolation** (false position): chord between sign-change brackets $[a, b]$.
+  - **Linear Interpolation** (false position): draw the chord between sign-change brackets $[a, b]$ to get $x_1 = \\frac{a f(b) - b f(a)}{f(b) - f(a)}$, then keep whichever half still brackets a sign change.
   - **Newton-Raphson**: $x_{n+1} = x_n - \\frac{f(x_n)}{f'(x_n)}$ (quadratically convergent near simple roots; fails when $f'(x_n) \\approx 0$, at inflection overshoots, or in 2-cycles).
   - **Fixed-Point Iteration** $x_{n+1} = F(x_n)$: converges locally to $\\alpha$ iff $|F'(\\alpha)| < 1$ (staircase for $0 < F'(\\alpha) < 1$, cobweb for $-1 < F'(\\alpha) < 0$).
 - **Numerical Integration**:
@@ -655,6 +669,8 @@ export const H2_FM_MODULES = [
     difficulty: 'H2 FM Creative',
     readMinutes: 35,
     prerequisites: ['9758-3 Vectors', '9758-5 Calculus'],
+    eli5:
+      'Imagine hiking on a 3D mountain whose height at map coordinate $(x, y)$ is $z = f(x, y)$. A **partial derivative** $f_x$ or $f_y$ is just the slope if you walk strictly East or strictly North. The **gradient** $\\nabla f$ is a compass pointing straight uphill in the steepest direction, the **tangent plane** is a flat sheet resting on the hill at your feet, and a **saddle point** is a mountain pass — curving up along one ridge and down into the valley across the other!',
     summary:
       'Dedicated coverage of 9649 Topic 1.4: surfaces $z = f(x, y)$, 1st- and 2nd-order partial derivatives, tangent & normal planes, local linearisation, directional derivatives & gradient, quadratic approximations, and unconstrained local extrema & saddle points (excludes Jacobian, Lagrange multipliers, and constrained optimisation).',
     sections: [
@@ -715,12 +731,14 @@ $$f(a+h, b+k) \\approx f(a,b) + f_x h + f_y k + \\frac{1}{2}\\left(f_{xx} h^2 + 
     difficulty: 'H2 FM Creative',
     readMinutes: 50,
     prerequisites: ['9758-2 Sequences', '9758-3 Vectors', '9758-5.5 ODEs'],
+    eli5:
+      'A **matrix** is a machine that stretches, rotates, or shears space; its **eigenvectors** are the special directions that only get stretched (never rotated!), letting us compute huge powers $M^k$ effortlessly via diagonalisation. **Recurrence relations** step forward one tick at a time ($u_n \\to u_{n+1}$), while **differential equations** flow smoothly in continuous time — and **Euler / Improved Euler** bridge the two by turning any smooth ODE into tiny discrete steps!',
     summary:
       'Unifies discrete and continuous linear dynamics across 9649 Topics 2.2, 2.1, 1.5 & 2.3 (DEs): $3\\times 3$ matrices, RREF, linear spaces, eigenvalues & $M = QDQ^{-1}$, 1st/2nd-order recurrences, integrating factors, 2nd-order ODEs, logistic harvesting, and Euler / Improved Euler numerical ODE solvers.',
     sections: [
       {
         heading: '2.2 Matrices, Eigenvalues, Diagonalisation & Linear Spaces',
-        body: `- **Systems & Geometry**: row-reduce augmented matrices to RREF (interpret 3-plane intersections: unique point, line, prism, parallel planes). For linear transformation $T(\\mathbf{x}) = M\\mathbf{x}$, columns of $M$ are images of standard basis vectors; $|\\det M|$ scales area/volume.
+        body: `- **Systems & Geometry**: row-reduce augmented matrices (up to $3\\times 3$ systems) to RREF (interpret 3-plane intersections: unique point, line, prism, parallel planes). For linear transformation $T(\\mathbf{x}) = M\\mathbf{x}$, columns of $M$ are images of standard basis vectors; $|\\det M|$ scales area/volume.
 - **Eigenvalues & Diagonalisation**: solve $\\det(M - \\lambda I) = 0$ for real $\\lambda$ and $(M - \\lambda I)\\mathbf{v} = \\mathbf{0}$. With $n$ linearly independent eigenvectors as columns of $Q$, $M = QDQ^{-1} \\implies M^k = Q D^k Q^{-1}$ (solving coupled linear recurrences directly!).
 - **Linear Spaces**: verify subspace axioms over $\\mathbb{R}$; master linear independence, span, basis, dimension, **Column Space (Range Space)**, **Row Space**, **Null Space**, and **Rank-Nullity**: $\\text{rank}(M) + \\dim(\\text{Null}(M)) = n$.`,
         example: {
@@ -751,7 +769,7 @@ $$f(a+h, b+k) \\approx f(a,b) + f_x h + f_y k + \\frac{1}{2}\\left(f_{xx} h^2 + 
         example: {
           title: 'Double Resonance in a 2nd-Order ODE & Critical Harvesting Threshold',
           problem: '(a) Find the general solution of $y\'\' - 4y\' + 4y = 6e^{2x}$. (b) Find the maximum sustainable harvesting rate $h_{\\max}$ for $\\frac{dP}{dt} = 0.2P\\left(1 - \\frac{P}{100}\\right) - h$.',
-          solution: `(a) Auxiliary $(m - 2)^2 = 0$ gives $y_{\\text{CF}} = (A + Bx)e^{2x}$. Because both $e^{2x}$ and $xe^{2x}$ already appear in $y_{\\text{CF}}$, try $y_{\\text{PI}} = Cx^2 e^{2x}$. Substituting yields $2Ce^{2x} = 6e^{2x} \\implies C = 3$, so $y = (A + Bx + 3x^2)e^{2x}$. (b) Here $r = 0.2, K = 100$, so $h_{\\max} = \\frac{rK}{4} = 5$; for $h > 5$, $\\frac{dP}{dt} < 0$ for all $P$, causing extinction.`
+          solution: `(a) Auxiliary $(m - 2)^2 = 0$ gives $y_{\\text{CF}} = (A + Bx)e^{2x}$. Because both $e^{2x}$ and $xe^{2x}$ already appear in $y_{\\text{CF}}$, try $y_{\\text{PI}} = Cx^2 e^{2x}$. Substituting into the LHS, the $x^2 e^{2x}$ and $xe^{2x}$ terms cancel cleanly, leaving $2Ce^{2x} = 6e^{2x} \\implies C = 3$, so $y = (A + Bx + 3x^2)e^{2x}$. (b) Here $r = 0.2, K = 100$, so $h_{\\max} = \\frac{rK}{4} = 5$; for $h > 5$, $\\frac{dP}{dt} < 0$ for all $P$, causing extinction.`
         }
       },
       {
@@ -808,9 +826,9 @@ $$P(X = k) = (1 - p)^{k - 1}p, \\quad k = 1, 2, 3, \\dots, \\qquad P(X > k) = (1
 $$\\mathbb{E}(X) = \\frac{1}{p}, \\qquad \\text{Var}(X) = \\frac{1 - p}{p^2}$$
 - **Memoryless Property**: $P(X > m + n \\mid X > m) = P(X > n) = (1 - p)^n$ — past failures do not make the next trial any more likely to succeed!`,
         example: {
-          title: 'Conditional Poisson Split (Creative 9649 Classic)',
-          problem: 'Emails arrive as $\\text{Po}(3)$ per hour. Given exactly 4 emails arrived in a 2-hour window, find the probability all 4 arrived in the first hour.',
-          solution: `Let $X_1, X_2 \\stackrel{\\text{iid}}{\\sim} \\text{Po}(3)$, so $X_1 + X_2 \\sim \\text{Po}(6)$. Then $P(X_1 = 4 \\mid X_1 + X_2 = 4) = \\frac{P(X_1=4)P(X_2=0)}{P(X_1+X_2=4)} = \\frac{(e^{-3}3^4/4!)(e^{-3})}{e^{-6}6^4/4!} = \\left(\\frac{1}{2}\\right)^4 = \\frac{1}{16}$.`
+          title: 'Geometric Waiting Trials & Memoryless Property',
+          problem: 'An archer hits the bullseye independently with probability $0.2$ on each shot. Let $X$ be the number of shots up to and including the first bullseye. Find (a) $P(X = 4)$, (b) $P(X > 5)$, and (c) $P(X > 9 \\mid X > 4)$.',
+          solution: `Here $X \\sim \\text{Geo}(0.2)$. (a) Three misses followed by a hit: $P(X = 4) = (0.8)^3(0.2) = 0.1024$. (b) Five consecutive misses: $P(X > 5) = (0.8)^5 = 0.32768$. (c) By the memoryless property, $P(X > 9 \\mid X > 4) = P(X > 5) = (0.8)^5 = 0.32768$ — the first 4 misses do not change the chance of 5 more misses.`
         }
       }
     ],

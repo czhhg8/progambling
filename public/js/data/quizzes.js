@@ -3,6 +3,8 @@
 import { EXTRA_MATH_DRILLS } from './quizzes-extra-math.js';
 import { EXTRA_QF_COMP_DRILLS } from './quizzes-extra-qf-comp.js';
 import { ALEVEL_DRILLS } from './quizzes-alevel.js';
+import { TIERED_PRACTICE_H2 } from './practice-tiered-h2.js';
+import { TIERED_PRACTICE_FM_H3 } from './practice-tiered-fm-h3.js';
 import { OLYMPIAD_DRILLS } from './quizzes-olympiad.js';
 
 const BASE_OPEN_ENDED_DRILLS = [
@@ -377,18 +379,41 @@ export const OPEN_ENDED_DRILLS = (() => {
   const nusSorted = [...nusMerged].sort((a, b) => getNusLevel(a.moduleCode) - getNusLevel(b.moduleCode));
 
   const alevelOrder = { h2math: 1, h2fm: 2, h3math: 3 };
+  const tierOrder = { technical: 1, intermediate: 2, prelim: 3 };
+  const h2TopicOrder = {
+    '9758-1': 1, '9758-2': 2, '9758-3': 3, '9758-4': 4, '9758-5': 5,
+    '9758-6.1': 6, '9758-6.2': 7, '9758-6.3': 8, '9758-6.4': 9, '9758-6.5': 10, '9758-6.6': 11
+  };
   const fmTopicOrder = {
     '9649-1': 1, '9649-2': 2, '9649-3': 3, '9649-4': 4,
     '9649-3.1': 5, '9649-3.2': 6, '9649-3.3': 7, '9649-3.4': 8
   };
-  const alevelSorted = [...ALEVEL_DRILLS].sort((a, b) => {
-    const pDiff = (alevelOrder[a.pillar] || 9) - (alevelOrder[b.pillar] || 9);
-    if (pDiff !== 0) return pDiff;
-    if (a.pillar === 'h2fm') return (fmTopicOrder[a.moduleCode] || 99) - (fmTopicOrder[b.moduleCode] || 99);
-    return 0;
+  const h3TopicOrder = { '9820-1': 1, '9820-2': 2, '9820-3': 3, '9820-4': 4 };
+
+  const normalizeDrill = (item, defaultTier = 'intermediate', defaultMarks = 6) => ({
+    ...item,
+    tier: item.tier || defaultTier,
+    marks: Number(item.marks) > 0 ? Number(item.marks) : defaultMarks
   });
 
-  return [...alevelSorted, ...OLYMPIAD_DRILLS, ...nusSorted];
+  const combinedALevel = [
+    ...TIERED_PRACTICE_H2.map((q) => normalizeDrill(q, 'intermediate', 6)),
+    ...TIERED_PRACTICE_FM_H3.map((q) => normalizeDrill(q, 'intermediate', 6)),
+    ...ALEVEL_DRILLS.map((q) => normalizeDrill(q, q.pillar === 'h3math' ? 'prelim' : 'intermediate', q.pillar === 'h3math' ? 8 : 6))
+  ].sort((a, b) => {
+    const pDiff = (alevelOrder[a.pillar] || 9) - (alevelOrder[b.pillar] || 9);
+    if (pDiff !== 0) return pDiff;
+    const tMap = a.pillar === 'h2math' ? h2TopicOrder : a.pillar === 'h2fm' ? fmTopicOrder : h3TopicOrder;
+    const mDiff = (tMap[a.moduleCode] || 99) - (tMap[b.moduleCode] || 99);
+    if (mDiff !== 0) return mDiff;
+    return (tierOrder[a.tier] || 2) - (tierOrder[b.tier] || 2);
+  });
+
+  return [
+    ...combinedALevel,
+    ...OLYMPIAD_DRILLS.map((q) => normalizeDrill(q, 'prelim', 8)),
+    ...nusSorted.map((q) => normalizeDrill(q, 'intermediate', 7))
+  ];
 })();
 
 // Keep backwards-compatible export alias just in case

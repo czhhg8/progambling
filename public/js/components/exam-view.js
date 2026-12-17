@@ -25,6 +25,7 @@ import {
   buildMarkingCheckpoints
 } from '../data/hints-rubrics.js';
 import { copyPromptWithToast, SEAB_ALEVEL_MATH_RULES } from './quiz-view.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 const hasOwn = (obj, k) => Boolean(obj && Object.prototype.hasOwnProperty.call(obj, k));
 
@@ -335,8 +336,11 @@ export function renderExamView(container, state, callbacks) {
   const prevList = container.querySelector('.module-list');
   if (prevList) savedExamSidebarScrollTop = prevList.scrollTop;
 
-  const catalog = buildExamCatalog();
-  const examId = hasOwn(ALL_EXAMS, state.selectedExamId) ? state.selectedExamId : catalog[0].id;
+  const fullCatalog = buildExamCatalog();
+  const visibleCatalog = fullCatalog.filter((c) => isPillarEnabled(state, c.pillar));
+  const catalog = visibleCatalog.length > 0 ? visibleCatalog : fullCatalog;
+  const requestedExamId = hasOwn(ALL_EXAMS, state.selectedExamId) ? state.selectedExamId : catalog[0].id;
+  const examId = catalog.some((c) => c.id === requestedExamId) ? requestedExamId : catalog[0].id;
   const exam = ALL_EXAMS[examId];
   const examMeta =
     catalog.find((c) => c.id === examId) || {
@@ -397,9 +401,32 @@ export function renderExamView(container, state, callbacks) {
   const curStats = getExamStats(curRec, exam);
   const curGrade = curStats.isComplete ? gradeForPaper(curStats.sum, exam.totalMarks, examMeta.pillar) : null;
   const allRevealed = exam.questions.length > 0 && exam.questions.every((q) => Boolean(curRec.revealed?.[q.num]));
+  const hasNus = catalog.some((c) => c.isNus);
+  const hasH2m = catalog.some((c) => c.pillar === 'h2math');
+  const hasH2f = catalog.some((c) => c.pillar === 'h2fm');
+  const hasH3 = catalog.some((c) => c.pillar === 'h3math');
+  const hasOly = catalog.some((c) => c.pillar === 'olympiad');
+  const hasSyl = catalog.some((c) => c.examType === 'syllabus');
+  const hasTop = catalog.some((c) => c.examType === 'topic');
+  const hasMod = catalog.some((c) => c.examType === 'module');
+
+  const validExamFilters = new Set([
+    'all',
+    ...(hasH2m ? ['h2math'] : []),
+    ...(hasH2f ? ['h2fm'] : []),
+    ...(hasH3 ? ['h3math'] : []),
+    ...(hasOly ? ['olympiad'] : []),
+    ...(hasNus ? ['nus'] : [])
+  ]);
+  const validTypeFilters = new Set([
+    'all',
+    ...(hasSyl ? ['syllabus'] : []),
+    ...(hasTop ? ['topic'] : []),
+    ...(hasMod ? ['module'] : [])
+  ]);
   const search = (state.examSearch || '').toLowerCase().trim();
-  const examFilter = state.examFilter || 'all';
-  const examTypeFilter = state.examTypeFilter || 'all';
+  const examFilter = validExamFilters.has(state.examFilter) ? state.examFilter : 'all';
+  const examTypeFilter = validTypeFilters.has(state.examTypeFilter) ? state.examTypeFilter : 'all';
 
   const filteredCatalog = catalog.filter((item) => {
     if (examFilter === 'nus' && !item.isNus) return false;
@@ -414,15 +441,6 @@ export function renderExamView(container, state, callbacks) {
     state.examTimerSec = defaultTimerSec;
     state.examTimerExamId = examId;
   }
-
-  const nusCount = catalog.filter((c) => c.isNus).length;
-  const h2mCount = catalog.filter((c) => c.pillar === 'h2math').length;
-  const h2fCount = catalog.filter((c) => c.pillar === 'h2fm').length;
-  const h3Count = catalog.filter((c) => c.pillar === 'h3math').length;
-  const olyCount = catalog.filter((c) => c.pillar === 'olympiad').length;
-  const sylCount = catalog.filter((c) => c.examType === 'syllabus').length;
-  const topCount = catalog.filter((c) => c.examType === 'topic').length;
-  const modCount = catalog.filter((c) => c.examType === 'module').length;
 
   const r1AnsweredCount = exam.answerOnly
     ? exam.questions.filter((q) => String(curRec.answers?.[q.num] || '').trim() !== '').length
@@ -439,24 +457,24 @@ export function renderExamView(container, state, callbacks) {
       <aside class="academy-sidebar">
         <div class="progress-card">
           <div class="progress-row">
-            <span class="label-caps">Final Exam Hall (Prelim Mode)</span>
-            <strong class="mono" id="examGradedCounter">${countGradedPapers()} / ${catalog.length} Graded</strong>
+            <span class="label-caps">Final Exam Hall</span>
+            <strong class="mono" id="examGradedCounter">${countGradedPapers()} Graded</strong>
           </div>
           <div class="pillar-pills">
-            <button class="pill ${examFilter === 'all' ? 'active' : ''}" data-efilter="all">All (${catalog.length})</button>
-            <button class="pill ${examFilter === 'h2math' ? 'active' : ''}" data-efilter="h2math">H2 Math (${h2mCount})</button>
-            <button class="pill ${examFilter === 'h2fm' ? 'active' : ''}" data-efilter="h2fm">H2 FM (${h2fCount})</button>
-            <button class="pill ${examFilter === 'h3math' ? 'active' : ''}" data-efilter="h3math">H3 Math (${h3Count})</button>
-            <button class="pill ${examFilter === 'olympiad' ? 'active' : ''}" data-efilter="olympiad">Olympiad (${olyCount})</button>
-            <button class="pill ${examFilter === 'nus' ? 'active' : ''}" data-efilter="nus">NUS (${nusCount})</button>
+            <button class="pill ${examFilter === 'all' ? 'active' : ''}" data-efilter="all">All</button>
+            ${hasH2m ? `<button class="pill ${examFilter === 'h2math' ? 'active' : ''}" data-efilter="h2math">H2 Math</button>` : ''}
+            ${hasH2f ? `<button class="pill ${examFilter === 'h2fm' ? 'active' : ''}" data-efilter="h2fm">H2 FM</button>` : ''}
+            ${hasH3 ? `<button class="pill ${examFilter === 'h3math' ? 'active' : ''}" data-efilter="h3math">H3 Math</button>` : ''}
+            ${hasOly ? `<button class="pill ${examFilter === 'olympiad' ? 'active' : ''}" data-efilter="olympiad">Olympiad</button>` : ''}
+            ${hasNus ? `<button class="pill ${examFilter === 'nus' ? 'active' : ''}" data-efilter="nus">NUS</button>` : ''}
           </div>
           <div class="pillar-pills">
             <button class="pill ${examTypeFilter === 'all' ? 'active' : ''}" data-etype="all">All Types</button>
-            <button class="pill ${examTypeFilter === 'syllabus' ? 'active' : ''}" data-etype="syllabus">Full Syllabus (${sylCount})</button>
-            <button class="pill ${examTypeFilter === 'topic' ? 'active' : ''}" data-etype="topic">By Topic (${topCount})</button>
-            <button class="pill ${examTypeFilter === 'module' ? 'active' : ''}" data-etype="module">NUS Modules (${modCount})</button>
+            ${hasSyl ? `<button class="pill ${examTypeFilter === 'syllabus' ? 'active' : ''}" data-etype="syllabus">Full Syllabus</button>` : ''}
+            ${hasTop ? `<button class="pill ${examTypeFilter === 'topic' ? 'active' : ''}" data-etype="topic">By Topic</button>` : ''}
+            ${hasMod ? `<button class="pill ${examTypeFilter === 'module' ? 'active' : ''}" data-etype="module">NUS Modules</button>` : ''}
           </div>
-          <input type="search" id="examSearchInput" class="input-dark" placeholder="Filter exam (SMO, OLY, 9758, 9649, 9820, MA2108, QF3103...)" value="${escapeHtml(state.examSearch || '')}" />
+          <input type="search" id="examSearchInput" class="input-dark" placeholder="Filter exam by code or topic..." value="${escapeHtml(state.examSearch || '')}" />
         </div>
 
         <div class="module-list" id="examModuleList">
@@ -617,7 +635,7 @@ export function renderExamView(container, state, callbacks) {
                   return `
                     <div class="hw-attached-card">
                       <div class="hw-attached-head">
-                        <span class="hw-attached-badge">✍️ Attached Handwritten Answer (Q${q.num})</span>
+                        <span class="hw-attached-badge">✍️ Attached Handwritten Answer (Q${q.num}) · <span class="muted" style="font-weight:500">🔍 Tap image to expand</span></span>
                         <div class="hw-attached-actions">
                           <button type="button" class="btn btn-xs btn-outline" data-exam-stylus="${q.num}">✏️ Edit</button>
                           <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${hwKey}">📋 Copy Image</button>
@@ -625,7 +643,7 @@ export function renderExamView(container, state, callbacks) {
                           <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${hwKey}">🗑</button>
                         </div>
                       </div>
-                      <img src="${safeImg}" alt="Handwritten solution Q${q.num}" class="hw-preview-img" data-exam-stylus="${q.num}" title="Click to keep writing" />
+                      <img src="${safeImg}" alt="Handwritten solution Q${q.num}" class="hw-preview-img" data-hw-lightbox title="Tap to expand fullscreen" />
                     </div>`;
                 })()}
 
@@ -748,7 +766,7 @@ export function renderExamView(container, state, callbacks) {
       }
     }
     if (gradedEl) {
-      gradedEl.textContent = `${countGradedPapers()} / ${catalog.length} Graded`;
+      gradedEl.textContent = `${countGradedPapers()} Graded`;
     }
     if (exam.answerOnly && qNumUpdated !== undefined) {
       const qObj = exam.questions.find((x) => x.num === qNumUpdated);
@@ -1078,12 +1096,15 @@ export function renderExamView(container, state, callbacks) {
     callbacks.showToast?.(`Cleared ${exam.code} exam paper.`, 'info');
   });
 
-  // Stylus canvas per exam question
+  // Stylus canvas per exam question (auto-starts exam timer if paused & time remains)
   container.querySelectorAll('[data-exam-stylus]').forEach((el) => {
     el.addEventListener('click', () => {
       const qNum = Number(el.dataset.examStylus);
       const q = exam.questions.find((x) => x.num === qNum);
       if (!q) return;
+      if (!state.examTimerRunning && (state.examTimerSec || 0) > 0) {
+        container.querySelector('#btnToggleExamTimer')?.click();
+      }
       callbacks.openScratchpadFor({
         key: `exam-${examId}-q${qNum}`,
         title: `${exam.code} · Question ${qNum} [${q.marks}m]`,

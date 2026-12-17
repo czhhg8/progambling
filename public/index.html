@@ -55,7 +55,7 @@
       </div>
 
       <nav class="main-nav" aria-label="Primary sections">
-        <span class="app-version-pill mono" id="appVersionBadge" title="App version v71">v71</span>
+        <span class="app-version-pill mono" id="appVersionBadge" title="App version v2.0.0.1">v2.0.0.1</span>
         <button class="nav-tab active" data-tab="academy">
           <span class="nav-icon">∑</span> Quant Academy
         </button>
@@ -63,7 +63,7 @@
           <span class="nav-icon">✍️</span> Quizzes & Worked Bank
         </button>
         <button class="nav-tab" data-tab="exams">
-          <span class="nav-icon">📝</span> Final Exams (159)
+          <span class="nav-icon">📝</span> Final Exams
         </button>
         <button class="nav-tab" data-tab="formulas">
           <span class="nav-icon">🃏</span> Formulas & Cards
@@ -82,8 +82,9 @@
           <kbd class="gs-kbd">Ctrl K</kbd>
         </button>
         <button class="btn btn-sm btn-primary" id="btnOpenBlankPage" type="button" title="Open unlimited OneNote-style multi-page stylus notebook">📓 Notebook</button>
-        <span class="mastery-chip mono" id="headerMasteryStat">0/54 Modules</span>
+        <span class="mastery-chip mono" id="headerMasteryStat">0 Modules</span>
         <a class="btn btn-sm btn-ghost" id="btnDownloadApk" href="/download/professional-gambling.apk" download title="Download Android Tablet APK">📱 Android APK</a>
+        <button class="btn btn-sm btn-outline" id="btnOpenSyllabuses" type="button" title="Choose which syllabuses and tracks are visible across the app">📚 Syllabuses</button>
         <button class="btn btn-sm btn-ghost" id="btnToggleTheme" type="button" title="Toggle Light / Dark app theme">☀️ Light</button>
         <button class="btn btn-sm btn-outline" id="btnOpenAiSettings">⚙ Sync / Backup</button>
       </div>
@@ -120,6 +121,20 @@
           <strong>Free AI Workflow:</strong> Click <strong>📋 Copy for Free AI</strong> on any question or example to copy the full problem, rubric, official answer, and your draft working — then paste straight into free Gemini, ChatGPT, or Claude (with your handwritten photo if desired).
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Syllabus Focus Selector Modal -->
+  <div class="modal-backdrop" id="syllabusModal" role="dialog" aria-modal="true" aria-labelledby="syllabusModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="syllabusModalTitle">📚 Choose Your Syllabuses</h3>
+          <p class="muted">Hide tracks you aren't taking so every tab stays focused on your exact exam subjects. Your saved progress is always kept.</p>
+        </div>
+        <button class="btn-icon-close" id="btnCloseSyllabusModal" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="syllabusModalBody"></div>
     </div>
   </div>
 

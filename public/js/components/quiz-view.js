@@ -7,8 +7,68 @@ import {
   normalizeHintLevel,
   nextHintLevel,
   getHintButtonLabel,
-  renderMultiLevelHintsHtml
+  renderMultiLevelHintsHtml,
+  buildMarkingCheckpoints
 } from '../data/hints-rubrics.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
+
+const PAPER_AVG_MIN_PER_MARK = 1.8; // Standard 180 min / 100 marks A-Level paper baseline
+const TIER_META = {
+  technical: {
+    label: '⚡ Technical Rep',
+    badgeClass: 'tier-technical',
+    targetMinPerMark: 1.15,
+    note: 'Fast fluency rep — beat 1.8m/mark to bank time'
+  },
+  intermediate: {
+    label: '🎯 Intermediate',
+    badgeClass: 'tier-intermediate',
+    targetMinPerMark: 1.65,
+    note: 'Core exam pace — steady & accurate'
+  },
+  prelim: {
+    label: '🔥 Prelim',
+    badgeClass: 'tier-prelim',
+    targetMinPerMark: 2.15,
+    note: 'Deep synthesis — spend banked time here'
+  }
+};
+
+let activePacingTimer = { qid: null, intervalId: null, startedAt: 0, baseSec: 0 };
+
+function stopActivePacingTimer(callbacks, qObj) {
+  if (activePacingTimer.intervalId) {
+    clearInterval(activePacingTimer.intervalId);
+    activePacingTimer.intervalId = null;
+  }
+  if (activePacingTimer.qid && activePacingTimer.startedAt > 0) {
+    const elapsed = activePacingTimer.baseSec + Math.max(0, Math.round((Date.now() - activePacingTimer.startedAt) / 1000));
+    const q = qObj || OPEN_ENDED_DRILLS.find((x) => x.id === activePacingTimer.qid);
+    if (q && elapsed > 0) {
+      callbacks?.saveDrillPacing?.(q.id, {
+        elapsedSec: elapsed,
+        marks: q.marks || 6,
+        tier: q.tier || 'intermediate'
+      });
+    }
+  }
+  activePacingTimer.qid = null;
+  activePacingTimer.startedAt = 0;
+  activePacingTimer.baseSec = 0;
+}
+
+function fmtMmSs(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function pacingTone(actualMpm, targetMpm) {
+  if (actualMpm <= targetMpm * 1.05) return 'good';
+  if (actualMpm <= targetMpm * 1.3) return 'mid';
+  return 'low';
+}
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
 
@@ -52,11 +112,25 @@ export async function copyPromptWithToast(promptText, showToast) {
 }
 
 export function renderQuizView(container, state, callbacks) {
+  if (activePacingTimer.intervalId) {
+    clearInterval(activePacingTimer.intervalId);
+    activePacingTimer.intervalId = null;
+  }
   const mode = state.quizMode === 'grader' || state.quizMode === 'brainteasers' ? state.quizMode : 'drill'; // 'drill' | 'grader' | 'brainteasers'
+  const enabledWorked = WORKED_PROBLEMS.filter((p) => isPillarEnabled(state, p.pillar));
+  const visibleWorked = enabledWorked.length > 0 ? enabledWorked : WORKED_PROBLEMS;
   const selectedProblem =
-    WORKED_PROBLEMS.find((p) => p.id === state.selectedWorkedId) || WORKED_PROBLEMS[0];
+    visibleWorked.find((p) => p.id === state.selectedWorkedId) || visibleWorked[0];
 
-  const drillFilter = state.drillFilter || 'all';
+  const enabledDrills = OPEN_ENDED_DRILLS.filter((q) => isPillarEnabled(state, q.pillar));
+  const baseDrills = enabledDrills.length > 0 ? enabledDrills : OPEN_ENDED_DRILLS;
+  const drillFilter =
+    state.drillFilter && state.drillFilter !== 'all' && isPillarEnabled(state, state.drillFilter)
+      ? state.drillFilter
+      : 'all';
+  const drillTierFilter = ['technical', 'intermediate', 'prelim'].includes(state.drillTierFilter)
+    ? state.drillTierFilter
+    : 'all';
   const courseFilter = state.quizCourseFilter || '';
   const matchesCourse = (code) => {
     if (!courseFilter) return true;
@@ -64,14 +138,16 @@ export function renderQuizView(container, state, callbacks) {
     const tokensB = String(courseFilter || '').split('/').map((s) => s.trim().toLowerCase()).filter(Boolean);
     return tokensA.some((t) => tokensB.includes(t));
   };
-  const drillList = OPEN_ENDED_DRILLS.filter(
-    (q) => (drillFilter === 'all' || q.pillar === drillFilter) && matchesCourse(q.moduleCode)
+  const drillList = baseDrills.filter(
+    (q) =>
+      (drillFilter === 'all' || q.pillar === drillFilter) &&
+      matchesCourse(q.moduleCode)
   );
   const matchingWorked = WORKED_PROBLEMS.find((p) => courseFilter && matchesCourse(p.moduleCode));
   const drillResponses = state.drillResponses || {};
   const workedNotes = state.workedNotes || {};
   const currentWorkedNote = String(workedNotes[selectedProblem.id] ?? '');
-  const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
+  const masteredCount = baseDrills.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
   const btMasteredCount = QUANT_BRAINTEASERS.filter((b) => state.quizAnswers?.[b.id] === 'mastered').length;
 
   container.innerHTML = `
@@ -79,13 +155,13 @@ export function renderQuizView(container, state, callbacks) {
       <div class="subtab-bar">
         <div class="subtab-group">
           <button class="subtab ${mode === 'drill' ? 'active' : ''}" data-qmode="drill">
-            ✍️ Open-Ended Course Quizzes (${masteredCount}/${OPEN_ENDED_DRILLS.length} Mastered)
+            ✍️ Practice Questions${masteredCount > 0 ? ` (${masteredCount} Mastered)` : ''}
           </button>
           <button class="subtab ${mode === 'grader' ? 'active' : ''}" data-qmode="grader">
-            📘 Exam Worked Derivations (${WORKED_PROBLEMS.length})
+            📘 Exam Worked Derivations
           </button>
           <button class="subtab ${mode === 'brainteasers' ? 'active' : ''}" data-qmode="brainteasers">
-            🎰 Quant Brainteasers &amp; Game Theory (${btMasteredCount}/${QUANT_BRAINTEASERS.length})
+            🎰 Quant Brainteasers &amp; Game Theory${btMasteredCount > 0 ? ` (${btMasteredCount} Mastered)` : ''}
           </button>
         </div>
       </div>
@@ -93,6 +169,7 @@ export function renderQuizView(container, state, callbacks) {
       ${
         mode === 'grader'
           ? renderWorkedBankMarkup({
+              workedList: visibleWorked,
               selectedProblem,
               studentNotes: currentWorkedNote,
               showRefSol: Boolean(state.showRefSol),
@@ -110,11 +187,14 @@ export function renderQuizView(container, state, callbacks) {
                 shownHints: state.shownHints || {}
               })
             : renderOpenEndedDrillMarkup({
+                state,
                 drillList,
                 drillFilter,
+                drillTierFilter,
                 courseFilter,
                 matchingWorked,
                 drillResponses,
+                drillPacing: state.drillPacing || {},
                 masteryMap: state.quizAnswers || {},
                 handwrittenAnswers: state.handwrittenAnswers || {},
                 reviewFlags: state.reviewFlags || {},
@@ -146,7 +226,7 @@ function renderHandwrittenPreview(key, hw) {
   return `
     <div class="hw-attached-card">
       <div class="hw-attached-head">
-        <span class="hw-attached-badge">✍️ Attached Handwritten Answer</span>
+        <span class="hw-attached-badge">✍️ Attached Handwritten Answer · <span class="muted" style="font-weight:500">🔍 Tap image to expand</span></span>
         <div class="hw-attached-actions">
           <button type="button" class="btn btn-xs btn-outline" data-hw-edit="${safeKey}">✏️ Edit</button>
           <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${safeKey}">📋 Copy Image</button>
@@ -154,7 +234,7 @@ function renderHandwrittenPreview(key, hw) {
           <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${safeKey}">🗑</button>
         </div>
       </div>
-      <img src="${safeImg}" alt="Handwritten solution" class="hw-preview-img" data-hw-edit="${safeKey}" title="Click to keep writing" />
+      <img src="${safeImg}" alt="Handwritten solution" class="hw-preview-img" data-hw-lightbox title="Tap to expand fullscreen" />
     </div>
   `;
 }
@@ -166,7 +246,7 @@ function formatCodeBadge(pillar, code) {
   return `NUS ${code}`;
 }
 
-function renderWorkedBankMarkup({ selectedProblem, studentNotes, showRefSol, showDraftPreview, handwritten }) {
+function renderWorkedBankMarkup({ workedList = WORKED_PROBLEMS, selectedProblem, studentNotes, showRefSol, showDraftPreview, handwritten }) {
   const hwKey = `worked-${selectedProblem.id}`;
   const codeBadge = formatCodeBadge(selectedProblem.pillar, selectedProblem.moduleCode);
   return `
@@ -177,7 +257,7 @@ function renderWorkedBankMarkup({ selectedProblem, studentNotes, showRefSol, sho
           <span class="muted">Type working or solve on paper, then copy for free AI</span>
         </div>
         <div class="problem-list">
-          ${WORKED_PROBLEMS.map(
+          ${workedList.map(
             (p) => `
             <button class="problem-item ${p.id === selectedProblem.id ? 'active' : ''}" data-wp-id="${p.id}">
               <div class="module-item-top">
@@ -339,18 +419,70 @@ function inferBannerPillar(courseFilter, drillList) {
   return 'finance';
 }
 
-function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matchingWorked, drillResponses, masteryMap, handwrittenAnswers, reviewFlags = {}, shownHints = {} }) {
+function renderPacingSummaryCard(drillPacing) {
+  const entries = Object.values(drillPacing || {}).filter((e) => e && e.elapsedSec > 0 && e.marks > 0);
+  const byTier = { technical: { sec: 0, marks: 0, cnt: 0 }, intermediate: { sec: 0, marks: 0, cnt: 0 }, prelim: { sec: 0, marks: 0, cnt: 0 } };
+  let totalSec = 0;
+  let totalMarks = 0;
+  for (const e of entries) {
+    const t = byTier[e.tier] ? e.tier : 'intermediate';
+    byTier[t].sec += e.elapsedSec;
+    byTier[t].marks += e.marks;
+    byTier[t].cnt += 1;
+    totalSec += e.elapsedSec;
+    totalMarks += e.marks;
+  }
+  const overallMpm = totalMarks > 0 ? (totalSec / 60) / totalMarks : null;
+  const savedPer100m = overallMpm !== null ? Math.round((PAPER_AVG_MIN_PER_MARK - overallMpm) * 100) : null;
+
+  return `
+    <div class="pacing-summary-card">
+      <div>
+        <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:var(--sky)">⏱️ Exam Pacing Analytics · Full Paper Baseline: ${PAPER_AVG_MIN_PER_MARK.toFixed(1)} min/mark</div>
+        <div class="muted" style="font-size:12.5px;margin-top:2px">
+          ${
+            overallMpm !== null
+              ? `Your logged pace: <strong class="mono">${overallMpm.toFixed(2)} min/mark</strong> across ${entries.length} timed ${entries.length === 1 ? 'question' : 'questions'} · ${
+                  savedPer100m >= 0
+                    ? `<span class="pos"><strong>+${savedPer100m} min banked</strong> per 100m paper for hard synthesis</span>`
+                    : `<span class="neg"><strong>${savedPer100m} min</strong> vs 180-min paper budget</span>`
+                }`
+              : 'Time your Technical Reps faster than 1.8 min/mark so you bank extra minutes for Prelim synthesis questions.'
+          }
+        </div>
+      </div>
+      <div class="pacing-summary-tiers">
+        ${(['technical', 'intermediate', 'prelim']).map((tierKey) => {
+          const meta = TIER_META[tierKey];
+          const b = byTier[tierKey];
+          const actual = b.marks > 0 ? (b.sec / 60) / b.marks : null;
+          const tone = actual !== null ? pacingTone(actual, meta.targetMinPerMark) : '';
+          return `<div class="pacing-tier-chip">
+            <span style="font-weight:700">${meta.label}</span>
+            <span class="mono muted">Target ${meta.targetMinPerMark.toFixed(2)}m/mk</span>
+            <span class="mono ${tone ? (tone === 'good' ? 'pos' : tone === 'low' ? 'neg' : 'warn') : 'muted'}">
+              ${actual !== null ? `You: ${actual.toFixed(2)}m/mk` : 'Not timed yet'}
+            </span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderOpenEndedDrillMarkup({ state, drillList, drillFilter, drillTierFilter, courseFilter, matchingWorked, drillResponses, drillPacing = {}, masteryMap, handwrittenAnswers, reviewFlags = {}, shownHints = {} }) {
   const bannerPillar = courseFilter ? inferBannerPillar(courseFilter, drillList) : 'finance';
   const bannerBadge = formatCodeBadge(bannerPillar, courseFilter);
 
   return `
     <div class="drill-container">
+      ${renderPacingSummaryCard(drillPacing)}
       ${
         courseFilter
           ? `<div class="course-filter-banner">
               <div>
                 <span class="mod-code pillar-${bannerPillar}">${escapeHtml(bannerBadge)}</span>
-                <strong>Showing practice quizzes for ${escapeHtml(courseFilter)}</strong>
+                <strong>Showing practice questions for ${escapeHtml(courseFilter)}</strong>
               </div>
               <div class="course-filter-actions">
                 ${
@@ -358,21 +490,21 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                     ? `<button class="btn btn-sm btn-outline" data-jump-worked="${matchingWorked.id}">Also Open ${escapeHtml(courseFilter)} Exam Derivation →</button>`
                     : ''
                 }
-                <button class="btn btn-sm btn-ghost" id="btnClearCourseFilter">Show All ${OPEN_ENDED_DRILLS.length} Questions</button>
+                <button class="btn btn-sm btn-ghost" id="btnClearCourseFilter">Show All Questions</button>
               </div>
             </div>`
           : ''
       }
       <div class="drill-toolbar">
         <div class="pillar-pills">
-          <button class="pill ${drillFilter === 'all' && !courseFilter ? 'active' : ''}" data-dfilter="all">All (${OPEN_ENDED_DRILLS.length})</button>
-          <button class="pill ${drillFilter === 'h2math' && !courseFilter ? 'active' : ''}" data-dfilter="h2math">H2 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2math').length})</button>
-          <button class="pill ${drillFilter === 'h2fm' && !courseFilter ? 'active' : ''}" data-dfilter="h2fm">H2 FM (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h2fm').length})</button>
-          <button class="pill ${drillFilter === 'h3math' && !courseFilter ? 'active' : ''}" data-dfilter="h3math">H3 Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'h3math').length})</button>
-          <button class="pill ${drillFilter === 'olympiad' && !courseFilter ? 'active' : ''}" data-dfilter="olympiad">Olympiad (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'olympiad').length})</button>
-          <button class="pill ${drillFilter === 'math' && !courseFilter ? 'active' : ''}" data-dfilter="math">NUS Math (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'math').length})</button>
-          <button class="pill ${drillFilter === 'finance' && !courseFilter ? 'active' : ''}" data-dfilter="finance">NUS QF (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'finance').length})</button>
-          <button class="pill ${drillFilter === 'computing' && !courseFilter ? 'active' : ''}" data-dfilter="computing">Computing (${OPEN_ENDED_DRILLS.filter((q) => q.pillar === 'computing').length})</button>
+          <button class="pill ${drillFilter === 'all' && !courseFilter ? 'active' : ''}" data-dfilter="all">All</button>
+          ${isPillarEnabled(state, 'h2math') ? `<button class="pill ${drillFilter === 'h2math' && !courseFilter ? 'active' : ''}" data-dfilter="h2math">H2 Math</button>` : ''}
+          ${isPillarEnabled(state, 'h2fm') ? `<button class="pill ${drillFilter === 'h2fm' && !courseFilter ? 'active' : ''}" data-dfilter="h2fm">H2 FM</button>` : ''}
+          ${isPillarEnabled(state, 'h3math') ? `<button class="pill ${drillFilter === 'h3math' && !courseFilter ? 'active' : ''}" data-dfilter="h3math">H3 Math</button>` : ''}
+          ${isPillarEnabled(state, 'olympiad') ? `<button class="pill ${drillFilter === 'olympiad' && !courseFilter ? 'active' : ''}" data-dfilter="olympiad">Olympiad</button>` : ''}
+          ${isPillarEnabled(state, 'math') ? `<button class="pill ${drillFilter === 'math' && !courseFilter ? 'active' : ''}" data-dfilter="math">NUS Math</button>` : ''}
+          ${isPillarEnabled(state, 'finance') ? `<button class="pill ${drillFilter === 'finance' && !courseFilter ? 'active' : ''}" data-dfilter="finance">NUS QF</button>` : ''}
+          ${isPillarEnabled(state, 'computing') ? `<button class="pill ${drillFilter === 'computing' && !courseFilter ? 'active' : ''}" data-dfilter="computing">Computing</button>` : ''}
         </div>
         <button class="btn btn-sm btn-ghost" id="btnResetDrill">Reset Mastery</button>
       </div>
@@ -386,15 +518,43 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
             const isFlagged = Boolean(reviewFlags[flagKey]);
             const hintLevel = normalizeHintLevel(shownHints[flagKey]);
             const hintsArr = hintLevel > 0
-              ? getMultiLevelHints({ prompt: q.question, solution: q.modelSolution, topic: q.courseName, isPhysics: false })
+              ? getMultiLevelHints({ prompt: q.question, topic: q.courseName, isPhysics: false })
+              : [];
+            const tierKey = TIER_META[q.tier] ? q.tier : 'intermediate';
+            const tMeta = TIER_META[tierKey];
+            const marks = Number(q.marks) || 6;
+            const targetSec = Math.round(marks * tMeta.targetMinPerMark * 60);
+            const pacingRec = drillPacing[q.id];
+            const savedSec = pacingRec?.elapsedSec || 0;
+            const actualMpm = savedSec > 0 ? (savedSec / 60) / marks : null;
+            const clockTone = actualMpm !== null ? pacingTone(actualMpm, tMeta.targetMinPerMark) : '';
+            const hasTaggedScheme = /\[[MAB]\d+\]/.test(String(q.modelSolution || ''));
+            const checkpoints = resp.showModel && hasTaggedScheme
+              ? buildMarkingCheckpoints({ prompt: q.question, solution: q.modelSolution, totalMarks: marks, answerOnly: false, isPhysics: false })
               : [];
             return `
             <div class="drill-card open-drill-card ${isMastered ? 'is-correct' : ''}">
               <div class="drill-q-head">
                 <div class="course-badge-row">
                   <span class="mod-code pillar-${q.pillar}">${formatCodeBadge(q.pillar, q.moduleCode)}</span>
+                  <span class="tier-badge ${tMeta.badgeClass}">${tMeta.label}</span>
+                  <span class="score-pill mid mono">[${marks}m]</span>
                 </div>
-                <span class="muted">Q${idx + 1} · Open-Ended Working Required</span>
+                <span class="muted">Q${idx + 1} · ${escapeHtml(q.courseName || '')}</span>
+              </div>
+
+              <div class="pacing-bar-row">
+                <span class="pacing-clock mono ${clockTone}" data-pace-clock="${q.id}">${fmtMmSs(savedSec)}</span>
+                <span class="muted mono" style="font-size:11.5px">Target: ${fmtMmSs(targetSec)} (${tMeta.targetMinPerMark.toFixed(2)} min/m)</span>
+                <button class="btn btn-xs btn-outline" data-pace-toggle="${q.id}" type="button">▶ Start Timer</button>
+                <button class="btn btn-xs btn-ghost" data-pace-reset="${q.id}" type="button" ${savedSec > 0 ? '' : 'style="display:none"'}>↺ Reset</button>
+                <span class="muted" style="font-size:11.5px;margin-left:auto" data-pace-status="${q.id}">
+                  ${
+                    actualMpm !== null
+                      ? `<strong class="mono">${actualMpm.toFixed(2)} min/m</strong> (${actualMpm <= PAPER_AVG_MIN_PER_MARK ? `banked ${((PAPER_AVG_MIN_PER_MARK - actualMpm) * marks).toFixed(1)}m vs paper avg` : `+${((actualMpm - PAPER_AVG_MIN_PER_MARK) * marks).toFixed(1)}m vs paper avg`})`
+                      : escapeHtml(tMeta.note)
+                  }
+                </span>
               </div>
 
               <div class="drill-q-text lesson-prose">${formatRichText(q.question)}</div>
@@ -423,7 +583,7 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
                   📋 Copy for Free AI
                 </button>
                 <button class="btn btn-sm btn-outline" data-toggle-model="${q.id}">
-                  ${resp.showModel ? 'Hide Model Working' : 'Reveal Model Working & Rubric'}
+                  ${resp.showModel ? 'Hide Model Working' : 'Reveal Model Working & Mark Scheme'}
                 </button>
                 <button class="btn btn-sm ${isMastered ? 'btn-success' : 'btn-ghost'}" data-toggle-master="${q.id}">
                   ${isMastered ? '✓ Mastered' : 'Mark Mastered'}
@@ -437,16 +597,52 @@ function renderOpenEndedDrillMarkup({ drillList, drillFilter, courseFilter, matc
               ${
                 resp.showModel
                   ? `<div class="drill-explain">
-                      <div class="model-head">📘 Model Working & Explanation (${q.moduleCode})</div>
+                      <div class="model-head">📘 Model Working & Mark Scheme (${q.moduleCode})</div>
+                      ${
+                        checkpoints.length
+                          ? `<div class="m1a1-checklist" style="margin:0 0 10px">
+                              <div class="m1a1-head" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                                <span>✓ M1 / A1 / B1 Self-Marking Checklist (${marks} Marks)</span>
+                                <span class="mono" data-drill-cp-tally="${q.id}" style="color:var(--text-strong)">0 / ${marks} checked</span>
+                              </div>
+                              <div class="m1a1-list">
+                                ${checkpoints
+                                  .map(
+                                    (cp) => `<label class="m1a1-item">
+                                      <input type="checkbox" data-drill-cp-q="${q.id}" data-drill-cp-marks="${cp.marks}" data-drill-cp-max="${marks}" />
+                                      <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
+                                      <span class="lesson-prose" style="display:inline">${formatRichText(cp.label).replace(/^<p>|<\/p>$/g, '')}</span>
+                                    </label>`
+                                  )
+                                  .join('')}
+                              </div>
+                            </div>`
+                          : ''
+                      }
                       <div class="lesson-prose">${formatRichText(q.modelSolution)}</div>
-                      <div class="rubric-mini lesson-prose"><strong>Rubric:</strong> ${formatRichText(q.rubric)}</div>
+                      ${q.rubric ? `<div class="rubric-mini lesson-prose"><strong>Rubric:</strong> ${formatRichText(q.rubric)}</div>` : ''}
                     </div>`
                   : ''
               }
             </div>`;
           })
-          .join('') || '<div class="empty-note">No practice questions match this filter. Click "Show All" to browse the full bank.</div>'}
+          .join('') || '<div class="empty-note">No practice questions match this filter. Try switching tracks or levels above.</div>'}
       </div>
+
+      ${
+        drillList.length > 0 && courseFilter
+          ? `<div class="drill-next-bridge">
+              <div>
+                <strong>Ready for timed exam practice?</strong>
+                <span class="muted" style="font-size:12.5px;display:block">Test yourself under timed conditions once you feel comfortable with these questions.</span>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px">
+                <button type="button" class="btn btn-sm btn-primary" data-advance-tab="hub">🎲 Try Timed Mixed Drill →</button>
+                <button type="button" class="btn btn-sm btn-outline" data-advance-tab="exams">📝 Sit Final Exam →</button>
+              </div>
+            </div>`
+          : ''
+      }
     </div>
   `;
 }
@@ -455,9 +651,78 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
   if (!state.drillResponses) state.drillResponses = {};
 
   container.querySelectorAll('.pill[data-dfilter]').forEach((btn) => {
-    btn.addEventListener('click', () =>
-      callbacks.updateState({ drillFilter: btn.dataset.dfilter, quizCourseFilter: '' })
-    );
+    btn.addEventListener('click', () => {
+      stopActivePacingTimer(callbacks);
+      callbacks.updateState({ drillFilter: btn.dataset.dfilter, quizCourseFilter: '' });
+    });
+  });
+
+  const startPacingTimerFor = (qid) => {
+    const q = OPEN_ENDED_DRILLS.find((x) => x.id === qid);
+    if (!q || activePacingTimer.qid === qid) return;
+    const tierKey = TIER_META[q.tier] ? q.tier : 'intermediate';
+    const tMeta = TIER_META[tierKey];
+    const marks = Number(q.marks) || 6;
+
+    stopActivePacingTimer(callbacks);
+    const baseSec = state.drillPacing?.[qid]?.elapsedSec || 0;
+    activePacingTimer = {
+      qid,
+      baseSec,
+      startedAt: Date.now(),
+      intervalId: null
+    };
+    const toggleBtn = container.querySelector(`[data-pace-toggle="${qid}"]`);
+    if (toggleBtn) {
+      toggleBtn.textContent = '⏸ Pause & Log';
+      toggleBtn.classList.remove('btn-outline');
+      toggleBtn.classList.add('btn-primary');
+    }
+    const resetBtn = container.querySelector(`[data-pace-reset="${qid}"]`);
+    if (resetBtn) resetBtn.style.display = '';
+
+    activePacingTimer.intervalId = setInterval(() => {
+      const curSec = activePacingTimer.baseSec + Math.max(0, Math.round((Date.now() - activePacingTimer.startedAt) / 1000));
+      const clockEl = container.querySelector(`[data-pace-clock="${qid}"]`);
+      const statusEl = container.querySelector(`[data-pace-status="${qid}"]`);
+      const mpm = (curSec / 60) / marks;
+      const tone = pacingTone(mpm, tMeta.targetMinPerMark);
+      if (clockEl) {
+        clockEl.textContent = fmtMmSs(curSec);
+        clockEl.className = `pacing-clock mono ${tone}`;
+      }
+      if (statusEl) {
+        statusEl.innerHTML = `<strong class="mono">${mpm.toFixed(2)} min/m</strong> (Target ${tMeta.targetMinPerMark.toFixed(2)}m/m)`;
+      }
+    }, 1000);
+  };
+
+  container.querySelectorAll('[data-pace-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.paceToggle;
+      const q = OPEN_ENDED_DRILLS.find((x) => x.id === qid);
+      if (!q) return;
+
+      if (activePacingTimer.qid === qid) {
+        stopActivePacingTimer(callbacks, q);
+        callbacks.updateState({});
+        return;
+      }
+
+      startPacingTimerFor(qid);
+    });
+  });
+
+  container.querySelectorAll('[data-pace-reset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qid = btn.dataset.paceReset;
+      if (activePacingTimer.qid === qid) {
+        if (activePacingTimer.intervalId) clearInterval(activePacingTimer.intervalId);
+        activePacingTimer = { qid: null, intervalId: null, startedAt: 0, baseSec: 0 };
+      }
+      callbacks.saveDrillPacing?.(qid, null);
+      callbacks.updateState({});
+    });
   });
 
   container.querySelector('#btnClearCourseFilter')?.addEventListener('click', () => {
@@ -479,6 +744,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
     btn.addEventListener('click', () => {
       const q = OPEN_ENDED_DRILLS.find((x) => x.id === btn.dataset.stylusQid);
       if (!q) return;
+      if (activePacingTimer.qid !== q.id) startPacingTimerFor(q.id);
       callbacks.openScratchpadFor({
         key: `drill-${q.id}`,
         title: `${q.moduleCode} · ${q.courseName}`,
@@ -494,6 +760,7 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
       const qid = el.dataset.hwEdit.replace(/^drill-/, '');
       const q = OPEN_ENDED_DRILLS.find((x) => x.id === qid);
       if (!q) return;
+      if (activePacingTimer.qid !== q.id) startPacingTimerFor(q.id);
       callbacks.openScratchpadFor({
         key: el.dataset.hwEdit,
         title: `${q.moduleCode} · ${q.courseName}`,
@@ -586,6 +853,36 @@ function bindOpenEndedDrillEvents(container, state, callbacks) {
     });
   });
 
+  container.querySelectorAll('[data-drill-cp-q]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const qid = chk.dataset.drillCpQ;
+      const maxM = Number(chk.dataset.drillCpMax) || 6;
+      let sum = 0;
+      container.querySelectorAll(`[data-drill-cp-q="${qid}"]`).forEach((box) => {
+        if (box.checked) sum += Number(box.dataset.drillCpMarks) || 0;
+      });
+      const clamped = Math.min(maxM, Math.round(sum * 100) / 100);
+      const tally = container.querySelector(`[data-drill-cp-tally="${qid}"]`);
+      if (tally) tally.textContent = `${clamped} / ${maxM} checked`;
+    });
+  });
+
+  container.querySelectorAll('[data-advance-tier]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopActivePacingTimer(callbacks);
+      callbacks.updateState({ drillTierFilter: btn.dataset.advanceTier });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
+  container.querySelectorAll('[data-advance-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopActivePacingTimer(callbacks);
+      callbacks.switchTab?.(btn.dataset.advanceTab);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+
   container.querySelector('#btnResetDrill')?.addEventListener('click', () => {
     const masteredCount = OPEN_ENDED_DRILLS.filter((q) => state.quizAnswers?.[q.id] === 'mastered').length;
     if (masteredCount === 0) {
@@ -623,7 +920,7 @@ function renderBrainteasersMarkup({
       <div class="drill-header-card">
         <div>
           <div class="label-caps" style="color:var(--emerald)">QUANT INTERVIEW &amp; GAME THEORY GYM</div>
-          <h2 style="margin:2px 0 4px">🎰 Quant Brainteasers &amp; Game Theory (${masteredTotal}/${QUANT_BRAINTEASERS.length} Mastered)</h2>
+          <h2 style="margin:2px 0 4px">🎰 Quant Brainteasers &amp; Game Theory${masteredTotal > 0 ? ` (${masteredTotal} Mastered)` : ''}</h2>
           <p class="muted" style="margin:0;max-width:700px">
             Classic Jane Street, Citadel, and Olympiad-style puzzles in optimal stopping, Markov waiting times, auctions, Kelly sizing, market making, and Bayesian paradoxes. Topic tags stay hidden until you reveal the solution!
           </p>
@@ -632,7 +929,7 @@ function renderBrainteasersMarkup({
           <button type="button" class="btn btn-sm btn-primary" id="btnBtRandom">🎲 Random Unmastered</button>
           ${
             selectedBtId
-              ? `<button type="button" class="btn btn-sm btn-outline" id="btnBtShowAll">Show All (${QUANT_BRAINTEASERS.length})</button>`
+              ? `<button type="button" class="btn btn-sm btn-outline" id="btnBtShowAll">Show All</button>`
               : ''
           }
         </div>

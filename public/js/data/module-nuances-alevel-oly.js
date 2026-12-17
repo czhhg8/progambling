@@ -13,7 +13,7 @@ export const NUANCES_ALEVEL_OLY = {
     },
     {
       title: 'Why $D_{gf} = D_f$ only conditionally, and $R_{gf} \\neq R_g$ in general',
-      nuance: 'In H2 Math, $gf$ is defined on $D_f$ ONLY when $R_f \\subseteq D_g$; if $R_f$ spills outside $D_g$, $gf$ does not exist on $D_f$ unless you restrict $D_f$ first. Even when $gf$ exists, its range is $g(R_f) \\subseteq R_g$ — not all of $R_g$ — because $f$ may only feed a strict subset of $D_g$ into $g$ (e.g. $f(x) = x^2$ and $g(x) = e^x$ gives $R_{gf} = [1, \\infty) \\subsetneq (0, \\infty) = R_g$).'
+      nuance: 'In H2 Math (9758), $gf$ is defined on $D_f$ ONLY when $R_f \\subseteq D_g$; if $R_f$ spills outside $D_g$, then $gf$ simply does NOT exist (9758 excludes restricting $D_f$ to force $gf$ to exist). Even when $gf$ exists, its range is $g(R_f) \\subseteq R_g$ — not all of $R_g$ — because $f$ may only feed a strict subset of $D_g$ into $g$ (e.g. $f(x) = x^2$ and $g(x) = e^x$ gives $R_{gf} = [1, \\infty) \\subsetneq (0, \\infty) = R_g$).'
     },
     {
       title: 'Non-commutativity of $x$-scaling and $x$-translation ($f(2x - 1)$ trap)',
@@ -35,8 +35,8 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'The closed form $S_n = \\frac{a(1 - r^n)}{1 - r}$ divides by $0$ when $r = 1$ (where $S_n = na$), so whenever $r$ depends on a parameter you must split the $r = 1$ case. Also, when $-1 < r < 0$, the series converges to $\\frac{a}{1-r}$ even though $S_n$ alternates above and below the limit — inequalities like $|S_n - S_\\infty| < \\varepsilon$ must use $|r|^n$, not $r^n$.'
     },
     {
-      title: 'Telescoping requires matching the exact index shift (and checking the tail)',
-      nuance: 'When summing $\\sum_{r=1}^{n} (f(r) - f(r+k))$ with a gap of $k$, exactly $k$ terms survive at the start and $k$ terms at the end — not $1$. And for an infinite telescoping sum, cancellation alone is not enough: $\\sum_{r=1}^{\\infty} (r - (r+1))$ does NOT converge to $1$, because the surviving tail $-(n+1)$ diverges as $n \\to \\infty$.'
+      title: 'Solving $L = f(L)$ assumes convergence — it does NOT prove it',
+      nuance: 'For a recurrence $u_{n+1} = f(u_n)$, replacing both $u_{n+1}$ and $u_n$ by $L$ only finds *candidate* limits assuming $u_n$ actually converges. For example, $u_{n+1} = 2u_n - 1$ with $u_1 = 2$ solves $L = 2L - 1 \\implies L = 1$, yet the terms are $2, 3, 5, 9, 17, \\dots \\to \\infty$! Always check numerically on your GC (or confirm the question states that the sequence converges) before accepting $L$.'
     }
   ],
 
@@ -46,16 +46,16 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'From $\\mathbf{a} \\cdot \\mathbf{b} = \\mathbf{a} \\cdot \\mathbf{c}$ (with $\\mathbf{a} \\neq \\mathbf{0}$), you CANNOT deduce $\\mathbf{b} = \\mathbf{c}$ — you only get $\\mathbf{a} \\perp (\\mathbf{b} - \\mathbf{c})$, meaning $\\mathbf{b}$ and $\\mathbf{c}$ share the same projection onto $\\mathbf{a}$. Likewise, $\\mathbf{a} \\times \\mathbf{b} = \\mathbf{a} \\times \\mathbf{c}$ only implies $\\mathbf{b} - \\mathbf{c} = \\lambda \\mathbf{a}$ for some scalar $\\lambda$; you need BOTH equalities simultaneously (with $\\mathbf{a} \\neq \\mathbf{0}$) to force $\\mathbf{b} = \\mathbf{c}$.'
     },
     {
-      title: 'Why skew lines always have a unique common perpendicular',
-      nuance: 'Two skew lines $\\mathbf{r} = \\mathbf{a}_1 + \\lambda \\mathbf{d}_1$ and $\\mathbf{r} = \\mathbf{a}_2 + \\mu \\mathbf{d}_2$ are neither parallel nor intersecting, so $\\mathbf{n} = \\mathbf{d}_1 \\times \\mathbf{d}_2 \\neq \\mathbf{0}$. Projecting $\\mathbf{a}_2 - \\mathbf{a}_1$ onto $\\hat{\\mathbf{n}}$ gives the shortest distance $|(\\mathbf{a}_2 - \\mathbf{a}_1) \\cdot \\hat{\\mathbf{n}}|$, and because $\\mathbf{d}_1, \\mathbf{d}_2, \\mathbf{n}$ are linearly independent, solving $\\overrightarrow{PQ} = t\\mathbf{n}$ yields a unique pair of closest points $(P, Q)$.'
+      title: 'Distinguishing intersecting, parallel, and skew lines in 3D',
+      nuance: 'In 2D, any two non-parallel lines must intersect, but in 3D they can pass right over each other (**skew lines**). To classify two lines $\\mathbf{r} = \\mathbf{a}_1 + \\lambda \\mathbf{d}_1$ and $\\mathbf{r} = \\mathbf{a}_2 + \\mu \\mathbf{d}_2$, first check if $\\mathbf{d}_1 = k\\mathbf{d}_2$ (parallel or identical); if not, solve two coordinate equations for $(\\lambda, \\mu)$ and test the third — agreement gives the intersection point, while a contradiction proves they are skew!'
     },
     {
       title: 'Acute angle traps: lines vs planes vs line-to-plane',
       nuance: 'Reversing a direction vector $\\mathbf{d}$ or normal $\\mathbf{n}$ flips the sign of the dot product without changing the geometric line or plane, which is why the acute angle between two lines or two planes uses $|\\mathbf{u} \\cdot \\mathbf{v}|$ in $\\cos\\theta = \\frac{|\\mathbf{u}\\cdot\\mathbf{v}|}{|\\mathbf{u}||\\mathbf{v}|}$. For a line and a plane, however, $\\mathbf{d}$ and $\\mathbf{n}$ give the angle with the normal, so you need $\\sin\\theta = \\frac{|\\mathbf{d}\\cdot\\mathbf{n}|}{|\\mathbf{d}||\\mathbf{n}|}$ — forgetting $\\sin$ instead of $\\cos$ returns the complement $90^\\circ - \\theta$.'
     },
     {
-      title: 'Cross product is neither commutative nor associative',
-      nuance: 'Not only does $\\mathbf{a} \\times \\mathbf{b} = -(\\mathbf{b} \\times \\mathbf{a})$, but $(\\mathbf{a} \\times \\mathbf{b}) \\times \\mathbf{c} \\neq \\mathbf{a} \\times (\\mathbf{b} \\times \\mathbf{c})$ in general. For instance, $(\\mathbf{i} \\times \\mathbf{i}) \\times \\mathbf{j} = \\mathbf{0}$, whereas $\\mathbf{i} \\times (\\mathbf{i} \\times \\mathbf{j}) = \\mathbf{i} \\times \\mathbf{k} = -\\mathbf{j}$ — parentheses in triple cross products are never optional.'
+      title: 'Plane distance trap: divide by $|\\mathbf{n}|$ and match normals for parallel planes',
+      nuance: 'For a plane $\\mathbf{r} \\cdot \\mathbf{n} = d$, the perpendicular distance from the origin is $\\frac{|d|}{|\\mathbf{n}|}$ — NOT $|d|$ unless $\\mathbf{n}$ is already a unit vector! Likewise, to find the distance between two parallel planes like $2x - y + 2z = 5$ and $4x - 2y + 4z = 16$, you MUST first scale them to share the same normal ($2x - y + 2z = 8$) before taking $\\frac{|8 - 5|}{\\sqrt{2^2 + (-1)^2 + 2^2}} = 1$.'
     }
   ],
 
@@ -164,7 +164,7 @@ export const NUANCES_ALEVEL_OLY = {
     },
     {
       title: 'Choosing a 1-tail vs 2-tail test AFTER seeing $\\bar{x}$ is invalid',
-      nuance: 'Switching from a 2-tail test to a 1-tail test in the direction of the observed $\\bar{x}$ halves the $p$-value and secretly doubles your Type I error rate from $\\alpha$ to $2\\alpha$. The alternative hypothesis $H_1$ must be fixed from the research question *before* inspecting the sample data.'
+      nuance: 'Switching from a 2-tail test to a 1-tail test in the direction of the observed $\\bar{x}$ halves the $p$-value and secretly doubles your false-rejection probability (the true significance level) from $\\alpha$ to $2\\alpha$. The alternative hypothesis $H_1$ must be fixed from the research question *before* inspecting the sample data.'
     }
   ],
 
@@ -226,8 +226,8 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'At a stationary point with $D = 0$, anything can happen: $f(x, y) = x^4 + y^4$ has a strict local minimum at $(0,0)$, $f(x, y) = -x^4 - y^4$ has a maximum, $f(x, y) = x^3 + y^3$ has a saddle, and $f(x, y) = x^2$ has a whole trough of non-isolated minima. You must inspect $f(x, y) - f(a, b)$ directly along test paths.'
     },
     {
-      title: 'Clairaut\'s symmetry $f_{xy} = f_{yx}$ requires continuity of mixed partials',
-      nuance: 'Mixed partial derivatives do not commute unconditionally. For $f(x, y) = xy\\frac{x^2 - y^2}{x^2 + y^2}$ (with $f(0,0) = 0$), one computes $f_{xy}(0,0) = -1$ while $f_{yx}(0,0) = +1$; Clairaut\'s theorem only guarantees $f_{xy} = f_{yx}$ where both mixed partials are continuous.'
+      title: 'Gradient $\\nabla f$ is a 2D vector in the $xy$-plane, NOT the 3D surface normal',
+      nuance: 'Students often mix up the 2D gradient $\\nabla f(a, b) = \\begin{pmatrix} f_x \\\\ f_y \\end{pmatrix}$ with the 3D surface normal $\\mathbf{n} = \\begin{pmatrix} f_x \\\\ f_y \\\\ -1 \\end{pmatrix}$. Remember: $\\nabla f$ lives flat in the $xy$-plane, pointing in the direction of steepest ascent and perpendicular to the 2D level curve $f(x, y) = c$, whereas $\\mathbf{n}$ sticks out of the 3D surface $z = f(x, y)$. Also always normalise $\\mathbf{u}$ to unit length before computing $D_{\\mathbf{u}} f = \\nabla f \\cdot \\mathbf{u}$!'
     }
   ],
 
@@ -253,11 +253,11 @@ export const NUANCES_ALEVEL_OLY = {
     },
     {
       title: 'Sum of independent Poissons is Poisson, but their difference is NOT',
-      nuance: 'If $X \\sim \\operatorname{Po}(\\lambda_1)$ and $Y \\sim \\operatorname{Po}(\\lambda_2)$ are independent, then $X + Y \\sim \\operatorname{Po}(\\lambda_1 + \\lambda_2)$. However, $X - Y$ can take negative integer values (and has mean $\\lambda_1 - \\lambda_2$ while its variance is $\\lambda_1 + \\lambda_2 \\neq \\text{mean}$), so $X - Y$ is NEVER Poisson (it is a Skellam distribution) — and $2X$ is not Poisson either because it only takes even values!'
+      nuance: 'If $X \\sim \\operatorname{Po}(\\lambda_1)$ and $Y \\sim \\operatorname{Po}(\\lambda_2)$ are independent, then $X + Y \\sim \\operatorname{Po}(\\lambda_1 + \\lambda_2)$. However, $X - Y$ can take negative integer values (and has mean $\\lambda_1 - \\lambda_2$ while its variance is $\\lambda_1 + \\lambda_2 \\neq \\text{mean}$), so $X - Y$ is NEVER Poisson — and $2X$ is not Poisson either because it only takes even values and has $\\operatorname{Var}(2X) = 4\\lambda_1 \\neq E(2X) = 2\\lambda_1$!'
     },
     {
-      title: 'Poisson approximation to Binomial breaks if $p$ is not small',
-      nuance: 'Approximating $B(n, p)$ by $\\operatorname{Po}(np)$ requires $n$ large AND $p$ small (so $np$ is moderate). If $p = 0.5$ and $n = 20$, then $B(20, 0.5)$ has variance $np(1-p) = 5$, whereas $\\operatorname{Po}(10)$ has variance $10$ — double the true spread! In that regime, use the Normal approximation instead.'
+      title: 'Why $E(X) = \\operatorname{Var}(X) = \\mu$ is a quick diagnostic for Poisson models',
+      nuance: 'Every Poisson distribution satisfies mean $=$ variance $= \\mu$, and requires events to occur independently, singly, and at a constant average rate. If real-world events arrive in clusters (e.g. families entering a mall together) or rates vary over time (rush hour vs midnight), observed variance will typically far exceed the mean — signalling that a simple Poisson model is inappropriate.'
     }
   ],
 
@@ -271,8 +271,8 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'For a symmetric distribution (when the mean exists), mean $=$ median, but right-skewed distributions pull the mean above the median. For $X \\sim \\operatorname{Exp}(\\lambda)$, the median is $\\frac{\\ln 2}{\\lambda} \\approx \\frac{0.693}{\\lambda}$, strictly less than $E(X) = \\frac{1}{\\lambda}$ — over 63% of observations fall *below* the mean ($P(X < 1/\\lambda) = 1 - e^{-1} \\approx 0.632$).'
     },
     {
-      title: 'Transforming $Y = g(X)$: don\'t forget the Jacobian $|dx/dy|$ or non-monotonicity',
-      nuance: 'You CANNOT simply substitute $x = g^{-1}(y)$ into $f_X(x)$ to get $f_Y(y)$: stretching the $x$-axis thins out the density, requiring $f_Y(y) = f_X(g^{-1}(y))\\left|\\frac{dx}{dy}\\right|$. Worse, if $g$ is not one-to-one (like $Y = X^2$ on $(-1, 1)$), the naive formula misses a branch — always derive $F_Y(y) = P(g(X) \\le y)$ via the CDF first and then differentiate.'
+      title: 'Piecewise CDFs must be continuous: always carry forward the cumulative area!',
+      nuance: 'Even when a piecewise PDF $f(x)$ has a jump at $x = c$, its CDF $F(x) = \\int_{-\\infty}^x f(t)\\,dt$ MUST be continuous and non-decreasing everywhere. The #1 exam mistake is writing $\\int_c^x f_2(t)\\,dt$ on the second interval while forgetting to add $F(c)$ from the first interval — always sanity-check that adjacent pieces agree at $x = c$ and that $F(x)$ reaches $1$ at the upper endpoint!'
     }
   ],
 
@@ -286,8 +286,8 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'The validity of the $\\chi^2$ approximation depends on the *expected* frequencies $E_i \\ge 5$, NEVER the observed frequencies $O_i$ — a cell with $O_i = 0$ and $E_i = 7$ is totally fine! Also, the degrees of freedom are $\\nu = k - 1 - m$, where $k$ is the number of cells *after* merging and $m$ is the number of distribution parameters estimated from the sample data.'
     },
     {
-      title: 'Paired $t$-test vs Two-sample $t$-test: pairing matters',
-      nuance: 'Using an independent two-sample $t$-test on before-and-after measurements from the same subjects violates independence and throws away massive statistical power by ignoring subject-to-subject correlation. Conversely, pairing unrelated samples artificially shrinks the degrees of freedom from $n_1 + n_2 - 2$ to $n - 1$ without reducing variance.'
+      title: 'Paired $t$-test vs Two-sample $z$-test: when to pair vs treat as independent',
+      nuance: 'Before-and-after measurements on the *same* subjects are NOT independent — they must be reduced to a single sample of differences $D_i = X_i - Y_i$ and tested with a **paired $t$-test** ($\\nu = n - 1$), which cancels out subject-to-subject variation. By contrast, two genuinely *independent* groups (with known variances or both large samples) are compared using a **two-sample $z$-test**.'
     }
   ],
 
@@ -297,12 +297,12 @@ export const NUANCES_ALEVEL_OLY = {
       nuance: 'While Wilcoxon Signed-Rank is "distribution-free" (no Normality needed), it still assumes the underlying distribution of differences is symmetric about the hypothesised median $m_0$. If the data is noticeably skewed, the Sign test remains valid for the median, whereas Wilcoxon Signed-Rank can reject even when the true median equals $m_0$!'
     },
     {
-      title: 'Zero differences are discarded, while ties take average ranks',
-      nuance: 'In both the Sign test and Wilcoxon Signed-Rank test, any observation with $x_i - m_0 = 0$ carries no sign information and is dropped completely, reducing the effective sample size $n$. By contrast, non-zero tied magnitudes $|d_i|$ are KEPT and assigned the mean of the ranks they occupy (e.g. two values tied for 3rd and 4th both receive rank $3.5$).'
+      title: 'Zero differences are discarded — and reduce the effective sample size $n$!',
+      nuance: 'In both the Sign test and the Wilcoxon Matched-Pair Signed-Rank test, any observation with $d_i = 0$ (or $x_i = m_0$) carries no sign information and is dropped completely, reducing the effective sample size $n$ BEFORE looking up Binomial probabilities or the MF27 Wilcoxon critical value and BEFORE checking $P + Q = \\frac{n(n+1)}{2}$. (Note: tied non-zero $|d_i|$ ranks are excluded in 9649.)'
     },
     {
       title: 'Why nonparametric tests aren\'t "free": lower efficiency when data IS Normal',
-      nuance: 'When the population truly is Normal, the $t$-test is uniformly more powerful than the Sign test (whose asymptotic relative efficiency is only $2/\\pi \\approx 63.7\\%$, needing ~57% more data for the same power). Surprisingly, Wilcoxon Signed-Rank retains $3/\\pi \\approx 95.5\\%$ efficiency on Normal data and can actually *beat* the $t$-test on heavy-tailed distributions!'
+      nuance: 'When the population truly is Normal, the $t$-test is more powerful than the Sign test (the Sign test is only about $64\\%$ as data-efficient, needing roughly $57\\%$ more observations for the same power). Surprisingly, Wilcoxon Signed-Rank retains about $95\\%$ of the $t$-test\'s efficiency on Normal data and can actually *beat* the $t$-test when heavy tails or outliers are present!'
     }
   ],
 

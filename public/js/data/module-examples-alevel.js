@@ -21,9 +21,9 @@ export const ALEVEL_TRY_EXAMPLES = {
 
   'h2-9758-seq-series': [
     {
-      title: 'Warm-Up 1: Method of Differences & Sum to Infinity',
-      problem: 'Using partial fractions, find $\\sum_{r=1}^n \\frac{2}{r(r+2)}$ in terms of $n$, and deduce $\\sum_{r=1}^\\infty \\frac{2}{r(r+2)}$.',
-      solution: 'Write $\\frac{2}{r(r+2)} = \\frac{1}{r} - \\frac{1}{r+2}$. Listing terms gives a telescoping sum:\n$$\\left(1 - \\frac{1}{3}\\right) + \\left(\\frac{1}{2} - \\frac{1}{4}\\right) + \\left(\\frac{1}{3} - \\frac{1}{5}\\right) + \\cdots + \\left(\\frac{1}{n} - \\frac{1}{n+2}\\right)$$\nAll middle terms cancel, leaving $S_n = 1 + \\frac{1}{2} - \\frac{1}{n+1} - \\frac{1}{n+2} = \\frac{3}{2} - \\frac{1}{n+1} - \\frac{1}{n+2}$.\nAs $n \\to \\infty$, $\\frac{1}{n+1} \\to 0$ and $\\frac{1}{n+2} \\to 0$, so $\\sum_{r=1}^\\infty \\frac{2}{r(r+2)} = \\frac{3}{2}$.'
+      title: 'Warm-Up 1: Finding $u_n$ from $S_n$ & Proving an AP',
+      problem: 'The sum of the first $n$ terms of a sequence is $S_n = 2n^2 + 3n$ for $n \\ge 1$. Find $u_n$ for all $n \\ge 1$ (checking $n = 1$ separately) and prove that the sequence is an AP.',
+      solution: 'First, $u_1 = S_1 = 2(1)^2 + 3(1) = 5$.\nFor $n \\ge 2$:\n$$u_n = S_n - S_{n-1} = (2n^2 + 3n) - [2(n - 1)^2 + 3(n - 1)] = 4n + 1$$\nCheck $n = 1$: $4(1) + 1 = 5 = u_1$, so $u_n = 4n + 1$ holds for all $n \\ge 1$.\nSince $u_{n+1} - u_n = [4(n + 1) + 1] - (4n + 1) = 4$ is a constant independent of $n$, the sequence is an AP with common difference $4$.'
     },
     {
       title: 'Warm-Up 2: Convergent Geometric Progression',
@@ -52,17 +52,17 @@ export const ALEVEL_TRY_EXAMPLES = {
       solution: 'Since all coefficients are real, the conjugate $z = 1 - 2i$ is also a root.\nThe quadratic factor is $(z - (1 + 2i))(z - (1 - 2i)) = (z - 1)^2 + 4 = z^2 - 2z + 5$.\nComparing the leading and constant terms of $(z^2 - 2z + 5)(z + c) = z^3 + az^2 + bz + 15$ gives $5c = 15 \\implies c = 3$.\nExpanding $(z^2 - 2z + 5)(z + 3) = z^3 + z^2 - z + 15$, so $a = 1$, $b = -1$, and the roots are $1 + 2i, \\; 1 - 2i, \\; -3$.'
     },
     {
-      title: 'Warm-Up 2: Argand Diagram Circle & Extremal Modulus',
-      problem: 'On an Argand diagram, the complex number $z$ satisfies $|z - (3 + 4i)| = 2$. Describe the locus of $z$ and find the exact greatest and least values of $|z|$.',
-      solution: 'The locus is a circle centred at $C(3, 4)$ with radius $r = 2$.\nThe distance from the origin $O(0, 0)$ to the centre $C(3, 4)$ is $OC = \\sqrt{3^2 + 4^2} = 5$.\nGeometrically along the line $OC$, the farthest and nearest points on the circle give:\n- $|z|_{\\max} = OC + r = 5 + 2 = 7$\n- $|z|_{\\min} = OC - r = 5 - 2 = 3$'
+      title: 'Warm-Up 2: Cartesian Division, Modulus & Principal Argument',
+      problem: 'Express $z = \\frac{-5 - 5i}{1 + 2i}$ in the form $x + iy$, and find the exact modulus $|z|$ and principal argument $\\arg(z) \\in (-\\pi, \\pi]$.',
+      solution: 'Multiply numerator and denominator by the conjugate $1 - 2i$:\n$$z = \\frac{(-5 - 5i)(1 - 2i)}{1^2 + 2^2} = \\frac{-5 + 10i - 5i - 10}{5} = -3 + i$$\n(Notice $(-5i)(-2i) = 10i^2 = -10$, giving $-5 - 10 = -15$ in the real part.)\n- **Modulus**: $|z| = \\sqrt{(-3)^2 + 1^2} = \\sqrt{10}$.\n- **Principal Argument**: $(-3, 1)$ lies in Quadrant II, so $\\arg(z) = \\pi - \\tan^{-1}\\left(\\frac{1}{3}\\right) \\approx 2.82\\text{ rad}$.'
     }
   ],
 
   'h2-9758-calculus': [
     {
-      title: 'Warm-Up 1: Definite Integration by Parts',
-      problem: 'Evaluate $\\int_0^1 x e^{2x}\\,dx$ exactly.',
-      solution: 'Let $u = x$ ($du = dx$) and $\\frac{dv}{dx} = e^{2x}$ ($v = \\frac{1}{2}e^{2x}$):\n$$\\int_0^1 x e^{2x}\\,dx = \\left[\\frac{1}{2}x e^{2x}\\right]_0^1 - \\int_0^1 \\frac{1}{2}e^{2x}\\,dx = \\frac{1}{2}e^2 - \\left[\\frac{1}{4}e^{2x}\\right]_0^1$$\n$$= \\frac{1}{2}e^2 - \\left(\\frac{1}{4}e^2 - \\frac{1}{4}\\right) = \\frac{e^2 + 1}{4}$$'
+      title: 'Warm-Up 1: Definite Integration by Parts (Logarithmic Integrand)',
+      problem: 'Evaluate $\\int_1^e x \\ln x\\,dx$ exactly.',
+      solution: 'Choose $u = \\ln x$ ($\\frac{du}{dx} = \\frac{1}{x}$) and $\\frac{dv}{dx} = x$ ($v = \\frac{1}{2}x^2$) by LIATE:\n$$\\int_1^e x \\ln x\\,dx = \\left[\\frac{1}{2}x^2 \\ln x\\right]_1^e - \\int_1^e \\frac{1}{2}x\\,dx = \\frac{1}{2}e^2 - \\left[\\frac{1}{4}x^2\\right]_1^e$$\n$$= \\frac{1}{2}e^2 - \\left(\\frac{1}{4}e^2 - \\frac{1}{4}\\right) = \\frac{e^2 + 1}{4}$$'
     },
     {
       title: 'Warm-Up 2: First-Order Separable Differential Equation',
@@ -186,21 +186,21 @@ export const ALEVEL_TRY_EXAMPLES = {
     },
     {
       title: 'Warm-Up 2: Classifying Stationary Points via the Second-Derivative Test',
-      problem: 'Find and classify all stationary points of $f(x, y) = x^3 - 3xy + y^3$.',
-      solution: 'Set $f_x = 3x^2 - 3y = 0 \\implies y = x^2$ and $f_y = -3x + 3y^2 = 0 \\implies x = y^2$.\nSubstituting gives $x = x^4 \\implies x = 0$ or $x = 1$, yielding stationary points $(0, 0)$ and $(1, 1)$.\nWith $f_{xx} = 6x$, $f_{yy} = 6y$, $f_{xy} = -3$, the discriminant is $D = f_{xx}f_{yy} - (f_{xy})^2 = 36xy - 9$:\n- At $(0, 0)$: $D = -9 < 0 \\implies$ **saddle point**.\n- At $(1, 1)$: $D = 27 > 0$ and $f_{xx} = 6 > 0 \\implies$ **local minimum** ($f(1, 1) = -1$).'
+      problem: 'Find and classify all stationary points of $f(x, y) = 2x^3 - 6xy + 3y^2$.',
+      solution: 'Set $f_x = 6x^2 - 6y = 0 \\implies y = x^2$ and $f_y = -6x + 6y = 0 \\implies y = x$.\nSubstituting gives $x^2 = x \\implies x = 0$ or $x = 1$, yielding stationary points $(0, 0)$ and $(1, 1)$.\nWith $f_{xx} = 12x$, $f_{yy} = 6$, $f_{xy} = -6$, the discriminant is $D = f_{xx}f_{yy} - (f_{xy})^2 = 72x - 36$:\n- At $(0, 0)$: $D = -36 < 0 \\implies$ **saddle point**.\n- At $(1, 1)$: $D = 36 > 0$ and $f_{xx} = 12 > 0 \\implies$ **local minimum** ($f(1, 1) = -1$).'
     }
   ],
 
   'fm-9649-linalg-rec-de': [
     {
       title: 'Warm-Up 1: Eigenvalues, Eigenvectors & Diagonalisation',
-      problem: 'Find the eigenvalues and corresponding eigenvectors of $A = \\begin{pmatrix} 4 & 1 \\\\ 2 & 3 \\end{pmatrix}$, and write $A = P D P^{-1}$.',
-      solution: 'Characteristic equation: $\\det(A - \\lambda I) = (4 - \\lambda)(3 - \\lambda) - 2 = \\lambda^2 - 7\\lambda + 10 = (\\lambda - 5)(\\lambda - 2) = 0$.\n- For $\\lambda_1 = 5$: $(A - 5I)\\mathbf{v} = \\mathbf{0} \\implies \\mathbf{v}_1 = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$.\n- For $\\lambda_2 = 2$: $(A - 2I)\\mathbf{v} = \\mathbf{0} \\implies \\mathbf{v}_2 = \\begin{pmatrix} 1 \\\\ -2 \\end{pmatrix}$.\nHence $A = P D P^{-1}$ with $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -2 \\end{pmatrix}$ and $D = \\begin{pmatrix} 5 & 0 \\\\ 0 & 2 \\end{pmatrix}$.'
+      problem: 'Find the eigenvalues and corresponding eigenvectors of $A = \\begin{pmatrix} 1 & 2 \\\\ 2 & 1 \\end{pmatrix}$, and write $A = P D P^{-1}$.',
+      solution: 'Characteristic equation: $\\det(A - \\lambda I) = (1 - \\lambda)^2 - 4 = \\lambda^2 - 2\\lambda - 3 = (\\lambda - 3)(\\lambda + 1) = 0$.\n- For $\\lambda_1 = 3$: $(A - 3I)\\mathbf{v} = \\mathbf{0} \\implies \\mathbf{v}_1 = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$.\n- For $\\lambda_2 = -1$: $(A + I)\\mathbf{v} = \\mathbf{0} \\implies \\mathbf{v}_2 = \\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$.\nHence $A = P D P^{-1}$ with $P = \\begin{pmatrix} 1 & 1 \\\\ 1 & -1 \\end{pmatrix}$ and $D = \\begin{pmatrix} 3 & 0 \\\\ 0 & -1 \\end{pmatrix}$.'
     },
     {
       title: 'Warm-Up 2: Improved Euler (Heun’s) Method',
-      problem: 'Use one step of the Improved Euler method with step size $h = 0.2$ on $\\frac{dy}{dx} = x + y$, $y(0) = 1$, to approximate $y(0.2)$.',
-      solution: 'Let $f(x, y) = x + y$. Starting at $(x_0, y_0) = (0, 1)$:\n- Initial slope: $k_1 = f(0, 1) = 1$.\n- Euler predictor: $y_1^* = 1 + 0.2(1) = 1.2$.\n- Predicted end slope: $k_2 = f(0.2, 1.2) = 1.4$.\n- Corrector: $y_1 = 1 + \\frac{0.2}{2}(k_1 + k_2) = 1 + 0.1(2.4) = 1.24$.'
+      problem: 'Use one step of the Improved Euler method with step size $h = 0.2$ on $\\frac{dy}{dx} = y - x$, $y(0) = 2$, to approximate $y(0.2)$.',
+      solution: 'Let $f(x, y) = y - x$. Starting at $(x_0, y_0) = (0, 2)$:\n- Initial slope: $k_1 = f(0, 2) = 2$.\n- Euler predictor: $y_1^* = 2 + 0.2(2) = 2.4$.\n- Predicted end slope: $k_2 = f(0.2, 2.4) = 2.4 - 0.2 = 2.2$.\n- Corrector: $y_1 = 2 + \\frac{0.2}{2}(k_1 + k_2) = 2 + 0.1(4.2) = 2.42$.'
     }
   ],
 
@@ -250,9 +250,9 @@ export const ALEVEL_TRY_EXAMPLES = {
       solution: 'Recording the signs of $x_i - 50$ gives $(-, +, +, +, -, +, +, +)$: $6$ pluses and $2$ minuses ($n = 8$).\nUnder $H_0$, the number of positive signs $S \\sim B(8, 0.5)$.\n$$p\\text{-value} = P(S \\ge 6) = \\frac{\\binom{8}{6} + \\binom{8}{7} + \\binom{8}{8}}{256} = \\frac{28 + 8 + 1}{256} = \\frac{37}{256} \\approx 0.1445$$\nSince $0.1445 > 0.05$, do not reject $H_0$.'
     },
     {
-      title: 'Warm-Up 2: Wilcoxon Signed-Rank Test (No Ties)',
-      problem: 'A symmetric population has sample $\\{18.5, 22.0, 24.5, 21.0, 26.0, 19.6\\}$. Compute $T_+$ and $T_-$ to test $H_0: m = 20$ vs $H_1: m > 20$ at the $5\\%$ level (critical value $T_{\\text{crit}} = 2$ for $n = 6$, 1-tailed).',
-      solution: 'Differences $d_i = x_i - 20$ are $-1.5, +2.0, +4.5, +1.0, +6.0, -0.4$.\nRanking $|d_i|$ from smallest to largest (all distinct):\n- $|-0.4| \\to 1\\,(-)$, $|+1.0| \\to 2\\,(+)$, $|-1.5| \\to 3\\,(-)$, $|+2.0| \\to 4\\,(+)$, $|+4.5| \\to 5\\,(+)$, $|+6.0| \\to 6\\,(+)$.\nHence $T_+ = 2 + 4 + 5 + 6 = 17$ and $T_- = 1 + 3 = 4$ (check: $17 + 4 = 21 = \\frac{6 \\times 7}{2}$).\nFor $H_1: m > 20$, the test statistic is $T_- = 4$. Since $4 > 2$, do not reject $H_0$.'
+      title: 'Warm-Up 2: Wilcoxon Matched-Pair Signed-Rank Test (No Ties)',
+      problem: 'Six matched pairs give symmetric differences $d_i = x_i - y_i$: $\\{-1.5, +2.0, +4.5, +1.0, +6.0, -0.4\\}$. Compute $P$ and $Q$ to test $H_0: m_D = 0$ vs $H_1: m_D > 0$ at the $5\\%$ level (critical value $T_{\\text{crit}} = 2$ for $n = 6$, 1-tailed).',
+      solution: 'There are no zero differences ($n = 6$). Ranking $|d_i|$ from smallest to largest (all distinct, no ties):\n- $|-0.4| \\to 1\\,(-)$, $|+1.0| \\to 2\\,(+)$, $|-1.5| \\to 3\\,(-)$, $|+2.0| \\to 4\\,(+)$, $|+4.5| \\to 5\\,(+)$, $|+6.0| \\to 6\\,(+)$.\nHence $P = 2 + 4 + 5 + 6 = 17$ and $Q = 1 + 3 = 4$ (check: $17 + 4 = 21 = \\frac{6 \\times 7}{2}$).\nFor $H_1: m_D > 0$, we expect small negative-rank sum $Q$, so the test statistic is $Q = 4$. Since $4 > 2$, do not reject $H_0$.'
     }
   ],
 

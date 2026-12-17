@@ -1,5 +1,6 @@
 // Formula Sheet & Spaced-Repetition Flashcard Deck (A-Level + Olympiad + NUS Math/QF/Computing)
 import { escapeHtml, formatRichText, renderMathInElementSafe } from './curriculum-view.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 export const FORMULA_CARDS = [
   // H2 Math (9758)
@@ -70,13 +71,15 @@ export function clearFlashcardKeyHandler() {
 export function renderFormulaSheetView(container, state, callbacks) {
   clearFlashcardKeyHandler();
 
+  const enabledCards = FORMULA_CARDS.filter((c) => isPillarEnabled(state, c.pillar));
+  const baseCards = enabledCards.length > 0 ? enabledCards : FORMULA_CARDS;
   const viewMode = state.formulaMode || 'sheet'; // 'sheet' | 'flashcards'
-  const filter = state.formulaFilter || 'all';
+  const filter = state.formulaFilter && state.formulaFilter !== 'all' && isPillarEnabled(state, state.formulaFilter) ? state.formulaFilter : 'all';
   const search = (state.formulaSearch || '').toLowerCase().trim();
   const unmasteredOnly = Boolean(state.formulaUnmasteredOnly);
   const known = state.knownFormulas || {};
 
-  let filtered = FORMULA_CARDS.filter((c) => {
+  let filtered = baseCards.filter((c) => {
     if (filter !== 'all' && c.pillar !== filter) return false;
     if (unmasteredOnly && known[c.id]) return false;
     if (search) {
@@ -91,7 +94,7 @@ export function renderFormulaSheetView(container, state, callbacks) {
     filtered = [...filtered].sort((a, b) => (orderMap.get(a.id) ?? 999) - (orderMap.get(b.id) ?? 999));
   }
 
-  const knownCount = FORMULA_CARDS.filter((c) => known[c.id]).length;
+  const knownCount = baseCards.filter((c) => known[c.id]).length;
   const idx = Math.max(0, Math.min(Number(state.flashcardIdx) || 0, Math.max(0, filtered.length - 1)));
   const curCard = filtered[idx] || null;
   const flipped = Boolean(state.flashcardFlipped);
@@ -100,19 +103,19 @@ export function renderFormulaSheetView(container, state, callbacks) {
     <div class="formula-shell">
       <div class="subtab-bar">
         <div class="subtab-group">
-          <button class="subtab ${viewMode === 'sheet' ? 'active' : ''}" data-fmode="sheet">📄 Formula & Theorem Sheet (${FORMULA_CARDS.length})</button>
-          <button class="subtab ${viewMode === 'flashcards' ? 'active' : ''}" data-fmode="flashcards">🃏 Active-Recall Flashcards (${knownCount}/${FORMULA_CARDS.length} Mastered)</button>
+          <button class="subtab ${viewMode === 'sheet' ? 'active' : ''}" data-fmode="sheet">📄 Formula & Theorem Sheet</button>
+          <button class="subtab ${viewMode === 'flashcards' ? 'active' : ''}" data-fmode="flashcards">🃏 Active-Recall Flashcards (${knownCount} Mastered)</button>
         </div>
         <div class="formula-controls">
           <div class="pillar-pills">
             <button class="pill ${filter === 'all' ? 'active' : ''}" data-ffilter="all">All</button>
-            <button class="pill ${filter === 'h2math' ? 'active' : ''}" data-ffilter="h2math">H2 Math</button>
-            <button class="pill ${filter === 'h2fm' ? 'active' : ''}" data-ffilter="h2fm">H2 FM</button>
-            <button class="pill ${filter === 'h3math' ? 'active' : ''}" data-ffilter="h3math">H3 Math</button>
-            <button class="pill ${filter === 'olympiad' ? 'active' : ''}" data-ffilter="olympiad">Olympiad</button>
-            <button class="pill ${filter === 'math' ? 'active' : ''}" data-ffilter="math">NUS Math</button>
-            <button class="pill ${filter === 'finance' ? 'active' : ''}" data-ffilter="finance">NUS QF</button>
-            <button class="pill ${filter === 'computing' ? 'active' : ''}" data-ffilter="computing">Computing</button>
+            ${isPillarEnabled(state, 'h2math') ? `<button class="pill ${filter === 'h2math' ? 'active' : ''}" data-ffilter="h2math">H2 Math</button>` : ''}
+            ${isPillarEnabled(state, 'h2fm') ? `<button class="pill ${filter === 'h2fm' ? 'active' : ''}" data-ffilter="h2fm">H2 FM</button>` : ''}
+            ${isPillarEnabled(state, 'h3math') ? `<button class="pill ${filter === 'h3math' ? 'active' : ''}" data-ffilter="h3math">H3 Math</button>` : ''}
+            ${isPillarEnabled(state, 'olympiad') ? `<button class="pill ${filter === 'olympiad' ? 'active' : ''}" data-ffilter="olympiad">Olympiad</button>` : ''}
+            ${isPillarEnabled(state, 'math') ? `<button class="pill ${filter === 'math' ? 'active' : ''}" data-ffilter="math">NUS Math</button>` : ''}
+            ${isPillarEnabled(state, 'finance') ? `<button class="pill ${filter === 'finance' ? 'active' : ''}" data-ffilter="finance">NUS QF</button>` : ''}
+            ${isPillarEnabled(state, 'computing') ? `<button class="pill ${filter === 'computing' ? 'active' : ''}" data-ffilter="computing">Computing</button>` : ''}
           </div>
           <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
             <button class="btn btn-xs ${unmasteredOnly ? 'btn-primary' : 'btn-outline'}" id="fcToggleUnmastered" type="button">

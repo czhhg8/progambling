@@ -22,6 +22,7 @@ import {
   computeTopicAnalytics,
   generateMixedDrill
 } from './mixed-drill-engine.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 let mixedDrillInterval = null;
 
@@ -398,6 +399,7 @@ export function collectMistakeItems(state, now = Date.now()) {
   const results = [];
 
   for (const item of itemMap.values()) {
+    if (!isPillarEnabled(state, item.pillar)) continue;
     const srs = reviewSrs[item.key] || null;
     const resolvedVal = reviewResolved[item.key];
     const box = Number.isFinite(Number(srs?.box)) ? Math.max(1, Math.min(5, Math.round(Number(srs.box)))) : 1;
@@ -541,6 +543,7 @@ function computeAnalytics(state) {
     if (!hasOwn(ALL_EXAMS, examId) || !rec?.scores) continue;
     const exam = ALL_EXAMS[examId];
     const pillar = getExamPillar(examId, exam);
+    if (!isPillarEnabled(state, pillar)) continue;
     let sum = 0;
     let gradedMarks = 0;
     let gradedCount = 0;
@@ -580,73 +583,77 @@ function computeAnalytics(state) {
   }
 
   // 2. H2 Physics Structured Tests
-  for (const [testId, rec] of Object.entries(state?.physicsTestRecords || {})) {
-    if (!hasOwn(ALL_PHYSICS_TESTS, testId) || !rec?.scores) continue;
-    const test = ALL_PHYSICS_TESTS[testId];
-    if (!test || test.testKind !== 'structured') continue;
-    const st = computeStructuredPhysicsStats(test, rec);
-    for (const q of test.questions || []) {
-      const sc = getValidScore(rec.scores[String(q.num)] ?? rec.scores[q.num], q.marks, false);
-      if (sc === null) continue;
-      addTopicScore('physics', q.topic || test.title, sc, q.marks, {
-        type: 'phys-topic',
-        topicId: resolvePhysicsTopicId(q.topic)
-      });
-    }
-    if (st.gradedCount > 0) {
-      const denom = st.isComplete && test.totalMarks > 0 ? test.totalMarks : st.gradedMarks;
-      const pct = denom > 0 ? Math.round((st.sum / denom) * 100) : 0;
-      gradedPapers.push({
-        id: testId,
-        kind: 'phys-test',
-        code: test.code,
-        title: test.title,
-        pillar: 'physics',
-        score: st.sum,
-        denom,
-        totalMarks: test.totalMarks,
-        gradedCount: st.gradedCount,
-        totalCount: st.neededCount,
-        isComplete: st.isComplete,
-        pct,
-        jumpTarget: { type: 'phys-test', testId }
-      });
+  if (isPillarEnabled(state, 'physics')) {
+    for (const [testId, rec] of Object.entries(state?.physicsTestRecords || {})) {
+      if (!hasOwn(ALL_PHYSICS_TESTS, testId) || !rec?.scores) continue;
+      const test = ALL_PHYSICS_TESTS[testId];
+      if (!test || test.testKind !== 'structured') continue;
+      const st = computeStructuredPhysicsStats(test, rec);
+      for (const q of test.questions || []) {
+        const sc = getValidScore(rec.scores[String(q.num)] ?? rec.scores[q.num], q.marks, false);
+        if (sc === null) continue;
+        addTopicScore('physics', q.topic || test.title, sc, q.marks, {
+          type: 'phys-topic',
+          topicId: resolvePhysicsTopicId(q.topic)
+        });
+      }
+      if (st.gradedCount > 0) {
+        const denom = st.isComplete && test.totalMarks > 0 ? test.totalMarks : st.gradedMarks;
+        const pct = denom > 0 ? Math.round((st.sum / denom) * 100) : 0;
+        gradedPapers.push({
+          id: testId,
+          kind: 'phys-test',
+          code: test.code,
+          title: test.title,
+          pillar: 'physics',
+          score: st.sum,
+          denom,
+          totalMarks: test.totalMarks,
+          gradedCount: st.gradedCount,
+          totalCount: st.neededCount,
+          isComplete: st.isComplete,
+          pct,
+          jumpTarget: { type: 'phys-test', testId }
+        });
+      }
     }
   }
 
   // 3. H2 Physics MCQ Papers
-  for (const [paperId, rec] of Object.entries(state?.physicsMcqRecords || {})) {
-    if (!hasOwn(ALL_PHYSICS_TESTS, paperId) || !rec?.submitted) continue;
-    const paper = ALL_PHYSICS_TESTS[paperId];
-    if (!paper || paper.testKind !== 'mcq') continue;
-    let correct = 0;
-    const total = (paper.questions || []).length;
-    for (const q of paper.questions || []) {
-      const rawPicked = rec.choices?.[String(q.num)];
-      const picked = rawPicked === undefined || rawPicked === null || rawPicked === '' ? null : Number(rawPicked);
-      const earned = picked === q.answer ? 1 : 0;
-      correct += earned;
-      addTopicScore('physics', q.topic || paper.title, earned, 1, {
-        type: 'phys-topic',
-        topicId: resolvePhysicsTopicId(q.topic)
+  if (isPillarEnabled(state, 'physics')) {
+    for (const [paperId, rec] of Object.entries(state?.physicsMcqRecords || {})) {
+      if (!hasOwn(ALL_PHYSICS_TESTS, paperId) || !rec?.submitted) continue;
+      const paper = ALL_PHYSICS_TESTS[paperId];
+      if (!paper || paper.testKind !== 'mcq') continue;
+      let correct = 0;
+      const total = (paper.questions || []).length;
+      for (const q of paper.questions || []) {
+        const rawPicked = rec.choices?.[String(q.num)];
+        const picked = rawPicked === undefined || rawPicked === null || rawPicked === '' ? null : Number(rawPicked);
+        const earned = picked === q.answer ? 1 : 0;
+        correct += earned;
+        addTopicScore('physics', q.topic || paper.title, earned, 1, {
+          type: 'phys-topic',
+          topicId: resolvePhysicsTopicId(q.topic)
+        });
+      }
+      const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
+      gradedPapers.push({
+        id: paperId,
+        kind: 'phys-mcq',
+        code: paper.code,
+        title: paper.title,
+        pillar: 'physics',
+        score: correct,
+        denom: total,
+        totalMarks: paper.totalMarks || total,
+        gradedCount: total,
+        totalCount: total,
+        isComplete: true,
+        pct,
+        jumpTarget: { type: 'phys-mcq', testId: paperId }
       });
     }
-    const pct = total > 0 ? Math.round((correct / total) * 100) : 0;
-    gradedPapers.push({
-      id: paperId,
-      kind: 'phys-mcq',
-      code: paper.code,
-      title: paper.title,
-      pillar: 'physics',
-      score: correct,
-      denom: total,
-      totalMarks: paper.totalMarks || total,
-      gradedCount: total,
-      totalCount: total,
-      isComplete: true,
-      pct,
-      jumpTarget: { type: 'phys-mcq', testId: paperId }
-    });
   }
 
   const weakestTopics = Array.from(topicBuckets.values())
@@ -661,8 +668,10 @@ function computeAnalytics(state) {
     })
     .slice(0, 5);
 
-  // Pillar Mastery Overview across all 8 pillars
-  const pillarMastery = PILLAR_META.map((meta) => {
+  // Pillar Mastery Overview across enabled pillars
+  const enabledMeta = PILLAR_META.filter((m) => isPillarEnabled(state, m.id));
+  const activePillarMeta = enabledMeta.length > 0 ? enabledMeta : PILLAR_META;
+  const pillarMastery = activePillarMeta.map((meta) => {
     let completed = 0;
     let total = 0;
     if (meta.id === 'physics') {
@@ -819,15 +828,24 @@ export function renderStudyHubView(container, state, callbacks = {}) {
   const physMistakesCount = allMistakes.filter((it) => it.domain === 'physics').length;
   const flaggedCount = allMistakes.filter((it) => it.flagged).length;
 
-  const quantDone = ALL_MODULES.filter((m) => Boolean(state?.completedModules?.[m.id])).length;
-  const quantTotal = ALL_MODULES.length;
-  const physDone = ALL_PHYSICS_MODULES.filter((m) => Boolean(state?.physicsCompleted?.[m.id])).length;
-  const physTotal = ALL_PHYSICS_MODULES.length;
+  const enabledQuantMods = ALL_MODULES.filter((m) => isPillarEnabled(state, m.pillar));
+  const physEnabled = isPillarEnabled(state, 'physics');
+  const quantDone = enabledQuantMods.filter((m) => Boolean(state?.completedModules?.[m.id])).length;
+  const quantTotal = enabledQuantMods.length;
+  const physDone = physEnabled ? ALL_PHYSICS_MODULES.filter((m) => Boolean(state?.physicsCompleted?.[m.id])).length : 0;
+  const physTotal = physEnabled ? ALL_PHYSICS_MODULES.length : 0;
   const overallPct = quantTotal + physTotal > 0 ? Math.round(((quantDone + physDone) / (quantTotal + physTotal)) * 100) : 0;
+  const progressSubHtml =
+    quantTotal > 0 && physTotal > 0
+      ? `Math &amp; Quant <strong class="mono">${quantDone}/${quantTotal}</strong> · Physics <strong class="mono">${physDone}/${physTotal}</strong>`
+      : physTotal > 0
+        ? `H2 Physics <strong class="mono">${physDone}/${physTotal}</strong> modules`
+        : `<strong class="mono">${quantDone}/${quantTotal}</strong> modules completed`;
 
-  const topicStatusValues = Object.values(state?.topicStatus || {});
-  const learntCount = topicStatusValues.filter((s) => s?.learnt).length;
-  const weakCount = topicStatusValues.filter((s) => s?.level === 'weak').length;
+  const enabledTrackable = ALL_TRACKABLE_TOPICS.filter((t) => isPillarEnabled(state, t.pillar));
+  const trackablePool = enabledTrackable.length > 0 ? enabledTrackable : ALL_TRACKABLE_TOPICS;
+  const learntCount = trackablePool.filter((t) => Boolean(state?.topicStatus?.[t.id]?.learnt)).length;
+  const weakCount = trackablePool.filter((t) => state?.topicStatus?.[t.id]?.level === 'weak').length;
   const mixedCount = (state?.mixedDrillHistory || []).length;
 
   const analytics = computeAnalytics(state);
@@ -847,7 +865,7 @@ export function renderStudyHubView(container, state, callbacks = {}) {
       <div class="hub-kpi-strip">
         <div class="hub-kpi-card">
           <span class="hub-kpi-label">Topics Learnt &amp; Weak</span>
-          <span class="hub-kpi-val mono">${learntCount}/${ALL_TRACKABLE_TOPICS.length}</span>
+          <span class="hub-kpi-val mono">${learntCount}/${trackablePool.length}</span>
           <span class="hub-kpi-sub">${weakCount} marked Weak · ${mixedCount} Mixed Drill${mixedCount === 1 ? '' : 's'} done</span>
         </div>
         <div class="hub-kpi-card ${dueCount > 0 ? 'kpi-due' : 'kpi-clear'}">
@@ -858,7 +876,7 @@ export function renderStudyHubView(container, state, callbacks = {}) {
         <div class="hub-kpi-card">
           <span class="hub-kpi-label">Overall Curriculum Progress</span>
           <span class="hub-kpi-val mono">${overallPct}%</span>
-          <span class="hub-kpi-sub">Quant <strong class="mono">${quantDone}/${quantTotal}</strong> · Physics <strong class="mono">${physDone}/${physTotal}</strong></span>
+          <span class="hub-kpi-sub">${progressSubHtml}</span>
         </div>
         <div class="hub-kpi-card">
           <span class="hub-kpi-label">Graded Exams &amp; Avg Score</span>
@@ -896,6 +914,7 @@ export function renderStudyHubView(container, state, callbacks = {}) {
     renderTopicTrackerSubtab(body, state, callbacks);
   } else if (subtab === 'mistakes') {
     renderMistakeBankSubtab(body, allMistakes, {
+      state,
       filter,
       search,
       searchLower,
@@ -912,7 +931,18 @@ export function renderStudyHubView(container, state, callbacks = {}) {
 }
 
 function renderMistakeBankSubtab(body, allMistakes, meta, callbacks) {
-  const { filter, search, searchLower, dueCount, quantMistakesCount, physMistakesCount, flaggedCount } = meta;
+  const { state, filter: rawFilter, search, searchLower, dueCount, quantMistakesCount, physMistakesCount, flaggedCount } = meta;
+  const showPhysPill = isPillarEnabled(state, 'physics');
+  const showQuantPill = showPhysPill && ALL_MODULES.some((m) => isPillarEnabled(state, m.pillar));
+
+  const pills = [
+    { id: 'due', label: `Due Now (${dueCount})` },
+    { id: 'all', label: `All Mistakes (${allMistakes.length})` },
+    ...(showQuantPill ? [{ id: 'quant', label: `Math & Quant (${quantMistakesCount})` }] : []),
+    ...(showPhysPill ? [{ id: 'physics', label: `H2 Physics (${physMistakesCount})` }] : []),
+    { id: 'flagged', label: `Manually Flagged (${flaggedCount})` }
+  ];
+  const filter = pills.some((p) => p.id === rawFilter) ? rawFilter : 'due';
 
   const filtered = allMistakes.filter((item) => {
     if (filter === 'due' && !item.isDue) return false;
@@ -925,14 +955,6 @@ function renderMistakeBankSubtab(body, allMistakes, meta, callbacks) {
     }
     return true;
   });
-
-  const pills = [
-    { id: 'due', label: `Due Now (${dueCount})` },
-    { id: 'all', label: `All Mistakes (${allMistakes.length})` },
-    { id: 'quant', label: `Math / QF / Olympiad (${quantMistakesCount})` },
-    { id: 'physics', label: `H2 Physics (${physMistakesCount})` },
-    { id: 'flagged', label: `Manually Flagged (${flaggedCount})` }
-  ];
 
   const itemByKey = new Map(filtered.map((it) => [it.key, it]));
 
@@ -1165,7 +1187,7 @@ function renderWeaknessRadarSubtab(body, analytics, callbacks) {
       <section class="hub-panel">
         <div class="hub-panel-head">
           <h3>🧭 Pillar Mastery Overview</h3>
-          <span class="muted" style="font-size:12px">8 Curriculum Tracks</span>
+          <span class="muted" style="font-size:12px">${pillarMastery.length} Active ${pillarMastery.length === 1 ? 'Track' : 'Tracks'}</span>
         </div>
         <div class="hub-pillar-grid">
           ${pillarMastery
@@ -1201,7 +1223,7 @@ function renderWeaknessRadarSubtab(body, analytics, callbacks) {
     <section class="hub-panel">
       <div class="hub-panel-head">
         <h3>📝 Recent Graded Papers (${gradedPapers.length})</h3>
-        <span class="muted" style="font-size:12px">Math · QF · Olympiad · H2 Physics</span>
+        <span class="muted" style="font-size:12px">${escapeHtml(pillarMastery.map((p) => p.label).join(' · '))}</span>
       </div>
       ${
         gradedPapers.length === 0
@@ -1278,13 +1300,21 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
   }
 
   const topicMap = computeTopicAnalytics(state);
-  const allRows = ALL_TRACKABLE_TOPICS.map((t) => topicMap.get(t.id));
+  const enabledTopics = ALL_TRACKABLE_TOPICS.filter((t) => isPillarEnabled(state, t.pillar));
+  const allRows = (enabledTopics.length > 0 ? enabledTopics : ALL_TRACKABLE_TOPICS).map((t) => topicMap.get(t.id));
 
-  const trackFilter = state?.trackerFilter || 'all';
+  const trackFilter = state?.trackerFilter && state.trackerFilter !== 'all' && isPillarEnabled(state, state.trackerFilter) ? state.trackerFilter : 'all';
   const statusFilter = state?.trackerStatusFilter || 'all';
   const search = String(state?.trackerSearch || '');
   const searchLower = search.trim().toLowerCase();
-  const drillScope = state?.drillScope || 'all';
+  const hasPhysEnabled = isPillarEnabled(state, 'physics');
+  const hasMathEnabled = ALL_MODULES.some((m) => isPillarEnabled(state, m.pillar));
+  const visibleScopes = DRILL_SCOPE_OPTIONS.filter((opt) => {
+    if (opt.id === 'all') return true;
+    if (opt.id === 'quant') return hasPhysEnabled && hasMathEnabled;
+    return isPillarEnabled(state, opt.id);
+  });
+  const drillScope = visibleScopes.some((o) => o.id === state?.drillScope) ? state.drillScope : 'all';
   const drillOnlyLearnt = state?.drillOnlyLearnt !== false;
   const activePreset = getDrillPreset(state?.drillDurationMin || 20);
 
@@ -1318,7 +1348,7 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
           <div class="hub-hero-kicker">ADAPTIVE TIMED PRACTICE · ${activePreset.topicCount} TOPICS · ~${activePreset.targetMarks} MARKS · PAPER-GRADE ARC</div>
           <h2 style="margin:0;font-size:19px;font-weight:800;color:var(--text-strong)">🎲 Timed Mixed Drill Generator</h2>
           <p class="muted" style="margin:4px 0 0;font-size:13px;max-width:680px">
-            Pick <strong>20 min (2 topics)</strong>, <strong>40 min (3 topics)</strong>, or <strong>1 hour (4 topics)</strong> of unseen questions ordered from warm-up to multi-stage capstone (A-Level Math draws exclusively from a <strong>dedicated 92-question hidden drill bank</strong> with zero overlap with Final Exams). Prioritizes <strong>Weak</strong> topics and lower <strong>Mixed Drill / PQ</strong> scores.
+            Pick <strong>20 min (2 topics)</strong>, <strong>40 min (3 topics)</strong>, or <strong>1 hour (4 topics)</strong> of unseen questions ordered from warm-up to multi-stage capstone (A-Level Math draws exclusively from a <strong>dedicated hidden drill bank</strong> with zero overlap with Final Exams). Prioritizes <strong>Weak</strong> topics and lower <strong>Mixed Drill / PQ</strong> scores.
           </p>
         </div>
         <button class="btn btn-primary" id="btnStartMixedDrill" type="button" style="font-size:14px;padding:10px 18px;font-weight:700">
@@ -1340,7 +1370,7 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
         <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--text)">
           <span>Track:</span>
           <select id="selDrillScope" class="input-dark" style="width:auto;min-width:210px">
-            ${DRILL_SCOPE_OPTIONS.map(
+            ${visibleScopes.map(
               (opt) => `<option value="${opt.id}" ${drillScope === opt.id ? 'selected' : ''}>${escapeHtml(opt.label)}</option>`
             ).join('')}
           </select>
@@ -1385,9 +1415,8 @@ function renderTopicTrackerSubtab(body, state, callbacks) {
 
       <div class="hub-toolbar">
         <div class="hub-filter-pills">
-          ${TRACKER_PILLARS.map((p) => {
-            const cnt = p.id === 'all' ? allRows.length : allRows.filter((r) => r.pillar === p.id).length;
-            return `<button class="pill ${trackFilter === p.id ? 'active' : ''}" data-tt-pillar="${p.id}" type="button">${escapeHtml(p.label)} (${cnt})</button>`;
+          ${TRACKER_PILLARS.filter((p) => p.id === 'all' || isPillarEnabled(state, p.id)).map((p) => {
+            return `<button class="pill ${trackFilter === p.id ? 'active' : ''}" data-tt-pillar="${p.id}" type="button">${escapeHtml(p.label)}</button>`;
           }).join('')}
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center">
@@ -1681,13 +1710,14 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
                 hw?.imageDataUrl && isSafeImageDataUrl(hw.imageDataUrl)
                   ? `<div style="display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2)">
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-                        <span class="muted" style="font-size:12px">✏️ Attached Handwritten Working</span>
+                        <span class="muted" style="font-size:12px">✏️ Attached Handwritten Working · 🔍 Tap image to expand</span>
                         <div style="display:flex;gap:6px">
+                          <button class="btn btn-xs btn-outline" data-md-sp="${q.num}" type="button">✏️ Edit</button>
                           <button class="btn btn-xs btn-outline" data-md-copy-img="${escapeHtml(q.scratchpadKey)}" type="button">📋 Copy Image</button>
                           <button class="btn btn-xs btn-ghost" data-md-del-img="${escapeHtml(q.scratchpadKey)}" type="button">✕ Remove</button>
                         </div>
                       </div>
-                      <img src="${hw.imageDataUrl}" alt="Handwritten working" style="max-width:100%;max-height:280px;object-fit:contain;border-radius:6px;background:#fff" />
+                      <img src="${hw.imageDataUrl}" alt="Handwritten working" class="hw-preview-img" data-hw-lightbox title="Tap to expand fullscreen" style="max-width:100%;max-height:280px;object-fit:contain;border-radius:6px;background:#fff" />
                     </div>`
                   : ''
               }
@@ -1882,6 +1912,9 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
     btn.addEventListener('click', () => {
       const q = questions.find((x) => String(x.num) === String(btn.dataset.mdSp));
       if (!q) return;
+      if (!drill.timerRunning && (drill.timerSec || 0) > 0) {
+        body.querySelector('#btnMdToggleTimer')?.click();
+      }
       callbacks.openScratchpadFor?.({
         key: q.scratchpadKey,
         title: `Mixed Drill Q${q.num} [${q.marks}m]`,

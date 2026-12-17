@@ -698,25 +698,24 @@ Differentiating gives $g(y) = \\frac{4}{3}$ for $\\frac{1}{4} \\le y \\le 1$, an
       },
       {
         num: 9, marks: 9, topic: 'Stats — Contextual Two-Sample Comparison & Confidence Interval',
-        prompt: `A battery engineer compares the discharge times (in hours) of two independent battery designs, Design $A$ and Design $B$, which are assumed to follow normal distributions with possibly unequal population variances. Random samples give:
-- Design $A$: $n_A = 10$, $\\bar{x}_A = 14.6$, $s_A^2 = 2.40$
-- Design $B$: $n_B = 12$, $\\bar{x}_B = 13.1$, $s_B^2 = 1.60$
+        prompt: `A battery engineer compares the discharge times (in hours) of two battery designs, Design $A$ and Design $B$, using two independent random samples:
+- Design $A$: $n_A = 40$, $\\bar{x}_A = 14.6$, $s_A^2 = 2.40$
+- Design $B$: $n_B = 50$, $\\bar{x}_B = 13.9$, $s_B^2 = 1.60$
 
-(a) [5m] Carry out an appropriate hypothesis test at the $5\\%$ significance level to determine whether Design $A$ has a strictly greater mean discharge time than Design $B$. (Round the degrees of freedom down to the nearest integer.)
+(a) [4m] Carry out an appropriate hypothesis test at the $5\\%$ significance level to determine whether Design $A$ has a strictly greater mean discharge time than Design $B$.
 (b) [2m] Construct a $95\\%$ confidence interval for $\\mu_A - \\mu_B$ (to $3$ decimal places), and explain how this interval relates to a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level.
-(c) [1m] Explain why assuming equal population variances without prior justification is risky here.
-(d) [1m] State how the validity of the test would be affected if the discharge times were strongly skewed.`,
+(c) [2m] State whether it is necessary to assume that individual discharge times follow normal distributions for the test in (a) to be valid, giving a clear reason.
+(d) [1m] State one essential assumption about the two samples that is still required for the test and confidence interval to be valid.`,
         solution: `(a) Hypotheses: $H_0: \\mu_A = \\mu_B$ vs $H_1: \\mu_A > \\mu_B$ [B1].
-Using Welch's two-sample $t$-test (unequal variances): $\\text{SE} = \\sqrt{\\frac{2.40}{10} + \\frac{1.60}{12}} = \\sqrt{0.24 + 0.13333} \\approx 0.6110$ [M1].
-Test statistic: $t = \\frac{14.6 - 13.1}{0.6110} \\approx 2.455$ [A1].
-Degrees of freedom: $\\nu = \\frac{(0.24 + 4/30)^2}{0.24^2/9 + (4/30)^2/11} \\approx 17.39 \\to \\nu = 17$ [A1].
-One-tailed $5\\%$ critical value $t_{17, 0.05} \\approx 1.740$ ($p \\approx 0.0126 < 0.05$). Since $2.455 > 1.740$, reject $H_0$: there is sufficient evidence at the $5\\%$ level that Design $A$ has a strictly greater mean discharge time [A1].
-(b) With $t_{17, 0.025} \\approx 2.110$, the $95\\%$ CI is $1.5 \\pm 2.110(0.6110) = (0.211, 2.789)$ [A1].
-Since $0$ lies outside $(0.211, 2.789)$, a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level would also reject $H_0$ [B1].
-**ECF:** Allow A1 FT for $1.5 \\pm t_{\\nu, 0.025} \\times \\text{SE}$ using the student's $\\nu$ and $\\text{SE}$ from (a), and B1 FT for a conclusion consistent with whether $0$ lies inside their interval.
-(c) Assuming equal variances when $\\sigma_A^2 \\neq \\sigma_B^2$ (especially with unequal sample sizes) can distort the standard error and inflate or deflate the false-rejection rate [B1].
+Since $n_A = 40$ and $n_B = 50$ are both large, use a two-sample $z$-test with $\\text{SE} = \\sqrt{\\frac{2.40}{40} + \\frac{1.60}{50}} = \\sqrt{0.06 + 0.032} = \\sqrt{0.092} \\approx 0.3033$ [M1].
+Test statistic: $z = \\frac{14.6 - 13.9}{0.303315} \\approx 2.308$, giving one-tailed $p$-value $= P(Z > 2.308) \\approx 0.0105$ (or critical value $z_{0.05} = 1.645$) [A1].
+Since $p = 0.0105 < 0.05$ (or $2.308 > 1.645$), reject $H_0$: there is sufficient evidence at the $5\\%$ level that Design $A$ has a strictly greater mean discharge time than Design $B$ [A1].
+(b) Using $z_{0.025} = 1.960$, the $95\\%$ CI is $0.7 \\pm 1.960(0.303315) = (0.106, 1.294)$ [A1].
+Since $0$ lies outside $(0.106, 1.294)$, a two-tailed test of $H_0: \\mu_A = \\mu_B$ at the $5\\%$ significance level would also reject $H_0$ [B1].
+**ECF:** Allow A1 FT for $0.7 \\pm 1.960 \\times \\text{SE}$ using the student's $\\text{SE}$ from (a), and B1 FT for a conclusion consistent with whether $0$ lies inside their interval.
+(c) No [B1]. Because both sample sizes $n_A = 40$ and $n_B = 50$ are sufficiently large, by the Central Limit Theorem both $\\bar{X}_A$ and $\\bar{X}_B$ (and hence $\\bar{X}_A - \\bar{X}_B$) are approximately normally distributed regardless of the population distributions, and $s_A^2, s_B^2$ reliably estimate $\\sigma_A^2, \\sigma_B^2$ [B1].
 **ECF:** Independent of (a)–(b).
-(d) Because both sample sizes ($10$ and $12$) are small, the Central Limit Theorem does not apply, so strong skewness violates the normality assumption and invalidates the $t$-distribution critical values [B1].
+(d) The two samples must be drawn randomly and independently of each other (with observations within each sample also independent) [B1].
 **ECF:** Independent of (a)–(c).`
       },
       {

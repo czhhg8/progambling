@@ -16,6 +16,13 @@ import { renderStudyHubView, stopMixedDrillTimer } from './components/study-hub-
 import { VALID_TOPIC_IDS } from './components/mixed-drill-engine.js';
 import { openGlobalSearch, closeGlobalSearch, isGlobalSearchOpen } from './components/global-search.js';
 import {
+  SYLLABUS_TRACKS,
+  SYLLABUS_PRESETS,
+  ALL_SYLLABUS_IDS,
+  sanitizeEnabledSyllabuses,
+  isPillarEnabled
+} from './data/syllabus-filter.js';
+import {
   sanitizeStrokes,
   copyOrShareImageDataUrl,
   saveProgressMirror,
@@ -281,6 +288,21 @@ function loadSaved() {
   }
 }
 
+function sanitizeDrillPacing(raw) {
+  if (!isPlainObj(raw)) return {};
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (FORBIDDEN_KEYS.has(k) || !isPlainObj(v)) continue;
+    const elapsedSec = Math.max(0, Math.min(7200, Math.round(Number(v.elapsedSec) || 0)));
+    const marks = Math.max(1, Math.min(30, Number(v.marks) || 6));
+    const tier = ['technical', 'intermediate', 'prelim'].includes(v.tier) ? v.tier : 'intermediate';
+    if (elapsedSec > 0) {
+      out[k] = { elapsedSec, marks, tier, updatedAt: Number(v.updatedAt) || Date.now() };
+    }
+  }
+  return out;
+}
+
 function buildMirrorSnapshot() {
   return {
     selectedModuleId: state.selectedModuleId,
@@ -308,7 +330,9 @@ function buildMirrorSnapshot() {
     reviewSrs: state.reviewSrs,
     reviewResolved: state.reviewResolved,
     topicStatus: state.topicStatus,
-    mixedDrillHistory: state.mixedDrillHistory
+    mixedDrillHistory: state.mixedDrillHistory,
+    enabledSyllabuses: state.enabledSyllabuses,
+    drillPacing: state.drillPacing
   };
 }
 
@@ -396,9 +420,12 @@ const state = {
   workedNotes: sanitizeStringMap(saved.workedNotes),
   showRefSol: false,
   drillFilter: 'all',
+  drillTierFilter: 'all',
   quizCourseFilter: '',
   quizAnswers: sanitizeQuizAnswers(saved.quizAnswers),
   drillResponses: sanitizeDrillResponses(saved.drillResponses),
+  drillPacing: sanitizeDrillPacing(saved.drillPacing),
+  enabledSyllabuses: sanitizeEnabledSyllabuses(saved.enabledSyllabuses),
   handwrittenAnswers: sanitizeHandwrittenAnswers(saved.handwrittenAnswers),
   scratchpadTheme: saved.scratchpadTheme === 'dark' ? 'dark' : 'light',
   scratchpadPaper: ['grid', 'dots', 'ruled', 'blank'].includes(saved.scratchpadPaper)
@@ -550,6 +577,20 @@ const callbacks = {
     state.drillResponses[qid] = { ...cur, text: String(text ?? '') };
     return persistState({ drillResponses: state.drillResponses });
   },
+  saveDrillPacing(qid, entry) {
+    if (!isPlainObj(state.drillPacing)) state.drillPacing = {};
+    if (!entry || !(Number(entry.elapsedSec) > 0)) {
+      delete state.drillPacing[qid];
+    } else {
+      state.drillPacing[qid] = {
+        elapsedSec: Math.round(Number(entry.elapsedSec)),
+        marks: Number(entry.marks) || 6,
+        tier: entry.tier || 'intermediate',
+        updatedAt: Date.now()
+      };
+    }
+    return persistState({ drillPacing: state.drillPacing }, { silent: true });
+  },
   saveWorkedNote(wpId, text) {
     if (!isPlainObj(state.workedNotes)) state.workedNotes = {};
     state.workedNotes[wpId] = String(text ?? '');
@@ -567,17 +608,31 @@ const callbacks = {
   switchTab(tab) {
     setTab(tab);
   },
-  openQuizForModule(mod) {
+  openQuizForModule(mod, tier = 'all') {
     state.quizCourseFilter = mod.code;
     state.drillFilter = 'all';
+    state.drillTierFilter = ['technical', 'intermediate', 'prelim'].includes(tier) ? tier : 'all';
     state.quizMode = 'drill';
     setTab('quiz');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  },
+  openMixedDrillForModule(mod) {
+    state.hubSubtab = 'tracker';
+    if (mod?.pillar) {
+      state.drillScope = ['h2math', 'h2fm', 'h3math', 'olympiad'].includes(mod.pillar) ? mod.pillar : 'all';
+    }
+    setTab('hub');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
   openExamForModule(mod) {
     stopExamTimer();
     const isALevelTopic = ['h2math', 'h2fm', 'h3math'].includes(mod.pillar);
     const isOlyTopic = mod.pillar === 'olympiad';
-    const targetExamId = isALevelTopic ? `${mod.id}-prelim` : isOlyTopic ? `${mod.id}-a` : mod.id;
+    const targetExamId = isALevelTopic
+      ? (hasOwn(ALL_EXAMS, `${mod.id}-a`) ? `${mod.id}-a` : `${mod.id}-prelim`)
+      : isOlyTopic
+        ? `${mod.id}-a`
+        : mod.id;
     const targetEx = hasOwn(ALL_EXAMS, targetExamId) ? ALL_EXAMS[targetExamId] : null;
     state.selectedExamId = targetEx ? targetExamId : firstExamId;
     state.examFilter = isALevelTopic || isOlyTopic ? mod.pillar : 'nus';
@@ -588,6 +643,7 @@ const callbacks = {
     state.examTimerSec = ((targetEx && targetEx.durationMins) || (isALevelTopic || isOlyTopic ? 90 : 120)) * 60;
     persistState({ selectedExamId: state.selectedExamId });
     setTab('exams');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
   saveExamField(examId, field, qNum, value, rerender = false) {
     if (!hasOwn(ALL_EXAMS, examId)) return false;
@@ -1114,10 +1170,33 @@ const callbacks = {
   }
 };
 
+function syncSyllabusUi() {
+  const enabled = state.enabledSyllabuses || ALL_SYLLABUS_IDS;
+  const isFiltered = enabled.length < ALL_SYLLABUS_IDS.length;
+  const btn = document.getElementById('btnOpenSyllabuses');
+  if (btn) {
+    btn.textContent = isFiltered ? `📚 ${enabled.length} Syllabuses` : '📚 Syllabuses';
+    btn.classList.toggle('btn-primary', isFiltered);
+    btn.classList.toggle('btn-outline', !isFiltered);
+  }
+  const physTab = document.querySelector('.nav-tab[data-tab="physics"]');
+  const showPhys = isPillarEnabled(state, 'physics');
+  if (physTab) physTab.style.display = showPhys ? '' : 'none';
+  if (!showPhys && state.activeTab === 'physics') {
+    state.activeTab = 'academy';
+    document.querySelectorAll('.nav-tab').forEach((b) => {
+      b.classList.toggle('active', b.dataset.tab === 'academy');
+    });
+  }
+}
+
 function updateHeaderStats() {
-  const doneCount = ALL_MODULES.filter((m) => state.completedModules[m.id]).length;
+  const visibleMods = ALL_MODULES.filter((m) => isPillarEnabled(state, m.pillar));
+  const pool = visibleMods.length > 0 ? visibleMods : ALL_MODULES;
+  const doneCount = pool.filter((m) => state.completedModules[m.id]).length;
   const xpEl = document.getElementById('headerMasteryStat');
-  if (xpEl) xpEl.textContent = `${doneCount}/${ALL_MODULES.length} Modules`;
+  if (xpEl) xpEl.textContent = `${doneCount}/${pool.length} Modules`;
+  syncSyllabusUi();
 }
 
 function setTab(tab) {
@@ -1175,15 +1254,115 @@ function closeSettingsModal() {
   document.getElementById('aiSettingsModal')?.classList.remove('open');
 }
 
+function renderSyllabusModalBody() {
+  const body = document.getElementById('syllabusModalBody');
+  if (!body) return;
+  const activeSet = new Set(state.enabledSyllabuses || ALL_SYLLABUS_IDS);
+  body.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+      ${SYLLABUS_PRESETS.map(
+        (p) => `<button type="button" class="btn btn-xs btn-outline" data-syl-preset="${p.id}">${p.label}</button>`
+      ).join('')}
+    </div>
+    <div class="syl-check-grid">
+      ${SYLLABUS_TRACKS.map(
+        (t) => `<label class="syl-check-item ${activeSet.has(t.id) ? 'checked' : ''}">
+          <input type="checkbox" data-syl-track="${t.id}" ${activeSet.has(t.id) ? 'checked' : ''} />
+          <span>
+            <strong>${t.label}</strong>
+            <span class="muted" style="display:block;font-size:11.5px">${t.group}</span>
+          </span>
+        </label>`
+      ).join('')}
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <button type="button" class="btn btn-primary" id="btnDoneSyllabuses">Done</button>
+    </div>
+  `;
+
+  const applySelection = (nextIds) => {
+    const clean = sanitizeEnabledSyllabuses(nextIds);
+    state.enabledSyllabuses = clean;
+    persistState({ enabledSyllabuses: clean });
+    updateHeaderStats();
+    renderSyllabusModalBody();
+    renderActiveView();
+  };
+
+  body.querySelectorAll('[data-syl-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = SYLLABUS_PRESETS.find((p) => p.id === btn.dataset.sylPreset);
+      if (preset) applySelection(preset.ids);
+    });
+  });
+
+  body.querySelectorAll('[data-syl-track]').forEach((chk) => {
+    chk.addEventListener('change', () => {
+      const checked = [...body.querySelectorAll('[data-syl-track]:checked')].map((el) => el.dataset.sylTrack);
+      if (checked.length === 0) {
+        chk.checked = true;
+        showToast('Keep at least one syllabus selected.', 'info');
+        return;
+      }
+      applySelection(checked);
+    });
+  });
+
+  body.querySelector('#btnDoneSyllabuses')?.addEventListener('click', closeSyllabusModal);
+}
+
+function openSyllabusModal() {
+  renderSyllabusModalBody();
+  document.getElementById('syllabusModal')?.classList.add('open');
+}
+
+function closeSyllabusModal() {
+  document.getElementById('syllabusModal')?.classList.remove('open');
+}
+
+function openImageLightbox(src, alt = 'Handwritten working') {
+  if (!isSafeImageDataUrl(src)) return;
+  let overlay = document.getElementById('hwLightboxOverlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'hwLightboxOverlay';
+    overlay.className = 'hw-lightbox-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Handwritten working fullscreen view');
+    overlay.innerHTML = `
+      <button type="button" class="hw-lightbox-close" id="btnCloseHwLightbox" aria-label="Close fullscreen view">✕ Close</button>
+      <img class="hw-lightbox-img" id="hwLightboxImg" alt="Handwritten working" />
+    `;
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click', (e) => {
+      if (e.target === overlay || e.target.id === 'btnCloseHwLightbox') {
+        closeImageLightbox();
+      }
+    });
+  }
+  const img = overlay.querySelector('#hwLightboxImg');
+  if (img) {
+    img.src = src;
+    img.alt = alt || 'Handwritten working';
+  }
+  overlay.classList.add('open');
+}
+
+function closeImageLightbox() {
+  document.getElementById('hwLightboxOverlay')?.classList.remove('open');
+}
+
 // Bootstrap
 document.addEventListener('DOMContentLoaded', () => {
-  const examsTab = document.querySelector('.nav-tab[data-tab="exams"]');
-  if (examsTab) {
-    const totalExams = buildExamCatalog().length;
-    examsTab.innerHTML = `<span class="nav-icon">📝</span> Final Exams (${totalExams})`;
-  }
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     btn.addEventListener('click', () => setTab(btn.dataset.tab));
+  });
+
+  document.getElementById('btnOpenSyllabuses')?.addEventListener('click', openSyllabusModal);
+  document.getElementById('btnCloseSyllabusModal')?.addEventListener('click', closeSyllabusModal);
+  document.getElementById('syllabusModal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'syllabusModal') closeSyllabusModal();
   });
 
   document.getElementById('btnOpenBlankPage')?.addEventListener('click', () => {
@@ -1197,6 +1376,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const launchGlobalSearch = () => {
     openGlobalSearch({
+      state,
       onSelect: (target) => callbacks.jumpToTopicOrExam(target)
     });
   };
@@ -1239,9 +1419,26 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('aiSettingsModal')?.addEventListener('click', (e) => {
     if (e.target.id === 'aiSettingsModal') closeSettingsModal();
   });
+  document.addEventListener('click', (e) => {
+    const img = e.target?.closest?.('[data-hw-lightbox]');
+    if (!img) return;
+    const src = img.getAttribute('src') || img.dataset.hwLightbox;
+    if (src && isSafeImageDataUrl(src)) {
+      openImageLightbox(src, img.getAttribute('alt') || 'Handwritten working');
+    }
+  });
+
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && document.getElementById('aiSettingsModal')?.classList.contains('open')) {
-      closeSettingsModal();
+    if (e.key === 'Escape') {
+      if (document.getElementById('hwLightboxOverlay')?.classList.contains('open')) {
+        closeImageLightbox();
+      }
+      if (document.getElementById('aiSettingsModal')?.classList.contains('open')) {
+        closeSettingsModal();
+      }
+      if (document.getElementById('syllabusModal')?.classList.contains('open')) {
+        closeSyllabusModal();
+      }
     }
   });
 
@@ -1274,7 +1471,9 @@ document.addEventListener('DOMContentLoaded', () => {
       reviewSrs: state.reviewSrs,
       reviewResolved: state.reviewResolved,
       topicStatus: state.topicStatus,
-      mixedDrillHistory: state.mixedDrillHistory
+      mixedDrillHistory: state.mixedDrillHistory,
+      enabledSyllabuses: state.enabledSyllabuses,
+      drillPacing: state.drillPacing
     };
     const blob = new Blob([JSON.stringify(safeBackup, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1311,7 +1510,9 @@ document.addEventListener('DOMContentLoaded', () => {
         'reviewSrs',
         'reviewResolved',
         'topicStatus',
-        'mixedDrillHistory'
+        'mixedDrillHistory',
+        'enabledSyllabuses',
+        'drillPacing'
       ];
       if (!isPlainObj(parsed) || !validKeys.some((k) => k in parsed)) {
         showToast('Invalid backup file: no recognized study progress fields found.', 'error');
@@ -1375,6 +1576,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (isPlainObj(parsed.topicStatus)) nextPatch.topicStatus = sanitizeTopicStatus(parsed.topicStatus);
       if (Array.isArray(parsed.mixedDrillHistory)) {
         nextPatch.mixedDrillHistory = sanitizeMixedDrillHistory(parsed.mixedDrillHistory);
+      }
+      if (Array.isArray(parsed.enabledSyllabuses)) {
+        nextPatch.enabledSyllabuses = sanitizeEnabledSyllabuses(parsed.enabledSyllabuses);
+      }
+      if (isPlainObj(parsed.drillPacing)) {
+        nextPatch.drillPacing = sanitizeDrillPacing(parsed.drillPacing);
       }
 
       const ok = persistState(nextPatch, { silent: true });

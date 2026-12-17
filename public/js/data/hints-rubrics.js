@@ -77,7 +77,47 @@ export const CURATED_HINTS = [
     hint: 'Redraw the circuit to identify series/parallel blocks clearly, apply $V = E - Ir$ to each source, and check whether the galvanometer is at null balance (zero branch current).'
   },
 
-  // ---- Olympiad / H3 / Pure Math Patterns (Zero Method-Name Spoilers!) ----
+  // ---- H2 Math (9758) / H2 FM (9649) / H3 Math (9820) / Olympiad / NUS Patterns (Prompt-Only, Zero Solution Peeking!) ----
+  {
+    physicsOnly: false,
+    pattern: /derived\s+graph|y\s*=\s*\\frac\{1\}\{f\(x\)\}|1\/f\(x\)|y\s*=\s*f'\(x\)|y\s*=\s*f\(\|x\|\)|y\s*=\s*\|f\(x\)\|/i,
+    hint: 'Map the key features of $y = f(x)$ systematically first: vertical asymptotes, horizontal/oblique asymptotes, $x$- and $y$-intercepts, stationary points, and sign regions — then apply the transformation rule to each feature one by one.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /inverse\s+function|f\^\{?-1\}?|one-to-one|self-inverse|composite|range\s+of\s+f/i,
+    hint: 'Check the exact domain of $f$ first (a quick sketch or monotonicity check tells you both the range and whether $f$ is one-to-one). Remember $\\mathrm{D}_{f^{-1}} = \\mathrm{R}_f$ and the reflection in $y = x$.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /inequalit|modulus|\|.*\|.*(?:<|>|\\le|\\ge)|set\s+of\s+values\s+of/i,
+    hint: 'Do not cross-multiply by an expression whose sign can change. Move everything to one side over a single common denominator (or compare graphs/critical points) and test the sign on each interval.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /arithmetic\s+progression|geometric\s+progression|common\s+difference|common\s+ratio|sum\s+to\s+infinity|recurrence|u_\{n\+1\}|S_n/i,
+    hint: 'Write out the first few terms ($n = 1, 2, 3$) to spot the pattern and check boundary cases ($n = 1$ vs $n \\ge 2$). Express all unknowns in terms of the first term and common difference/ratio (or characteristic roots if second-order).'
+  },
+  {
+    physicsOnly: false,
+    pattern: /polar\s+(?:curve|equation|coord)|r\s*=.*(?:\\cos|\\sin)|dr\/d\\theta|\\frac\{dr\}\{d\\theta\}/i,
+    hint: 'Check where $r \\ge 0$ and locate the exact $\\theta$-limits (especially tangents at the pole where $r = 0$) before setting up the area $\\frac{1}{2}\\int r^2\\,d\\theta$ or converting $x = r\\cos\\theta$, $y = r\\sin\\theta$ for horizontal/vertical tangents.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /conic|ellipse|hyperbola|parabola|asymptote.*hyperbola|focus|foci|directrix|tangent.*(?:ellipse|hyperbola|parabola)/i,
+    hint: 'Write the conic in standard form or parametrise a point on the curve first, check whether vertical tangents or special parameter values need separate handling, and look for symmetric relations (sum/product of roots) when a chord or pair of tangents appears.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /newton-raphson|fixed-point|staircase|cobweb|simpson|improved\s+euler|euler\s+method|numerical/i,
+    hint: 'Check the exact iteration formula, step size $h$, and convergence condition (e.g. $|g\'(\\alpha)| < 1$ for fixed-point iteration, or concavity/sign of $f\'$ for Newton-Raphson) before carrying intermediate values to extra decimal places.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /partial\s+deriv|tangent\s+plane|hessian|f_\{xx\}|f_\{xy\}|stationary\s+point.*two\s+variables|multivariable|chain\s+rule.*\\partial/i,
+    hint: 'Compute the first-order partial derivatives $f_x, f_y$ carefully holding the other variable constant, solve $f_x = 0$ and $f_y = 0$ simultaneously without losing cases, then use $D = f_{xx}f_{yy} - f_{xy}^2$ (or the tangent plane normal) to classify.'
+  },
   {
     physicsOnly: false,
     pattern: /pigeonhole|dirichlet|box principle/i,
@@ -105,8 +145,8 @@ export const CURATED_HINTS = [
   },
   {
     physicsOnly: false,
-    pattern: /invariant|monovariant|parity|colouring|coloring|chessboard|game|strategy/i,
-    hint: 'Track what happens to a simple quantity—such as parity, sum modulo $m$, or alternating cell colour—after a single legal move, and check if it stays unchanged or strictly decreases.'
+    pattern: /invariant|monovariant|parity|colouring|coloring|chessboard|game|strategy|tournament/i,
+    hint: 'Track what happens to a simple quantity—such as parity, sum modulo $m$, extremal degree, or alternating cell colour—after a single legal move, and check if it stays unchanged or strictly decreases.'
   },
   {
     physicsOnly: false,
@@ -115,7 +155,7 @@ export const CURATED_HINTS = [
   },
   {
     physicsOnly: false,
-    pattern: /modular|congruence|divisib|fermat|euler.*totient|lifting the exponent|lte|chinese remainder|quadratic residue/i,
+    pattern: /modular|congruence|divisib|fermat|euler.*totient|lifting the exponent|lte|chinese remainder|quadratic residue|\\pmod/i,
     hint: 'Test small cases and reduce the equation modulo a well-chosen prime or prime power (often $3, 4, 8,$ or $p$ dividing a coefficient) to restrict the possible remainders or exponents.'
   },
   {
@@ -125,18 +165,28 @@ export const CURATED_HINTS = [
   },
   {
     physicsOnly: false,
-    pattern: /differential equation|integrating factor|separable|second-order|homogeneous.*de|characteristic equation/i,
-    hint: 'Classify the equation\'s structure first (separable, first-order linear, exact substitution, or constant-coefficient) and find the general solution with arbitrary constant(s) before applying initial conditions.'
+    pattern: /differential equation|integrating factor|separable|second-order|homogeneous.*de|characteristic equation|\\frac\{d\^2y\}\{dx\^2\}|\\frac\{dy\}\{dx\}/i,
+    hint: 'Classify the differential equation\'s structure first (separable, first-order linear with integrating factor, substitution-reducible, or constant-coefficient second-order) and include arbitrary constant(s) before applying initial conditions.'
   },
   {
     physicsOnly: false,
-    pattern: /eigenvalue|eigenvector|diagonalis|rank-nullity|jordan|spectral|svd|orthogonal/i,
-    hint: 'Check the kernel/image dimensions or compute $\\det(A - \\lambda I) = 0$ carefully, and verify whether algebraic and geometric multiplicities match before assuming a basis of eigenvectors exists.'
+    pattern: /eigenvalue|eigenvector|diagonalis|rank-nullity|kernel|image|linear\s+transformation|jordan|spectral|svd|orthogonal/i,
+    hint: 'Check the kernel/image dimensions via row reduction or compute $\\det(A - \\lambda I) = 0$ carefully, and verify whether algebraic and geometric multiplicities match before assuming diagonalisability.'
   },
   {
     physicsOnly: false,
-    pattern: /hypothesis test|p-value|significance level|confidence interval|chi-squared|wilcoxon|sign test|t-test|z-test/i,
-    hint: 'State $H_0$ and $H_1$ clearly (checking one-tailed vs. two-tailed), verify the distribution and variance of the test statistic under $H_0$, and compare the $p$-value or critical region against $\\alpha$.'
+    pattern: /hypothesis test|p-value|significance level|confidence interval|chi-squared|wilcoxon|sign test|t-test|z-test|claim|median|population mean/i,
+    hint: 'State $H_0$ and $H_1$ clearly in terms of the population parameter (checking one-tailed vs. two-tailed), identify the appropriate test statistic and its distribution/assumptions under $H_0$, and compare the $p$-value or critical region against $\\alpha$.'
+  },
+  {
+    physicsOnly: false,
+    pattern: /correlation|regression|scatter|product moment|least squares|linearise|linearize/i,
+    hint: 'Inspect whether the relationship is linear or curved (check scatter trend and $|r|$), verify which variable is independent vs. dependent, and check whether any prediction lies within the data range (interpolation vs. extrapolation).'
+  },
+  {
+    physicsOnly: false,
+    pattern: /probability|arrang|permut|combinat|seated|committee|ways|random variable|expectation|variance|pdf|cdf|density function|sample mean|central limit/i,
+    hint: 'Define the events or random variable(s) clearly with their exact assumptions (independence, constant rate/probability, with or without replacement), check whether complementary counting or conditioning simplifies the calculation, and verify total probability sums/integrates to $1$.'
   },
   {
     physicsOnly: false,
@@ -145,18 +195,18 @@ export const CURATED_HINTS = [
   },
   {
     physicsOnly: false,
-    pattern: /vector|plane|line.*intersect|foot of perpendicular|skew|normal vector|dot product|cross product/i,
+    pattern: /vector|plane|line.*intersect|foot of perpendicular|skew|normal vector|dot product|cross product|projection/i,
     hint: 'Sketch the geometric relationship (direction vectors vs. plane normals), express a general point on the line in parametric form $\\mathbf{r} = \\mathbf{a} + \\lambda\\mathbf{d}$, and translate perpendicularity into a zero dot product.'
   },
   {
     physicsOnly: false,
     pattern: /complex|argand|de moivre|roots of unity|locus|conjugate/i,
-    hint: 'Decide first whether Cartesian form ($z = x + iy$) or geometric/modulus-argument properties simplify the condition faster, and remember that non-real roots come in conjugate pairs only when all coefficients are real.'
+    hint: 'Decide first whether Cartesian form ($z = x + iy$) or modulus-argument geometry simplifies the condition faster, and remember that non-real roots come in conjugate pairs only when all polynomial coefficients are real.'
   },
   {
     physicsOnly: false,
-    pattern: /improper integral|reduction formula|integration by parts|maclaurin|taylor/i,
-    hint: 'Check for singularities or infinite limits first, pick $u$ and $dv$ so differentiation simplifies the integrand, and evaluate boundary terms via explicit limits rather than plugging in $\\infty$.'
+    pattern: /improper integral|reduction formula|integration by parts|maclaurin|taylor|volume of revolution|arc length|surface area|parametric|rate of change|stationary|maximum|minimum/i,
+    hint: 'Identify the exact calculus structure from the prompt (chain/product/implicit/parametric rule, substitution vs. parts, Maclaurin differentiation vs. standard expansion, or boundary limits) and check domain/endpoint conditions before evaluating.'
   },
   {
     physicsOnly: false,
@@ -212,51 +262,31 @@ function sanitizeFirstStep(rawStep) {
 }
 
 /**
- * Generates a spoiler-free 1-2 sentence strategic hint without ever revealing
- * the final numerical answer or full proof.
- *
- * @param {object} params
- * @param {string} [params.prompt]
- * @param {string} [params.solution]
- * @param {string} [params.topic]
- * @param {boolean} [params.isPhysics=false]
- * @returns {string}
+ * Generates a spoiler-free 1-2 sentence strategic hint strictly from the QUESTION prompt
+ * (NEVER inspecting `solution`), so hints train problem-recognition instead of leaking steps.
  */
-export function getProgressiveHint({ prompt = '', solution = '', topic = '', isPhysics = false } = {}) {
+export function getProgressiveHint({ prompt = '', topic = '', isPhysics = false } = {}) {
   const safePrompt = String(prompt || '');
-  const safeSolution = String(solution || '');
   const safeTopic = String(topic || '');
-  const combined = `${safeTopic} ${safePrompt} ${safeSolution}`;
+  const promptAndTopic = `${safePrompt} ${safeTopic}`;
 
-  // 1. Check curated high-signal patterns first (respecting physics vs math domain)
+  // 1. Check curated high-signal patterns strictly against the question prompt & topic
   for (const entry of CURATED_HINTS) {
     if (entry.physicsOnly && !isPhysics) continue;
     if (!entry.physicsOnly && isPhysics) continue;
-    if (entry.pattern.test(combined)) {
+    if (entry.pattern.test(safePrompt)) {
+      return entry.hint;
+    }
+  }
+  for (const entry of CURATED_HINTS) {
+    if (entry.physicsOnly && !isPhysics) continue;
+    if (!entry.physicsOnly && isPhysics) continue;
+    if (entry.pattern.test(promptAndTopic)) {
       return entry.hint;
     }
   }
 
-  // 2. Try extracting a safe, non-spoiler opening setup from the solution
-  if (safeSolution.trim()) {
-    const firstSentence = safeSolution
-      .split(/(?<=[.!?])\s+|\n+/)
-      .map(line => line.trim())
-      .find(line => line.length >= 18 && !/^\s*(?:answer|final answer|ans)\s*[:=]/i.test(line));
-
-    const cleaned = sanitizeFirstStep(firstSentence);
-    // Only use extracted step if it looks substantive, isn't mostly digits, and doesn't leak an exact result
-    const digitRatio = cleaned ? (cleaned.replace(/[^0-9]/g, '').length / cleaned.length) : 1;
-    if (cleaned && cleaned.length >= 25 && digitRatio < 0.22 && !/\b(?:answer|exact value)\b/i.test(cleaned)) {
-      const opening = cleaned.charAt(0).toLowerCase() + cleaned.slice(1);
-      const prefix = isPhysics
-        ? 'Start by setting up the governing physical relation before substituting values: '
-        : 'Start by organizing the opening structure before simplifying: ';
-      return `${prefix}${opening}${/[.!?]$/.test(opening) ? '' : '.'}`;
-    }
-  }
-
-  // 3. Fallback domain-specific strategic nudge
+  // 2. Fallback domain-specific strategic nudge derived purely from prompt command cues
   if (isPhysics) {
     return 'Start by listing the given quantities in SI units, identifying the governing physical law or conserved quantity, and writing the symbolic equation before substituting any numbers.';
   }
@@ -334,26 +364,9 @@ function stripMarkTags(text) {
     .trim();
 }
 
-function balanceTruncate(text, maxLen = 115) {
+function cleanInlineMathText(text) {
   let t = String(text || '').replace(/\$\$/g, '$').replace(/\s+/g, ' ').trim();
   if (!t) return '';
-  if (t.length > maxLen) {
-    // Try not to truncate in the middle of $...$
-    let cut = t.slice(0, maxLen - 1);
-    const dollars = (cut.match(/(?<!\\)\$/g) || []).length;
-    if (dollars % 2 === 1) {
-      const nextDollar = t.indexOf('$', cut.length);
-      if (nextDollar !== -1 && nextDollar <= maxLen + 28) {
-        cut = t.slice(0, nextDollar + 1);
-      } else {
-        const prevDollar = cut.lastIndexOf('$');
-        if (prevDollar > 12) cut = cut.slice(0, prevDollar);
-      }
-    } else {
-      cut = cut.replace(/\s+\S*$/, '');
-    }
-    t = cut.trim() + '…';
-  }
   const finalDollars = (t.match(/(?<!\\)\$/g) || []).length;
   if (finalDollars % 2 === 1) {
     const last = t.lastIndexOf('$');
@@ -363,78 +376,78 @@ function balanceTruncate(text, maxLen = 115) {
 }
 
 /**
- * Returns 3 escalating, question-specific, KaTeX-safe hints:
- *   [0] Level 1 — Strategy Nudge (zero spoiler)
- *   [1] Level 2 — First Key Step / Opening Setup (question-specific from solution)
- *   [2] Level 3 — Mid-Solution Milestone / Next-Part Bridge (question-specific from solution)
+ * Extracts question-driven structural cues strictly from `prompt` (never from `solution`).
  */
-export function getMultiLevelHints({ prompt = '', solution = '', topic = '', isPhysics = false } = {}) {
-  const safePrompt = String(prompt || '');
-  const safeSolution = String(solution || '');
+function analyzePromptCues(prompt, isPhysics) {
+  const p = String(prompt || '');
+  const parts = [...p.matchAll(/(?:^|\n)\s*(?:\*\*)?\(([a-z]|[ivx]+)\)(?:\*\*)?/gi)].map((m) => `(${m[1].toLowerCase()})`);
+  const hasHence = /\bhence\b/i.test(p);
+  const hasShowThat = /\b(?:show\s+that|prove\s+that|prove\s+the)\b/i.test(p);
+  const hasExact = /\bexact(?:\s+value|\s+form|\s+area|\s+volume|\s+solution)?\b/i.test(p);
+  const hasSketch = /\bsketch\b/i.test(p);
+  const hasExplain = /\b(?:explain|justify|comment|state\s+two|state\s+an\s+assumption)\b/i.test(p);
+  const hasParam = /\b(?:constant|parameter|real\s+number|positive\s+integer)\s+\$?[a-zA-Z]\$?/i.test(p) || /\bwhere\s+\$?[a-zA-Z]\s*(?:>|<|\\ge|\\le|\\ne)/i.test(p);
+  const hasDomain = /\bfor\s+\$?[^$\n]{2,40}(?:<|>|\\le|\\ge|\\in|\\ne)[^$\n]{1,30}\$?/i.test(p);
+  const hasLimit = /\b(?:as\s+\$?[a-z]\s*\\to\s*\\infty|long\s+run|steady\s+state|limiting|converge|diverge)\b/i.test(p);
+  const hasLeastN = /\b(?:least|smallest|largest|greatest)\s+(?:positive\s+)?integer\b/i.test(p);
 
-  // Level 1: High-level strategic nudge (no spoilers)
-  const level1 = getProgressiveHint({ prompt: safePrompt, solution: '', topic, isPhysics });
-
-  // Extract clean sequential steps across the solution (stripping [M1]/[A1]/[B1] tags)
-  const cleanSol = stripMarkTags(safeSolution);
-  const steps = splitSolutionStepsSafe(cleanSol)
-    .map((st) => st.replace(/^\s*(?:\*\*)?\([a-z]\)(?:\([ivx]+\))?(?:\*\*)?\s*[:\-]?\s*/i, '').trim())
-    .filter((st) => st.length >= 10);
-
-  // Level 2: Opening concrete setup / equation from this specific question
-  let level2 = '';
-  if (steps.length > 0) {
-    // Strip the very last "= final" if step 0 is short & contains the whole answer
-    let s0 = steps[0];
-    if (steps.length === 1 && s0.includes('\\implies')) {
-      s0 = s0.split(/\\implies/)[0].trim();
-      const d = (s0.match(/(?<!\\)\$/g) || []).length;
-      if (d % 2 === 1) s0 += '$';
-    }
-    level2 = `Opening step: ${balanceTruncate(s0, 140)}`;
+  const level2Bits = [];
+  if (hasShowThat) {
+    level2Bits.push('Because the prompt asks you to **show/prove** a given target, start strictly from the given expressions or LHS and work forward — never substitute the target result back in as an assumption.');
+  } else if (hasSketch) {
+    level2Bits.push('List every invariant feature requested or implied by the prompt (intercepts, asymptotes, stationary points, endpoints/behaviour as $|x|\\to\\infty$) before drawing the curve.');
+  } else if (hasExact) {
+    level2Bits.push('The prompt requires an **exact** form — keep surds, $\\pi$, $e$, and logarithms symbolic throughout rather than rounding on the GC prematurely.');
+  } else if (isPhysics) {
+    level2Bits.push('Translate each physical condition in the prompt into symbols and SI units first, and check which quantities stay constant or conserved across the process.');
   } else {
-    level2 = isPhysics
-      ? 'Write down the exact governing equation linking the given quantities first, check all SI unit conversions, and isolate the target unknown symbolically.'
-      : 'Write down the governing equation or definition from the given conditions, check any domain/sign restrictions, and simplify before solving.';
+    level2Bits.push('Isolate every given relation and unknown in the prompt first, then decide which single equation or representation eliminates the most clutter in one step.');
   }
 
-  // Level 3: Mid-solution checkpoint or Part (b) opening setup
-  let level3 = '';
-  const partBSeg = extractSolutionSegment(cleanSol, '(b)');
-  if (partBSeg) {
-    const bSteps = splitSolutionStepsSafe(partBSeg);
-    if (bSteps.length > 0) {
-      let b0 = bSteps[0];
-      if (bSteps.length === 1 && b0.includes('\\implies')) {
-        b0 = b0.split(/\\implies/)[0].trim();
-        const d = (b0.match(/(?<!\\)\$/g) || []).length;
-        if (d % 2 === 1) b0 += '$';
-      }
-      level3 = `For Part (b) / continuation: ${balanceTruncate(b0, 145)}`;
-    }
+  if (hasDomain || hasParam) {
+    level2Bits.push('Pay close attention to the parameter/domain restrictions stated in the stem — they usually dictate which root, sign, or branch to reject.');
   }
-  if (!level3 && steps.length >= 3) {
-    const midIdx = Math.floor(steps.length / 2);
-    level3 = `Key intermediate milestone: ${balanceTruncate(steps[midIdx], 145)}`;
-  } else if (!level3 && steps.length === 2) {
-    let s1 = steps[1];
-    if (s1.includes('\\implies')) {
-      s1 = s1.split(/\\implies/)[0].trim();
-      const d = (s1.match(/(?<!\\)\$/g) || []).length;
-      if (d % 2 === 1) s1 += '$';
-    }
-    level3 = `Next step to connect: ${balanceTruncate(s1, 145)}`;
+
+  const level3Bits = [];
+  if (hasHence && parts.length >= 2) {
+    level3Bits.push(`Notice the **"Hence"** bridge across ${parts.slice(0, 3).join(' → ')}: compare the new expression directly with your earlier result to spot the exact substitution, sign flip, or scaling factor rather than restarting from scratch.`);
+  } else if (parts.length >= 2) {
+    level3Bits.push(`Check how ${parts[0]} feeds into ${parts[1]}${parts[2] ? ` and ${parts[2]}` : ''}: look for a shared parameter, identity, or geometric quantity carried forward between parts.`);
   }
-  if (!level3) {
-    level3 = isPhysics
-      ? 'Check sign conventions, substitute known constants carefully, and verify your final answer has the right order of magnitude and SI units.'
-      : 'Check all roots/cases against the domain constraints, verify boundary or equality conditions, and simplify to exact form.';
+
+  if (hasLeastN) {
+    level3Bits.push('For the integer threshold condition, check the inequality direction carefully (especially if dividing by a negative logarithm) and test the boundary integer values directly to confirm your cutoff is sharp.');
+  } else if (hasLimit) {
+    level3Bits.push('For limiting/long-run behaviour, examine which terms decay to $0$ (verify $|r| < 1$ or exponential sign) and interpret the limit in the context of the problem.');
+  } else if (hasExplain) {
+    level3Bits.push('For explanation/context parts, tie your mathematical condition directly to the real-world scenario described in the prompt — generic textbook phrasing alone rarely earns full credit.');
+  } else if (isPhysics) {
+    level3Bits.push('Before finishing, check sign conventions, significant figures (typically 2–3 s.f.), and SI units against the physical reasonableness of your answer.');
+  } else {
+    level3Bits.push('Before finishing, verify all candidate solutions against domain/boundary constraints (e.g. $\\ln(\\cdot) > 0$, denominators $\\ne 0$, angle intervals) and check whether exact form or 3 s.f. is required.');
   }
+
+  return {
+    level2: level2Bits.join(' '),
+    level3: level3Bits.join(' ')
+  };
+}
+
+/**
+ * Returns 3 escalating, 100% question-driven hints (NEVER reading `solution`):
+ *   [0] Level 1 — Strategy & Concept Trigger (from prompt cues)
+ *   [1] Level 2 — Opening Setup & Constraints (from prompt structure & command words)
+ *   [2] Level 3 — Bridging Parts & Verification Check (from prompt multi-part & edge cues)
+ */
+export function getMultiLevelHints({ prompt = '', topic = '', isPhysics = false } = {}) {
+  const safePrompt = String(prompt || '');
+  const level1 = getProgressiveHint({ prompt: safePrompt, topic, isPhysics });
+  const { level2, level3 } = analyzePromptCues(safePrompt, isPhysics);
 
   return [
-    { level: 1, title: 'Level 1 · Strategy', text: level1 },
-    { level: 2, title: 'Level 2 · First Key Step', text: level2 },
-    { level: 3, title: 'Level 3 · Key Milestone', text: level3 }
+    { level: 1, title: 'Level 1 · Prompt Cue & Strategy', text: level1 },
+    { level: 2, title: 'Level 2 · Setup & Constraints', text: level2 },
+    { level: 3, title: 'Level 3 · Connecting Parts & Check', text: level3 }
   ];
 }
 
@@ -518,7 +531,7 @@ function extractInlineTaggedSteps(solutionSeg) {
       out.push({
         code,
         marks: pts,
-        text: balanceTruncate(clause || 'Valid step & justification', 120)
+        text: cleanInlineMathText(clause || 'Valid step & justification')
       });
     }
     lastEnd = match.index + match[0].length;
@@ -556,7 +569,7 @@ function extractAnswerKeyPreview(seg) {
   if (dollarCount % 2 === 1 && firstDollar > 0) {
     tail = '$' + tail;
   }
-  return balanceTruncate(tail, 108);
+  return cleanInlineMathText(tail);
 }
 
 /**
@@ -602,7 +615,7 @@ function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isP
 
   if (m === 1) {
     const code = conceptual ? 'B1' : 'A1';
-    const desc = keyAns || (steps[0] ? balanceTruncate(steps[0], 115) : cmd.cue || 'Exact final answer');
+    const desc = keyAns || (steps[0] ? cleanInlineMathText(steps[0]) : cmd.cue || 'Exact final answer');
     push(code, desc, 1);
     return items;
   }
@@ -637,11 +650,11 @@ function buildPartCheckpoints({ partLabel, marks, snippet, solutionSeg = '', isP
         desc = `Final result: ${keyAns}`;
       } else if (steps.length >= targetSlots) {
         const stepIdx = Math.min(steps.length - 1, Math.floor((s / targetSlots) * steps.length));
-        desc = balanceTruncate(steps[stepIdx], 115);
+        desc = cleanInlineMathText(steps[stepIdx]);
       } else {
         const stepIdx = Math.min(steps.length - 1, s);
         if (s < steps.length) {
-          desc = balanceTruncate(steps[stepIdx], 115);
+          desc = cleanInlineMathText(steps[stepIdx]);
         } else if (isLast && keyAns) {
           desc = `Final result: ${keyAns}`;
         } else {

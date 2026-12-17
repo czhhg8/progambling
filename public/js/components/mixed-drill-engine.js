@@ -7,6 +7,7 @@ import { PHYSICS_PRACTICE_QUESTIONS } from '../data/physics-practice.js';
 import { HIDDEN_DRILL_BANK_H2 } from '../data/drill-bank-h2.js';
 import { HIDDEN_DRILL_BANK_FM } from '../data/drill-bank-fm.js';
 import { HIDDEN_DRILL_BANK_H3 } from '../data/drill-bank-h3.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 const HIDDEN_DRILL_BANK = {
   ...HIDDEN_DRILL_BANK_H2,
@@ -654,6 +655,7 @@ export function generateMixedDrill(
   const analytics = computeTopicAnalytics(state);
 
   const eligibleAll = ALL_TRACKABLE_TOPICS.filter((t) => {
+    if (!isPillarEnabled(state, t.pillar)) return false;
     if (!matchesScope(t, subjectFilter)) return false;
     const qs = pool.get(t.id) || [];
     return qs.length > 0;

@@ -7,6 +7,7 @@ import { PHYSICS_FORMULA_SHEET, PHYSICS_DEFINITION_CARDS } from '../data/physics
 import { MODULE_GLOSSARY } from '../data/module-glossary.js';
 import { QUANT_BRAINTEASERS } from '../data/quant-brainteasers.js';
 import { getMathDiagramsForModule, getPhysicsDiagramsForTopic } from './svg-diagrams.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 const PILLAR_LABELS = {
   h2math: 'H2 Math',
@@ -36,6 +37,7 @@ let _openState = {
   category: 'all',
   activeIdx: 0,
   results: [],
+  state: null,
   onSelect: null
 };
 
@@ -218,8 +220,9 @@ function buildSearchIndex() {
   return items;
 }
 
-export function queryGlobalSearch(rawQuery, category = 'all', limit = 30) {
-  const index = buildSearchIndex();
+export function queryGlobalSearch(rawQuery, category = 'all', limit = 30, state = null) {
+  const rawIndex = buildSearchIndex();
+  const index = state ? rawIndex.filter((it) => isPillarEnabled(state, it.pillar)) : rawIndex;
   const q = String(rawQuery || '').trim().toLowerCase();
   const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
 
@@ -273,7 +276,7 @@ function ensureModalEl() {
           type="search"
           id="gsSearchInput"
           class="gs-input"
-          placeholder="Search all 74 topics, 140 exams, formulas, definitions, diagrams..."
+          placeholder="Search topics, exams, formulas, definitions, diagrams..."
           autocomplete="off"
         />
         <kbd class="gs-kbd">ESC</kbd>
@@ -348,7 +351,16 @@ function renderResults() {
   const countEl = document.getElementById('gsResultCount');
   if (!catBar || !listEl) return;
 
-  catBar.innerHTML = CATEGORIES.map(
+  const enabledIndex = _openState.state
+    ? buildSearchIndex().filter((it) => isPillarEnabled(_openState.state, it.pillar))
+    : buildSearchIndex();
+  const presentCats = new Set(enabledIndex.map((it) => it.category));
+  const visibleCats = CATEGORIES.filter((c) => c.id === 'all' || presentCats.has(c.id));
+  if (!visibleCats.some((c) => c.id === _openState.category)) {
+    _openState.category = 'all';
+  }
+
+  catBar.innerHTML = visibleCats.map(
     (c) =>
       `<button class="pill ${_openState.category === c.id ? 'active' : ''}" data-gs-cat="${c.id}" type="button">${escapeHtml(c.label)}</button>`
   ).join('');
@@ -362,7 +374,7 @@ function renderResults() {
     });
   });
 
-  const results = queryGlobalSearch(_openState.query, _openState.category, 32);
+  const results = queryGlobalSearch(_openState.query, _openState.category, 32, _openState.state);
   _openState.results = results;
   if (_openState.activeIdx >= results.length) _openState.activeIdx = 0;
 
@@ -422,9 +434,10 @@ function renderResults() {
   });
 }
 
-export function openGlobalSearch({ onSelect, initialQuery = '' } = {}) {
+export function openGlobalSearch({ state = null, onSelect, initialQuery = '' } = {}) {
   const modal = ensureModalEl();
   _openState.isOpen = true;
+  _openState.state = state;
   _openState.onSelect = onSelect || null;
   if (initialQuery) _openState.query = initialQuery;
   _openState.activeIdx = 0;

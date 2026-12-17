@@ -18,6 +18,7 @@ import { NUANCES_NUS } from '../data/module-nuances-nus.js';
 import { ACTIVE_RECALL_CHECKS } from '../data/active-recall.js';
 import { getMathDiagramsForModule } from './svg-diagrams.js';
 import { mountMathLab, unmountMathLab } from './math-labs.js';
+import { isPillarEnabled } from '../data/syllabus-filter.js';
 
 const MODULE_TRY_EXAMPLES = { ...NUS_TRY_EXAMPLES, ...ALEVEL_TRY_EXAMPLES, ...OLYMPIAD_TRY_EXAMPLES };
 const MODULE_NUANCES = { ...NUANCES_ALEVEL_OLY, ...NUANCES_NUS };
@@ -459,35 +460,46 @@ export function renderCurriculumView(container, state, callbacks) {
   const prevList = container.querySelector('.module-list');
   if (prevList) savedSidebarScrollTop = prevList.scrollTop;
 
-  const activePillar = state.academyFilter || 'all';
+  const enabledModules = ALL_MODULES.filter((m) => isPillarEnabled(state, m.pillar));
+  const baseModules = enabledModules.length > 0 ? enabledModules : ALL_MODULES;
+  const activePillar =
+    state.academyFilter && state.academyFilter !== 'all' && isPillarEnabled(state, state.academyFilter)
+      ? state.academyFilter
+      : 'all';
   const search = (state.academySearch || '').toLowerCase().trim();
   const completed = state.completedModules || {};
 
-  const filtered = ALL_MODULES.filter((m) => matchesAcademyModule(m, activePillar, search));
+  const filtered = baseModules.filter((m) => matchesAcademyModule(m, activePillar, search));
 
   const activeMod =
-    ALL_MODULES.find((m) => m.id === state.selectedModuleId) ||
+    baseModules.find((m) => m.id === state.selectedModuleId) ||
     filtered[0] ||
-    ALL_MODULES[0];
+    baseModules[0];
 
+  const isALevelMath = ['h2math', 'h2fm', 'h3math'].includes(activeMod.pillar);
   const isTopicExamPillar = ['h2math', 'h2fm', 'h3math', 'olympiad'].includes(activeMod.pillar);
+  const insightLabel = isALevelMath
+    ? 'Exam Insight'
+    : activeMod.pillar === 'olympiad'
+      ? 'Olympiad Insight'
+      : 'Quant Desk Insight';
 
   const computeProgress = () => {
-    const totalDone = ALL_MODULES.filter((m) => completed[m.id]).length;
-    const totalPct = Math.round((totalDone / ALL_MODULES.length) * 100);
+    const totalDone = baseModules.filter((m) => completed[m.id]).length;
+    const totalPct = baseModules.length ? Math.round((totalDone / baseModules.length) * 100) : 0;
     if (activePillar !== 'all') {
-      const pillarMods = ALL_MODULES.filter((m) => m.pillar === activePillar);
+      const pillarMods = baseModules.filter((m) => m.pillar === activePillar);
       const pDone = pillarMods.filter((m) => completed[m.id]).length;
       const pPct = pillarMods.length ? Math.round((pDone / pillarMods.length) * 100) : 0;
       return {
         label: `${PILLAR_NAMES[activePillar] || activePillar} Mastery`,
-        text: `${pDone} / ${pillarMods.length} (${pPct}%) · All ${totalDone}/${ALL_MODULES.length}`,
+        text: `${pDone} / ${pillarMods.length} (${pPct}%)`,
         pct: pPct
       };
     }
     return {
       label: 'Quant Mastery',
-      text: `${totalDone} / ${ALL_MODULES.length} (${totalPct}%)`,
+      text: `${totalDone} / ${baseModules.length} (${totalPct}%)`,
       pct: totalPct
     };
   };
@@ -518,14 +530,14 @@ export function renderCurriculumView(container, state, callbacks) {
             <div class="progress-fill" id="academyProgressFill" style="width:${prog.pct}%"></div>
           </div>
           <div class="pillar-pills">
-            <button class="pill ${activePillar === 'all' ? 'active' : ''}" data-pillar="all">All (${ALL_MODULES.length})</button>
-            <button class="pill ${activePillar === 'h2math' ? 'active' : ''}" data-pillar="h2math">H2 Math (${H2_MATH_MODULES.length})</button>
-            <button class="pill ${activePillar === 'h2fm' ? 'active' : ''}" data-pillar="h2fm">H2 FM (${H2_FM_MODULES.length})</button>
-            <button class="pill ${activePillar === 'h3math' ? 'active' : ''}" data-pillar="h3math">H3 Math (${H3_MATH_MODULES.length})</button>
-            <button class="pill ${activePillar === 'olympiad' ? 'active' : ''}" data-pillar="olympiad">Olympiad (${OLYMPIAD_MODULES.length})</button>
-            <button class="pill ${activePillar === 'math' ? 'active' : ''}" data-pillar="math">NUS Math (${MATH_MODULES.length})</button>
-            <button class="pill ${activePillar === 'finance' ? 'active' : ''}" data-pillar="finance">NUS QF (${FINANCE_MODULES.length})</button>
-            <button class="pill ${activePillar === 'computing' ? 'active' : ''}" data-pillar="computing">Computing (${COMPUTING_MODULES.length})</button>
+            <button class="pill ${activePillar === 'all' ? 'active' : ''}" data-pillar="all">All</button>
+            ${isPillarEnabled(state, 'h2math') ? `<button class="pill ${activePillar === 'h2math' ? 'active' : ''}" data-pillar="h2math">H2 Math</button>` : ''}
+            ${isPillarEnabled(state, 'h2fm') ? `<button class="pill ${activePillar === 'h2fm' ? 'active' : ''}" data-pillar="h2fm">H2 FM</button>` : ''}
+            ${isPillarEnabled(state, 'h3math') ? `<button class="pill ${activePillar === 'h3math' ? 'active' : ''}" data-pillar="h3math">H3 Math</button>` : ''}
+            ${isPillarEnabled(state, 'olympiad') ? `<button class="pill ${activePillar === 'olympiad' ? 'active' : ''}" data-pillar="olympiad">Olympiad</button>` : ''}
+            ${isPillarEnabled(state, 'math') ? `<button class="pill ${activePillar === 'math' ? 'active' : ''}" data-pillar="math">NUS Math</button>` : ''}
+            ${isPillarEnabled(state, 'finance') ? `<button class="pill ${activePillar === 'finance' ? 'active' : ''}" data-pillar="finance">NUS QF</button>` : ''}
+            ${isPillarEnabled(state, 'computing') ? `<button class="pill ${activePillar === 'computing' ? 'active' : ''}" data-pillar="computing">Computing</button>` : ''}
           </div>
           <input type="search" id="academySearchInput" class="input-dark" placeholder="Search topic, symbol, MA1100, 9758, Maclaurin, CRT..." value="${escapeHtml(state.academySearch || '')}" />
         </div>
@@ -560,8 +572,13 @@ export function renderCurriculumView(container, state, callbacks) {
             <button class="btn ${completed[activeMod.id] ? 'btn-success' : 'btn-primary'}" id="btnToggleComplete">
               ${completed[activeMod.id] ? '✓ Module Completed' : 'Mark Module Complete'}
             </button>
-            <button class="btn btn-outline" id="btnJumpQuiz">Practice Quizzes →</button>
-            <button class="btn btn-outline" id="btnJumpExam">${isTopicExamPillar ? '📝 Sit 50-Mark Topic Exam →' : '📝 Sit 100-Mark Final →'}</button>
+            ${
+              isALevelMath
+                ? `<button class="btn btn-outline" id="btnJumpTechReps" type="button" title="Start with fast fluency reps for ${escapeHtml(activeMod.code)}">⚡ Technical Reps →</button>`
+                : ''
+            }
+            <button class="btn btn-outline" id="btnJumpQuiz" type="button">✍️ Practice Questions →</button>
+            <button class="btn btn-outline" id="btnJumpExam" type="button">${isTopicExamPillar ? '📝 Topical Exam →' : '📝 Sit 100-Mark Final →'}</button>
           </div>
         </div>
 
@@ -664,7 +681,7 @@ export function renderCurriculumView(container, state, callbacks) {
               }
               ${
                 sec.keyTakeaway
-                  ? `<div class="callout-tip"><strong>Quant Desk Insight:</strong> ${formatRichText(sec.keyTakeaway)}</div>`
+                  ? `<div class="callout-tip"><strong>${insightLabel}:</strong> ${formatRichText(sec.keyTakeaway)}</div>`
                   : ''
               }
               ${
@@ -715,7 +732,7 @@ export function renderCurriculumView(container, state, callbacks) {
                         return `
                           <div class="hw-attached-card">
                             <div class="hw-attached-head">
-                              <span class="hw-attached-badge">✍️ Attached Handwritten Working</span>
+                              <span class="hw-attached-badge">✍️ Attached Handwritten Working · <span class="muted" style="font-weight:500">🔍 Tap image to expand</span></span>
                               <div class="hw-attached-actions">
                                 <button type="button" class="btn btn-xs btn-outline" data-stylus-try-idx="${exIdx}">✏️ Edit</button>
                                 <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${hwKey}">📋 Copy Image</button>
@@ -723,7 +740,7 @@ export function renderCurriculumView(container, state, callbacks) {
                                 <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${hwKey}" title="Remove handwritten answer">🗑</button>
                               </div>
                             </div>
-                            <img src="${safeImg}" alt="My handwritten attempt" class="hw-preview-img" data-stylus-try-idx="${exIdx}" title="Click to keep writing" />
+                            <img src="${safeImg}" alt="My handwritten attempt" class="hw-preview-img" data-hw-lightbox title="Tap to expand fullscreen" />
                           </div>`;
                       })()}
                       <details class="example-solution">
@@ -755,11 +772,36 @@ export function renderCurriculumView(container, state, callbacks) {
           <textarea id="moduleNotesInput" class="input-dark" rows="3" placeholder="Jot down key proof tricks, lecture reminders, or formulas for ${activeMod.code}...">${escapeHtml((state.moduleNotes || {})[activeMod.id] || '')}</textarea>
         </section>
 
+        <section class="lesson-next-steps-card" id="sec-next-steps">
+          <div class="next-steps-head">
+            <span class="next-steps-kicker">RECOMMENDED PROGRESSION · ${escapeHtml(activeMod.code)}</span>
+            <h4>🚀 What to Do Next</h4>
+            <p class="muted">Build speed and confidence step-by-step — start with fluency reps before sitting the full exam paper.</p>
+          </div>
+          <div class="next-steps-grid">
+            <button type="button" class="next-step-btn step-primary" data-next-step="all">
+              <span class="next-step-num mono">STEP 1</span>
+              <strong>✍️ Practice Questions</strong>
+              <span class="muted">${isALevelMath ? 'Technical reps → Intermediate → Prelim' : 'Topic drills &amp; worked bank'}</span>
+            </button>
+            <button type="button" class="next-step-btn" data-next-step="mixed">
+              <span class="next-step-num mono">STEP 2</span>
+              <strong>🎲 Timed Mixed Drill</strong>
+              <span class="muted">20m / 40m / 1h unseen mix</span>
+            </button>
+            <button type="button" class="next-step-btn" data-next-step="exam">
+              <span class="next-step-num mono">STEP 3</span>
+              <strong>📝 ${isTopicExamPillar ? 'Topical Exam' : '100-Mark Final'}</strong>
+              <span class="muted">Timed exam simulation</span>
+            </button>
+          </div>
+        </section>
+
         <div class="lesson-footer-nav">
           ${(() => {
-            const idx = ALL_MODULES.findIndex((m) => m.id === activeMod.id);
-            const prev = idx > 0 ? ALL_MODULES[idx - 1] : null;
-            const next = idx < ALL_MODULES.length - 1 ? ALL_MODULES[idx + 1] : null;
+            const idx = baseModules.findIndex((m) => m.id === activeMod.id);
+            const prev = idx > 0 ? baseModules[idx - 1] : null;
+            const next = idx >= 0 && idx < baseModules.length - 1 ? baseModules[idx + 1] : null;
             return `
               ${prev ? `<button class="btn btn-ghost" data-nav-mod="${prev.id}">← ${prev.code}: ${prev.title}</button>` : '<span></span>'}
               <button type="button" class="btn btn-ghost" id="btnBackToTop">↑ Top</button>
@@ -826,8 +868,8 @@ export function renderCurriculumView(container, state, callbacks) {
     const q = e.target.value;
     state.academySearch = q;
     if (!moduleListEl) return;
-    const nextFiltered = ALL_MODULES.filter((m) =>
-      matchesAcademyModule(m, state.academyFilter || 'all', q.toLowerCase().trim())
+    const nextFiltered = baseModules.filter((m) =>
+      matchesAcademyModule(m, activePillar, q.toLowerCase().trim())
     );
     moduleListEl.innerHTML = renderModuleListHtml(nextFiltered, activeMod.id, state.completedModules || {});
     bindSidebarModuleClicks(moduleListEl);
@@ -866,12 +908,29 @@ export function renderCurriculumView(container, state, callbacks) {
     if (fill) fill.style.width = `${nextProg.pct}%`;
   });
 
+  container.querySelector('#btnJumpTechReps')?.addEventListener('click', () => {
+    callbacks.openQuizForModule(activeMod, 'all');
+  });
+
   container.querySelector('#btnJumpQuiz')?.addEventListener('click', () => {
-    callbacks.openQuizForModule(activeMod);
+    callbacks.openQuizForModule(activeMod, 'all');
   });
 
   container.querySelector('#btnJumpExam')?.addEventListener('click', () => {
     callbacks.openExamForModule(activeMod);
+  });
+
+  container.querySelectorAll('[data-next-step]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const step = btn.dataset.nextStep;
+      if (step === 'technical' || step === 'intermediate' || step === 'prelim' || step === 'all') {
+        callbacks.openQuizForModule(activeMod, step);
+      } else if (step === 'mixed') {
+        callbacks.openMixedDrillForModule?.(activeMod);
+      } else if (step === 'exam') {
+        callbacks.openExamForModule(activeMod);
+      }
+    });
   });
 
   container.querySelectorAll('[data-scroll-target]').forEach((btn) => {

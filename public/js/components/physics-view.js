@@ -99,7 +99,7 @@ function renderHandwrittenPreview(hw, key, editAttr = '') {
   return `
     <div class="hw-preview-box">
       <div class="hw-preview-head">
-        <span class="muted" style="font-size:12px">✏️ Attached handwritten working</span>
+        <span class="muted" style="font-size:12px">✏️ Attached handwritten working · 🔍 Tap image to expand</span>
         <div class="hw-preview-actions">
           ${editAttr ? `<button class="btn btn-xs btn-outline" ${editAttr} type="button">✏️ Edit</button>` : ''}
           <button class="btn btn-xs btn-outline" data-phys-copy-hw="${safeKey}" type="button">📋 Copy Image</button>
@@ -107,7 +107,7 @@ function renderHandwrittenPreview(hw, key, editAttr = '') {
           <button class="btn btn-xs btn-ghost" data-phys-rm-hw="${safeKey}" type="button">✕ Remove</button>
         </div>
       </div>
-      <img class="hw-preview-img" src="${safeImg}" alt="Handwritten physics working" ${editAttr} title="Click to keep writing" />
+      <img class="hw-preview-img" src="${safeImg}" alt="Handwritten physics working" data-hw-lightbox title="Tap to expand fullscreen" />
     </div>
   `;
 }
@@ -1277,6 +1277,9 @@ function renderStructuredPaper(pane, test, state, callbacks) {
     btn.addEventListener('click', () => {
       const q = test.questions.find((x) => String(x.num) === btn.dataset.ptDraw);
       if (!q) return;
+      if (!state.physicsTimerRunning && (state.physicsTimerSec || 0) > 0) {
+        pane.querySelector('#btnPhysTimerToggle')?.click();
+      }
       callbacks.openScratchpadFor({
         key: `phys-test-${test.id}-q${q.num}`,
         title: `${test.code} — Q${q.num} (${q.marks}m)`,
