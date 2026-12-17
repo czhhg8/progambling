@@ -262,7 +262,7 @@ function renderWorkedBankMarkup({ workedList = WORKED_PROBLEMS, selectedProblem,
             <button class="problem-item ${p.id === selectedProblem.id ? 'active' : ''}" data-wp-id="${p.id}">
               <div class="module-item-top">
                 <span class="mod-code pillar-${p.pillar}">${p.moduleCode}</span>
-                <span class="mod-meta">${p.difficulty}</span>
+                ${p.courseName ? `<span class="mod-meta">${escapeHtml(p.courseName)}</span>` : ''}
               </div>
               <div class="module-item-title">${p.title}</div>
             </button>`
@@ -274,7 +274,6 @@ function renderWorkedBankMarkup({ workedList = WORKED_PROBLEMS, selectedProblem,
         <div class="problem-card">
           <div class="lesson-hero-top">
             <span class="pillar-tag pillar-${selectedProblem.pillar}">${codeBadge}${selectedProblem.courseName ? ` · ${selectedProblem.courseName}` : ''}</span>
-            <span class="difficulty-tag">${selectedProblem.difficulty}</span>
           </div>
           <h3>${selectedProblem.title}</h3>
           <div class="lesson-prose">${formatRichText(selectedProblem.prompt)}</div>
@@ -888,7 +887,6 @@ function renderBrainteasersMarkup({
   const filtered = QUANT_BRAINTEASERS.filter((b) => {
     if (selectedBtId) return b.id === selectedBtId;
     if (catFilter !== 'all' && b.category !== catFilter) return false;
-    if (diffFilter !== 'all' && b.difficulty.toLowerCase() !== diffFilter) return false;
     return true;
   });
 
@@ -924,12 +922,6 @@ function renderBrainteasersMarkup({
             return `<button type="button" class="pill ${!selectedBtId && catFilter === c.id ? 'active' : ''}" data-bt-cat="${c.id}">${escapeHtml(c.id === 'all' ? 'All' : c.label)} (${cnt})</button>`;
           }).join('')}
         </div>
-        <select id="selBtDiff" class="input-dark" style="width:auto">
-          <option value="all" ${diffFilter === 'all' ? 'selected' : ''}>All Difficulties</option>
-          <option value="classic" ${diffFilter === 'classic' ? 'selected' : ''}>Classic</option>
-          <option value="medium" ${diffFilter === 'medium' ? 'selected' : ''}>Medium</option>
-          <option value="hard" ${diffFilter === 'hard' ? 'selected' : ''}>Hard</option>
-        </select>
       </div>
 
       <div class="drill-list">
@@ -948,7 +940,6 @@ function renderBrainteasersMarkup({
                 <div class="drill-card-head">
                   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                     <span class="mod-code pillar-finance mono">${escapeHtml(bt.code)}</span>
-                    <span class="score-pill ${diffCls} mono">${escapeHtml(bt.difficulty)}</span>
                     <strong style="font-size:15px;color:var(--text-strong)">${escapeHtml(bt.title)}</strong>
                     ${
                       resp.showModel

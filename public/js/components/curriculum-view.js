@@ -445,7 +445,6 @@ function renderModuleListHtml(filtered, activeModId, completed) {
       <button class="module-item ${m.id === activeModId ? 'active' : ''} ${completed[m.id] ? 'done' : ''}" data-mod-id="${m.id}">
         <div class="module-item-top">
           <span class="mod-code pillar-${m.pillar}">${m.code}</span>
-          <span class="mod-meta">${m.difficulty} · ${m.readMinutes}m</span>
           ${completed[m.id] ? '<span class="check-badge">✓</span>' : ''}
         </div>
         <div class="module-item-title">${m.title}</div>
@@ -552,8 +551,7 @@ export function renderCurriculumView(container, state, callbacks) {
         <div class="lesson-hero">
           <div class="lesson-hero-top">
             <span class="pillar-tag pillar-${activeMod.pillar}">${activeMod.pillarLabel} · ${activeMod.code}</span>
-            ${activeMod.requirementSlot ? `<span class="difficulty-tag">${activeMod.requirementSlot}</span>` : `<span class="difficulty-tag">${activeMod.difficulty}</span>`}
-            <span class="muted">${activeMod.sections.length} syllabus topics · ${activeMod.readMinutes} min</span>
+            ${activeMod.requirementSlot ? `<span class="difficulty-tag">${activeMod.requirementSlot}</span>` : ''}
           </div>
           <h2><span class="title-course-code">${activeMod.code}</span> ${activeMod.title}</h2>
           <p class="lesson-subtitle">${activeMod.subtitle}</p>
@@ -677,7 +675,7 @@ export function renderCurriculumView(container, state, callbacks) {
               }
               ${
                 sec.keyTakeaway
-                  ? `<div class="callout-tip"><strong>${insightLabel}:</strong> ${formatRichText(sec.keyTakeaway)}</div>`
+                  ? `<div class="callout-tip">${formatRichText(sec.keyTakeaway)}</div>`
                   : ''
               }
               ${

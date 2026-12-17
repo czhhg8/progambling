@@ -81,20 +81,31 @@ const ALEVEL_FULL_LABELS = {
   'exam-h3-9820-p1b':        { code: '9820 Paper 1D', title: 'H3 Mathematics — Paper 1D (6 Qs · 80 Marks)' }
 };
 
+function cleanExamTitle(rawTitle) {
+  return String(rawTitle || '')
+    .replace(/\s*\(Standard\s*&\s*Applied\)/gi, '')
+    .replace(/\s*\(Non-Routine\s*&\s*Synthesis\)/gi, '')
+    .replace(/\bMastery\s+Paper\s+([A-D])\b/gi, 'Exam $1')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
 function normalizeExamDisplay(id, ex) {
   if (hasOwn(ALEVEL_FULL_LABELS, id)) {
     const lbl = ALEVEL_FULL_LABELS[id];
-    return { ...ex, code: lbl.code, title: lbl.title };
+    return { ...ex, code: lbl.code, title: cleanExamTitle(lbl.title) };
   }
   if (id.endsWith('-prelim') && /^(h2-9758-|fm-9649-|h3-9820-)/.test(id)) {
     const qCount = (ex.questions || []).length;
     const cleanCode = String(ex.code || '').replace(/\s*Prelim\b/i, ' Exam C');
-    const cleanTitle = String(ex.title || '')
-      .replace(/\s*—\s*Prelim\s*Final\s*\([^)]*\)/i, ` — Mastery Paper C (${qCount} Qs · ${ex.totalMarks || 50} Marks)`)
-      .replace(/\s*\(Prelim\)/i, '');
+    const cleanTitle = cleanExamTitle(
+      String(ex.title || '')
+        .replace(/\s*—\s*Prelim\s*Final\s*\([^)]*\)/i, ` — Exam C (${qCount} Qs · ${ex.totalMarks || 50} Marks)`)
+        .replace(/\s*\(Prelim\)/i, '')
+    );
     return { ...ex, code: cleanCode, title: cleanTitle };
   }
-  return ex;
+  return { ...ex, title: cleanExamTitle(ex.title) };
 }
 
 export const ALL_EXAMS = Object.fromEntries(
