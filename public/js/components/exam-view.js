@@ -427,8 +427,12 @@ export function renderExamView(container, state, callbacks) {
   const search = (state.examSearch || '').toLowerCase().trim();
   const examFilter = validExamFilters.has(state.examFilter) ? state.examFilter : 'all';
   const examTypeFilter = validTypeFilters.has(state.examTypeFilter) ? state.examTypeFilter : 'all';
+  const topicFilter = state.examTopicFilter && state.examTopicFilter.id ? state.examTopicFilter : null;
 
   const filteredCatalog = catalog.filter((item) => {
+    if (topicFilter) {
+      return item.id === topicFilter.id || item.id.startsWith(`${topicFilter.id}-`);
+    }
     if (examFilter === 'nus' && !item.isNus) return false;
     if (['h2math', 'h2fm', 'h3math', 'olympiad'].includes(examFilter) && item.pillar !== examFilter) return false;
     if (examTypeFilter !== 'all' && item.examType !== examTypeFilter) return false;
@@ -475,6 +479,14 @@ export function renderExamView(container, state, callbacks) {
             ${hasMod ? `<button class="pill ${examTypeFilter === 'module' ? 'active' : ''}" data-etype="module">NUS Modules</button>` : ''}
           </div>
           <input type="search" id="examSearchInput" class="input-dark" placeholder="Filter exam by code or topic..." value="${escapeHtml(state.examSearch || '')}" />
+          ${
+            topicFilter
+              ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;padding:7px 10px;border-radius:8px;background:var(--emerald-dim);border:1px solid var(--emerald);font-size:12px">
+                  <span><strong>${escapeHtml(topicFilter.code)}</strong> topical exams</span>
+                  <button type="button" class="btn btn-xs btn-ghost" id="btnClearExamTopicFilter">Show All</button>
+                </div>`
+              : ''
+          }
         </div>
 
         <div class="module-list" id="examModuleList">
@@ -824,22 +836,27 @@ export function renderExamView(container, state, callbacks) {
   }
 
   // Bind events
+  container.querySelector('#btnClearExamTopicFilter')?.addEventListener('click', () => {
+    savedExamSidebarScrollTop = 0;
+    callbacks.updateState({ examTopicFilter: null, examTypeFilter: 'all' });
+  });
+
   container.querySelectorAll('.pill[data-efilter]').forEach((btn) => {
     btn.addEventListener('click', () => {
       savedExamSidebarScrollTop = 0;
-      callbacks.updateState({ examFilter: btn.dataset.efilter });
+      callbacks.updateState({ examFilter: btn.dataset.efilter, examTopicFilter: null });
     });
   });
 
   container.querySelectorAll('.pill[data-etype]').forEach((btn) => {
     btn.addEventListener('click', () => {
       savedExamSidebarScrollTop = 0;
-      callbacks.updateState({ examTypeFilter: btn.dataset.etype });
+      callbacks.updateState({ examTypeFilter: btn.dataset.etype, examTopicFilter: null });
     });
   });
 
   container.querySelector('#examSearchInput')?.addEventListener('input', (e) => {
-    callbacks.updateState({ examSearch: e.target.value }, { preserveFocusId: 'examSearchInput' });
+    callbacks.updateState({ examSearch: e.target.value, examTopicFilter: null }, { preserveFocusId: 'examSearchInput' });
   });
 
   container.querySelectorAll('[data-scroll-target]').forEach((btn) => {

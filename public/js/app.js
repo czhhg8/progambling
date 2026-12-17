@@ -404,6 +404,7 @@ const state = {
       ? saved.selectedExamId
       : firstExamId,
   examSearch: '',
+  examTopicFilter: null,
   examTimerSec: undefined,
   examTimerRunning: false,
   formulaMode: 'sheet',
@@ -636,7 +637,8 @@ const callbacks = {
     const targetEx = hasOwn(ALL_EXAMS, targetExamId) ? ALL_EXAMS[targetExamId] : null;
     state.selectedExamId = targetEx ? targetExamId : firstExamId;
     state.examFilter = isALevelTopic || isOlyTopic ? mod.pillar : 'nus';
-    state.examTypeFilter = 'all';
+    state.examTypeFilter = isALevelTopic || isOlyTopic ? 'topic' : 'module';
+    state.examTopicFilter = { id: mod.id, code: mod.code, title: mod.title };
     state.examSearch = '';
     state.examTimerRunning = false;
     state.examTimerExamId = state.selectedExamId;
@@ -1356,7 +1358,12 @@ function closeImageLightbox() {
 // Bootstrap
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
-    btn.addEventListener('click', () => setTab(btn.dataset.tab));
+    btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'exams') {
+        state.examTopicFilter = null;
+      }
+      setTab(btn.dataset.tab);
+    });
   });
 
   document.getElementById('btnOpenSyllabuses')?.addEventListener('click', openSyllabusModal);
