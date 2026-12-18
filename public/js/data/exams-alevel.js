@@ -99,66 +99,67 @@ export const ALEVEL_EXAMS = {
     totalMarks: 100,
     questions: [
       {
-        num: 1, marks: 9, topic: 'Pure: Functions, Self-Inverse Parameter & Composite Functions',
-        prompt: `Functions $f$ and $g$ are defined by
-$$f(x) = \\frac{ax + b}{x - 2}, \\quad x \\in \\mathbb{R},\\ x \\neq 2,$$
-where $a, b$ are real constants with $2a + b \\neq 0$, and
-$$g(x) = \\sqrt{x + 5} + 2, \\quad x \\in \\mathbb{R},\\ x > -5.$$
-(a) [3m] Express $f(x)$ in the form $a + \\frac{2a + b}{x - 2}$, and hence determine the condition on $a$ for $f$ to be self-inverse (i.e., $f^{-1}(x) = f(x)$ for all $x \\neq 2$).
-(b) [2m] For the rest of this question, take $a = 2$ and $b = 1$, so that $f(x) = \\frac{2x + 1}{x - 2}$ ($x \\neq 2$). Explain why $gf$ does not exist, and show that $fg$ exists.
-(c) [2m] Find the exact range of $fg$.
-(d) [2m] Solve the equation $fg(x) = g(x)$ exactly.`,
-        solution: `(a) Writing $ax + b = a(x - 2) + (2a + b)$ gives $f(x) = a + \\frac{2a + b}{x - 2}$ [B1].
-Let $y = \\frac{ax + b}{x - 2} \\implies xy - 2y = ax + b \\implies x(y - a) = 2y + b \\implies f^{-1}(x) = \\frac{2x + b}{x - a}$ for $x \\neq a$ [M1].
-For $f^{-1}(x) = f(x)$ identically (with $2a + b \\neq 0$), we require $a = 2$ (and $b \\neq -4$) [A1].
-(b) Since $f(x) = 2 + \\frac{5}{x - 2}$ has $R_f = \\mathbb{R} \\setminus \\{2\\}$ and $D_g = (-5, \\infty)$, $R_f \\not\\subseteq D_g$ (e.g. $f(1) = -3$, $f(1.5) = -8 \\notin D_g$), so $gf$ does not exist [B1].
-For $x > -5$, $\\sqrt{x + 5} > 0$, so $R_g = (2, \\infty) \\subseteq \\mathbb{R} \\setminus \\{2\\} = D_f$; hence $fg$ exists [B1].
-**ECF:** Independent of (a) since $a = 2, b = 1$ are specified; award B1 for each correct domain/range inclusion check.
-(c) As $u = g(x)$ varies over $(2, \\infty)$, $f(u) = 2 + \\frac{5}{u - 2}$ strictly decreases from $+\\infty$ to $2$ [M1], so the exact range of $fg$ is $(2, \\infty)$ [A1].
-**ECF:** Award M1, A1 FT if $R_f$ or $R_g$ from (b) is mapped consistently through $f(u) = 2 + \\frac{5}{u - 2}$ (provided $R_g \\subseteq D_f$).
-(d) Let $u = g(x) > 2$. Then $\\frac{2u + 1}{u - 2} = u \\implies u^2 - 4u - 1 = 0 \\implies u = 2 \\pm \\sqrt{5}$ [M1].
-Since $u > 2$, reject $2 - \\sqrt{5} < 0$; taking $u = 2 + \\sqrt{5}$ gives $\\sqrt{x + 5} + 2 = 2 + \\sqrt{5} \\implies \\sqrt{x + 5} = \\sqrt{5} \\implies x = 0$ [A1].
-**ECF:** Award M1 for reducing $fg(x) = g(x)$ to $f(u) = u$ (or directly substituting $g(x)$); award A1 FT if a wrong lower bound for $R_g$ from (b) is used consistently to accept/reject roots.`
+        num: 1, marks: 9, topic: 'Pure: Functions (f & f⁻¹), Reflection Symmetry Area & Volume',
+        prompt: `A function $f$ is defined by
+$$f(x) = \\frac{1}{2}(x - 1)^2 + 1, \\quad x \\in \\mathbb{R},\\ x \\ge 1.$$
+(a) [2m] Explain why $f^{-1}$ exists, and find $f^{-1}(x)$ in a similar form, stating its domain clearly.
+(b) [2m] Solve the equation $f(x) = f^{-1}(x)$ exactly, justifying why the solutions satisfy $f(x) = x$.
+(c) [3m] Sketch the graphs of $y = f(x)$, $y = f^{-1}(x)$, and $y = x$ on the same diagram for $x \\ge 1$, labelling their points of intersection. Hence use reflection symmetry in $y = x$ to find the exact area of the finite region $R$ enclosed by $y = f(x)$ and $y = f^{-1}(x)$.
+(d) [2m] Find the exact volume of the solid generated when the region bounded by $y = f(x)$ and the line $y = x$ for $1 \\le x \\le 3$ is rotated $2\\pi$ radians about the $x$-axis.`,
+        solution: `(a) Since $f'(x) = x - 1 > 0$ for all $x > 1$, $f$ is strictly increasing (hence one-one) on $[1, \\infty)$, so $f^{-1}$ exists [B1].
+Let $y = \\frac{1}{2}(x - 1)^2 + 1 \\implies (x - 1)^2 = 2(y - 1) \\implies x = 1 + \\sqrt{2(y - 1)}$ (taking the positive root since $x \\ge 1$). Since $R_f = [1, \\infty)$, $f^{-1}(x) = 1 + \\sqrt{2(x - 1)}$ for $x \\in \\mathbb{R},\\ x \\ge 1$ [A1].
+(b) Because $f$ is strictly increasing on $[1, \\infty)$, any solution of $f(x) = f^{-1}(x)$ must lie on the line of reflection $y = x$ (if $f(x) > x$, then $f^{-1}(x) < x < f(x)$; similarly if $f(x) < x$) [B1].
+Solving $\\frac{1}{2}(x - 1)^2 + 1 = x \\implies x^2 - 4x + 3 = (x - 1)(x - 3) = 0$ gives $x = 1$ or $x = 3$ (both in $[1, \\infty)$) [A1].
+**ECF:** Independent of (a); award B1 for the strictly-increasing justification and A1 for solving $f(x) = x$ accurately.
+(c) The graphs of $y = f(x)$ (convex upward branch) and $y = f^{-1}(x)$ (concave reflection in $y = x$) meet on $y = x$ at $(1, 1)$ and $(3, 3)$, with $f(x) < x < f^{-1}(x)$ on $(1, 3)$ [B1].
+By symmetry about $y = x$, the enclosed area is $A = 2\\int_1^3 \\big(x - f(x)\\big)\\,dx = \\int_1^3 (-x^2 + 4x - 3)\\,dx$ [M1]
+$= \\left[-\\frac{x^3}{3} + 2x^2 - 3x\\right]_1^3 = 0 - \\left(-\\frac{4}{3}\\right) = \\frac{4}{3}$ [A1].
+**ECF:** Award M1, A1 FT for $2\\int_{x_1}^{x_2}|x - f(x)|\\,dx$ using the student's intersection abscissae from (b); B1 is awarded independently for a clear labelled sketch showing reflection symmetry.
+(d) Since $x \\ge f(x) \\ge 1 > 0$ on $[1, 3]$, the volume is $V = \\pi\\int_1^3 \\Big(x^2 - [f(x)]^2\\Big)\\,dx = \\pi\\int_1^3 \\left(-\\frac{1}{4}x^4 + x^3 - \\frac{3}{2}x^2 + 3x - \\frac{9}{4}\\right)dx$ [M1]
+$= \\pi\\left[-\\frac{x^5}{20} + \\frac{x^4}{4} - \\frac{x^3}{2} + \\frac{3x^2}{2} - \\frac{9x}{4}\\right]_1^3 = \\pi\\left(\\frac{27}{20} - \\left(-\\frac{21}{20}\\right)\\right) = \\frac{12\\pi}{5}$ [A1].
+**ECF:** Independent of (a)–(c) since the limits $1 \\le x \\le 3$ are given; no FT if student integrates $[x - f(x)]^2$ instead of $x^2 - [f(x)]^2$.`
       },
       {
-        num: 2, marks: 9, topic: 'Pure: Arithmetic & Geometric Progressions Synthesis',
-        prompt: `A geometric progression has first term $a > 0$ and common ratio $r$ ($r \\neq 1$). An arithmetic progression with non-zero common difference $d$ has its first, second, and fifth terms equal to the first, third, and second terms of the geometric progression respectively.
-(a) [3m] Show that $r = -\\frac{3}{4}$ and express $d$ in terms of $a$.
-(b) [3m] Given that the sum to infinity $S_\\infty$ of the geometric progression is $16$, find the exact sum of the first $20$ terms of the arithmetic progression.
-(c) [3m] Let $S_n$ denote the sum of the first $n$ terms of the geometric progression. Find the least positive integer $n$ such that $|S_\\infty - S_n| < 0.01$.`,
-        solution: `(a) The AP terms satisfy $u_1 = a$, $u_2 = a + d = ar^2$, and $u_5 = a + 4d = ar$, so $d = a(r^2 - 1)$ and $4d = a(r - 1)$ [M1].
-Eliminating $d$ (with $a > 0$): $4(r^2 - 1) = r - 1 \\implies (r - 1)(4r + 3) = 0$. Since $r \\neq 1$, $r = -\\frac{3}{4}$ [A1].
-Substituting back gives $d = a\\left(\\frac{9}{16} - 1\\right) = -\\frac{7}{16}a$ [A1].
-(b) Since $|r| = \\frac{3}{4} < 1$, $S_\\infty = \\frac{a}{1 - (-3/4)} = \\frac{4a}{7} = 16 \\implies a = 28$ [M1].
-Hence $d = -\\frac{7}{16}(28) = -\\frac{49}{4}$ [A1].
-The sum of the first $20$ terms of the AP is $S_{20}^{\\text{AP}} = \\frac{20}{2}\\left(2(28) + 19\\left(-\\frac{49}{4}\\right)\\right) = 10\\left(56 - \\frac{931}{4}\\right) = -\\frac{3535}{2}$ (or $-1767.5$) [A1].
-**ECF:** Since $r = -\\frac{3}{4}$ is given in (a), $a = 28$ is required for M1; if $d$ in terms of $a$ was wrong in (a), allow FT for the second and third A1 marks using the student's $d(a)$ and $a = 28$.
-(c) Since $S_n = \\frac{a(1 - r^n)}{1 - r} = S_\\infty(1 - r^n)$, we have $S_\\infty - S_n = S_\\infty r^n = 16\\left(-\\frac{3}{4}\\right)^n$ [M1].
-Thus $|S_\\infty - S_n| < 0.01 \\iff \\left(\\frac{3}{4}\\right)^n < \\frac{1}{1600} \\implies n > \\frac{\\ln 1600}{\\ln(4/3)} \\approx 25.645$ [M1].
-Hence the least positive integer is $n = 26$ [A1].
-**ECF:** Independent of (b) since $S_\\infty = 16$ and $r = -\\frac{3}{4}$ are given; if student substitutes an erroneous $a$ from (b) into $S_n = \\frac{a(1-r^n)}{1-r}$ consistently, award both M1 marks for the inequality and logarithmic method, but final A1 requires $n = 26$.`
+        num: 2, marks: 9, topic: 'Pure: Inequalities & Geometric Progression Convergence Domain',
+        prompt: `Consider the infinite geometric series
+$$1 + \\frac{x - 1}{2x + 1} + \\left(\\frac{x - 1}{2x + 1}\\right)^2 + \\dots, \\qquad x \\in \\mathbb{R},\\ x \\neq -\\frac{1}{2}.$$
+(a) [3m] Solve the inequality $\\left|\\frac{x - 1}{2x + 1}\\right| < 1$ algebraically, and hence state the exact set of values of $x$ for which the geometric series converges.
+(b) [3m] For $x$ in this convergence domain, show that the sum to infinity of the series is
+$$S_\\infty(x) = 2 - \\frac{3}{x + 2},$$
+and determine the exact range of possible values of $S_\\infty(x)$.
+(c) [3m] Find the exact set of values of $x$ in the convergence domain for which $\\frac{1}{2} < S_\\infty(x) < 1$, and prove that these are precisely the values of $x$ in the convergence domain for which the series has strictly alternating signs.`,
+        solution: `(a) For convergence of a geometric series, we require $|r| = \\left|\\frac{x - 1}{2x + 1}\\right| < 1 \\iff (x - 1)^2 < (2x + 1)^2$ (since $2x + 1 \\neq 0$) [M1].
+Expanding: $x^2 - 2x + 1 < 4x^2 + 4x + 1 \\implies 3x^2 + 6x > 0 \\implies 3x(x + 2) > 0$ [M1].
+Hence the convergence domain is $x < -2$ or $x > 0$, i.e., $(-\\infty, -2) \\cup (0, \\infty)$ [A1].
+(b) For $x \\in (-\\infty, -2) \\cup (0, \\infty)$, $S_\\infty(x) = \\frac{1}{1 - \\frac{x - 1}{2x + 1}} = \\frac{2x + 1}{(2x + 1) - (x - 1)} = \\frac{2x + 1}{x + 2} = 2 - \\frac{3}{x + 2}$ [M1].
+For $x < -2$, $x + 2 < 0 \\implies -\\frac{3}{x + 2} > 0$, so $S_\\infty(x)$ takes all values in $(2, \\infty)$ [A1].
+For $x > 0$, $x + 2 > 2 \\implies 0 < \\frac{3}{x + 2} < \\frac{3}{2}$, so $S_\\infty(x)$ takes all values in $\\left(\\frac{1}{2}, 2\\right)$. Thus the exact range of $S_\\infty$ is $\\left(\\frac{1}{2}, 2\\right) \\cup (2, \\infty)$ [A1].
+**ECF:** Allow M1 independently since $S_\\infty(x) = 2 - \\frac{3}{x + 2}$ is given; if the convergence domain in (a) was wrong (e.g. a single interval), award at most one A1 FT for mapping their domain accurately through $2 - \\frac{3}{x + 2}$.
+(c) $\\frac{1}{2} < 2 - \\frac{3}{x + 2} < 1 \\iff 1 < \\frac{3}{x + 2} < \\frac{3}{2}$ [M1].
+Since $\\frac{3}{x + 2} > 0$ implies $x + 2 > 0$, taking reciprocals reverses inequalities: $\\frac{2}{3} < \\frac{x + 2}{3} < 1 \\iff 2 < x + 2 < 3 \\iff 0 < x < 1$ (which lies inside $(0, \\infty)$) [A1].
+The series has strictly alternating signs iff $r = \\frac{x - 1}{2x + 1} < 0 \\iff -\\frac{1}{2} < x < 1$. Intersecting with the convergence domain $(-\\infty, -2) \\cup (0, \\infty)$ yields precisely $0 < x < 1$ [A1].
+**ECF:** Independent of (b) since $S_\\infty(x)$ is given in (b); for the final A1, allow FT if the student intersects $-\\frac{1}{2} < x < 1$ accurately with their convergence domain from (a).`
       },
       {
-        num: 3, marks: 10, topic: 'Pure: Implicit Differentiation, Maclaurin Series & Substitution Integration',
-        prompt: `A curve $C$ passing through the origin $(0, 0)$ is defined implicitly for $x$ near $0$ by
-$$e^y + xy = 1 + x^2.$$
-(a) [3m] Show that $(e^y + x)\\frac{dy}{dx} + y = 2x$, and hence prove that $(0, 0)$ is a local minimum point of $C$.
-(b) [3m] Find the Maclaurin series for $y$ up to and including the term in $x^3$.
-(c) [1m] Hence estimate $\\int_0^{0.5} y\\,dx$ correct to $4$ decimal places.
-(d) [3m] Find the exact value of $\\int_0^{\\ln 2} \\frac{e^{2x}}{(1 + e^x)^2}\\,dx$ using the substitution $u = 1 + e^x$.`,
-        solution: `(a) Differentiating $e^y + xy = 1 + x^2$ implicitly with respect to $x$: $e^y\\frac{dy}{dx} + y + x\\frac{dy}{dx} = 2x \\implies (e^y + x)\\frac{dy}{dx} + y = 2x$ [M1].
-At $(0, 0)$: $(1 + 0)y'(0) + 0 = 0 \\implies y'(0) = 0$. Differentiating again: $(e^y + x)y'' + (e^y y' + 1)y' + y' = 2 \\implies (e^y + x)y'' + e^y(y')^2 + 2y' = 2$ [M1].
-At $(0, 0)$: $1\\cdot y''(0) + 0 + 0 = 2 \\implies y''(0) = 2 > 0$, so $(0, 0)$ is a local minimum point of $C$ [A1].
-(b) Differentiating $(e^y + x)y'' + e^y(y')^2 + 2y' = 2$ with respect to $x$:
-$(e^y + x)y''' + (e^y y' + 1)y'' + e^y(y')^3 + 2e^y y' y'' + 2y'' = 0$ [M1].
-At $(0, 0)$ with $y(0) = 0, y'(0) = 0, y''(0) = 2$: $y'''(0) + (1)(2) + 0 + 0 + 2(2) = 0 \\implies y'''(0) = -6$ [A1].
-Hence $y = 0 + 0\\cdot x + \\frac{2}{2!}x^2 + \\frac{-6}{3!}x^3 + \\dots = x^2 - x^3 + \\dots$ [A1].
-**ECF:** If $y''(0)$ was found incorrectly in (a) (with $y'(0) = 0$), award M1 for correctly differentiating the student's second-derivative identity and allow FT on the final A1 for substituting their $y''(0)$ and $y'''(0)$ into $\\frac{y''(0)}{2!}x^2 + \\frac{y'''(0)}{3!}x^3$.
-(c) $\\int_0^{0.5} y\\,dx \\approx \\int_0^{0.5} (x^2 - x^3)\\,dx = \\left[\\frac{x^3}{3} - \\frac{x^4}{4}\\right]_0^{0.5} = \\frac{1}{24} - \\frac{1}{64} = \\frac{5}{192} \\approx 0.0260$ [A1].
-**ECF:** Award A1 FT for accurately integrating the student's cubic Maclaurin polynomial from (b) on $[0, 0.5]$ to $4$ d.p.
-(d) Let $u = 1 + e^x$, so $du = e^x\\,dx$, $e^x = u - 1$, and limits $x = 0 \\to u = 2$, $x = \\ln 2 \\to u = 3$ [M1].
-The integral becomes $\\int_2^3 \\frac{u - 1}{u^2}\\,du = \\int_2^3 \\left(\\frac{1}{u} - \\frac{1}{u^2}\\right)\\,du = \\left[\\ln u + \\frac{1}{u}\\right]_2^3$ [M1] $= \\left(\\ln 3 + \\frac{1}{3}\\right) - \\left(\\ln 2 + \\frac{1}{2}\\right) = \\ln\\frac{3}{2} - \\frac{1}{6}$ [A1].
-**ECF:** Independent of (a)–(c); no carry-forward applies.`
+        num: 3, marks: 10, topic: 'Pure: Separable ODE, Implicit Maclaurin Series & Integral Approximation',
+        prompt: `A function $y = f(x)$ satisfies the differential equation
+$$(1 + x^2)\\frac{dy}{dx} = y(1 - y), \\qquad y(0) = \\frac{1}{2}.$$
+(a) [4m] Solve the differential equation to express $y$ explicitly in terms of $x$, and state the exact limiting value of $y$ as $x \\to \\infty$.
+(b) [4m] Find the Maclaurin series of $y$ up to and including the term in $x^3$.
+(c) [2m] Use your series in (b) to estimate $\\int_0^{0.4} y\\,dx$ correct to $5$ decimal places, and determine whether this estimate is an overestimate or an underestimate by comparing it with the value obtained from your exact solution in (a) using a graphing calculator.`,
+        solution: `(a) Separating variables and splitting into partial fractions:
+$\\frac{1}{y(1 - y)}\\,dy = \\frac{1}{1 + x^2}\\,dx \\implies \\left(\\frac{1}{y} + \\frac{1}{1 - y}\\right)dy = \\frac{1}{1 + x^2}\\,dx$ [M1].
+Integrating both sides: $\\ln\\left|\\frac{y}{1 - y}\\right| = \\tan^{-1} x + C$ [A1].
+Substituting $x = 0, y = \\frac{1}{2}$ gives $\\ln 1 = 0 + C \\implies C = 0$. Since $y(0) = \\frac{1}{2} \\in (0, 1)$, $\\frac{y}{1 - y} = e^{\\tan^{-1} x} \\implies y = \\frac{e^{\\tan^{-1} x}}{1 + e^{\\tan^{-1} x}} = \\frac{1}{1 + e^{-\\tan^{-1} x}}$ [A1].
+As $x \\to \\infty$, $\\tan^{-1} x \\to \\frac{\\pi}{2}$, so $y \\to \\frac{1}{1 + e^{-\\pi/2}}$ (or $\\frac{e^{\\pi/2}}{1 + e^{\\pi/2}}$) [A1].
+(b) From $(1 + x^2)y' = y - y^2$ at $x = 0$ with $y(0) = \\frac{1}{2}$: $y'(0) = \\frac{1}{2} - \\frac{1}{4} = \\frac{1}{4}$ [B1].
+Differentiating implicitly with respect to $x$: $(1 + x^2)y'' + 2xy' = (1 - 2y)y'$. At $x = 0$: $y''(0) + 0 = (1 - 1)\\left(\\frac{1}{4}\\right) = 0 \\implies y''(0) = 0$ [M1].
+Differentiating again: $(1 + x^2)y''' + 4xy'' + 2y' = (1 - 2y)y'' - 2(y')^2$. At $x = 0$: $y'''(0) + 0 + 2\\left(\\frac{1}{4}\\right) = 0 - 2\\left(\\frac{1}{16}\\right) \\implies y'''(0) = -\\frac{5}{8}$ [M1].
+Hence $y = \\frac{1}{2} + \\frac{1}{4}x + \\frac{0}{2!}x^2 + \\frac{-5/8}{3!}x^3 + \\dots = \\frac{1}{2} + \\frac{1}{4}x - \\frac{5}{48}x^3 + \\dots$ [A1].
+**ECF:** Independent of (a) when differentiating the given ODE implicitly (standard-series expansion of the exact solution from (a) is equally valid and earns FT on the final A1 if consistent with a minor slip in (a)).
+(c) $\\int_0^{0.4} y\\,dx \\approx \\int_0^{0.4}\\left(\\frac{1}{2} + \\frac{1}{4}x - \\frac{5}{48}x^3\\right)dx = \\left[\\frac{1}{2}x + \\frac{1}{8}x^2 - \\frac{5}{192}x^4\\right]_0^{0.4} = 0.2 + 0.02 - \\frac{1}{1500} \\approx 0.21933$ (5 d.p.) [A1].
+Using a graphing calculator, $\\int_0^{0.4} \\frac{1}{1 + e^{-\\tan^{-1} x}}\\,dx \\approx 0.21938$ (5 d.p.). Since $0.21933 < 0.21938$, the Maclaurin estimate is an underestimate [A1].
+**ECF:** Award first A1 FT for accurately integrating the student's cubic polynomial from (b) over $[0, 0.4]$ to $5$ d.p.; award second A1 FT for a correct overestimate/underestimate comparison against the GC integral of their explicit $y(x)$ from (a).`
       },
       {
         num: 4, marks: 12, topic: 'Pure: 3D Vectors (Planes, Area, Tetrahedron Volume & Foot of Perpendicular)',
@@ -264,49 +265,55 @@ Averaging $4$ independent apples reduces the variance by a factor of $4$ (halvin
 **ECF:** Independent of (b)–(c); award A1 for the variance-reduction explanation even if a minor rounding slip occurs in M1.`
       },
       {
-        num: 9, marks: 11, topic: 'Stats: Sampling, Unbiased Estimates, CLT & Hypothesis Testing',
-        prompt: `A coffee roaster claims that the mean mass of coffee beans in its standard packets is $250\\text{ g}$. A consumer watchdog suspects that the packets are underfilled and weighs a random sample of $50$ packets. Letting $x$ denote the mass of a packet in grams, the summary data are
-$$\\sum (x - 250) = -90, \\qquad \\sum (x - 250)^2 = 1620.$$
-(a) [3m] Calculate the unbiased estimates of the population mean $\\mu$ and population variance $\\sigma^2$.
-(b) [4m] Test the consumer watchdog's suspicion at the $1\\%$ significance level, stating your hypotheses, test statistic, and $p$-value clearly.
-(c) [2m] Explain whether it was necessary to assume that the packet masses follow a normal distribution in order to perform the test in (b).
-(d) [2m] Suppose instead that the watchdog had tested whether the mean mass differs from $250\\text{ g}$ (two-tailed) at the $1\\%$ significance level using the same sample. State the $p$-value and conclusion of this two-tailed test.`,
-        solution: `(a) Unbiased estimate of $\\mu$: $\\bar{x} = 250 + \\frac{-90}{50} = 248.2\\text{ g}$ [B1].
-Unbiased estimate of $\\sigma^2$: $s^2 = \\frac{1}{49}\\left(1620 - \\frac{(-90)^2}{50}\\right)$ [M1] $= \\frac{1620 - 162}{49} = \\frac{1458}{49} \\approx 29.755\\text{ g}^2$ [A1].
-(b) Hypotheses: $H_0: \\mu = 250$ vs $H_1: \\mu < 250$ [B1].
-Under $H_0$, by the Central Limit Theorem ($n = 50$ is large), $\\bar{X} \\sim N\\left(250, \\frac{s^2}{50}\\right)$ approximately, with standard error $\\sqrt{\\frac{1458}{49 \\times 50}} = \\sqrt{\\frac{729}{1225}} = \\frac{27}{35} \\approx 0.7714$ [M1].
-Test statistic: $z = \\frac{248.2 - 250}{27/35} = -\\frac{7}{3} \\approx -2.3333$, giving one-tailed $p$-value $= P(Z < -2.3333) \\approx 0.00982$ [A1].
-Since $p = 0.00982 < 0.01$, we reject $H_0$ at the $1\\%$ significance level: there is sufficient evidence that the packets are underfilled [A1].
-**ECF:** Allow M1 and both A1 marks FT using the student's $\\bar{x}$ and $s^2$ from (a) (with $s^2 > 0$), provided $z = \\frac{\\bar{x} - 250}{s/\\sqrt{50}}$ and the decision matches their $p$-value against $0.01$.
-(c) No [B1]. Because the sample size $n = 50$ is sufficiently large, the Central Limit Theorem guarantees that the sample mean $\\bar{X}$ is approximately normally distributed regardless of the underlying population distribution [B1].
-**ECF:** Independent of numerical values in (a)–(b).
-(d) For $H_1: \\mu \\neq 250$, the two-tailed $p$-value is $2 \\times 0.00982 = 0.0196$ [A1].
-Since $0.0196 > 0.01$, we do not reject $H_0$ at the $1\\%$ significance level (insufficient evidence that $\\mu \\neq 250$) [A1].
-**ECF:** Award A1, A1 FT for $2 \\times (\\text{student's one-tailed } p\\text{-value from (b)})$ and a consistent conclusion at the $1\\%$ level.`
+        num: 9, marks: 11, topic: 'Stats: Unified Quality-Control Synthesis (Counting, CLT & Hypothesis Testing)',
+        prompt: `A microelectronics factory manufactures silicon wafers in sealed trays of $12$ wafers. Historical quality records indicate that each wafer independently has a defect with probability $0.15$.
+(a) [2m] A quality engineer inspects a single tray of $12$ wafers. Find the probability that at most $2$ wafers in the tray are defective, giving your answer correct to $4$ decimal places.
+(b) [2m] A particular tray is found to contain exactly $3$ defective wafers and $9$ non-defective wafers, arranged in a single row of $12$ slots. Assuming wafers of the same defect status are indistinguishable, find the number of distinct arrangements in which no two defective wafers are adjacent.
+(c) [3m] Over a production shift, $60$ independent trays are produced, and $\\bar{D}$ denotes the mean number of defective wafers per tray across these $60$ trays. Using an appropriate approximation (and stating the theorem that justifies it), find $P(\\bar{D} > 2.0)$ correct to $4$ decimal places.
+(d) [4m] Following a calibration adjustment to the etching machine, engineers suspect that the mean number of defective wafers per tray has decreased below $1.8$. A random sample of $50$ trays is inspected, and the number of defective wafers $x$ in each tray is recorded, giving
+$$\\sum x = 76, \\qquad \\sum x^2 = 178.$$
+Carry out an appropriate test at the $5\\%$ significance level to determine whether there is sufficient evidence that the calibration adjustment reduced the mean number of defective wafers per tray, stating your hypotheses, unbiased estimates, test statistic, and $p$-value clearly.`,
+        solution: `(a) Let $X$ be the number of defective wafers in a single tray; then $X \\sim B(12, 0.15)$ [B1].
+$P(X \\le 2) = 0.85^{12} + 12(0.15)(0.85)^{11} + \\binom{12}{2}(0.15)^2(0.85)^{10} \\approx 0.7358$ [A1].
+(b) Arrange the $9$ indistinguishable non-defective wafers in a row ($1$ way), creating $10$ gaps (including both ends) [M1].
+Choose $3$ of these $10$ gaps for the $3$ indistinguishable defective wafers in $\\binom{10}{3} = 120$ ways [A1].
+**ECF:** Independent of (a); no carry-forward applies.
+(c) For each tray $X_i \\sim B(12, 0.15)$, $\\mu = E(X_i) = 12(0.15) = 1.8$ and $\\sigma^2 = \\text{Var}(X_i) = 12(0.15)(0.85) = 1.53$ [B1].
+Since $n = 60$ is large, by the Central Limit Theorem, $\\bar{D} \\sim N\\left(1.8, \\frac{1.53}{60}\\right) = N(1.8, 0.0255)$ approximately [M1].
+Hence $P(\\bar{D} > 2.0) = P\\left(Z > \\frac{2.0 - 1.8}{\\sqrt{0.0255}}\\right) = P(Z > 1.2524) \\approx 0.1052$ [A1].
+**ECF:** Independent of (a)–(b); if $\\text{Var}(X_i)$ had an arithmetic slip, award M1 for invoking CLT with $\\text{Var}(\\bar{D}) = \\sigma^2/60$ and A1 FT for the resulting tail probability.
+(d) Hypotheses: $H_0: \\mu = 1.8$ vs $H_1: \\mu < 1.8$ [B1].
+Unbiased estimates: $\\bar{x} = \\frac{76}{50} = 1.52$ and $s^2 = \\frac{1}{49}\\left(178 - \\frac{76^2}{50}\\right) = \\frac{62.48}{49} \\approx 1.2751$ [M1].
+Under $H_0$, by the Central Limit Theorem ($n = 50$ is large), $z = \\frac{1.52 - 1.8}{\\sqrt{1.275102/50}} \\approx \\frac{-0.28}{0.15969} \\approx -1.7534$, giving one-tailed $p$-value $= P(Z < -1.7534) \\approx 0.0398$ [A1].
+Since $p = 0.0398 < 0.05$, we reject $H_0$ at the $5\\%$ significance level: there is sufficient evidence that the calibration adjustment reduced the mean number of defective wafers per tray [A1].
+**ECF:** Independent of (a)–(c); if $\\bar{x}$ or $s^2$ has an arithmetic slip, award the final two A1 marks FT for computing $z = \\frac{\\bar{x} - 1.8}{s/\\sqrt{50}}$ and drawing a conclusion consistent with the resulting $p$-value against $0.05$.`
       },
       {
-        num: 10, marks: 10, topic: 'Stats: Correlation, Non-Linear Linearisation & Reliability',
-        prompt: `An agricultural scientist measures the cumulative crop height $y$ (in cm) of a fast-growing bamboo species at $x$ days after germination:
-| $x$ (days) | $2$ | $4$ | $8$ | $12$ | $20$ | $30$ |
-| --- | --- | --- | --- | --- | --- | --- |
-| $y$ (cm) | $12.1$ | $16.4$ | $20.8$ | $23.2$ | $26.5$ | $29.0$ |
-(a) [2m] Sketch a scatter diagram of $y$ against $x$, and explain visually why a linear model $y = a + bx$ is less appropriate than a concave increasing model.
-(b) [3m] Compute the product-moment correlation coefficient $r_1$ between $x$ and $y$, and the product-moment correlation coefficient $r_2$ between $\\ln x$ and $y$ (each to $4$ decimal places). State which model provides the better fit.
-(c) [1m] Using the better model, find the equation of the least-squares regression line of $y$ on $\\ln x$, giving the coefficients to $4$ significant figures.
-(d) [3m] Use your regression equation in (c) to estimate the crop height at $x = 16$ days and at $x = 80$ days (to $1$ decimal place), commenting on the reliability of each estimate.
-(e) [1m] Explain why the regression line of $\\ln x$ on $y$ should NOT be used to predict $y$ from $x$, unless $|r_2| = 1$.`,
-        solution: `(a) The scatter plot shows $y$ increasing with $x$ at a decreasing rate (concave curve flattening out as $x$ increases) [B1], so a straight line would systematically underestimate mid-range values and overestimate extreme values [B1].
-(b) For $(x, y)$: $r_1 \\approx 0.9344$ [A1].
-For $(\\ln x, y)$: $r_2 \\approx 1.0000$ ($0.99997$) [A1].
-Since $|r_2|$ is much closer to $1$ than $|r_1|$, the logarithmic model $y = a + b\\ln x$ provides a far better fit [B1].
+        num: 10, marks: 10, topic: 'Stats: Correlation, Linearisation, Prediction & Context Critique',
+        prompt: `A clinical pharmacologist measures the plasma concentration $C$ (in $\\text{mg/L}$) of an intravenous analgesic at $7$ pre-selected times $t$ (in hours) after administration:
+| $t$ (hours) | $1$ | $2$ | $4$ | $6$ | $8$ | $10$ | $12$ |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| $C$ (mg/L) | $67.5$ | $55.4$ | $34.6$ | $22.9$ | $14.2$ | $9.5$ | $5.9$ |
+(a) [2m] Sketch a scatter diagram of $C$ against $t$, and state two features of the diagram (or context) that show why a linear model $C = a + bt$ is inappropriate.
+(b) [3m] Two non-linear models are proposed:
+$$\\text{Model I: } C = p + \\frac{q}{t} \\qquad \\text{and} \\qquad \\text{Model II: } C = Ae^{bt}.$$
+Compute the product-moment correlation coefficient $r_1$ between $\\frac{1}{t}$ and $C$, and the product-moment correlation coefficient $r_2$ between $t$ and $\\ln C$ (each to $4$ decimal places). Justify which model is more suitable.
+(c) [2m] Using the more suitable model, find the equation of the least-squares regression line of $\\ln C$ on $t$ (giving coefficients to $4$ significant figures), express the fitted model in the form $C = Ae^{bt}$, and interpret the contextual meaning of $A$.
+(d) [2m] Use your fitted model in (c) to estimate the plasma concentration at $t = 5$ hours and at $t = 24$ hours (each to $3$ significant figures), commenting on the reliability of each estimate in context.
+(e) [1m] The pharmacologist wishes to estimate the time $t$ at which the plasma concentration falls to $15\\text{ mg/L}$. State whether the regression line of $\\ln C$ on $t$ or $t$ on $\\ln C$ should be used, giving a brief justification.`,
+        solution: `(a) The scatter diagram shows $C$ decreasing with $t$ at a decreasing rate (a convex decreasing curve that flattens out as $t$ increases), so a straight line cannot capture the curvature [B1].
+Moreover, a linear model with negative slope would eventually predict negative plasma concentrations for larger $t$, which is physically impossible [B1].
+(b) For $(\\frac{1}{t}, C)$: $r_1 \\approx 0.9313$ [A1].
+For $(t, \\ln C)$: $r_2 \\approx -0.9998$ [A1].
+Since $|r_2| = 0.9998$ is much closer to $1$ than $|r_1| = 0.9313$, Model II ($C = Ae^{bt}$) provides a far stronger linear fit after transformation and is more suitable [B1].
 **ECF:** Independent of (a); award B1 FT if the model choice is consistent with the student's computed $|r_1|$ and $|r_2|$.
-(c) Least-squares regression of $y$ on $\\ln x$: $y = 7.763 + 6.244\\ln x$ [B1].
-**ECF:** Requires the logarithmic model from (b) ($y$ on $\\ln x$); no FT if linear model was wrongly chosen.
-(d) At $x = 16$: $\\hat{y} = 7.7631 + 6.2436\\ln 16 \\approx 25.1\\text{ cm}$, and at $x = 80$: $\\hat{y} = 7.7631 + 6.2436\\ln 80 \\approx 35.1\\text{ cm}$ [A1].
-The estimate at $x = 16$ is reliable because $x = 16$ lies within the observed data range $[2, 30]$ (interpolation) and $r_2 \\approx 1$ [B1].
-The estimate at $x = 80$ is unreliable because $x = 80$ lies far outside $[2, 30]$ (extrapolation), where the logarithmic trend may no longer hold (e.g., bamboo reaches maturity) [B1].
-**ECF:** Award A1 FT for substituting $x = 16$ and $x = 80$ accurately into the student's regression equation from (c); both B1 reliability justifications are independent of (c).
-(e) The regression of $\\ln x$ on $y$ minimises horizontal residuals in $\\ln x$ rather than vertical prediction errors in $y$, so it is biased for predicting $y$ given $x$ unless $|r_2| = 1$ [B1].
+(c) Least-squares regression of $\\ln C$ on $t$: $\\ln C = 4.443 - 0.2214t$, giving $A = e^{4.44297} \\approx 85.03$ and $b \\approx -0.2214$, i.e. $C = 85.03e^{-0.2214t}$ [A1].
+In context, $A \\approx 85.0\\text{ mg/L}$ represents the estimated initial plasma concentration of the analgesic immediately after administration ($t = 0$) [B1].
+**ECF:** Requires Model II from (b); award B1 independently for a clear contextual interpretation of $A$ as the estimated concentration at $t = 0$.
+(d) At $t = 5$: $\\hat{C} = e^{4.44297 - 0.221386(5)} \\approx 28.1\\text{ mg/L}$; at $t = 24$: $\\hat{C} = e^{4.44297 - 0.221386(24)} \\approx 0.419\\text{ mg/L}$ [A1].
+The estimate at $t = 5$ is reliable because $t = 5$ lies within the observed range $[1, 12]$ (interpolation) and $|r_2| \\approx 1$; the estimate at $t = 24$ is unreliable because $t = 24$ lies far outside $[1, 12]$ (extrapolation), where metabolic clearance dynamics may change [B1].
+**ECF:** Award A1 FT for substituting $t = 5$ and $t = 24$ accurately into the student's fitted model from (c); B1 for the interpolation/extrapolation reliability critique is independent of (c).
+(e) The regression line of $\\ln C$ on $t$ should be used (rearranged to solve for $t$), because $t$ is the controlled (non-random) independent variable pre-selected by the pharmacologist while $C$ is the measured response subject to random error [B1].
 **ECF:** Independent of (a)–(d).`
       }
     ]
@@ -335,21 +342,21 @@ $= a^2\\left[-\\frac{3}{4}\\theta - 2\\cos\\theta - \\frac{1}{4}\\sin 2\\theta\\
 **ECF:** Independent of (a); if wrong intersection angles are obtained in (b), award second M1 for setting up $\\frac{1}{2}\\int_{\\theta_1}^{\\theta_2}(r_1^2 - r_2^2)\\,d\\theta$ with correct integrand, but final A1 requires exact answer.`
       },
       {
-        num: 2, marks: 7, topic: 'Complex Numbers — 7th Roots of Unity & Trigonometric Products',
-        prompt: `Consider the equation $z^7 = 1$.
-(a) [2m] List all $7$ roots in exponential form $e^{i\\theta}$ with $-\\pi < \\theta \\le \\pi$, and hence express $z^7 - 1$ as the product of $(z - 1)$ and three real quadratic factors.
-(b) [2m] Hence prove that
-$$\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}.$$
-(c) [3m] Find the exact value of $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7}$.`,
-        solution: `(a) The roots are $1, e^{\\pm 2\\pi i/7}, e^{\\pm 4\\pi i/7}, e^{\\pm 6\\pi i/7}$ [B1].
-Pairing conjugates via $(z - e^{i\\alpha})(z - e^{-i\\alpha}) = z^2 - 2z\\cos\\alpha + 1$:
-$z^7 - 1 = (z - 1)\\left(z^2 - 2z\\cos\\frac{2\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{4\\pi}{7} + 1\\right)\\left(z^2 - 2z\\cos\\frac{6\\pi}{7} + 1\\right)$ [A1].
-(b) Comparing the coefficient of $z^5$ in $\\frac{z^7 - 1}{z - 1} = z^6 + z^5 + \\dots + 1$ with the product of the three quadratics gives $-2\\left(\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7}\\right) = 1$ [M1], hence $\\cos\\frac{2\\pi}{7} + \\cos\\frac{4\\pi}{7} + \\cos\\frac{6\\pi}{7} = -\\frac{1}{2}$ [A1].
-**ECF:** Since this is a "prove" part, full marks require the correct quadratic factors; if the student had a sign error in (a) (e.g. $+2z\\cos\\alpha$), award M1 for comparing the $z^5$ coefficient, but not A1.
-(c) Substituting $z = 1$ into $\\frac{z^7 - 1}{z - 1}$ gives $7 = \\prod_{k=1}^3\\left(2 - 2\\cos\\frac{2k\\pi}{7}\\right)$ [M1].
-Using $2 - 2\\cos 2\\phi = 4\\sin^2\\phi$: $7 = 64\\sin^2\\frac{\\pi}{7}\\sin^2\\frac{2\\pi}{7}\\sin^2\\frac{3\\pi}{7}$ [M1].
-Since $\\sin\\frac{k\\pi}{7} > 0$ for $k = 1, 2, 3$, taking the positive square root yields $\\sin\\frac{\\pi}{7}\\sin\\frac{2\\pi}{7}\\sin\\frac{3\\pi}{7} = \\frac{\\sqrt{7}}{8}$ [A1].
-**ECF:** Award first M1 for substituting $z = 1$ into the student's factorisation of $\\frac{z^7 - 1}{z - 1}$ from (a); second M1 and A1 require the correct half-angle identity and sign justification.`
+        num: 2, marks: 7, topic: 'Polar Curves & Complex Roots of Unity Synthesis',
+        prompt: `(a) [2m] Solve the equation $z^6 + 64 = 0$, expressing all $6$ roots in exponential form $re^{i\\theta}$ with $-\\pi < \\theta \\le \\pi$.
+(b) [2m] In the polar plane identified with the Argand diagram via $z = re^{i\\theta}$, show that the $6$ roots from (a) are precisely the points of intersection of the polar curve $C: r = 2 + \\cos 3\\theta$ ($0 \\le \\theta < 2\\pi$) and the circle $K: r = 2$. Hence find the exact area of the regular polygon whose vertices are these $6$ intersection points.
+(c) [3m] Find the exact area of the finite region lying inside $C$ and outside $K$ between the two consecutive intersection points corresponding to $\\theta = -\\frac{\\pi}{6}$ and $\\theta = \\frac{\\pi}{6}$.`,
+        solution: `(a) Write $z^6 = -64 = 64e^{i(\\pi + 2k\\pi)}$ for integers $k$, so $|z| = 64^{1/6} = 2$ and $\\theta = \\frac{(2k + 1)\\pi}{6}$ [M1].
+Taking $-\\pi < \\theta \\le \\pi$ yields the $6$ roots $z = 2e^{\\pm i\\pi/6},\\ 2e^{\\pm i\\pi/2},\\ 2e^{\\pm 5i\\pi/6}$ [A1].
+(b) Intersections of $C$ and $K$ satisfy $r = 2$ and $2 + \\cos 3\\theta = 2 \\iff \\cos 3\\theta = 0 \\iff 3\\theta = \\frac{\\pi}{2} + m\\pi \\iff \\theta = \\frac{(2m + 1)\\pi}{6}$ ($m \\in \\mathbb{Z}$), giving the exact same $6$ polar points $(2, \\theta)$ as the roots in (a) [B1].
+The $6$ points form a regular hexagon inscribed in the circle of radius $2$, with area $6 \\times \\frac{1}{2}(2^2)\\sin\\frac{\\pi}{3} = 6\\sqrt{3}$ [A1].
+**ECF:** Award B1 for verifying $\\cos 3\\theta = 0$ yields the same $6$ angles as (a); award A1 FT for $6 \\times \\frac{1}{2}r^2\\sin\\frac{\\pi}{3}$ using the student's modulus $r$ from (a) if $r \\neq 2$.
+(c) For $\\theta \\in \\left(-\\frac{\\pi}{6}, \\frac{\\pi}{6}\\right)$, $\\cos 3\\theta > 0$ so $C$ lies outside $K$. By symmetry about $\\theta = 0$:
+$\\text{Area} = \\frac{1}{2}\\int_{-\\pi/6}^{\\pi/6} \\Big((2 + \\cos 3\\theta)^2 - 2^2\\Big)\\,d\\theta = \\int_0^{\\pi/6} (4\\cos 3\\theta + \\cos^2 3\\theta)\\,d\\theta$ [M1].
+Using $\\cos^2 3\\theta = \\frac{1 + \\cos 6\\theta}{2}$:
+$\\text{Area} = \\int_0^{\\pi/6} \\left(4\\cos 3\\theta + \\frac{1}{2} + \\frac{1}{2}\\cos 6\\theta\\right)d\\theta = \\left[\\frac{4}{3}\\sin 3\\theta + \\frac{\\theta}{2} + \\frac{1}{12}\\sin 6\\theta\\right]_0^{\\pi/6}$ [M1]
+$= \\frac{4}{3}(1) + \\frac{\\pi}{12} + 0 = \\frac{4}{3} + \\frac{\\pi}{12}$ [A1].
+**ECF:** Independent of (a)–(b) since the boundary angles $\\theta = \\pm\\frac{\\pi}{6}$ and polar equations are given in (b)–(c).`
       },
       {
         num: 3, marks: 8, topic: 'Conics — Ellipse Tangents, Vieta & Director Circle',
@@ -390,43 +397,46 @@ When $k = 2$, $T$ maps the $1$-dimensional subspace $\\ker(T) \\subset \\text{im
 **ECF:** Award A1 FT for substituting the student's kernel basis vector from (c) into their plane equation from (b) and solving for $k$; B1 for $\\text{rank}(T^2) = 1$ is independent of the value of $k$ as long as $\\ker(T) \\subseteq \\text{im}(T)$ and $\\text{rank}(T) = 2$.`
       },
       {
-        num: 5, marks: 9, topic: 'Matrices — Non-Diagonalisability & Closed-Form Matrix Powers',
-        prompt: `Consider the $2 \\times 2$ matrix $\\mathbf{M} = \\begin{pmatrix} 3 & 1 \\\\ -1 & 1 \\end{pmatrix}$.
-(a) [3m] Show that $\\mathbf{M}$ has a repeated eigenvalue $\\lambda = 2$, and prove that $\\mathbf{M}$ is not diagonalisable.
-(b) [4m] Let $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I}$. Compute $\\mathbf{N}^2$, and hence derive a closed-form expression for $\\mathbf{M}^n$ for any positive integer $n$.
-(c) [1m] State all invariant lines through the origin under $\\mathbf{M}^n$.
-(d) [1m] Evaluate $\\lim_{n\\to\\infty} \\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n$.`,
-        solution: `(a) $\\det(\\mathbf{M} - \\lambda\\mathbf{I}) = (3 - \\lambda)(1 - \\lambda) - (1)(-1) = \\lambda^2 - 4\\lambda + 4 = (\\lambda - 2)^2 = 0$, giving repeated eigenvalue $\\lambda = 2$ [M1].
-Solving $(\\mathbf{M} - 2\\mathbf{I})\\mathbf{v} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}\\mathbf{v} = \\mathbf{0}$ yields $v_1 + v_2 = 0$, so all eigenvectors are scalar multiples of $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
-Since the eigenspace is only $1$-dimensional, $\\mathbf{M}$ does not possess $2$ linearly independent eigenvectors and is therefore not diagonalisable [B1].
-(b) $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$, so $\\mathbf{N}^2 = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}\\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix} = \\begin{pmatrix} 0 & 0 \\\\ 0 & 0 \\end{pmatrix} = \\mathbf{0}$ [A1].
-Since $2\\mathbf{I}$ and $\\mathbf{N}$ commute ($2\\mathbf{I}\\mathbf{N} = \\mathbf{N}(2\\mathbf{I})$) and $\\mathbf{N}^k = \\mathbf{0}$ for all $k \\ge 2$ [M1], the Binomial Theorem gives
-$\\mathbf{M}^n = (2\\mathbf{I} + \\mathbf{N})^n = 2^n\\mathbf{I} + n\\,2^{n-1}\\mathbf{N}$ [M1]
-$= 2^{n-1}\\begin{pmatrix} 2 + n & n \\\\ -n & 2 - n \\end{pmatrix}$ [A1].
-**ECF:** Independent of (a) since $\\mathbf{N} = \\mathbf{M} - 2\\mathbf{I}$ is defined explicitly in (b).
-(c) The only eigenspace of $\\mathbf{M}^n$ (for $n \\ge 1$) is spanned by $\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$, so the unique invariant line through the origin is $y = -x$ [B1].
-**ECF:** Award B1 FT for the line corresponding to the student's unique eigenvector from (a) (provided they verified $\\mathbf{M}^n$ shares the same invariant line).
-(d) $\\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n = \\frac{2}{n}\\mathbf{I} + \\mathbf{N} \\to \\mathbf{N} = \\begin{pmatrix} 1 & 1 \\\\ -1 & -1 \\end{pmatrix}$ as $n \\to \\infty$ [A1].
-**ECF:** Award A1 FT for taking $\\lim_{n\\to\\infty}\\frac{1}{n\\,2^{n-1}}\\mathbf{M}^n$ using the student's closed-form $\\mathbf{M}^n$ from (b) (provided the limit exists and is finite).`
+        num: 5, marks: 9, topic: 'Second-Order Linear Recurrence & Complex De Moivre Oscillation',
+        prompt: `A discrete-time damped oscillator has displacement $u_n$ at step $n \\ge 0$ satisfying the second-order linear recurrence relation
+$$4u_{n+2} - 2\\sqrt{3}\\,u_{n+1} + u_n = 0, \\qquad u_0 = 2, \\quad u_1 = \\sqrt{3}.$$
+(a) [4m] Find the roots of the characteristic equation in exponential form $re^{i\\theta}$ ($r > 0$, $-\\pi < \\theta \\le \\pi$), and hence show that
+$$u_n = 2^{2-n}\\cos\\left(\\frac{n\\pi}{6} - \\frac{\\pi}{3}\\right)$$
+for all integers $n \\ge 0$.
+(b) [2m] Determine all non-negative integers $n$ for which $u_n = 0$, and describe the long-term oscillatory behaviour of $u_n$ as $n \\to \\infty$.
+(c) [3m] Express $u_n$ as the real part of a complex geometric sequence, and hence find the exact value of $\\sum_{n=0}^{\\infty} u_n$.`,
+        solution: `(a) Characteristic equation: $4r^2 - 2\\sqrt{3}\\,r + 1 = 0 \\implies r = \\frac{2\\sqrt{3} \\pm \\sqrt{12 - 16}}{8} = \\frac{\\sqrt{3} \\pm i}{4} = \\frac{1}{2}e^{\\pm i\\pi/6}$ [A1].
+Applying De Moivre's theorem to $r^n = 2^{-n}e^{\\pm in\\pi/6}$, the real general solution is $u_n = 2^{-n}\\left(C\\cos\\frac{n\\pi}{6} + D\\sin\\frac{n\\pi}{6}\\right)$ [M1].
+Using $u_0 = 2 \\implies C = 2$; using $u_1 = \\frac{1}{2}\\left(2\\cdot\\frac{\\sqrt{3}}{2} + D\\cdot\\frac{1}{2}\\right) = \\frac{\\sqrt{3}}{2} + \\frac{D}{4} = \\sqrt{3} \\implies D = 2\\sqrt{3}$ [A1].
+Combining via the $R$-formula: $u_n = 2^{-n}\\cdot 4\\left(\\frac{1}{2}\\cos\\frac{n\\pi}{6} + \\frac{\\sqrt{3}}{2}\\sin\\frac{n\\pi}{6}\\right) = 2^{2-n}\\cos\\left(\\frac{n\\pi}{6} - \\frac{\\pi}{3}\\right)$ [A1].
+(b) $u_n = 0 \\iff \\cos\\left(\\frac{n\\pi}{6} - \\frac{\\pi}{3}\\right) = 0 \\iff \\frac{n\\pi}{6} - \\frac{\\pi}{3} = \\frac{\\pi}{2} + k\\pi \\iff n = 5 + 6k$ for all integers $k \\ge 0$ (i.e. $n = 5, 11, 17, \\dots$) [A1].
+As $n \\to \\infty$, $u_n$ undergoes damped oscillation: the cosine factor oscillates with period $12$ while the amplitude $2^{2-n} \\to 0$, so $u_n \\to 0$ [B1].
+**ECF:** Independent of (a) since the closed-form expression for $u_n$ is given in (a).
+(c) Writing $w = \\frac{1}{2}e^{i\\pi/6}$ (with $|w| = \\frac{1}{2} < 1$), we have $u_n = \\operatorname{Re}\\left(4e^{-i\\pi/3}\\,w^n\\right)$ [M1].
+Summing the convergent complex geometric series:
+$\\sum_{n=0}^{\\infty} 4e^{-i\\pi/3}\\,w^n = \\frac{4e^{-i\\pi/3}}{1 - \\frac{1}{2}e^{i\\pi/6}} = \\frac{4\\left(\\frac{1}{2} - \\frac{\\sqrt{3}}{2}i\\right)}{\\left(1 - \\frac{\\sqrt{3}}{4}\\right) - \\frac{1}{4}i} = \\frac{8(1 - \\sqrt{3}i)}{(4 - \\sqrt{3}) - i}$ [M1].
+Multiplying numerator and denominator by $(4 - \\sqrt{3}) + i$ gives denominator $(4 - \\sqrt{3})^2 + 1 = 20 - 8\\sqrt{3} = 4(5 - 2\\sqrt{3})$ and real part of numerator $8\\big((4 - \\sqrt{3}) + \\sqrt{3}\\big) = 32$, so $\\sum_{n=0}^{\\infty} u_n = \\frac{32}{4(5 - 2\\sqrt{3})} = \\frac{8}{5 - 2\\sqrt{3}} = \\frac{8(5 + 2\\sqrt{3})}{13}$ [A1].
+**ECF:** Independent of (a)–(b) since $u_n = 2^{2-n}\\cos\\left(\\frac{n\\pi}{6} - \\frac{\\pi}{3}\\right)$ is given in (a); award M1, M1, A1 for an equivalent valid complex-series evaluation.`
       },
       {
-        num: 6, marks: 9, topic: 'Coupled First-Order Matrix Recurrences (Reservoir Exchange)',
-        prompt: `Two interconnected reservoirs $A$ and $B$ contain $a_n$ and $b_n$ megalitres of water at the end of day $n$, satisfying the coupled recurrence relations
-$$a_{n+1} = 0.7a_n + 0.2b_n, \\qquad b_{n+1} = 0.3a_n + 0.8b_n \\qquad (n \\ge 0),$$
-with initial volumes $a_0 = 100$ and $b_0 = 0$.
-(a) [4m] Write the system in the form $\\mathbf{v}_{n+1} = \\mathbf{P}\\mathbf{v}_n$, and express $\\mathbf{P}$ in the form $\\mathbf{Q}\\mathbf{D}\\mathbf{Q}^{-1}$ where $\\mathbf{D}$ is a diagonal matrix.
-(b) [3m] Derive closed-form expressions for $a_n$ and $b_n$ in terms of $n$, and state the long-term equilibrium volumes as $n \\to \\infty$.
-(c) [2m] Find the least positive integer $n$ such that $|a_n - 40| < 0.05$.`,
-        solution: `(a) $\\mathbf{v}_n = \\begin{pmatrix} a_n \\\\ b_n \\end{pmatrix}$ and $\\mathbf{P} = \\begin{pmatrix} 0.7 & 0.2 \\\\ 0.3 & 0.8 \\end{pmatrix}$ [B1].
-Characteristic equation: $(0.7 - \\lambda)(0.8 - \\lambda) - 0.06 = \\lambda^2 - 1.5\\lambda + 0.5 = (\\lambda - 1)(\\lambda - 0.5) = 0 \\implies \\lambda_1 = 1, \\lambda_2 = 0.5$ [A1].
-For $\\lambda_1 = 1$: $\\begin{pmatrix} -0.3 & 0.2 \\\\ 0.3 & -0.2 \\end{pmatrix}\\mathbf{e}_1 = \\mathbf{0} \\implies \\mathbf{e}_1 = \\begin{pmatrix} 2 \\\\ 3 \\end{pmatrix}$. For $\\lambda_2 = 0.5$: $\\begin{pmatrix} 0.2 & 0.2 \\\\ 0.3 & 0.3 \\end{pmatrix}\\mathbf{e}_2 = \\mathbf{0} \\implies \\mathbf{e}_2 = \\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
-Thus $\\mathbf{Q} = \\begin{pmatrix} 2 & 1 \\\\ 3 & -1 \\end{pmatrix}$, $\\mathbf{D} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 0.5 \\end{pmatrix}$, and $\\mathbf{Q}^{-1} = \\frac{1}{5}\\begin{pmatrix} 1 & 1 \\\\ 3 & -2 \\end{pmatrix}$ [A1].
-(b) $\\mathbf{v}_n = \\mathbf{Q}\\mathbf{D}^n\\mathbf{Q}^{-1}\\begin{pmatrix} 100 \\\\ 0 \\end{pmatrix} = \\begin{pmatrix} 2 & 1 \\\\ 3 & -1 \\end{pmatrix}\\begin{pmatrix} 1 & 0 \\\\ 0 & 0.5^n \\end{pmatrix}\\begin{pmatrix} 20 \\\\ 60 \\end{pmatrix}$ [M1] $= \\begin{pmatrix} 40 + 60(0.5)^n \\\\ 60 - 60(0.5)^n \\end{pmatrix}$ [A1].
-As $n \\to \\infty$, $(0.5)^n \\to 0$, so $a_n \\to 40$ megalitres and $b_n \\to 60$ megalitres [B1].
-**ECF:** Award M1, A1 FT for computing $\\mathbf{Q}\\mathbf{D}^n\\mathbf{Q}^{-1}\\begin{pmatrix} 100 \\\\ 0 \\end{pmatrix}$ using the student's $\\mathbf{Q}, \\mathbf{D}, \\mathbf{Q}^{-1}$ from (a), and B1 FT for the corresponding limit as $n \\to \\infty$ (provided $|\\lambda_2| < 1$).
-(c) $|a_n - 40| = 60(0.5)^n < 0.05 \\iff 2^n > 1200$ [M1].
-Since $2^{10} = 1024 < 1200 < 2048 = 2^{11}$, the least positive integer is $n = 11$ [A1].
-**ECF:** Award M1, A1 FT for solving $|a_n - 40| < 0.05$ using the student's expression for $a_n$ from (b) (provided $a_n \\to 40$).`
+        num: 6, marks: 9, topic: 'Linear Algebra Diagonalisation & Coupled First-Order Matrix Recurrence',
+        prompt: `Two linked ecological zones $A$ and $B$ hold populations $x_n$ and $y_n$ (in hundreds) at the end of year $n$, governed by the coupled recurrence system
+$$\\begin{pmatrix} x_{n+1} \\\\ y_{n+1} \\end{pmatrix} = \\mathbf{M}\\begin{pmatrix} x_n \\\\ y_n \\end{pmatrix}, \\qquad \\mathbf{M} = \\frac{1}{5}\\begin{pmatrix} 4 & 2 \\\\ 1 & 3 \\end{pmatrix}, \\qquad \\begin{pmatrix} x_0 \\\\ y_0 \\end{pmatrix} = \\begin{pmatrix} 9 \\\\ 0 \\end{pmatrix}.$$
+(a) [4m] Find the eigenvalues and corresponding eigenvectors of $\\mathbf{M}$, and express $\\mathbf{M}$ in the form $\\mathbf{P}\\mathbf{D}\\mathbf{P}^{-1}$ where $\\mathbf{D}$ is a diagonal matrix. State the Cartesian equations of the two invariant lines through the origin under the linear transformation represented by $\\mathbf{M}$.
+(b) [3m] Express $\\begin{pmatrix} x_0 \\\\ y_0 \\end{pmatrix}$ as a linear combination of the eigenvectors of $\\mathbf{M}$, and hence derive closed-form expressions for $x_n$ and $y_n$ in terms of $n$.
+(c) [2m] Explain geometrically, using your invariant lines in (a), why the point $(x_n, y_n)$ moves along the line $x + y = 9$ towards $(6, 3)$, and find the least positive integer $n$ such that $x_n - 6 < 0.01$.`,
+        solution: `(a) Characteristic equation: $\\left(\\frac{4}{5} - \\lambda\\right)\\left(\\frac{3}{5} - \\lambda\\right) - \\frac{2}{25} = \\lambda^2 - \\frac{7}{5}\\lambda + \\frac{2}{5} = (\\lambda - 1)\\left(\\lambda - \\frac{2}{5}\\right) = 0 \\implies \\lambda_1 = 1,\\ \\lambda_2 = \\frac{2}{5}$ [A1].
+For $\\lambda_1 = 1$: $\\frac{1}{5}\\begin{pmatrix} -1 & 2 \\\\ 1 & -2 \\end{pmatrix}\\mathbf{v}_1 = \\mathbf{0} \\implies \\mathbf{v}_1 = \\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}$. For $\\lambda_2 = \\frac{2}{5}$: $\\frac{1}{5}\\begin{pmatrix} 2 & 2 \\\\ 1 & 1 \\end{pmatrix}\\mathbf{v}_2 = \\mathbf{0} \\implies \\mathbf{v}_2 = \\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
+Thus $\\mathbf{P} = \\begin{pmatrix} 2 & 1 \\\\ 1 & -1 \\end{pmatrix}$, $\\mathbf{D} = \\begin{pmatrix} 1 & 0 \\\\ 0 & 2/5 \\end{pmatrix}$, and $\\mathbf{P}^{-1} = \\frac{1}{3}\\begin{pmatrix} 1 & 1 \\\\ 1 & -2 \\end{pmatrix}$ [A1].
+The two invariant lines through the origin are spanned by $\\mathbf{v}_1$ and $\\mathbf{v}_2$, giving $y = \\frac{1}{2}x$ and $y = -x$ [B1].
+(b) Solving $c_1\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} + c_2\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix} = \\begin{pmatrix} 9 \\\\ 0 \\end{pmatrix}$ (or computing $\\mathbf{P}^{-1}\\begin{pmatrix} 9 \\\\ 0 \\end{pmatrix}$) yields $c_1 = 3$ and $c_2 = 3$, so $\\begin{pmatrix} 9 \\\\ 0 \\end{pmatrix} = 3\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} + 3\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [A1].
+Since $\\mathbf{M}^n\\mathbf{v}_i = \\lambda_i^n\\mathbf{v}_i$ (equivalently $\\mathbf{P}\\mathbf{D}^n\\mathbf{P}^{-1}\\mathbf{v}_0$):
+$\\begin{pmatrix} x_n \\\\ y_n \\end{pmatrix} = 3(1)^n\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} + 3\\left(\\frac{2}{5}\\right)^n\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$ [M1]
+$\\implies x_n = 6 + 3\\left(\\frac{2}{5}\\right)^n$ and $y_n = 3 - 3\\left(\\frac{2}{5}\\right)^n$ [A1].
+**ECF:** Award A1, M1, A1 FT for decomposing $\\begin{pmatrix} 9 \\\\ 0 \\end{pmatrix}$ and computing $\\mathbf{M}^n\\mathbf{v}_0$ accurately using the student's eigenvalues and eigenvectors from (a).
+(c) Writing $\\begin{pmatrix} x_n \\\\ y_n \\end{pmatrix} = \\begin{pmatrix} 6 \\\\ 3 \\end{pmatrix} + 3\\left(\\frac{2}{5}\\right)^n\\begin{pmatrix} 1 \\\\ -1 \\end{pmatrix}$, the equilibrium $(6, 3)$ lies on the invariant line $y = \\frac{1}{2}x$ (fixed since $\\lambda_1 = 1$), while the displacement from $(6, 3)$ lies parallel to the second invariant line $y = -x$ (keeping $x_n + y_n = 9$ constant) and contracts by a factor of $\\frac{2}{5}$ each year [B1].
+For $x_n - 6 < 0.01$: $3(0.4)^n < 0.01 \\iff (0.4)^n < \\frac{1}{300} \\iff n > \\frac{\\ln(1/300)}{\\ln(0.4)} \\approx 6.225$, so the least positive integer is $n = 7$ [A1].
+**ECF:** Award B1 FT for a consistent geometric explanation using the student's invariant lines from (a) and closed form from (b); award A1 FT for solving $x_n - 6 < 0.01$ accurately from their $x_n$ in (b) (provided $x_n \\to 6$).`
       },
       {
         num: 7, marks: 10, topic: 'Numerical Methods — Fixed-Point Iteration & Newton-Raphson Sensitivity',
@@ -451,41 +461,45 @@ At $x_0 = 1.01$, $f(1.01) \\approx -0.9997$ and $f'(1.01) \\approx 0.0603$, thro
 **ECF:** Independent of (c); B1 is awarded independently of the numerical iteration.`
       },
       {
-        num: 8, marks: 9, topic: 'Integration — Reduction Formula & Volume of Revolution',
-        prompt: `For integers $n \\ge 0$, define $I_n = \\int_0^{\\pi/4} \\tan^n x\\,dx$.
-(a) [3m] Show that $I_n + I_{n-2} = \\frac{1}{n - 1}$ for all integers $n \\ge 2$.
-(b) [3m] Evaluate $I_0$ and $I_1$ exactly, and hence deduce the exact values of $I_4$ and $I_5$.
-(c) [3m] Region $R$ is bounded by the curve $y = \\frac{x^2}{\\sqrt{1 + x^2}}$, the $x$-axis, and the lines $x = 0$ and $x = 1$. Using the substitution $x = \\tan\\theta$, find the exact volume generated when $R$ is rotated $2\\pi$ radians about the $x$-axis.`,
-        solution: `(a) For $n \\ge 2$, write $\\tan^n x = \\tan^{n-2} x(\\sec^2 x - 1)$ [M1].
-Thus $I_n + I_{n-2} = \\int_0^{\\pi/4} \\tan^{n-2} x \\sec^2 x\\,dx$ [M1] $= \\left[\\frac{\\tan^{n-1} x}{n - 1}\\right]_0^{\\pi/4} = \\frac{1}{n - 1}$ [A1].
-(b) $I_0 = \\int_0^{\\pi/4} 1\\,dx = \\frac{\\pi}{4}$ and $I_1 = \\int_0^{\\pi/4} \\tan x\\,dx = \\big[\\ln|\\sec x|\\big]_0^{\\pi/4} = \\frac{1}{2}\\ln 2$ [B1].
-Using (a): $I_2 = 1 - \\frac{\\pi}{4} \\implies I_4 = \\frac{1}{3} - I_2 = \\frac{\\pi}{4} - \\frac{2}{3}$ [A1].
-Similarly, $I_3 = \\frac{1}{2} - \\frac{1}{2}\\ln 2 \\implies I_5 = \\frac{1}{4} - I_3 = \\frac{1}{2}\\ln 2 - \\frac{1}{4}$ [A1].
-**ECF:** Independent of (a) since the reduction formula $I_n + I_{n-2} = \\frac{1}{n-1}$ is given in (a); if $I_0$ or $I_1$ is wrong, allow FT for the corresponding A1 (for $I_4$ or $I_5$) using the given reduction formula.
-(c) Volume $V = \\pi\\int_0^1 y^2\\,dx = \\pi\\int_0^1 \\frac{x^4}{1 + x^2}\\,dx$ [M1].
-Let $x = \\tan\\theta$, so $dx = \\sec^2\\theta\\,d\\theta$, with limits $x = 0 \\to \\theta = 0$ and $x = 1 \\to \\theta = \\frac{\\pi}{4}$, giving $V = \\pi\\int_0^{\\pi/4} \\frac{\\tan^4\\theta}{\\sec^2\\theta}\\sec^2\\theta\\,d\\theta = \\pi I_4$ [M1] $= \\pi\\left(\\frac{\\pi}{4} - \\frac{2}{3}\\right)$ [A1].
-**ECF:** Award A1 FT for $\\pi \\times (\\text{student's } I_4 \\text{ from (b)})$ once $V = \\pi I_4$ is correctly established.`
+        num: 8, marks: 9, topic: 'Arc Length, Simpson’s Rule & Geometric Chord Bounds',
+        prompt: `Consider the arc $C$ of the curve $y = \\sin x$ for $0 \\le x \\le \\frac{\\pi}{2}$, with exact arc length $L$.
+(a) [2m] Write down a definite integral representing $L$.
+(b) [3m] Use Simpson's Rule with $4$ strips of equal width to estimate $L$, giving intermediate integrand values to $5$ decimal places and your final estimate to $4$ decimal places.
+(c) Establish two-sided exact bounds for $L$ without evaluating the integral directly:
+(i) [2m] Using the straight chord joining $(0, 0)$ and $\\left(\\frac{\\pi}{2}, 1\\right)$, show that $L > \\frac{\\sqrt{\\pi^2 + 4}}{2}$, explaining geometrically why the inequality is strict.
+(ii) [2m] Prove that $\\sqrt{1 + u} \\le 1 + \\frac{1}{2}u$ for all $u \\ge 0$ (with strict inequality for $u > 0$), deduce that $L < \\frac{5\\pi}{8}$, and verify that your estimate in (b) lies strictly between these two bounds.`,
+        solution: `(a) $\\frac{dy}{dx} = \\cos x$ [B1], so $L = \\int_0^{\\pi/2} \\sqrt{1 + \\cos^2 x}\\,dx$ [A1].
+(b) With $n = 4$ strips, $h = \\frac{\\pi/2 - 0}{4} = \\frac{\\pi}{8}$. Let $g(x) = \\sqrt{1 + \\cos^2 x}$:
+$g(0) = \\sqrt{2} \\approx 1.41421$, $g\\left(\\frac{\\pi}{8}\\right) \\approx 1.36145$, $g\\left(\\frac{\\pi}{4}\\right) = \\sqrt{1.5} \\approx 1.22474$, $g\\left(\\frac{3\\pi}{8}\\right) \\approx 1.07072$, $g\\left(\\frac{\\pi}{2}\\right) = 1.00000$ [M1].
+Simpson's Rule: $L \\approx \\frac{\\pi/8}{3}\\Big[g(0) + 4g\\left(\\frac{\\pi}{8}\\right) + 2g\\left(\\frac{\\pi}{4}\\right) + 4g\\left(\\frac{3\\pi}{8}\\right) + g\\left(\\frac{\\pi}{2}\\right)\\Big]$ [M1]
+$= \\frac{\\pi}{24}(14.59177) \\approx 1.9101$ (4 d.p.) [A1].
+**ECF:** Allow M1, M1, A1 FT for applying Simpson's Rule accurately with $h = \\frac{\\pi}{8}$ to the student's arc-length integrand from (a) (provided it is of the form $\\sqrt{1 + [y'(x)]^2}$).
+(c)(i) The Euclidean length of the straight chord joining $(0, 0)$ and $\\left(\\frac{\\pi}{2}, 1\\right)$ is $\\sqrt{\\left(\\frac{\\pi}{2}\\right)^2 + 1^2} = \\frac{\\sqrt{\\pi^2 + 4}}{2}$ [A1].
+Since the straight line segment is the shortest path between two points and $y = \\sin x$ is strictly concave ($y'' = -\\sin x < 0$) rather than collinear on $\\left(0, \\frac{\\pi}{2}\\right)$, the arc length strictly exceeds the chord length: $L > \\frac{\\sqrt{\\pi^2 + 4}}{2}$ [B1].
+**ECF:** Independent of (a)–(b).
+(c)(ii) For $u \\ge 0$, $\\left(1 + \\frac{1}{2}u\\right)^2 = 1 + u + \\frac{1}{4}u^2 \\ge 1 + u$ (strictly greater for $u > 0$); taking positive square roots gives $\\sqrt{1 + u} \\le 1 + \\frac{1}{2}u$ [M1].
+Setting $u = \\cos^2 x > 0$ on $\\left[0, \\frac{\\pi}{2}\\right)$: $L = \\int_0^{\\pi/2}\\sqrt{1 + \\cos^2 x}\\,dx < \\int_0^{\\pi/2}\\left(1 + \\frac{1}{2}\\cos^2 x\\right)dx = \\int_0^{\\pi/2}\\left(\\frac{5}{4} + \\frac{1}{4}\\cos 2x\\right)dx = \\frac{5\\pi}{8}$ [A1].
+Numerically, $\\frac{\\sqrt{\\pi^2 + 4}}{2} \\approx 1.8621 < 1.9101 < 1.9635 \\approx \\frac{5\\pi}{8}$, confirming the Simpson's Rule estimate lies strictly between the bounds.
+**ECF:** Independent of (b)–(c)(i); if the student's Simpson estimate in (b) had a minor slip, still award full marks in (c)(ii) for proving the inequality and comparing their estimate against $1.8621$ and $1.9635$.`
       },
       {
-        num: 9, marks: 10, topic: 'Functions of Two Variables — Tangent Planes, Linear Approximation & Saddle Points',
-        prompt: `A surface $S$ is defined by $z = f(x, y) = x^3 + y^3 - 3xy + 2$ for $(x, y) \\in \\mathbb{R}^2$.
-(a) [3m] Find $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$, and determine the coordinates of all stationary points of $S$.
-(b) [2m] Find a Cartesian equation of the tangent plane to $S$ at the point $P(2, 1, 5)$.
-(c) [1m] Hence estimate $f(2.02, 0.97)$ using linear approximation.
-(d) [4m] Consider the cross-sectional curves formed by intersecting $S$ with the planes $y = x$ and $y = -x$. Classify $(0, 0, 2)$ on each cross-section separately to deduce that $(0, 0, 2)$ is a saddle point of $S$, and classify $(1, 1, 1)$ along the cross-section $y = x$.`,
-        solution: `(a) $\\frac{\\partial f}{\\partial x} = 3x^2 - 3y$ and $\\frac{\\partial f}{\\partial y} = 3y^2 - 3x$ [B1].
-Setting both to $0$: $y = x^2$ and $x = y^2 \\implies x^4 - x = x(x - 1)(x^2 + x + 1) = 0$ [M1].
-The real solutions are $x = 0$ ($y = 0$) and $x = 1$ ($y = 1$), giving stationary points $(0, 0, 2)$ and $(1, 1, 1)$ [A1].
-(b) At $(2, 1)$: $f_x(2, 1) = 12 - 3 = 9$ and $f_y(2, 1) = 3 - 6 = -3$ [M1].
-Tangent plane: $z - 5 = 9(x - 2) - 3(y - 1) \\implies 9x - 3y - z = 10$ [A1].
-**ECF:** Allow M1, A1 FT for substituting $(2, 1)$ into the student's partial derivatives from (a) and forming $z - 5 = f_x(2, 1)(x - 2) + f_y(2, 1)(y - 1)$.
-(c) Linear approximation: $f(2.02, 0.97) \\approx 5 + 9(0.02) - 3(-0.03) = 5.27$ [A1].
-**ECF:** Award A1 FT for evaluating the student's tangent plane from (b) at $(x, y) = (2.02, 0.97)$.
-(d) On $y = x$: $g(x) = 2x^3 - 3x^2 + 2$, so $g'(x) = 6x^2 - 6x$ and $g''(x) = 12x - 6$ [M1].
-At $x = 0$, $g'(0) = 0$ and $g''(0) = -6 < 0$, so $(0, 0, 2)$ is a local maximum along $y = x$; at $x = 1$, $g'(1) = 0$ and $g''(1) = 6 > 0$, so $(1, 1, 1)$ is a local minimum along $y = x$ [A1].
-On $y = -x$: $h(x) = x^3 - x^3 + 3x^2 + 2 = 3x^2 + 2$, which has a strict local minimum at $x = 0$ [A1].
-Since $(0, 0, 2)$ is a stationary point of $S$ that is a local maximum along $y = x$ and a local minimum along $y = -x$, it is a saddle point of $S$ [B1].
-**ECF:** Independent of (a)–(c) since the stationary points $(0, 0, 2)$ and $(1, 1, 1)$ are named in (d).`
+        num: 9, marks: 10, topic: 'Multivariable Calculus & Symmetric Hessian Eigenvalues Synthesis',
+        prompt: `A surface $S$ is defined by $z = f(x, y) = x^3 - x^2 - 4xy + 2y^2$ for $(x, y) \\in \\mathbb{R}^2$.
+(a) [3m] Find $\\frac{\\partial f}{\\partial x}$ and $\\frac{\\partial f}{\\partial y}$, and determine the coordinates of both stationary points $O$ and $P$ of $S$.
+(b) [3m] For a displacement $\\mathbf{h} = \\begin{pmatrix} h \\\\ k \\end{pmatrix}$ from $O(0, 0)$, express $f(h, k) - f(0, 0)$ in the form $\\frac{1}{2}\\mathbf{h}^\\top \\mathbf{H}_O \\mathbf{h} + h^3$, where $\\mathbf{H}_O$ is a $2 \\times 2$ symmetric matrix. Find the eigenvalues and corresponding orthogonal eigenvectors of $\\mathbf{H}_O$, and use these eigenvector directions to prove that $O(0, 0, 0)$ is a saddle point of $S$.
+(c) [4m] Similarly, express $f(2 + h, 2 + k) - f(2, 2)$ in the form $\\frac{1}{2}\\mathbf{h}^\\top \\mathbf{H}_P \\mathbf{h} + h^3$ for a $2 \\times 2$ symmetric matrix $\\mathbf{H}_P$. Find the eigenvalues of $\\mathbf{H}_P$, and by writing $\\mathbf{h}$ in terms of an orthonormal eigenbasis of $\\mathbf{H}_P$, prove that $P(2, 2, -4)$ is a local minimum point of $S$.`,
+        solution: `(a) $\\frac{\\partial f}{\\partial x} = 3x^2 - 2x - 4y$ and $\\frac{\\partial f}{\\partial y} = -4x + 4y$ [B1].
+Setting both to $0$: $f_y = 0 \\implies y = x$; substituting into $f_x = 0$ gives $3x^2 - 6x = 3x(x - 2) = 0 \\implies x = 0$ or $x = 2$ [M1].
+Thus the stationary points are $O(0, 0, 0)$ and $P(2, 2, -4)$ [A1].
+(b) $f(h, k) - f(0, 0) = -h^2 - 4hk + 2k^2 + h^3 = \\frac{1}{2}\\mathbf{h}^\\top \\mathbf{H}_O \\mathbf{h} + h^3$ where $\\mathbf{H}_O = \\begin{pmatrix} -2 & -4 \\\\ -4 & 4 \\end{pmatrix}$ [B1].
+Characteristic equation: $(-2 - \\lambda)(4 - \\lambda) - 16 = \\lambda^2 - 2\\lambda - 24 = (\\lambda - 6)(\\lambda + 4) = 0 \\implies \\lambda_1 = 6, \\lambda_2 = -4$, with orthogonal eigenvectors $\\mathbf{v}_1 = \\begin{pmatrix} 1 \\\\ -2 \\end{pmatrix}$ and $\\mathbf{v}_2 = \\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}$ [A1].
+Along $\\mathbf{h} = t\\mathbf{v}_1 = (t, -2t)^\\top$: $f(t, -2t) = \\frac{1}{2}(6)(5t^2) + t^3 = 15t^2 + t^3 > 0$ for small $t \\neq 0$ (local minimum along $\\mathbf{v}_1$). Along $\\mathbf{h} = t\\mathbf{v}_2 = (2t, t)^\\top$: $f(2t, t) = \\frac{1}{2}(-4)(5t^2) + 8t^3 = -10t^2 + 8t^3 < 0$ for small $t \\neq 0$ (local maximum along $\\mathbf{v}_2$). Hence $O(0, 0, 0)$ is a saddle point [A1].
+**ECF:** Independent of (a) since $O(0, 0)$ is given in (b); if an arithmetic slip occurs in one eigenvector, award B1 for $\\mathbf{H}_O$ and allow FT on the final A1 only if the student's eigenvalues have opposite signs and both directional sign tests are carried out consistently.
+(c) Expanding $f(2 + h, 2 + k) - f(2, 2) = (8 + 12h + 6h^2 + h^3) - (4 + 4h + h^2) - (16 + 8h + 8k + 4hk) + (8 + 8k + 2k^2) + 4 = 5h^2 - 4hk + 2k^2 + h^3$ [M1].
+Thus $\\mathbf{H}_P = \\begin{pmatrix} 10 & -4 \\\\ -4 & 4 \\end{pmatrix}$ [A1].
+Characteristic equation: $(10 - \\lambda)(4 - \\lambda) - 16 = \\lambda^2 - 14\\lambda + 24 = (\\lambda - 12)(\\lambda - 2) = 0 \\implies \\lambda_1 = 12 > 0,\\ \\lambda_2 = 2 > 0$ [A1].
+Since $\\mathbf{H}_P$ is symmetric, its unit eigenvectors $\\mathbf{u}_1, \\mathbf{u}_2$ form an orthonormal basis of $\\mathbb{R}^2$. Writing $\\mathbf{h} = c_1\\mathbf{u}_1 + c_2\\mathbf{u}_2$ (with $c_1^2 + c_2^2 = \\|\\mathbf{h}\\|^2$), we have $\\frac{1}{2}\\mathbf{h}^\\top \\mathbf{H}_P \\mathbf{h} = 6c_1^2 + c_2^2 \\ge \\|\\mathbf{h}\\|^2$. Since $|h^3| \\le \\|\\mathbf{h}\\|^3$, for $0 < \\|\\mathbf{h}\\| < 1$ we obtain $f(2 + h, 2 + k) - f(2, 2) \\ge \\|\\mathbf{h}\\|^2(1 - \\|\\mathbf{h}\\|) > 0$, proving $P(2, 2, -4)$ is a strict local minimum [A1].
+**ECF:** Independent of (a)–(b) since $P(2, 2, -4)$ is given in (c); if $\\mathbf{H}_P$ had a minor arithmetic slip yet remains symmetric with two positive eigenvalues, award the third A1 FT for its eigenvalues and the final A1 FT for the orthonormal eigenbasis bound $\\frac{1}{2}\\lambda_{\\min}\\|\\mathbf{h}\\|^2 - \\|\\mathbf{h}\\|^3 > 0$.`
       },
       {
         num: 10, marks: 11, topic: 'Differential Equations — Second-Order Resonance & Improved Euler Method',
@@ -563,86 +577,91 @@ Hence $\\min\\arg(z) = \\frac{\\pi}{4} - \\frac{\\pi}{6} = \\frac{\\pi}{12}$ and
 **ECF:** Independent of (a)–(b) since $C_1$ is given explicitly in (b).`
       },
       {
-        num: 2, marks: 10, topic: 'Pure — Conics (Parabola Normals, Focal Chords & Midpoint Locus)',
-        prompt: `A parabola $P$ has equation $y^2 = 4ax$ ($a > 0$), with focus $S(a, 0)$ and general point $Q(at^2, 2at)$.
-(a) [3m] Show that the equation of the normal to $P$ at $Q$ is $y + tx = 2at + at^3$.
-(b) [4m] The normal at $Q$ ($t \\neq 0$) meets $P$ again at $R(as^2, 2as)$. Show that $s = -t - \\frac{2}{t}$, and hence find the exact minimum possible value of $|s|$ as $t$ varies over $\\mathbb{R} \\setminus \\{0\\}$.
-(c) The focal chord through $Q$ and $S$ meets $P$ again at $Q'(au^2, 2au)$.
-(i) [1m] Show that $tu = -1$.
-(ii) [2m] Find a Cartesian equation of the locus of the midpoint $M$ of $QQ'$ as $t$ varies.`,
-        solution: `(a) $\\frac{dy}{dx} = \\frac{dy/dt}{dx/dt} = \\frac{2a}{2at} = \\frac{1}{t}$, so the normal gradient is $-t$ [M1].
-Equation of normal: $y - 2at = -t(x - at^2)$ [M1] $\\implies y + tx = 2at + at^3$ [A1].
-(b) Substituting $(as^2, 2as)$ into the normal: $2as + tas^2 = 2at + at^3 \\implies 2(s - t) + t(s - t)(s + t) = 0$ [M1].
-Since $s \\neq t$, dividing by $(s - t)$ gives $2 + t(s + t) = 0 \\implies s = -t - \\frac{2}{t}$ [A1].
-Thus $|s| = |t| + \\frac{2}{|t|} \\ge 2\\sqrt{|t|\\cdot\\frac{2}{|t|}} = 2\\sqrt{2}$ by AM-GM (or setting $\\frac{d}{d|t|}(|t| + 2/|t|) = 0$) [M1], with exact minimum $2\\sqrt{2}$ attained at $t = \\pm\\sqrt{2}$ [A1].
-**ECF:** Independent of (a) since the normal equation is given in (a); similarly, the second half of (b) can be attempted using the given $s = -t - \\frac{2}{t}$ even if the "show" was incomplete.
-(c)(i) The chord $QQ'$ has gradient $\\frac{2a(t - u)}{a(t^2 - u^2)} = \\frac{2}{t + u}$ and equation $y - 2at = \\frac{2}{t + u}(x - at^2)$. Passing through $S(a, 0)$ gives $-2at(t + u) = 2a(1 - t^2) \\implies -tu = 1 \\implies tu = -1$ [A1].
-**ECF:** Independent of (a)–(b).
-(c)(ii) With $u = -1/t$, the midpoint $M(x, y)$ satisfies $x = \\frac{a}{2}(t^2 + t^{-2})$ and $y = a(t - t^{-1})$ [M1].
-Using $(t - t^{-1})^2 = t^2 + t^{-2} - 2$ gives $\\frac{y^2}{a^2} = \\frac{2x}{a} - 2 \\implies y^2 = 2a(x - a)$ [A1].
-**ECF:** Independent of (c)(i) since $tu = -1$ is given in (c)(i).`
+        num: 2, marks: 10, topic: 'Pure — Conics & Symmetric Linear Transformation Synthesis',
+        prompt: `A linear transformation $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ is represented by the symmetric matrix
+$$\\mathbf{A} = \\begin{pmatrix} 5 & 2 \\\\ 2 & 2 \\end{pmatrix}.$$
+(a) [3m] Find the eigenvalues $\\lambda_1 > \\lambda_2$ and corresponding unit eigenvectors $\\mathbf{u}_1, \\mathbf{u}_2$ of $\\mathbf{A}$, and verify that $\\mathbf{u}_1 \\cdot \\mathbf{u}_2 = 0$.
+(b) [4m] Let $C$ be the unit circle $x^2 + y^2 = 1$, and let $E$ be the image of $C$ under $T$, where $\\mathbf{X} = \\begin{pmatrix} X \\\\ Y \\end{pmatrix} = \\mathbf{A}\\begin{pmatrix} x \\\\ y \\end{pmatrix}$. Writing $\\mathbf{X} = u\\mathbf{u}_1 + v\\mathbf{u}_2$, show that $E$ is an ellipse with standard equation
+$$\\frac{u^2}{36} + v^2 = 1$$
+in the rotated $(u, v)$-axes, and find the Cartesian equation of $E$ in terms of $X$ and $Y$.
+(c) [3m] Determine the exact eccentricity and the coordinates of the foci of $E$ in the $(X, Y)$-plane, and verify that the area enclosed by $E$ equals $|\\det\\mathbf{A}|$ times the area of $C$.`,
+        solution: `(a) Characteristic equation: $(5 - \\lambda)(2 - \\lambda) - 4 = \\lambda^2 - 7\\lambda + 6 = (\\lambda - 6)(\\lambda - 1) = 0 \\implies \\lambda_1 = 6,\\ \\lambda_2 = 1$ [A1].
+For $\\lambda_1 = 6$: $\\begin{pmatrix} -1 & 2 \\\\ 2 & -4 \\end{pmatrix}\\mathbf{v}_1 = \\mathbf{0} \\implies \\mathbf{u}_1 = \\frac{1}{\\sqrt{5}}\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix}$. For $\\lambda_2 = 1$: $\\begin{pmatrix} 4 & 2 \\\\ 2 & 1 \\end{pmatrix}\\mathbf{v}_2 = \\mathbf{0} \\implies \\mathbf{u}_2 = \\frac{1}{\\sqrt{5}}\\begin{pmatrix} -1 \\\\ 2 \\end{pmatrix}$ [A1].
+Dot product: $\\mathbf{u}_1 \\cdot \\mathbf{u}_2 = \\frac{1}{5}(2(-1) + 1(2)) = 0$ [B1].
+(b) Since $\\{\\mathbf{u}_1, \\mathbf{u}_2\\}$ is an orthonormal basis of $\\mathbb{R}^2$, any point $\\mathbf{x} \\in C$ can be written as $\\mathbf{x} = p\\mathbf{u}_1 + q\\mathbf{u}_2$ with $p^2 + q^2 = \\|\\mathbf{x}\\|^2 = 1$. Then $\\mathbf{X} = \\mathbf{A}\\mathbf{x} = 6p\\mathbf{u}_1 + q\\mathbf{u}_2$, so $u = 6p$ and $v = q$ [M1].
+Hence $\\frac{u^2}{36} + v^2 = p^2 + q^2 = 1$, which is an ellipse with semi-major axis $6$ along $\\mathbf{u}_1$ and semi-minor axis $1$ along $\\mathbf{u}_2$ [A1].
+Next, $\\mathbf{A}^{-1} = \\frac{1}{6}\\begin{pmatrix} 2 & -2 \\\\ -2 & 5 \\end{pmatrix}$, so $\\mathbf{x} = \\mathbf{A}^{-1}\\mathbf{X} = \\frac{1}{6}\\begin{pmatrix} 2X - 2Y \\\\ -2X + 5Y \\end{pmatrix}$ and $x^2 + y^2 = 1$ gives $(2X - 2Y)^2 + (-2X + 5Y)^2 = 36$ [M1],
+which simplifies to $8X^2 - 28XY + 29Y^2 = 36$ [A1].
+**ECF:** Award first M1, A1 FT using the student's orthonormal eigenvectors and eigenvalues from (a) (substituting $u = \\mathbf{X}\\cdot\\mathbf{u}_1, v = \\mathbf{X}\\cdot\\mathbf{u}_2$ into $\\frac{u^2}{36} + v^2 = 1$ is equally valid for the second M1, A1).
+(c) With $a = 6$ and $b = 1$, the eccentricity is $e = \\sqrt{1 - \\frac{b^2}{a^2}} = \\sqrt{1 - \\frac{1}{36}} = \\frac{\\sqrt{35}}{6}$ [A1].
+The focal distance is $c = \\sqrt{a^2 - b^2} = \\sqrt{35}$, so the foci in the $(X, Y)$-plane lie at $\\pm c\\mathbf{u}_1 = \\pm\\sqrt{35}\\cdot\\frac{1}{\\sqrt{5}}\\begin{pmatrix} 2 \\\\ 1 \\end{pmatrix} = (2\\sqrt{7}, \\sqrt{7})$ and $(-2\\sqrt{7}, -\\sqrt{7})$ [A1].
+The area enclosed by $E$ is $\\pi ab = 6\\pi$, which matches $|\\det\\mathbf{A}|\\cdot\\text{Area}(C) = |5(2) - 2(2)|\\cdot\\pi(1)^2 = 6\\pi$ [B1].
+**ECF:** Independent of (b) since $\\frac{u^2}{36} + v^2 = 1$ is given in (b); award second A1 FT for $\\pm\\sqrt{35}\\,\\mathbf{u}_1$ using the student's unit eigenvector $\\mathbf{u}_1$ from (a).`
       },
       {
-        num: 3, marks: 10, topic: 'Pure — Second-Order Recurrence Relation (Complex Roots & Periodicity)',
-        prompt: `A sequence $\\{u_n\\}$ ($n \\ge 0$) satisfies $u_{n+2} - 2u_{n+1} + 2u_n = 0$ with $u_0 = 1$ and $u_1 = 3$.
-(a) [4m] Solve the recurrence relation to show that
-$$u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$$
-for all integers $n \\ge 0$.
-(b) [1m] Express $u_n$ in the form $R\\,2^{n/2}\\cos\\left(\\frac{n\\pi}{4} - \\alpha\\right)$, giving the exact value of $R > 0$ and $\\alpha \\in (0, \\pi/2)$ to $4$ decimal places.
-(c) [2m] Prove that $u_{n+4} = -4u_n$ for all integers $n \\ge 0$.
-(d) [3m] Hence find the exact values of $u_{12}$ and $\\sum_{k=0}^{11} u_k$.`,
-        solution: `(a) Auxiliary equation: $r^2 - 2r + 2 = 0 \\implies r = 1 \\pm i = \\sqrt{2}e^{\\pm i\\pi/4}$ [M1].
-General solution: $u_n = 2^{n/2}\\left(A\\cos\\frac{n\\pi}{4} + B\\sin\\frac{n\\pi}{4}\\right)$ [M1].
-$u_0 = 1 \\implies A = 1$; $u_1 = \\sqrt{2}\\left(\\frac{1}{\\sqrt{2}} + \\frac{B}{\\sqrt{2}}\\right) = 1 + B = 3 \\implies B = 2$ [M1].
-Hence $u_n = 2^{n/2}\\left(\\cos\\frac{n\\pi}{4} + 2\\sin\\frac{n\\pi}{4}\\right)$ [A1].
-(b) $R = \\sqrt{1^2 + 2^2} = \\sqrt{5}$ and $\\alpha = \\tan^{-1}(2) \\approx 1.1071\\text{ rad}$ [A1].
-**ECF:** Independent of (a) since the closed form for $u_n$ is given in (a).
-(c) For $n + 4$: $u_{n+4} = 2^{(n+4)/2}\\left(\\cos\\left(\\frac{n\\pi}{4} + \\pi\\right) + 2\\sin\\left(\\frac{n\\pi}{4} + \\pi\\right)\\right)$ [M1] $= 4\\cdot 2^{n/2}\\left(-\\cos\\frac{n\\pi}{4} - 2\\sin\\frac{n\\pi}{4}\\right) = -4u_n$ [A1].
-**ECF:** Independent of (a)–(b) since the closed form for $u_n$ is given in (a) (also valid via the $R$-formula from (b) or iterating the recurrence $4$ times).
-(d) $u_{12} = (-4)^3 u_0 = -64(1) = -64$ [A1].
-Compute the first four terms: $u_0 = 1, u_1 = 3, u_2 = 2(3) - 2(1) = 4, u_3 = 2(4) - 2(3) = 2$, so $S_4 = 1 + 3 + 4 + 2 = 10$ [M1].
-Grouping into three blocks of $4$: $\\sum_{k=0}^{11} u_k = S_4 + (-4)S_4 + (-4)^2 S_4 = 10(1 - 4 + 16) = 130$ [A1].
-**ECF:** Independent of (c) since $u_{n+4} = -4u_n$ is given in (c); if $S_4$ has a single arithmetic slip, award final A1 FT for $13 \\times (\\text{student's } S_4)$ provided the block-grouping method is clearly shown.`
+        num: 3, marks: 10, topic: 'Pure — Multivariable Tangent Plane, 3D Normal Distance & Conic Level Curves',
+        prompt: `A surface $S$ in $\\mathbb{R}^3$ is defined by
+$$z = f(x, y) = x^2 + 4y^2 - 4x + 8y + 5, \\qquad (x, y) \\in \\mathbb{R}^2.$$
+(a) [3m] Find the unique stationary point $V$ of $S$, and prove that $V$ is a global minimum point of $S$.
+(b) [4m] Find a Cartesian equation of the tangent plane $\\Pi$ to $S$ at the point $P(4, 0, 5)$. Hence find the exact shortest distance from $V$ to $\\Pi$, and determine the exact coordinates of the foot of the perpendicular from $V$ to $\\Pi$.
+(c) [3m] Describe the family of level curves $f(x, y) = c$ for $c > -3$, proving that all such level curves share the same eccentricity. For the level curve passing through $(4, 0)$, find the exact coordinates of its foci and the Cartesian equation of its tangent line at $(4, 0)$.`,
+        solution: `(a) Setting $f_x = 2x - 4 = 0 \\implies x = 2$ and $f_y = 8y + 8 = 0 \\implies y = -1$, with $z = f(2, -1) = 4 + 4 - 8 - 8 + 5 = -3$, gives the unique stationary point $V(2, -1, -3)$ [A1].
+Completing the square: $f(x, y) = (x - 2)^2 + 4(y + 1)^2 - 3$ [M1].
+Since $(x - 2)^2 \\ge 0$ and $4(y + 1)^2 \\ge 0$ for all $(x, y) \\in \\mathbb{R}^2$, we have $f(x, y) \\ge -3 = f(2, -1)$ everywhere, proving $V(2, -1, -3)$ is a global minimum point of $S$ [A1].
+(b) At $P(4, 0, 5)$: $f_x(4, 0) = 4$ and $f_y(4, 0) = 8$, so the tangent plane $\\Pi$ is $z - 5 = 4(x - 4) + 8(y - 0)$, i.e. $4x + 8y - z = 11$ [A1].
+Shortest distance from $V(2, -1, -3)$ to $\\Pi$: $d = \\frac{|4(2) + 8(-1) - (-3) - 11|}{\\sqrt{4^2 + 8^2 + (-1)^2}} = \\frac{|-8|}{9} = \\frac{8}{9}$ [A1].
+The normal line through $V$ is $\\mathbf{r} = \\begin{pmatrix} 2 \\\\ -1 \\\\ -3 \\end{pmatrix} + t\\begin{pmatrix} 4 \\\\ 8 \\\\ -1 \\end{pmatrix}$; intersecting with $\\Pi$ gives $4(2 + 4t) + 8(-1 + 8t) - (-3 - t) = 11 \\implies 81t = 8 \\implies t = \\frac{8}{81}$ [M1].
+Hence the foot of the perpendicular is $F\\left(2 + \\frac{32}{81}, -1 + \\frac{64}{81}, -3 - \\frac{8}{81}\\right) = \\left(\\frac{194}{81}, -\\frac{17}{81}, -\\frac{251}{81}\\right)$ [A1].
+**ECF:** Award first A1 independently of (a); award the remaining A1, M1, A1 FT for the shortest distance and foot of the perpendicular using the student's $V$ from (a) and plane $\\Pi$ from (b).
+(c) For $c > -3$, $(x - 2)^2 + 4(y + 1)^2 = c + 3 \\iff \\frac{(x - 2)^2}{c + 3} + \\frac{(y + 1)^2}{(c + 3)/4} = 1$, a family of ellipses centred at $(2, -1)$ with semi-axes $a = \\sqrt{c + 3}$ and $b = \\frac{1}{2}\\sqrt{c + 3}$. Their eccentricity is $e = \\sqrt{1 - \\frac{b^2}{a^2}} = \\sqrt{1 - \\frac{1}{4}} = \\frac{\\sqrt{3}}{2}$, independent of $c$ [A1].
+For the level curve through $(4, 0)$, $c = f(4, 0) = 5$, so $a^2 = 8, b^2 = 2$, focal distance $\\sqrt{a^2 - b^2} = \\sqrt{6}$, and the foci are $(2 + \\sqrt{6}, -1)$ and $(2 - \\sqrt{6}, -1)$ [A1].
+Intersecting the tangent plane $\\Pi: 4x + 8y - z = 11$ with the horizontal plane $z = 5$ (or differentiating the ellipse implicitly at $(4, 0)$) gives the tangent line $4x + 8y = 16$, i.e. $x + 2y = 4$ [A1].
+**ECF:** Independent of (a)–(b) (the tangent line in the final A1 may be derived either from $\\Pi \\cap \\{z = 5\\}$ or directly from the level curve equation).`
       },
       {
-        num: 4, marks: 10, topic: 'Pure — Cartesian Arc Length & Surface Area of Revolution',
-        prompt: `A curve $C$ has Cartesian equation $y = \\frac{x^3}{6} + \\frac{1}{2x}$ for $1 \\le x \\le 2$.
-(a) [4m] Show that $1 + \\left(\\frac{dy}{dx}\\right)^2 = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$, and hence find the exact arc length of $C$.
-(b) [3m] Find the exact curved surface area generated when $C$ is rotated $2\\pi$ radians about the $x$-axis.
-(c) [3m] Find the exact curved surface area generated when $C$ is instead rotated $2\\pi$ radians about the $y$-axis.`,
-        solution: `(a) $\\frac{dy}{dx} = \\frac{x^2}{2} - \\frac{1}{2x^2}$ [B1].
-Then $1 + \\left(\\frac{dy}{dx}\\right)^2 = 1 + \\frac{x^4}{4} - \\frac{1}{2} + \\frac{1}{4x^4} = \\frac{x^4}{4} + \\frac{1}{2} + \\frac{1}{4x^4} = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$ [M1].
-Since $\\frac{x^2}{2} + \\frac{1}{2x^2} > 0$, arc length $L = \\int_1^2 \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx = \\left[\\frac{x^3}{6} - \\frac{1}{2x}\\right]_1^2$ [M1] $= \\left(\\frac{4}{3} - \\frac{1}{4}\\right) - \\left(\\frac{1}{6} - \\frac{1}{2}\\right) = \\frac{17}{12}$ [A1].
-(b) About the $x$-axis: $S_x = 2\\pi\\int_1^2 y\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 \\left(\\frac{x^3}{6} + \\frac{1}{2x}\\right)\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
-$= 2\\pi\\int_1^2 \\left(\\frac{x^5}{12} + \\frac{x}{3} + \\frac{1}{4x^3}\\right)\\,dx = 2\\pi\\left[\\frac{x^6}{72} + \\frac{x^2}{6} - \\frac{1}{8x^2}\\right]_1^2$ [M1]
-$= 2\\pi\\left(\\frac{63}{72} + \\frac{3}{6} + \\frac{3}{32}\\right) = 2\\pi\\cdot\\frac{47}{32} = \\frac{47\\pi}{16}$ [A1].
-**ECF:** Independent of (a) since $1 + (y')^2 = \\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)^2$ is given in (a).
-(c) About the $y$-axis: $S_y = 2\\pi\\int_1^2 x\\sqrt{1 + (y')^2}\\,dx = 2\\pi\\int_1^2 x\\left(\\frac{x^2}{2} + \\frac{1}{2x^2}\\right)\\,dx$ [M1]
-$= 2\\pi\\int_1^2 \\left(\\frac{x^3}{2} + \\frac{1}{2x}\\right)\\,dx = 2\\pi\\left[\\frac{x^4}{8} + \\frac{1}{2}\\ln x\\right]_1^2$ [M1]
-$= 2\\pi\\left(\\frac{15}{8} + \\frac{1}{2}\\ln 2\\right) = \\pi\\left(\\frac{15}{4} + \\ln 2\\right)$ [A1].
-**ECF:** Independent of (a)–(b) since $\\sqrt{1 + (y')^2} = \\frac{x^2}{2} + \\frac{1}{2x^2}$ is given in (a).`
+        num: 4, marks: 10, topic: 'Pure — Second-Order Differential Equation & Fixed-Point Iteration Synthesis',
+        prompt: `The deviation $y(t)$ of a damped control actuator at time $t \\ge 0$ satisfies the second-order differential equation
+$$\\frac{d^2 y}{dt^2} + 2\\frac{dy}{dt} + y = t + 1,$$
+subject to the initial conditions $y(0) = 3$ and $y'(0) = -2$.
+(a) [5m] Solve the initial value problem to show that $y(t) = t - 1 + (4 + t)e^{-t}$.
+(b) [2m] Show that $y(t)$ has a unique stationary point for $t > 0$ at $t = \\alpha \\in (1, 2)$, classify its nature, and show that $\\alpha$ satisfies the fixed-point equation $t = g(t)$ where $g(t) = \\ln(t + 3)$.
+(c) [3m] Verify that $|g'(\\alpha)| < 1$ and state whether the iteration $t_{n+1} = g(t_n)$ produces a staircase or cobweb convergence. Starting from $t_0 = 1.5$, compute $t_1, t_2, t_3, t_4$ to $5$ decimal places, and hence state $\\alpha$ and the corresponding minimum value $y(\\alpha)$ correct to $4$ decimal places.`,
+        solution: `(a) Auxiliary equation: $m^2 + 2m + 1 = (m + 1)^2 = 0 \\implies m = -1$ (repeated), so $y_c = (A + Bt)e^{-t}$ [B1].
+Try particular integral $y_p = ct + d$: then $y_p' = c$, $y_p'' = 0$, giving $2c + ct + d = t + 1 \\implies c = 1$ and $d = -1$, so $y_p = t - 1$ [M1].
+General solution: $y(t) = t - 1 + (A + Bt)e^{-t}$, with $y'(t) = 1 + (B - A - Bt)e^{-t}$ [M1].
+Using $y(0) = 3 \\implies -1 + A = 3 \\implies A = 4$; using $y'(0) = -2 \\implies 1 + B - 4 = -2 \\implies B = 1$ [M1].
+Hence $y(t) = t - 1 + (4 + t)e^{-t}$ [A1].
+(b) Differentiating: $y'(t) = 1 - (3 + t)e^{-t}$ and $y''(t) = (2 + t)e^{-t} > 0$ for all $t \\ge 0$ [M1].
+Since $y'(1) = 1 - 4e^{-1} \\approx -0.4715 < 0$, $y'(2) = 1 - 5e^{-2} \\approx 0.3233 > 0$, and $y''(t) > 0$ everywhere on $(0, \\infty)$, there is a unique stationary point $\\alpha \\in (1, 2)$ which is a strict local (and global) minimum. Setting $y'(\\alpha) = 0 \\iff e^\\alpha = \\alpha + 3 \\iff \\alpha = \\ln(\\alpha + 3) = g(\\alpha)$ [A1].
+**ECF:** Independent of (a) since $y(t) = t - 1 + (4 + t)e^{-t}$ is given in (a).
+(c) For all $t \\in (1, 2)$, $g'(t) = \\frac{1}{t + 3} \\in \\left(\\frac{1}{5}, \\frac{1}{4}\\right)$, so $0 < g'(\\alpha) < 1$ (specifically $g'(\\alpha) \\approx 0.2220$); thus $t_{n+1} = g(t_n)$ converges monotonically to $\\alpha$ via a staircase diagram [B1].
+Starting from $t_0 = 1.5$: $t_1 = \\ln(4.5) \\approx 1.50408$, $t_2 \\approx 1.50498$, $t_3 \\approx 1.50518$, $t_4 \\approx 1.50523$ [A1].
+Hence $\\alpha \\approx 1.5052$ (4 d.p.), and $y(\\alpha) = \\alpha - 1 + (4 + \\alpha)e^{-\\alpha} = \\alpha - 1 + \\frac{4 + \\alpha}{3 + \\alpha} \\approx 1.7272$ (4 d.p.) [A1].
+**ECF:** Independent of (b) since $g(t) = \\ln(t + 3)$ and $\\alpha \\in (1, 2)$ are given in (b); if an arithmetic slip occurs in $t_4$, award the final A1 FT for substituting the student's $\\alpha$ accurately into $y(t)$.`
       },
       {
-        num: 5, marks: 11, topic: 'Pure — Linear Transformations, Invariant Lines & Matrix Diagonalisation',
-        prompt: `A linear transformation $T: \\mathbb{R}^2 \\to \\mathbb{R}^2$ is represented by the matrix $\\mathbf{A} = \\begin{pmatrix} 5 & -3 \\\\ 6 & -4 \\end{pmatrix}$.
-(a) [3m] Find the eigenvalues and corresponding eigenvectors of $\\mathbf{A}$, and write down the equations of all invariant lines through the origin under $T$.
-(b) [4m] Determine whether $T$ has any invariant lines of the form $y = mx + c$ with $c \\neq 0$, proving your answer algebraically.
-(c) [2m] Express $\\mathbf{A}^n$ in closed form for any positive integer $n$.
-(d) [2m] A polygon of area $15\\text{ units}^2$ is transformed $n$ times by $T$. Find the least positive integer $n$ for which the image polygon has area exceeding $10^4\\text{ units}^2$, and state the geometric significance of $\\det(\\mathbf{A}) < 0$.`,
-        solution: `(a) $\\det(\\mathbf{A} - \\lambda\\mathbf{I}) = (5 - \\lambda)(-4 - \\lambda) + 18 = \\lambda^2 - \\lambda - 2 = (\\lambda - 2)(\\lambda + 1) = 0 \\implies \\lambda = 2, -1$ [A1].
-For $\\lambda = 2$: $\\mathbf{e}_1 = \\begin{pmatrix} 1 \\\\ 1 \\end{pmatrix}$; for $\\lambda = -1$: $\\mathbf{e}_2 = \\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}$ [A1].
-Invariant lines through the origin: $y = x$ and $y = 2x$ [B1].
-(b) The image of $(x, mx + c)^\\top$ is $\\begin{pmatrix} (5 - 3m)x - 3c \\\\ (6 - 4m)x - 4c \\end{pmatrix}$ [M1].
-For this to lie on $y = mx + c$ for all $x \\in \\mathbb{R}$: $(6 - 4m)x - 4c = m((5 - 3m)x - 3c) + c$ [M1].
-Comparing $x$-coefficients: $3m^2 - 9m + 6 = 0 \\implies m = 1$ or $m = 2$ [A1].
-Comparing constant terms: $-4c = (1 - 3m)c \\implies (3m - 5)c = 0$. Since $c \\neq 0$, this requires $m = \\frac{5}{3}$, contradicting $m \\in \\{1, 2\\}$. Hence no invariant lines with $c \\neq 0$ exist [A1].
-**ECF:** Independent of (a); full marks require both the $x$-coefficient and constant-term comparisons.
-(c) With $\\mathbf{Q} = \\begin{pmatrix} 1 & 1 \\\\ 1 & 2 \\end{pmatrix}$ and $\\mathbf{Q}^{-1} = \\begin{pmatrix} 2 & -1 \\\\ -1 & 1 \\end{pmatrix}$:
-$\\mathbf{A}^n = \\mathbf{Q}\\begin{pmatrix} 2^n & 0 \\\\ 0 & (-1)^n \\end{pmatrix}\\mathbf{Q}^{-1}$ [M1] $= \\begin{pmatrix} 2^{n+1} - (-1)^n & (-1)^n - 2^n \\\\ 2^{n+1} - 2(-1)^n & 2(-1)^n - 2^n \\end{pmatrix}$ [A1].
-**ECF:** Award M1, A1 FT for computing $\\mathbf{Q}\\mathbf{D}^n\\mathbf{Q}^{-1}$ accurately from the student's distinct eigenvalues and corresponding invertible eigenvector matrix $\\mathbf{Q}$ in (a).
-(d) Area after $n$ transformations $= 15|\\det\\mathbf{A}|^n = 15\\cdot 2^n > 10^4 \\iff 2^n > \\frac{2000}{3} \\approx 666.7 \\implies n = 10$ (since $2^9 = 512, 2^{10} = 1024$) [A1].
-Since $\\det(\\mathbf{A}) = -2 < 0$, each application of $T$ reverses orientation (clockwise $\\leftrightarrow$ anticlockwise), so orientation is reversed for odd $n$ and preserved for even $n$ [B1].
-**ECF:** Independent of (a)–(c) since $\\det(\\mathbf{A}) = -2$ is computed directly from $\\mathbf{A}$; B1 is awarded independently of the threshold calculation.`
+        num: 5, marks: 11, topic: 'Pure — 3D Plane Reflection Matrix, Geometric Eigenvalues & Rank-Nullity',
+        prompt: `Let $\\Pi$ be the plane through the origin in $\\mathbb{R}^3$ with Cartesian equation $x - 2y + 2z = 0$, and let $T: \\mathbb{R}^3 \\to \\mathbb{R}^3$ be the linear transformation representing reflection in $\\Pi$.
+(a) [3m] Using a unit normal $\\hat{\\mathbf{n}}$ to $\\Pi$ and the reflection formula $T(\\mathbf{v}) = \\mathbf{v} - 2(\\mathbf{v}\\cdot\\hat{\\mathbf{n}})\\hat{\\mathbf{n}}$, show that the standard matrix representing $T$ is
+$$\\mathbf{R} = \\frac{1}{9}\\begin{pmatrix} 7 & 4 & -4 \\\\ 4 & 1 & 8 \\\\ -4 & 8 & 1 \\end{pmatrix}.$$
+(b) [4m] Without expanding a characteristic polynomial, use the geometry of reflection in $\\Pi$ to determine all eigenvalues of $\\mathbf{R}$ together with a basis for each eigenspace. Deduce the exact value of $\\det(\\mathbf{R})$ and state $\\mathbf{R}^n$ for any positive integer $n$.
+(c) Let $P: \\mathbb{R}^3 \\to \\mathbb{R}^3$ be the linear transformation represented by the matrix $\\mathbf{P} = \\frac{1}{2}(\\mathbf{I} + \\mathbf{R})$.
+(i) [2m] Prove that $\\mathbf{P}^2 = \\mathbf{P}$, and describe $P$ geometrically.
+(ii) [2m] State a basis for $\\text{im}(P)$ and a basis for $\\ker(P)$, and verify that the Rank-Nullity Theorem holds for $P$.`,
+        solution: `(a) A normal to $\\Pi$ is $\\mathbf{n} = \\begin{pmatrix} 1 \\\\ -2 \\\\ 2 \\end{pmatrix}$ with $|\\mathbf{n}| = \\sqrt{1 + 4 + 4} = 3$, so $\\hat{\\mathbf{n}} = \\frac{1}{3}\\begin{pmatrix} 1 \\\\ -2 \\\\ 2 \\end{pmatrix}$ [B1].
+In matrix form, $\\mathbf{R} = \\mathbf{I} - 2\\hat{\\mathbf{n}}\\hat{\\mathbf{n}}^\\top = \\mathbf{I} - \\frac{2}{9}\\begin{pmatrix} 1 \\\\ -2 \\\\ 2 \\end{pmatrix}\\begin{pmatrix} 1 & -2 & 2 \\end{pmatrix}$ [M1]
+$= \\begin{pmatrix} 1 & 0 & 0 \\\\ 0 & 1 & 0 \\\\ 0 & 0 & 1 \\end{pmatrix} - \\frac{1}{9}\\begin{pmatrix} 2 & -4 & 4 \\\\ -4 & 8 & -8 \\\\ 4 & -8 & 8 \\end{pmatrix} = \\frac{1}{9}\\begin{pmatrix} 7 & 4 & -4 \\\\ 4 & 1 & 8 \\\\ -4 & 8 & 1 \\end{pmatrix}$ [A1].
+(b) Every non-zero vector $\\mathbf{v} \\in \\Pi$ is fixed by reflection ($\\mathbf{R}\\mathbf{v} = \\mathbf{v}$), so $\\lambda = 1$ is an eigenvalue with $2$-dimensional eigenspace $\\Pi$; a basis is $\\left\\{\\begin{pmatrix} 2 \\\\ 1 \\\\ 0 \\end{pmatrix}, \\begin{pmatrix} 0 \\\\ 1 \\\\ 1 \\end{pmatrix}\\right\\}$ (any two linearly independent vectors satisfying $x - 2y + 2z = 0$) [A1].
+Every non-zero multiple of $\\mathbf{n}$ is reversed by reflection ($\\mathbf{R}\\mathbf{n} = -\\mathbf{n}$), so $\\lambda = -1$ is an eigenvalue with $1$-dimensional eigenspace spanned by $\\left\\{\\begin{pmatrix} 1 \\\\ -2 \\\\ 2 \\end{pmatrix}\\right\\}$ [A1].
+Since $\\mathbf{R}$ is diagonalisable over $\\mathbb{R}^3$ with eigenvalues $1, 1, -1$, $\\det(\\mathbf{R}) = (1)(1)(-1) = -1$ (reflecting a $3$D solid preserves volume and reverses orientation) [B1].
+Since reflecting twice returns every point to itself ($\\mathbf{R}^2 = \\mathbf{I}$), $\\mathbf{R}^n = \\mathbf{R}$ for odd $n \\ge 1$ and $\\mathbf{R}^n = \\mathbf{I}$ for even $n \\ge 2$ [B1].
+**ECF:** Independent of (a) since $\\Pi$ and $\\mathbf{R}$ are given in (a); award each A1 and B1 independently.
+(c)(i) Using $\\mathbf{R}^2 = \\mathbf{I}$: $\\mathbf{P}^2 = \\frac{1}{4}(\\mathbf{I} + \\mathbf{R})^2 = \\frac{1}{4}(\\mathbf{I} + 2\\mathbf{R} + \\mathbf{R}^2) = \\frac{1}{4}(2\\mathbf{I} + 2\\mathbf{R}) = \\frac{1}{2}(\\mathbf{I} + \\mathbf{R}) = \\mathbf{P}$ [A1].
+Geometrically, $P(\\mathbf{v}) = \\frac{1}{2}(\\mathbf{v} + T(\\mathbf{v}))$ is the midpoint of $\\mathbf{v}$ and its reflection across $\\Pi$, so $P$ is the orthogonal projection onto the plane $\\Pi$ [B1].
+**ECF:** Independent of (b); A1 requires using $\\mathbf{R}^2 = \\mathbf{I}$ (or direct matrix squaring), and B1 requires identifying orthogonal projection onto $\\Pi$.
+(c)(ii) Since $P(\\mathbf{v}) = \\mathbf{v}$ for all $\\mathbf{v} \\in \\Pi$ and $P(\\mathbf{n}) = \\frac{1}{2}(\\mathbf{n} - \\mathbf{n}) = \\mathbf{0}$, a basis for $\\text{im}(P) = \\Pi$ is $\\left\\{\\begin{pmatrix} 2 \\\\ 1 \\\\ 0 \\end{pmatrix}, \\begin{pmatrix} 0 \\\\ 1 \\\\ 1 \\end{pmatrix}\\right\\}$ and a basis for $\\ker(P)$ is $\\left\\{\\begin{pmatrix} 1 \\\\ -2 \\\\ 2 \\end{pmatrix}\\right\\}$ [A1].
+Thus $\\text{rank}(P) = \\dim(\\text{im}(P)) = 2$ and $\\text{nullity}(P) = \\dim(\\ker(P)) = 1$, verifying $\\text{rank}(P) + \\text{nullity}(P) = 2 + 1 = 3 = \\dim(\\mathbb{R}^3)$ [B1].
+**ECF:** Allow A1 FT for reusing the student's bases for $\\Pi$ and $\\text{span}\\{\\mathbf{n}\\}$ from (b), and B1 independently for stating $2 + 1 = 3 = \\dim(\\mathbb{R}^3)$.`
       },
       {
         num: 6, marks: 7, topic: 'Stats — Contextual Counting Process & Thinning',
@@ -719,24 +738,27 @@ Since $0$ lies outside $(0.106, 1.294)$, a two-tailed test of $H_0: \\mu_A = \\m
 **ECF:** Independent of (a)–(c).`
       },
       {
-        num: 10, marks: 9, topic: 'Stats — Contextual Distribution Fit Assessment',
-        prompt: `A logistics manager records the number of damaged parcels $X$ per delivery van across $100$ randomly chosen vans:
-| Damaged parcels $x$ | $0$ | $1$ | $2$ | $3$ | $\\ge 4$ |
+        num: 10, marks: 9, topic: 'Stats — Survival ODE, Continuous Lifetime Model & Fit Assessment',
+        prompt: `An aerospace engineer models the operating lifetime $T$ (in thousands of hours) of a satellite gyroscope using its survival function $S(t) = P(T > t)$ for $t \\ge 0$, with $S(0) = 1$. Physical wear causes $S(t)$ to satisfy the differential equation
+$$\\frac{dS}{dt} = -\\frac{1}{2}t\\,S \\qquad (t \\ge 0).$$
+(a) [3m] Solve the differential equation for $S(t)$, and hence write down the cumulative distribution function $F(t)$, the probability density function $f(t)$, and the exact median lifetime $m$ of $T$.
+(b) [6m] The lifetimes of $100$ randomly chosen gyroscopes are recorded and grouped as follows:
+| Lifetime $t$ (thousands of hours) | $[0, 1)$ | $[1, 2)$ | $[2, 3)$ | $[3, 4)$ | $[4, \\infty)$ |
 | --- | --- | --- | --- | --- | --- |
-| Observed vans | $42$ | $31$ | $18$ | $6$ | $3$ |
+| Observed gyroscopes | $18$ | $45$ | $29$ | $6$ | $2$ |
 
-The manager claims that damaged parcels occur independently and randomly at a constant average rate of $1.0$ per van.
-(a) [6m] Carry out an appropriate test at the $5\\%$ significance level to determine whether the manager's claim fits the observed data, showing clearly any necessary grouping of classes.
-(b) [3m] Suppose instead that the manager had not specified the average rate of $1.0$ in advance, and had estimated the mean rate from the ungrouped raw data. State how the degrees of freedom of the test would change, and explain why the $5\\%$ critical value decreases.`,
-        solution: `(a) Under the manager's claim, $X \\sim \\text{Po}(1.0)$; test $H_0$: $X \\sim \\text{Po}(1.0)$ vs $H_1$: $X$ does not follow $\\text{Po}(1.0)$ [B1].
-Expected frequencies $E_x = 100\\cdot\\frac{e^{-1}}{x!}$: $E_0 = 36.79$, $E_1 = 36.79$, $E_2 = 18.39$, $E_3 = 6.13$, $E_{\\ge 4} = 100 - 98.10 = 1.90$ [M1].
-Since $E_{\\ge 4} = 1.90 < 5$, combine $x = 3$ and $x \\ge 4$ into a single class $x \\ge 3$ with $O_{\\ge 3} = 9$ and $E_{\\ge 3} = 8.03 \\ge 5$ [B1].
-Test statistic: $\\chi^2_{\\text{calc}} = \\frac{(42 - 36.79)^2}{36.79} + \\frac{(31 - 36.79)^2}{36.79} + \\frac{(18 - 18.39)^2}{18.39} + \\frac{(9 - 8.03)^2}{8.03}$ [M1] $= 0.738 + 0.911 + 0.008 + 0.117 \\approx 1.775$ [A1].
-With $4$ combined classes and $0$ estimated parameters, $\\nu = 4 - 1 = 3$. At $5\\%$, $\\chi^2_{3, 0.05} = 7.815$. Since $1.775 < 7.815$, do not reject $H_0$: there is insufficient evidence against the $\\text{Po}(1.0)$ model [A1].
-(b) Estimating $1$ parameter ($\\lambda$) from the data reduces the degrees of freedom by $1$, from $\\nu = 3$ to $\\nu = 4 - 1 - 1 = 2$ [B1].
-The $5\\%$ critical value decreases from $7.815$ to $\\chi^2_{2, 0.05} = 5.991$ [B1].
-This happens because fitting $\\hat{\\lambda}$ to the sample pulls the expected frequencies closer to the observed frequencies, naturally lowering $\\chi^2_{\\text{calc}}$ even when $H_0$ is false; a smaller critical value compensates for this extra flexibility [B1].
-**ECF:** Allow the first two B1 marks FT if the student had a different number of classes $k$ in (a) and reduces $\\nu$ by $1$ with the matching $\\chi^2_{\\nu-1, 0.05}$ value; the conceptual explanation B1 is independent of (a).`
+Carry out an appropriate test at the $5\\%$ significance level to determine whether the model derived in (a) fits the observed lifetime data, showing clearly any necessary grouping of classes.`,
+        solution: `(a) Separating variables: $\\int \\frac{1}{S}\\,dS = \\int -\\frac{1}{2}t\\,dt \\implies \\ln S = -\\frac{t^2}{4} + C$. Since $S(0) = 1$, $C = 0$, giving $S(t) = e^{-t^2/4}$ for $t \\ge 0$ [M1].
+Thus $F(t) = 1 - e^{-t^2/4}$ and $f(t) = F'(t) = \\frac{1}{2}t e^{-t^2/4}$ for $t \\ge 0$ (and $0$ for $t < 0$) [A1].
+For the median $m$: $S(m) = \\frac{1}{2} \\implies e^{-m^2/4} = \\frac{1}{2} \\implies m = 2\\sqrt{\\ln 2}$ ($\\approx 1.665$ thousand hours) [A1].
+(b) Test $H_0$: $T$ follows the model $F(t) = 1 - e^{-t^2/4}$ ($t \\ge 0$) vs $H_1$: $T$ does not follow this model, using a $\\chi^2$ goodness-of-fit test [B1].
+Expected frequencies $E_{[a, b)} = 100\\big(S(a) - S(b)\\big)$:
+$E_{[0, 1)} = 100(1 - e^{-0.25}) \\approx 22.12$, $E_{[1, 2)} = 100(e^{-0.25} - e^{-1}) \\approx 41.09$, $E_{[2, 3)} = 100(e^{-1} - e^{-2.25}) \\approx 26.25$, $E_{[3, 4)} = 100(e^{-2.25} - e^{-4}) \\approx 8.71$, $E_{[4, \\infty)} = 100e^{-4} \\approx 1.83$ [M1].
+Since $E_{[4, \\infty)} = 1.83 < 5$, pool $[3, 4)$ and $[4, \\infty)$ into $[3, \\infty)$ with $O_{[3, \\infty)} = 8$ and $E_{[3, \\infty)} = 100e^{-2.25} \\approx 10.54 \\ge 5$ [B1].
+Test statistic: $\\chi^2_{\\text{calc}} = \\frac{(18 - 22.12)^2}{22.12} + \\frac{(45 - 41.09)^2}{41.09} + \\frac{(29 - 26.25)^2}{26.25} + \\frac{(8 - 10.54)^2}{10.54}$ [M1]
+$= 0.767 + 0.372 + 0.289 + 0.612 \\approx 2.040$ [A1].
+With $4$ combined classes and $0$ estimated parameters, $\\nu = 4 - 1 = 3$ and $\\chi^2_{3, 0.05} = 7.815$. Since $2.040 < 7.815$, do not reject $H_0$: there is insufficient evidence at the $5\\%$ level against the lifetime model [A1].
+**ECF:** Allow M1, B1, M1, A1, A1 FT for computing $E_i = 100(S(a_i) - S(b_i))$ using the student's valid survival function $S(t)$ from (a) (with $S(0) = 1$, $S(\\infty) = 0$), pooling any class with $E_i < 5$, and testing against $\\chi^2_{k-1, 0.05}$.`
       },
       {
         num: 11, marks: 9, topic: 'Stats — Contextual Non-Parametric Paired Comparison',
@@ -795,56 +817,56 @@ Initially $\\Phi_{\\text{start}} = n^3$ and at termination $\\Phi_{\\text{end}} 
 **ECF:** Independent of (a)–(b); an equivalent strong-induction proof of $\\frac{n^3 - n}{3}$ also earns full marks (award B1 base, B1 strong IH, M1 algebraic expansion, A1 conclusion).`
       },
       {
-        num: 2, marks: 12, topic: 'Number Theory — Quadratic Residues, Diophantine Equations & Primes',
-        prompt: `(a) [3m] Prove that for any integer $n$, $n^2 \\equiv 0$ or $1 \\pmod{4}$, and deduce that no integer of the form $4k + 3$ ($k \\in \\mathbb{Z}$) can be written as the sum of two integer squares.
-(b) [5m] Prove that if a prime $p \\equiv 3 \\pmod{4}$ divides $a^2 + b^2$ for integers $a, b$, then $p$ divides both $a$ and $b$. Hence prove that the Diophantine equation
-$$y^2 = x^3 + 7$$
-has no integer solutions $(x, y)$.
-(c) [4m] Using the lemma in (b), prove that there are infinitely many primes of the form $4k + 1$.`,
-        solution: `(a) Writing $n = 2m$ gives $n^2 = 4m^2 \\equiv 0 \\pmod 4$, and writing $n = 2m + 1$ gives $n^2 = 4m(m + 1) + 1 \\equiv 1 \\pmod 4$ [B1].
-Hence for any integers $a, b$, $a^2 + b^2 \\equiv 0 + 0, 0 + 1, 1 + 0$, or $1 + 1 \\pmod 4$, i.e. $a^2 + b^2 \\in \\{0, 1, 2\} \\pmod 4$ [M1].
-Therefore $a^2 + b^2$ can never be congruent to $3 \\pmod 4$ [A1].
-(b) Suppose $p \\equiv 3 \\pmod 4$ divides $a^2 + b^2$ but $p \\nmid a$. Then $p \\nmid b$ as well, and $a^2 \\equiv -b^2 \\pmod p$ [M1].
-Raising to the odd power $\\frac{p - 1}{2}$ and applying Fermat's Little Theorem: $1 \\equiv a^{p-1} \\equiv (-1)^{(p-1)/2} b^{p-1} \\equiv -1 \\pmod p$, impossible since $p > 2$; hence $p \\mid a$ and $p \\mid b$ [A1].
-Now suppose $(x, y)$ is an integer solution to $y^2 = x^3 + 7$. If $x$ is even, $y^2 \\equiv 7 \\equiv 3 \\pmod 4$, impossible by (a). Thus $x$ must be odd [B1].
-Rewrite as $y^2 + 1 = x^3 + 8 = (x + 2)(x^2 - 2x + 4)$ [M1].
-Since $x$ is odd, $x - 1$ is even, so $x^2 - 2x + 4 = (x - 1)^2 + 3 \\equiv 3 \\pmod 4$ and is positive. Since a product of primes $\\equiv 1 \\pmod 4$ is $\\equiv 1 \\pmod 4$, $x^2 - 2x + 4$ must have a prime factor $p \\equiv 3 \\pmod 4$. Then $p \\mid (y^2 + 1^2)$, so by the lemma $p \\mid 1$, contradiction. Hence no integer solutions exist [A1].
-**ECF:** Independent of proving (a) since the result of (a) is stated in the prompt; similarly, the Diophantine proof (B1, M1, A1) can earn full marks using the stated lemma even if the lemma proof was incomplete.
-(c) Assume for contradiction that there are only finitely many primes of the form $4k + 1$, say $p_1, p_2, \\dots, p_m$ [B1].
-Consider $N = (2p_1 p_2 \\cdots p_m)^2 + 1 > 1$ [M1].
-Since $N$ is odd, every prime factor $q$ of $N$ is odd and satisfies $q \\mid (2p_1\\cdots p_m)^2 + 1^2$. By the lemma in (b), $q$ cannot satisfy $q \\equiv 3 \\pmod 4$ (otherwise $q \\mid 1$), so $q \\equiv 1 \\pmod 4$ [M1].
-However, $N \\equiv 1 \\pmod{p_i}$ for every $i = 1, \\dots, m$, so $q \\notin \\{p_1, \\dots, p_m\\}$, contradicting the assumption that the list was complete. Thus there are infinitely many primes of the form $4k + 1$ [A1].
-**ECF:** Independent of proving the lemma in (b) since the lemma statement is given in (b).`
+        num: 2, marks: 12, topic: 'Modular Arithmetic, Combinatorial Bijections & Pigeonhole Principle',
+        prompt: `Let $p$ be an odd prime, and let $S = \\{1, 2, \\dots, p\\}$.
+(a) [3m] Prove that $p$ divides $\\binom{p}{k}$ for every integer $k$ with $1 \\le k \\le p - 1$, and deduce that $2^p \\equiv 2 \\pmod{p}$.
+(b) [5m] For each $k \\in \\{1, 2, \\dots, p - 1\\}$ and $r \\in \\{0, 1, \\dots, p - 1\\}$, let $N_{k, r}$ denote the number of $k$-element subsets of $S$ whose elements have sum congruent to $r \\pmod{p}$. Prove that
+$$N_{k, 0} = N_{k, 1} = \\dots = N_{k, p-1} = \\frac{1}{p}\\binom{p}{k}.$$
+Hence find exact expressions in terms of $p$ for $N_0$ and $N_r$ ($1 \\le r \\le p - 1$), where $N_r$ is the total number of subsets of $S$ (including the empty set, whose sum is $0$) with element sum congruent to $r \\pmod{p}$.
+(c) [4m] Let $B \\subseteq S$ be any subset with $|B| = \\frac{p + 1}{2}$. Prove that for every integer $c$, there exist $x, y \\in B$ (not necessarily distinct) such that $x + y \\equiv c \\pmod{p}$. Show that $\\frac{p + 1}{2}$ cannot be reduced to $\\frac{p - 1}{2}$ by exhibiting a counterexample valid for every odd prime $p$.`,
+        solution: `(a) Write $k\\binom{p}{k} = p\\binom{p - 1}{k - 1}$ [M1].
+Since $p$ is prime and $1 \\le k \\le p - 1$, $\\gcd(p, k) = 1$, so by Euclid's lemma $p \\mid \\binom{p}{k}$ [A1].
+Expanding $2^p = (1 + 1)^p = 2 + \\sum_{k=1}^{p-1}\\binom{p}{k} \\equiv 2 \\pmod{p}$ [A1].
+(b) For a fixed $k \\in \\{1, \\dots, p - 1\\}$, define the cyclic shift map $f$ on $k$-element subsets $A \\subseteq S$ by replacing each $a \\in A$ with its unique representative in $S$ congruent to $a + 1 \\pmod{p}$ [M1].
+Then $f$ is a bijection on the set of $k$-element subsets of $S$, and $\\sum_{x \\in f(A)} x \\equiv \\left(\\sum_{x \\in A} x\\right) + k \\pmod{p}$ [M1].
+Thus $N_{k, r} = N_{k, (r+k)\\bmod p}$ for every $r$. Since $\\gcd(k, p) = 1$, repeatedly adding $k$ modulo $p$ visits all $p$ residue classes, so $N_{k, 0} = N_{k, 1} = \\dots = N_{k, p-1}$. Since $\\sum_{r=0}^{p-1} N_{k, r} = \\binom{p}{k}$, we obtain $N_{k, r} = \\frac{1}{p}\\binom{p}{k}$ [A1].
+Now include $k = 0$ ($\\emptyset$, sum $0 \\equiv 0 \\pmod{p}$) and $k = p$ ($S$, sum $\\frac{p(p+1)}{2} \\equiv 0 \\pmod{p}$ since $p$ is odd) [M1]:
+for $1 \\le r \\le p - 1$, $N_r = \\sum_{k=1}^{p-1}\\frac{1}{p}\\binom{p}{k} = \\frac{2^p - 2}{p}$; and for $r = 0$, $N_0 = 2 + \\frac{2^p - 2}{p} = \\frac{2^p + 2p - 2}{p}$ [A1].
+**ECF:** Independent of proving (a) since $p \\mid \\binom{p}{k}$ and $2^p \\equiv 2 \\pmod{p}$ are stated in (a); similarly, the final M1, A1 for $N_0$ and $N_r$ can be earned using the given formula $N_{k, r} = \\frac{1}{p}\\binom{p}{k}$.
+(c) Fix any integer $c$, and consider the two sets of residues modulo $p$: $U = \\{x \\bmod p : x \\in B\\}$ and $V = \\{(c - y) \\bmod p : y \\in B\\}$ [M1].
+Since the elements of $B \\subseteq S$ are distinct modulo $p$ and $y \\mapsto c - y \\pmod{p}$ is a bijection on $\\mathbb{Z}_p$, we have $|U| = |V| = \\frac{p + 1}{2}$, so $|U| + |V| = p + 1 > p = |\\mathbb{Z}_p|$ [M1].
+By the Pigeonhole Principle, $U \\cap V \\neq \\emptyset$, so there exist $x, y \\in B$ with $x \\equiv c - y \\pmod{p}$, i.e. $x + y \\equiv c \\pmod{p}$ [A1].
+Counterexample for $|B| = \\frac{p - 1}{2}$: take $B = \\left\\{1, 2, \\dots, \\frac{p - 1}{2}\\right\\}$ and $c = 0$ (or $c = p$). For all $x, y \\in B$, $2 \\le x + y \\le p - 1$, so $x + y \\not\\equiv 0 \\pmod{p}$ [B1].
+**ECF:** Independent of (a)–(b); the final B1 counterexample is independent of the Pigeonhole proof.`
       },
       {
-        num: 3, marks: 13, topic: 'Inequalities — Titu’s Lemma, Young’s Inequality & Hölder’s Inequality',
-        prompt: `(a) [4m] Prove that for all positive real numbers $a, b, c$ satisfying $abc = 1$,
-$$\\frac{a^2}{b + c} + \\frac{b^2}{c + a} + \\frac{c^2}{a + b} \\ge \\frac{3}{2},$$
-and determine all cases of equality.
-(b) [4m] Prove that $\\ln x \\le x - 1$ for all $x > 0$ with equality if and only if $x = 1$. Hence prove Young's inequality: for all $u, v > 0$ and real numbers $p, q > 1$ satisfying $\\frac{1}{p} + \\frac{1}{q} = 1$,
-$$uv \\le \\frac{u^p}{p} + \\frac{v^q}{q}.$$
-(c) [5m] Using Young's inequality, prove Hölder's inequality for positive real numbers $a_1, \\dots, a_n$ and $b_1, \\dots, b_n$ with $\\frac{1}{p} + \\frac{1}{q} = 1$ ($p, q > 1$):
-$$\\sum_{i=1}^n a_i b_i \\le \\left(\\sum_{i=1}^n a_i^p\\right)^{1/p}\\left(\\sum_{i=1}^n b_i^q\\right)^{1/q},$$
-and hence find the exact maximum value of $x + 2y + 3z$ subject to $x^3 + y^3 + z^3 = 1$ ($x, y, z > 0$).`,
-        solution: `(a) By the Cauchy-Schwarz inequality,
-$\\left(\\frac{a^2}{b+c} + \\frac{b^2}{c+a} + \\frac{c^2}{a+b}\\right)\\big((b+c) + (c+a) + (a+b)\\big) \\ge (a + b + c)^2$ [M1].
-Dividing by $2(a + b + c) > 0$ gives $\\sum_{\\text{cyc}} \\frac{a^2}{b+c} \\ge \\frac{a + b + c}{2}$ [A1].
-By AM-GM, $a + b + c \\ge 3(abc)^{1/3} = 3$, so $\\sum_{\\text{cyc}} \\frac{a^2}{b+c} \\ge \\frac{3}{2}$ [M1].
-Equality holds iff $a = b = c$ (from AM-GM) and $abc = 1$, i.e. $a = b = c = 1$ (which also achieves equality in Cauchy-Schwarz) [A1].
-(b) Let $h(x) = x - 1 - \\ln x$ ($x > 0$). Then $h'(x) = 1 - \\frac{1}{x}$, which is $< 0$ on $(0, 1)$, $0$ at $x = 1$, and $> 0$ on $(1, \\infty)$ [M1].
-Thus $h(x) \\ge h(1) = 0$ with equality iff $x = 1$, i.e. $\\ln x \\le x - 1$ [A1].
-Let $A = \\frac{u^p}{p} + \\frac{v^q}{q} > 0$. Applying $\\ln x \\le x - 1$ to $x_1 = \\frac{u^p}{A}$ and $x_2 = \\frac{v^q}{A}$ with weights $\\frac{1}{p}, \\frac{1}{q}$:
-$\\frac{1}{p}\\ln\\left(\\frac{u^p}{A}\\right) + \\frac{1}{q}\\ln\\left(\\frac{v^q}{A}\\right) \\le \\frac{1}{p}\\left(\\frac{u^p}{A} - 1\\right) + \\frac{1}{q}\\left(\\frac{v^q}{A} - 1\\right) = \\frac{A}{A} - \\left(\\frac{1}{p} + \\frac{1}{q}\\right) = 0$ [M1].
-The LHS simplifies to $\\ln\\left(\\frac{uv}{A}\\right) \\le 0 \\implies uv \\le A = \\frac{u^p}{p} + \\frac{v^q}{q}$ [A1].
-**ECF:** Independent of (a); the Young's inequality derivation (second M1, A1) may use $\\ln x \\le x - 1$ even if the first half of (b) was incomplete.
-(c) Let $S_a = \\left(\\sum_{i=1}^n a_i^p\\right)^{1/p}$ and $S_b = \\left(\\sum_{i=1}^n b_i^q\\right)^{1/q}$, and set $u_i = \\frac{a_i}{S_a}$, $v_i = \\frac{b_i}{S_b}$ [M1].
-Applying Young's inequality to each pair $(u_i, v_i)$ and summing over $i = 1, \\dots, n$:
-$\\frac{1}{S_a S_b}\\sum_{i=1}^n a_i b_i \\le \\frac{1}{p}\\sum_{i=1}^n \\frac{a_i^p}{S_a^p} + \\frac{1}{q}\\sum_{i=1}^n \\frac{b_i^q}{S_b^q} = \\frac{1}{p}(1) + \\frac{1}{q}(1) = 1$ [M1],
-giving $\\sum_{i=1}^n a_i b_i \\le S_a S_b$ [A1].
-Now apply Hölder's inequality with $p = 3$, $q = \\frac{3}{2}$, $(a_1, a_2, a_3) = (x, y, z)$, and $(b_1, b_2, b_3) = (1, 2, 3)$:
-$x + 2y + 3z \\le (x^3 + y^3 + z^3)^{1/3}(1^{3/2} + 2^{3/2} + 3^{3/2})^{2/3} = (1 + 2\\sqrt{2} + 3\\sqrt{3})^{2/3}$ [M1].
-Equality is attained when $x^3 : y^3 : z^3 = 1 : 2\\sqrt{2} : 3\\sqrt{3}$ with $x^3 + y^3 + z^3 = 1$, so the exact maximum is $(1 + 2\\sqrt{2} + 3\\sqrt{3})^{2/3}$ [A1].
-**ECF:** Independent of proving Young's inequality in (b) since Young's inequality is stated in (b); similarly, the optimisation (last M1, A1) can earn full marks using the stated Hölder's inequality even if its proof was incomplete.`
+        num: 3, marks: 13, topic: 'Improper Integrals, Reduction Formula & Cauchy-Schwarz / AM-GM Bounds',
+        prompt: `For each integer $n \\ge 1$, define the improper integral
+$$I_n = \\int_0^{\\infty} \\frac{1}{(1 + x^2)^n}\\,dx.$$
+(a) [4m] Justify why $I_n$ converges for all integers $n \\ge 1$, evaluate $I_1$, and prove the reduction formula
+$$I_{n+1} = \\frac{2n - 1}{2n}\\,I_n \\qquad (n \\ge 1).$$
+(b) [5m] Let $J_n = \\int_0^{\\infty} \\frac{x}{(1 + x^2)^{n+1}}\\,dx$. Evaluate $J_n$ directly, and prove that for all integers $n \\ge 2$,
+$$\\sqrt{\\frac{n + 1}{n(2n - 1)}} < I_n < \\frac{\\pi}{2\\sqrt{n}}.$$
+(c) [4m] Prove that $I_{n+1} = \\frac{\\pi}{2 \\cdot 4^n}\\binom{2n}{n}$ for all integers $n \\ge 1$. Deduce that
+$$\\frac{2 \\cdot 4^n}{\\pi}\\sqrt{\\frac{n + 2}{(n + 1)(2n + 1)}} < \\binom{2n}{n} < \\frac{4^n}{\\sqrt{n + 1}}$$
+for all $n \\ge 1$, and hence find $\\lim_{n \\to \\infty} \\binom{2n}{n}^{1/n}$.`,
+        solution: `(a) For all $x \\ge 0$ and $n \\ge 1$, $0 < \\frac{1}{(1 + x^2)^n} \\le \\frac{1}{1 + x^2}$, and $I_1 = \\lim_{R \\to \\infty}\\big[\\tan^{-1} x\\big]_0^R = \\frac{\\pi}{2}$ is finite; hence $I_n$ converges by the Comparison Test [B1] and $I_1 = \\frac{\\pi}{2}$ [A1].
+Integrating $I_n$ by parts with $u = (1 + x^2)^{-n}$ and $dv = dx$:
+$I_n = \\lim_{R \\to \\infty}\\left[\\frac{x}{(1 + x^2)^n}\\right]_0^R + 2n\\int_0^{\\infty}\\frac{x^2}{(1 + x^2)^{n+1}}\\,dx = 0 + 2n\\int_0^{\\infty}\\frac{(1 + x^2) - 1}{(1 + x^2)^{n+1}}\\,dx$ [M1]
+$= 2n(I_n - I_{n+1}) \\implies 2nI_{n+1} = (2n - 1)I_n \\implies I_{n+1} = \\frac{2n - 1}{2n}\\,I_n$ [A1].
+(b) First evaluate $J_n = \\int_0^{\\infty}\\frac{x}{(1 + x^2)^{n+1}}\\,dx = \\left[-\\frac{1}{2n(1 + x^2)^n}\\right]_0^{\\infty} = \\frac{1}{2n}$ [M1].
+Applying the Cauchy-Schwarz inequality for integrals to $J_n = \\int_0^{\\infty} \\frac{1}{(1 + x^2)^{n/2}} \\cdot \\frac{x}{(1 + x^2)^{(n+2)/2}}\\,dx$ (strict since the two factors are not proportional):
+$J_n^2 < \\left(\\int_0^{\\infty}\\frac{dx}{(1 + x^2)^n}\\right)\\left(\\int_0^{\\infty}\\frac{x^2\\,dx}{(1 + x^2)^{n+2}}\\right) = I_n(I_{n+1} - I_{n+2})$ [M1].
+Using the reduction formula, $I_{n+1} - I_{n+2} = \\frac{1}{2(n + 1)}I_{n+1} = \\frac{2n - 1}{4n(n + 1)}I_n$, so $\\frac{1}{4n^2} < I_n^2 \\cdot \\frac{2n - 1}{4n(n + 1)} \\implies I_n > \\sqrt{\\frac{n + 1}{n(2n - 1)}}$ [A1].
+For the upper bound ($n \\ge 2$, $x > 0$), applying AM-GM to $n - 1$ copies of $1$ and one copy of $1 + nx^2$ (or the Binomial Theorem) gives $1 + x^2 = \\frac{(n - 1)\\cdot 1 + (1 + nx^2)}{n} > (1 + nx^2)^{1/n}$, so $(1 + x^2)^n > 1 + nx^2$ [M1].
+Therefore $I_n < \\int_0^{\\infty}\\frac{dx}{1 + nx^2} = \\frac{1}{\\sqrt{n}}\\lim_{R \\to \\infty}\\big[\\tan^{-1}(\\sqrt{n}\\,x)\\big]_0^R = \\frac{\\pi}{2\\sqrt{n}}$ [A1].
+**ECF:** Independent of proving (a) since the reduction formula is given in (a); the lower-bound proof (first M1, M1, A1) and upper-bound proof (last M1, A1) are independent of each other.
+(c) Iterating the reduction formula (or by mathematical induction):
+$I_{n+1} = \\frac{(2n - 1)(2n - 3)\\cdots 1}{(2n)(2n - 2)\\cdots 2}\\cdot\\frac{\\pi}{2} = \\frac{(2n)!}{\\big(2^n n!\\big)^2}\\cdot\\frac{\\pi}{2}$ [M1] $= \\frac{\\pi}{2\\cdot 4^n}\\binom{2n}{n}$ [A1].
+Applying the inequalities in (b) with $n$ replaced by $n + 1 \\ge 2$ and multiplying through by $\\frac{2\\cdot 4^n}{\\pi}$ yields
+$\\frac{2\\cdot 4^n}{\\pi}\\sqrt{\\frac{n + 2}{(n + 1)(2n + 1)}} < \\binom{2n}{n} < \\frac{4^n}{\\sqrt{n + 1}}$ [A1].
+Taking $n$-th roots gives $4\\left(\\frac{2}{\\pi}\\sqrt{\\frac{n + 2}{(n + 1)(2n + 1)}}\\right)^{1/n} < \\binom{2n}{n}^{1/n} < 4\\,(n + 1)^{-1/(2n)}$. Since $c^{1/n} \\to 1$ and $n^{1/n} \\to 1$ as $n \\to \\infty$, both outer expressions converge to $4$, so $\\lim_{n \\to \\infty}\\binom{2n}{n}^{1/n} = 4$ by the Squeeze Theorem [A1].
+**ECF:** Independent of proving (a)–(b) since the reduction formula and inequalities are stated in (a) and (b); the Squeeze Theorem limit (last A1) may use the stated bounds on $\\binom{2n}{n}$ even if an earlier derivation was incomplete.`
       },
       {
         num: 4, marks: 12, topic: 'Analysis — Mean Value Theorem, Alternating Harmonic Series & Riemann Sums',

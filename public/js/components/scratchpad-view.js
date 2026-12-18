@@ -70,6 +70,14 @@ export function openScratchpad(opts) {
   const host = document.getElementById('scratchpadOverlay');
   if (!host) return;
 
+  // Multi-question exam booklet tabs (optional — lets student switch Q1..Q10 right inside Stylus Mode!)
+  const questionTabs = Array.isArray(opts.questionTabs) && opts.questionTabs.length ? opts.questionTabs : null;
+  let activeQNum = questionTabs
+    ? (questionTabs.some((t) => t.num === Number(opts.activeQuestionNum)) ? Number(opts.activeQuestionNum) : questionTabs[0].num)
+    : null;
+  const activeTabObj = () => (questionTabs ? questionTabs.find((t) => t.num === activeQNum) || questionTabs[0] : null);
+  let activeKey = activeTabObj()?.key || opts.id || '';
+
   // Deep-clone and sanitize initial strokes so Undo/Redo never mutates caller state unexpectedly
   let strokes = sanitizeStrokes(opts.initialStrokes);
   const undoStack = []; // each entry: { before: Stroke[], after: Stroke[] }
@@ -114,7 +122,7 @@ export function openScratchpad(opts) {
         <div class="sp-title-group">
           <button type="button" class="btn btn-sm btn-ghost sp-btn-close" id="spBtnClose" title="Close">← Back</button>
           <div class="sp-title-text">
-            <strong>${escapeHtml(opts.title || 'Infinite Blank Page')}</strong>
+            <strong id="spTitleHeading">${escapeHtml(opts.title || 'Infinite Blank Page')}</strong>
             <span class="sp-sub-hint" id="spZoomLabel">100% · Infinite Canvas</span>
           </div>
         </div>
@@ -159,6 +167,7 @@ export function openScratchpad(opts) {
         </div>
 
         <div class="sp-actions-right">
+          ${!questionTabs && typeof opts.getLiveTimerText === 'function' ? `<span class="sp-clock-q mono" id="spLiveTimerBadge" style="display:none"></span>` : ''}
           ${
             opts.prompt || opts.diagramSvg
               ? `<button type="button" class="btn btn-sm btn-outline" id="spBtnTogglePrompt">📄 Question</button>`
@@ -167,17 +176,35 @@ export function openScratchpad(opts) {
           <button type="button" class="btn btn-sm btn-outline" id="spBtnExportPng" title="Download high-res PNG">⬇ PNG</button>
           ${
             opts.attachMode
-              ? `<button type="button" class="btn btn-sm btn-primary" id="spBtnAttach">✓ Use as My Answer</button>`
+              ? `<button type="button" class="btn btn-sm btn-primary" id="spBtnAttach">${questionTabs ? '✓ Save &amp; Exit Booklet' : '✓ Use as My Answer'}</button>`
               : `<button type="button" class="btn btn-sm btn-primary" id="spBtnCopyPng">📋 Copy Image</button>`
           }
         </div>
       </header>
 
       ${
-        opts.prompt || opts.diagramSvg
+        questionTabs
+          ? `<div class="sp-q-tabs-bar" id="spQTabsBar" role="tablist" aria-label="Exam question tabs">
+              <div class="sp-q-tabs-scroll">
+                ${questionTabs
+                  .map(
+                    (t) => `<button type="button" class="sp-q-tab ${t.num === activeQNum ? 'active' : ''} ${t.hasInk ? 'has-ink' : ''}" data-sp-qtab="${t.num}" role="tab" aria-selected="${t.num === activeQNum ? 'true' : 'false'}">
+                      <span class="mono" style="font-weight:800">Q${t.num}</span>
+                      <span class="sp-q-tab-m mono">[${t.marks}m]</span>
+                    </button>`
+                  )
+                  .join('')}
+              </div>
+              <div class="sp-q-clock-strip mono" id="spQClockStrip"></div>
+            </div>`
+          : ''
+      }
+
+      ${
+        opts.prompt || opts.diagramSvg || questionTabs
           ? `<div class="sp-prompt-banner ${opts.diagramSvg ? 'has-diagram' : ''} ${showPromptBanner ? '' : 'collapsed'}" id="spPromptBanner">
-              <div class="sp-prompt-inner lesson-prose">${opts.prompt ? formatRichText(opts.prompt) : ''}</div>
-              ${opts.diagramSvg ? `<div class="exam-q-diagram sp-prompt-diagram">${opts.diagramSvg}</div>` : ''}
+              <div class="sp-prompt-inner lesson-prose" id="spPromptInner">${opts.prompt ? formatRichText(opts.prompt) : ''}</div>
+              <div class="exam-q-diagram sp-prompt-diagram" id="spPromptDiagram" ${opts.diagramSvg ? '' : 'style="display:none"'}>${opts.diagramSvg || ''}</div>
             </div>`
           : ''
       }
@@ -969,17 +996,118 @@ export function openScratchpad(opts) {
   host.querySelector('#spBtnCopyPng')?.addEventListener('click', copyPngToClipboard);
 
   host.querySelector('#spBtnAttach')?.addEventListener('click', () => {
-    const imageDataUrl = exportToPngDataUrl({ compact: true });
-    if (!imageDataUrl) {
+    const imageDataUrl = strokes.length ? exportToPngDataUrl({ compact: true }) : null;
+    if (!questionTabs && !imageDataUrl) {
       opts.showToast?.('Write your working on the canvas before attaching!', 'info');
       return;
     }
-    const ok = opts.onAttach?.({ strokes, imageDataUrl });
+    const ok = opts.onAttach?.({ key: activeKey, strokes, imageDataUrl });
     closeScratchpad();
     if (ok !== false) {
-      opts.showToast?.('Handwritten working attached as your answer!', 'success');
+      opts.showToast?.(
+        questionTabs ? 'Saved all handwritten working & per-question times!' : 'Handwritten working attached as your answer!',
+        'success'
+      );
     }
   });
+
+  // Multi-question Stylus Exam Booklet tab switching + universal live timer inside Stylus Mode
+  let spClockInterval = null;
+  const syncSpClock = () => {
+    if (questionTabs && typeof opts.getQuestionClockText === 'function') {
+      const strip = host.querySelector('#spQClockStrip');
+      if (strip) {
+        const info = opts.getQuestionClockText(activeQNum);
+        if (info) {
+          strip.innerHTML = `<span class="sp-clock-exam">⏳ ${escapeHtml(info.examClock)}</span><span class="sp-clock-q ${info.tone || ''}">Q${activeQNum}: ${escapeHtml(info.qClock)}${info.qMpm ? ` (${escapeHtml(info.qMpm)}m/mk)` : ''}</span>`;
+        }
+      }
+      return;
+    }
+    if (typeof opts.getLiveTimerText === 'function') {
+      const badge = host.querySelector('#spLiveTimerBadge');
+      if (badge) {
+        const info = opts.getLiveTimerText();
+        if (info && info.text) {
+          badge.style.display = '';
+          badge.className = `sp-clock-q mono ${info.tone || ''}`;
+          badge.textContent = info.text;
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+    }
+  };
+
+  if (questionTabs || typeof opts.getLiveTimerText === 'function') {
+    syncSpClock();
+    spClockInterval = setInterval(syncSpClock, 1000);
+  }
+
+  if (questionTabs) {
+
+    host.querySelectorAll('[data-sp-qtab]').forEach((tabBtn) => {
+      tabBtn.addEventListener('click', () => {
+        const nextNum = Number(tabBtn.dataset.spQtab);
+        if (nextNum === activeQNum) return;
+        const target = questionTabs.find((t) => t.num === nextNum);
+        if (!target) return;
+
+        // 1. Auto-save current question's strokes + PNG preview before leaving
+        const prevImage = strokes.length ? exportToPngDataUrl({ compact: true }) : null;
+        const prevTab = activeTabObj();
+        if (prevTab) prevTab.hasInk = strokes.length > 0;
+        const prevTabEl = host.querySelector(`[data-sp-qtab="${activeQNum}"]`);
+        if (prevTabEl) {
+          prevTabEl.classList.remove('active');
+          prevTabEl.setAttribute('aria-selected', 'false');
+          prevTabEl.classList.toggle('has-ink', strokes.length > 0);
+        }
+
+        const nextStrokesRaw = opts.onSwitchQuestion?.(nextNum, {
+          prevNum: activeQNum,
+          prevKey: activeKey,
+          strokes,
+          imageDataUrl: prevImage
+        });
+
+        // 2. Switch active question state, prompt, diagram, and canvas ink
+        activeQNum = target.num;
+        activeKey = target.key;
+        strokes = sanitizeStrokes(nextStrokesRaw);
+        undoStack.length = 0;
+        redoStack.length = 0;
+        dirty = false;
+        camX = 0;
+        camY = 0;
+        zoom = 1;
+
+        tabBtn.classList.add('active');
+        tabBtn.setAttribute('aria-selected', 'true');
+        tabBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+        const titleEl = host.querySelector('#spTitleHeading');
+        if (titleEl) titleEl.textContent = target.title || `Question ${target.num}`;
+        const promptInner = host.querySelector('#spPromptInner');
+        const promptDiag = host.querySelector('#spPromptDiagram');
+        const promptBanner = host.querySelector('#spPromptBanner');
+        if (promptInner) promptInner.innerHTML = target.prompt ? formatRichText(target.prompt) : '';
+        if (promptDiag) {
+          promptDiag.innerHTML = target.diagramSvg || '';
+          promptDiag.style.display = target.diagramSvg ? '' : 'none';
+        }
+        if (promptBanner) {
+          promptBanner.classList.toggle('has-diagram', Boolean(target.diagramSvg));
+          renderMathInElementSafe(promptBanner);
+        }
+
+        syncSpClock();
+        resizeCanvas();
+        if (strokes.length) fitAllInk();
+        else scheduleRender();
+      });
+    });
+  }
 
   host.querySelector('#spBtnClose')?.addEventListener('click', handleClose);
 
@@ -1002,6 +1130,7 @@ export function openScratchpad(opts) {
   }
 
   activeCleanup = () => {
+    if (spClockInterval !== null) clearInterval(spClockInterval);
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (resizeObs) resizeObs.disconnect();
     window.removeEventListener('resize', resizeCanvas);

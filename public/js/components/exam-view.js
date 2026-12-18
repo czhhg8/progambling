@@ -7,14 +7,19 @@ import { ALEVEL_EXAMS_SET2 } from '../data/exams-alevel-set2.js';
 import { ALEVEL_PRELIM_P1 } from '../data/exams-alevel-prelim-p1.js';
 import { ALEVEL_PRELIM_P2 } from '../data/exams-alevel-prelim-p2.js';
 import { ALEVEL_PRELIM_FM_H3 } from '../data/exams-alevel-prelim-fm-h3.js';
+import { ALEVEL_EXTRA_FULL_EXAMS } from '../data/exams-alevel-extra.js';
 import { H2_TOPIC_EXAMS } from '../data/exams-topics-h2.js';
 import { FM_H3_TOPIC_EXAMS } from '../data/exams-topics-fm-h3.js';
 import { H2_TOPICS_PRELIM_PURE } from '../data/exams-topics-h2-prelim-pure.js';
 import { H2_TOPICS_PRELIM_STATS } from '../data/exams-topics-h2-prelim-stats.js';
 import { FM_H3_TOPICS_PRELIM } from '../data/exams-topics-fm-h3-prelim.js';
+import { H2_MINI_TOPIC_EXAMS } from '../data/exams-mini-topics-h2.js';
+import { FM_H3_MINI_TOPIC_EXAMS } from '../data/exams-mini-topics-fm-h3.js';
+import { ALEVEL_SUMMARY_TESTS } from '../data/exams-summary-tests.js';
 import { OLYMPIAD_EXAMS } from '../data/exams-olympiad.js';
 import { OLYMPIAD_R1_EXAMS } from '../data/exams-olympiad-r1.js';
 import { OLYMPIAD_R2_EXAMS } from '../data/exams-olympiad-r2.js';
+import { SAMPLE_DIGITAL_H2_EXAM } from '../data/exam-sample-digital-h2.js';
 import { ALL_MODULES, escapeHtml, formatRichText, isSafeImageDataUrl, renderMathInElementSafe } from './curriculum-view.js';
 import {
   getMultiLevelHints,
@@ -45,14 +50,19 @@ const RAW_ALL_EXAMS = {
   ...ALEVEL_PRELIM_P1,
   ...ALEVEL_PRELIM_P2,
   ...ALEVEL_PRELIM_FM_H3,
+  ...ALEVEL_EXTRA_FULL_EXAMS,
   ...H2_TOPIC_EXAMS,
   ...FM_H3_TOPIC_EXAMS,
   ...H2_TOPICS_PRELIM_PURE,
   ...H2_TOPICS_PRELIM_STATS,
   ...FM_H3_TOPICS_PRELIM,
+  ...H2_MINI_TOPIC_EXAMS,
+  ...FM_H3_MINI_TOPIC_EXAMS,
+  ...ALEVEL_SUMMARY_TESTS,
   ...OLYMPIAD_R1_EXAMS,
   ...OLYMPIAD_R2_EXAMS,
-  ...OLYMPIAD_EXAMS
+  ...OLYMPIAD_EXAMS,
+  ...SAMPLE_DIGITAL_H2_EXAM
 };
 
 const ALEVEL_FULL_LABELS = {
@@ -65,6 +75,9 @@ const ALEVEL_FULL_LABELS = {
   'exam-h2-9758-p2':         { code: '9758 Paper 2C', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2C (10 Qs · 100 Marks)' },
   'exam-h2-9758-p1b':        { code: '9758 Paper 1D', title: 'H2 Mathematics — Paper 1D (10 Qs · 100 Marks)' },
   'exam-h2-9758-p2b':        { code: '9758 Paper 2D', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2D (11 Qs · 100 Marks)' },
+  'exam-h2-9758-p1-digital': { code: '9758 Paper 1E', title: 'H2 Mathematics — Paper 1E (10 Qs · 100 Marks)' },
+  'exam-h2-9758-p1f':        { code: '9758 Paper 1F', title: 'H2 Mathematics — Paper 1F (10 Qs · 100 Marks)' },
+  'exam-h2-9758-p2e':        { code: '9758 Paper 2E', title: 'H2 Mathematics — Pure (40m) + Stats (60m) Paper 2E (10 Qs · 100 Marks)' },
   // H2 Further Mathematics (9649)
   'exam-fm-9649-p1-prelim':  { code: '9649 Paper 1A', title: 'H2 Further Mathematics — Paper 1A (10 Qs · 100 Marks)' },
   'exam-fm-9649-p2-prelim':  { code: '9649 Paper 2A', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2A (10 Qs · 100 Marks)' },
@@ -74,11 +87,15 @@ const ALEVEL_FULL_LABELS = {
   'exam-fm-9649-p2':         { code: '9649 Paper 2C', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2C (11 Qs · 100 Marks)' },
   'exam-fm-9649-p1b':        { code: '9649 Paper 1D', title: 'H2 Further Mathematics — Paper 1D (12 Qs · 100 Marks)' },
   'exam-fm-9649-p2b':        { code: '9649 Paper 2D', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2D (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p1e':        { code: '9649 Paper 1E', title: 'H2 Further Mathematics — Paper 1E (10 Qs · 100 Marks)' },
+  'exam-fm-9649-p2e':        { code: '9649 Paper 2E', title: 'H2 Further Mathematics — Pure (50m) + Stats (50m) Paper 2E (10 Qs · 100 Marks)' },
   // H3 Mathematics (9820 — Paper 1 only)
   'exam-h3-9820-p1-prelim':  { code: '9820 Paper 1A', title: 'H3 Mathematics — Paper 1A (6 Qs · 80 Marks)' },
   'exam-h3-9820-p1b-prelim': { code: '9820 Paper 1B', title: 'H3 Mathematics — Paper 1B (6 Qs · 80 Marks)' },
   'exam-h3-9820-p1':         { code: '9820 Paper 1C', title: 'H3 Mathematics — Paper 1C (6 Qs · 80 Marks)' },
-  'exam-h3-9820-p1b':        { code: '9820 Paper 1D', title: 'H3 Mathematics — Paper 1D (6 Qs · 80 Marks)' }
+  'exam-h3-9820-p1b':        { code: '9820 Paper 1D', title: 'H3 Mathematics — Paper 1D (6 Qs · 80 Marks)' },
+  'exam-h3-9820-p1e':        { code: '9820 Paper 1E', title: 'H3 Mathematics — Paper 1E (6 Qs · 80 Marks)' },
+  'exam-h3-9820-p1f':        { code: '9820 Paper 1F', title: 'H3 Mathematics — Paper 1F (6 Qs · 80 Marks)' }
 };
 
 function cleanExamTitle(rawTitle) {
@@ -103,6 +120,13 @@ function normalizeExamDisplay(id, ex) {
         .replace(/\s*—\s*Prelim\s*Final\s*\([^)]*\)/i, ` — Exam C (${qCount} Qs · ${ex.totalMarks || 50} Marks)`)
         .replace(/\s*\(Prelim\)/i, '')
     );
+    return { ...ex, code: cleanCode, title: cleanTitle };
+  }
+  if (id.endsWith('-mini') && /^(h2-9758-|fm-9649-|h3-9820-)/.test(id)) {
+    const baseCode = String(ex.code || '').replace(/\s*(Quick Paper \(25m\)|Exam D)\b/i, '').trim();
+    const cleanCode = `${baseCode} Exam D`;
+    const baseTitle = String(ex.title || '').replace(/\s*—\s*(Exam D|Quick Paper).*$/i, '').trim();
+    const cleanTitle = cleanExamTitle(`${baseTitle} — Quick Paper (25m)`);
     return { ...ex, code: cleanCode, title: cleanTitle };
   }
   return { ...ex, title: cleanExamTitle(ex.title) };
@@ -150,6 +174,9 @@ const FULL_SYLLABUS_ORDER = [
   'exam-h2-9758-p2',
   'exam-h2-9758-p1b',
   'exam-h2-9758-p2b',
+  'exam-h2-9758-p1-digital',
+  'exam-h2-9758-p1f',
+  'exam-h2-9758-p2e',
   // H2 Further Mathematics (9649)
   'exam-fm-9649-p1-prelim',
   'exam-fm-9649-p2-prelim',
@@ -159,11 +186,15 @@ const FULL_SYLLABUS_ORDER = [
   'exam-fm-9649-p2',
   'exam-fm-9649-p1b',
   'exam-fm-9649-p2b',
+  'exam-fm-9649-p1e',
+  'exam-fm-9649-p2e',
   // H3 Mathematics (9820 — Paper 1 only)
   'exam-h3-9820-p1-prelim',
   'exam-h3-9820-p1b-prelim',
   'exam-h3-9820-p1',
-  'exam-h3-9820-p1b'
+  'exam-h3-9820-p1b',
+  'exam-h3-9820-p1e',
+  'exam-h3-9820-p1f'
 ];
 
 const NON_NUS_PILLARS = new Set(['h2math', 'h2fm', 'h3math', 'olympiad']);
@@ -224,10 +255,28 @@ export function buildExamCatalog() {
     };
   });
 
+  const summaryList = Object.entries(ALEVEL_SUMMARY_TESTS).map(([key, ex]) => {
+    const norm = ALL_EXAMS[key] || ex;
+    return {
+      id: key,
+      code: norm.code,
+      title: norm.title,
+      pillar: norm.pillar,
+      totalMarks: norm.totalMarks,
+      durationMins: norm.durationMins,
+      qCount: norm.questions.length,
+      isNus: false,
+      isALevel: true,
+      isOlympiad: false,
+      examType: 'summary'
+    };
+  });
+
   const topicOrderIds = TOPIC_PREFIX_ORDER.flatMap((prefix) => [
     `${prefix}-a`,
     `${prefix}-b`,
-    `${prefix}-prelim`
+    `${prefix}-prelim`,
+    `${prefix}-mini`
   ]).filter((id) => hasOwn(ALL_EXAMS, id));
 
   const topicList = topicOrderIds.map((key) => {
@@ -281,7 +330,7 @@ export function buildExamCatalog() {
       examType: 'topic'
     }));
 
-  return [...syllabusList, ...topicList, ...olyFullList, ...olyTopicList, ...nusList];
+  return [...syllabusList, ...summaryList, ...topicList, ...olyFullList, ...olyTopicList, ...nusList];
 }
 
 export function scoreToNusGrade(score) {
@@ -418,6 +467,7 @@ export function renderExamView(container, state, callbacks) {
   const hasH3 = catalog.some((c) => c.pillar === 'h3math');
   const hasOly = catalog.some((c) => c.pillar === 'olympiad');
   const hasSyl = catalog.some((c) => c.examType === 'syllabus');
+  const hasSum = catalog.some((c) => c.examType === 'summary');
   const hasTop = catalog.some((c) => c.examType === 'topic');
   const hasMod = catalog.some((c) => c.examType === 'module');
 
@@ -432,6 +482,7 @@ export function renderExamView(container, state, callbacks) {
   const validTypeFilters = new Set([
     'all',
     ...(hasSyl ? ['syllabus'] : []),
+    ...(hasSum ? ['summary'] : []),
     ...(hasTop ? ['topic'] : []),
     ...(hasMod ? ['module'] : [])
   ]);
@@ -467,6 +518,312 @@ export function renderExamView(container, state, callbacks) {
     return 'NUS Mathematics & Quantitative Finance Professor';
   };
 
+  const isDigitalBooklet = !exam.answerOnly;
+  const qTimeMap = curRec.qTimeSec || {};
+  const validQNums = new Set(exam.questions.map((q) => q.num));
+  let activeQTab = state.examActiveQTab;
+  if (activeQTab !== 'summary' && !validQNums.has(Number(activeQTab))) {
+    activeQTab = exam.questions[0]?.num ?? 1;
+    state.examActiveQTab = activeQTab;
+  }
+
+  const paperTargetMpm = (exam.durationMins && exam.totalMarks) ? exam.durationMins / exam.totalMarks : 1.8;
+  const paceToneForExamQ = (sec, marks) => {
+    if (!sec || !marks) return '';
+    const mpm = (sec / 60) / marks;
+    if (mpm <= paperTargetMpm * 1.05) return 'good';
+    if (mpm <= paperTargetMpm * 1.32) return 'mid';
+    return 'low';
+  };
+
+  const renderDigitalBookletMarkup = () => {
+    const activeQ = activeQTab === 'summary' ? null : exam.questions.find((x) => x.num === Number(activeQTab)) || exam.questions[0];
+    const activeIdx = activeQ ? exam.questions.findIndex((x) => x.num === activeQ.num) : -1;
+    const prevQ = activeIdx > 0 ? exam.questions[activeIdx - 1] : null;
+    const nextQ = activeIdx >= 0 && activeIdx < exam.questions.length - 1 ? exam.questions[activeIdx + 1] : null;
+    const totalTrackedSec = exam.questions.reduce((acc, q) => acc + (Number(qTimeMap[q.num]) || 0), 0);
+
+    const renderSingleSheet = (q) => {
+      const ans = String(curRec.answers?.[q.num] ?? '');
+      const scVal = getValidScore(curRec, q, Boolean(exam.answerOnly));
+      const sc = scVal === null ? '' : scVal;
+      const rev = Boolean(curRec.revealed?.[q.num]);
+      const flagKey = `exam:${examId}:q${q.num}`;
+      const isFlagged = Boolean(state.reviewFlags?.[flagKey]);
+      const hintKey = `exam:${examId}:q${q.num}`;
+      const hintLevel = normalizeHintLevel(state.shownHints?.[hintKey]);
+      const hintsArr = hintLevel > 0
+        ? getMultiLevelHints({ prompt: q.prompt, topic: q.topic, isPhysics: false })
+        : [];
+      const checkpoints =
+        rev && !exam.answerOnly && !state.strictExamMode
+          ? buildMarkingCheckpoints({ prompt: q.prompt, solution: q.solution, totalMarks: q.marks, answerOnly: false, isPhysics: false })
+          : [];
+      const checkedMap = state.m1a1Checks?.[flagKey] || {};
+      const qSec = Number(qTimeMap[q.num]) || 0;
+      const qMpm = qSec > 0 ? ((qSec / 60) / q.marks).toFixed(2) : null;
+      const qTone = paceToneForExamQ(qSec, q.marks);
+      const hwKey = `exam-${examId}-q${q.num}`;
+      const hw = state.handwrittenAnswers?.[hwKey];
+
+      return `
+        <section class="dp-sheet" id="exam-q-${q.num}">
+          <div class="dp-sheet-head">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <span class="dp-q-number">Question ${q.num}</span>
+              <span class="marks-badge mono">[${q.marks} Marks]</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="dp-q-time-pill mono ${qTone}" id="dpActiveQTime" data-dp-qnum="${q.num}" data-dp-qmarks="${q.marks}">
+                ⏱ ${fmtClock(qSec)}${qMpm ? ` · ${qMpm} min/m` : ` · ${paperTargetMpm.toFixed(2)} min/m avg`}
+              </span>
+              ${qSec > 0 ? `<button type="button" class="btn btn-xs btn-ghost" data-dp-reset-qtime="${q.num}" title="Reset time spent on Q${q.num}">↺</button>` : ''}
+            </div>
+          </div>
+
+          <div class="dp-sheet-prompt lesson-prose">${formatRichText(q.prompt)}</div>
+          ${q.diagramSvg ? `<div class="exam-q-diagram">${q.diagramSvg}</div>` : ''}
+
+          <textarea
+            class="input-dark exam-answer-box"
+            rows="5"
+            data-exam-answer="${q.num}"
+            placeholder="Write your working or final answer for Question ${q.num} here (auto-saved) — or tap 'Write with Stylus' below..."
+          >${escapeHtml(ans)}</textarea>
+
+          ${
+            isSafeImageDataUrl(hw?.imageDataUrl)
+              ? `<div class="hw-attached-card">
+                  <div class="hw-attached-head">
+                    <span class="hw-attached-badge">✍️ Attached Handwritten Answer · <span class="muted" style="font-weight:500">🔍 Tap image to expand</span></span>
+                    <div class="hw-attached-actions">
+                      <button type="button" class="btn btn-xs btn-outline" data-exam-stylus="${q.num}">✏️ Edit</button>
+                      <button type="button" class="btn btn-xs btn-outline" data-hw-copy="${hwKey}">📋 Copy Image</button>
+                      <a class="btn btn-xs btn-ghost" href="${escapeHtml(hw.imageDataUrl)}" download="${hwKey}.png">⬇ PNG</a>
+                      <button type="button" class="btn btn-xs btn-ghost" data-hw-del="${hwKey}" title="Remove handwritten answer">🗑</button>
+                    </div>
+                  </div>
+                  <img src="${escapeHtml(hw.imageDataUrl)}" alt="Handwritten solution" class="hw-preview-img" data-hw-lightbox title="Tap to expand fullscreen" />
+                </div>`
+              : ''
+          }
+
+          <div class="exam-q-actions">
+            <div class="exam-q-btns">
+              <button type="button" class="btn btn-sm btn-primary" data-exam-stylus="${q.num}">✏️ Write with Stylus</button>
+              <button type="button" class="btn btn-sm btn-outline" data-exam-hint="${q.num}" ${state.strictExamMode ? 'disabled title="Locked in Strict Exam Mode"' : ''}>
+                ${getHintButtonLabel(hintLevel)}
+              </button>
+              <button type="button" class="btn btn-sm ${isFlagged ? 'btn-flagged' : 'btn-ghost'}" data-exam-flag="${escapeHtml(flagKey)}" title="Flag for Review & Radar">
+                ${isFlagged ? '🚩 Flagged' : '🚩 Flag'}
+              </button>
+              ${
+                state.strictExamMode
+                  ? '<span class="muted" style="font-size:12px">🔒 AI &amp; Scheme locked</span>'
+                  : `<button type="button" class="btn btn-sm btn-outline" data-exam-copy="${q.num}">📋 Copy for Free AI</button>
+              <button type="button" class="btn btn-sm btn-outline" data-exam-reveal="${q.num}">
+                ${rev ? 'Hide Marking Scheme' : 'Reveal Marking Scheme & Solution'}
+              </button>`
+              }
+            </div>
+            <div class="exam-mark-input">
+              <span class="muted">My Score:</span>
+              <input type="number" min="0" max="${q.marks}" step="0.5" class="input-dark input-xs mono" data-exam-score="${q.num}" value="${escapeHtml(sc)}" placeholder="0" />
+              <span class="mono muted">/ ${q.marks}</span>
+              <button type="button" class="btn btn-xs btn-outline" data-exam-full="${q.num}" title="Set full marks (${q.marks})">Full</button>
+              <button type="button" class="btn btn-xs btn-ghost" data-exam-minus1="${q.num}" title="Subtract 1 mark">−1</button>
+            </div>
+          </div>
+
+          <div class="hint-box lesson-prose" data-exam-hint-box="${q.num}" ${hintLevel > 0 && !state.strictExamMode ? '' : 'style="display:none"'}>
+            ${hintLevel > 0 && !state.strictExamMode ? renderMultiLevelHintsHtml(hintsArr, hintLevel, formatRichText) : ''}
+          </div>
+
+          ${
+            rev && !state.strictExamMode
+              ? `<div class="drill-explain">
+                  <div class="model-head">📘 Marking Scheme & Solution — Question ${q.num} (${q.marks} Marks)</div>
+                  <div class="lesson-prose">${formatRichText(q.solution)}</div>
+                  ${
+                    checkpoints.length
+                      ? `<div class="m1a1-checklist">
+                          <div class="m1a1-head">✓ M1 / A1 / B1 Self-Marking Checklist (auto-sums to My Score)</div>
+                          <div class="m1a1-list">
+                            ${checkpoints
+                              .map(
+                                (cp) => `
+                              <label class="m1a1-item">
+                                <input type="checkbox" data-exam-cp-q="${q.num}" data-exam-cp-id="${escapeHtml(cp.id)}" data-exam-cp-marks="${cp.marks}" ${checkedMap[cp.id] ? 'checked' : ''} />
+                                <span class="m1a1-code mono">${escapeHtml(cp.code)}</span>
+                                <span class="lesson-prose" style="display:inline">${formatRichText(cp.label).replace(/^<p>|<\/p>$/g, '')}</span>
+                              </label>`
+                              )
+                              .join('')}
+                          </div>
+                        </div>`
+                      : ''
+                  }
+                </div>`
+              : ''
+          }
+
+          <div class="dp-sheet-footer">
+            ${
+              prevQ
+                ? `<button type="button" class="btn btn-outline" data-dp-qtab="${prevQ.num}">← Question ${prevQ.num} [${prevQ.marks}m]</button>`
+                : `<span></span>`
+            }
+            <button type="button" class="btn btn-ghost" data-dp-qtab="summary">📋 Paper Overview &amp; Time Breakdown</button>
+            ${
+              nextQ
+                ? `<button type="button" class="btn btn-primary" data-dp-qtab="${nextQ.num}">Question ${nextQ.num} [${nextQ.marks}m] →</button>`
+                : `<button type="button" class="btn btn-primary" data-dp-qtab="summary">Finish &amp; Review Breakdown →</button>`
+            }
+          </div>
+        </section>
+      `;
+    };
+
+    const renderSummarySheet = () => `
+      <section class="dp-sheet">
+        <div class="dp-sheet-head">
+          <div>
+            <div class="dp-q-number">Paper Overview &amp; Per-Question Time Breakdown</div>
+            <div class="muted" style="font-size:12.5px;margin-top:2px">
+              Total tracked time: <strong class="mono">${fmtClock(totalTrackedSec)}</strong> · Full paper budget: <strong class="mono">${fmtClock((exam.durationMins || 120) * 60)} (${paperTargetMpm.toFixed(2)} min/mark)</strong>
+            </div>
+          </div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="dp-summary-table">
+            <thead>
+              <tr>
+                <th>Question</th>
+                <th>Marks</th>
+                <th>Time Spent</th>
+                <th>Pace (min/m)</th>
+                <th>Score</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${exam.questions
+                .map((q) => {
+                  const qSec = Number(qTimeMap[q.num]) || 0;
+                  const mpm = qSec > 0 ? (qSec / 60) / q.marks : null;
+                  const tone = paceToneForExamQ(qSec, q.marks);
+                  const scVal = getValidScore(curRec, q, false);
+                  const hasWork = Boolean(
+                    String(curRec.answers?.[q.num] || '').trim() ||
+                    isSafeImageDataUrl(state.handwrittenAnswers?.[`exam-${examId}-q${q.num}`]?.imageDataUrl)
+                  );
+                  return `<tr>
+                    <td><strong>Question ${q.num}</strong>${hasWork ? ' <span class="muted" style="font-size:11px">✎</span>' : ''}</td>
+                    <td class="mono">[${q.marks}m]</td>
+                    <td class="mono">${qSec > 0 ? fmtClock(qSec) : '—'}</td>
+                    <td class="mono">${mpm !== null ? `<span class="dp-q-time-pill ${tone}" style="padding:2px 8px">${mpm.toFixed(2)} min/m</span>` : '<span class="muted">—</span>'}</td>
+                    <td class="mono">${scVal !== null ? `<strong>${scVal} / ${q.marks}</strong>` : '<span class="muted">Ungraded</span>'}</td>
+                    <td><button type="button" class="btn btn-xs btn-outline" data-dp-qtab="${q.num}">Open →</button></td>
+                  </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+
+    return `
+      <div class="digital-paper-shell">
+        <div class="digital-paper-masthead">
+          <div class="dp-masthead-top">
+            <div>
+              <div class="dp-board-line">${
+                examMeta.isOlympiad
+                  ? 'MATHEMATICAL OLYMPIAD · PROOF EXAMINATION'
+                  : examMeta.isALevel
+                    ? 'SINGAPORE-CAMBRIDGE GENERAL CERTIFICATE OF EDUCATION · ADVANCED LEVEL'
+                    : 'NATIONAL UNIVERSITY OF SINGAPORE · FINAL EXAMINATION'
+              }</div>
+              <h2 class="dp-paper-title">${escapeHtml(exam.code)} — ${escapeHtml(exam.title)}</h2>
+              <div class="dp-paper-meta">${exam.durationMins} minutes${exam.durationMins >= 60 ? ` (${(exam.durationMins / 60).toFixed(exam.durationMins % 60 === 0 ? 0 : 1)}h)` : ''} &nbsp;·&nbsp; ${exam.totalMarks} Marks &nbsp;·&nbsp; ${exam.questions.length} Questions</div>
+            </div>
+            <div class="exam-score-box" style="background:#f1f5f9;border-color:#cbd5e1;color:#0f172a">
+              <span class="label-caps" style="color:#475569">Exam Score</span>
+              <strong class="mono exam-total-val" id="examTotalDisplay" style="color:#0f172a">${
+                curStats.isComplete
+                  ? `${curStats.sum} / ${exam.totalMarks}`
+                  : curStats.gradedCount > 0
+                    ? `${curStats.sum} / ${curStats.gradedMarks} marked`
+                    : `— / ${exam.totalMarks}`
+              }</strong>
+              ${
+                curGrade
+                  ? `<span class="score-pill ${curGrade.cls}" id="examGradePill">${curGrade.grade}</span>`
+                  : curStats.gradedCount > 0
+                    ? `<span class="score-pill" id="examGradePill">${curStats.gradedCount}/${curStats.totalCount} Graded</span>`
+                    : '<span class="score-pill" id="examGradePill">Ungraded</span>'
+              }
+            </div>
+          </div>
+          <p class="dp-instructions">${escapeHtml(exam.instructions || 'Answer all questions. Give non-exact numerical answers correct to 3 significant figures, or 1 decimal place in the case of angles in degrees, unless a different level of accuracy is specified in the question.')}</p>
+          <div class="dp-controls-bar">
+            <div class="exam-timer-box">
+              <span class="label-caps" style="color:#475569">${exam.durationMins || 180}m Timer</span>
+              <strong class="mono exam-clock" id="examClockDisplay">${fmtClock(state.examTimerSec)}</strong>
+              <button class="btn btn-xs ${state.examTimerRunning ? 'btn-danger' : 'btn-outline'}" id="btnToggleExamTimer">
+                ${state.examTimerRunning ? '⏸ Pause' : '▶ Start'}
+              </button>
+              <button class="btn btn-xs btn-ghost" id="btnResetExamTimer">Reset</button>
+            </div>
+            <div class="exam-toolbar-actions">
+              <button class="btn btn-sm btn-primary" id="btnOpenStylusBooklet" type="button" title="Open full-screen Stylus Exam Booklet with Q1–Q10 tabs and live per-question timer">
+                ✏️ Open Stylus Booklet (Q1–Q${exam.questions.length})
+              </button>
+              <button class="btn btn-sm ${state.strictExamMode ? 'btn-primary' : 'btn-outline'}" id="btnToggleStrictExam" type="button">
+                ${state.strictExamMode ? '🔓 End Exam & Unlock' : '🔒 Strict Exam Mode'}
+              </button>
+              ${state.strictExamMode ? '' : `<button class="btn btn-sm btn-primary" id="btnCopyFullExam">📋 Copy Full Exam for Free AI</button>`}
+              ${state.strictExamMode ? '' : `<button class="btn btn-sm btn-outline" id="btnRevealAllSol">${allRevealed ? 'Hide All Solutions' : 'Reveal All Solutions'}</button>`}
+              <button class="btn btn-sm btn-ghost" id="btnClearExam">Clear Paper</button>
+            </div>
+          </div>
+          ${
+            state.strictExamMode
+              ? `<div class="strict-exam-banner" style="margin-top:10px">
+                  <strong>🔒 Strict Exam Mode Active:</strong> Hints, solutions, and Copy for Free AI are locked. Click <strong>🔓 End Exam &amp; Unlock</strong> when finished.
+                </div>`
+              : ''
+          }
+        </div>
+
+        <nav class="dp-q-tabs-bar" aria-label="Exam questions">
+          ${exam.questions
+            .map((q) => {
+              const isAct = activeQTab !== 'summary' && Number(activeQTab) === q.num;
+              const isGraded = getValidScore(curRec, q, false) !== null;
+              const hasWork = Boolean(
+                String(curRec.answers?.[q.num] || '').trim() ||
+                isSafeImageDataUrl(state.handwrittenAnswers?.[`exam-${examId}-q${q.num}`]?.imageDataUrl)
+              );
+              const qSec = Number(qTimeMap[q.num]) || 0;
+              return `<button type="button" class="dp-q-tab ${isAct ? 'active' : ''} ${isGraded ? 'is-graded' : hasWork ? 'has-work' : ''}" data-dp-qtab="${q.num}">
+                <span class="dp-q-tab-num mono">Q${q.num}</span>
+                <span class="dp-q-tab-sub mono" data-dp-tab-time="${q.num}">${qSec > 0 ? fmtClock(qSec) : `${q.marks}m`}</span>
+              </button>`;
+            })
+            .join('')}
+          <button type="button" class="dp-q-tab ${activeQTab === 'summary' ? 'active' : ''}" data-dp-qtab="summary" style="margin-left:auto">
+            <span class="dp-q-tab-num">📋</span>
+            <span class="dp-q-tab-sub">Summary</span>
+          </button>
+        </nav>
+
+        ${activeQTab === 'summary' ? renderSummarySheet() : renderSingleSheet(activeQ)}
+      </div>
+    `;
+  };
+
   container.innerHTML = `
     <div class="academy-layout">
       <aside class="academy-sidebar">
@@ -486,6 +843,7 @@ export function renderExamView(container, state, callbacks) {
           <div class="pillar-pills">
             <button class="pill ${examTypeFilter === 'all' ? 'active' : ''}" data-etype="all">All Types</button>
             ${hasSyl ? `<button class="pill ${examTypeFilter === 'syllabus' ? 'active' : ''}" data-etype="syllabus">Full Syllabus</button>` : ''}
+            ${hasSum ? `<button class="pill ${examTypeFilter === 'summary' ? 'active' : ''}" data-etype="summary">Summary Tests</button>` : ''}
             ${hasTop ? `<button class="pill ${examTypeFilter === 'topic' ? 'active' : ''}" data-etype="topic">By Topic</button>` : ''}
             ${hasMod ? `<button class="pill ${examTypeFilter === 'module' ? 'active' : ''}" data-etype="module">NUS Modules</button>` : ''}
           </div>
@@ -525,7 +883,7 @@ export function renderExamView(container, state, callbacks) {
       </aside>
 
       <article class="lesson-pane" id="examPane">
-        <div class="exam-paper-header">
+        ${isDigitalBooklet ? renderDigitalBookletMarkup() : `<div class="exam-paper-header">
           <div class="exam-banner-top">
             <span class="pillar-tag pillar-${examMeta.pillar}">${examMeta.isOlympiad ? `OLYMPIAD · ${exam.code}` : examMeta.isALevel ? `GCE A-LEVEL ${exam.code}` : `NUS ${exam.code} · FINAL EXAMINATION`}</span>
             <span class="difficulty-tag">Total: ${exam.totalMarks} Marks · ${exam.durationMins} Minutes</span>
@@ -731,7 +1089,7 @@ export function renderExamView(container, state, callbacks) {
               </section>`;
             })
             .join('')}
-        </div>
+        </div>`}
       </article>
     </div>
   `;
@@ -886,7 +1244,8 @@ export function renderExamView(container, state, callbacks) {
         selectedExamId: targetId,
         examTimerExamId: targetId,
         examTimerRunning: false,
-        examTimerSec: ((targetEx && targetEx.durationMins) || 120) * 60
+        examTimerSec: ((targetEx && targetEx.durationMins) || 120) * 60,
+        examActiveQTab: targetEx?.questions?.[0]?.num ?? 1
       });
       requestAnimationFrame(() => {
         const pane = document.getElementById('examPane');
@@ -899,10 +1258,42 @@ export function renderExamView(container, state, callbacks) {
     });
   });
 
-  // Timer controls
+  // Digital Exam Booklet question tab navigation & per-Q time reset
+  container.querySelectorAll('[data-dp-qtab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextTab = btn.dataset.dpQtab === 'summary' ? 'summary' : Number(btn.dataset.dpQtab);
+      if (isDigitalBooklet && state.examActiveQTab !== 'summary') {
+        const prevNum = Number(state.examActiveQTab);
+        const prevSec = Number(state.examRecords?.[examId]?.qTimeSec?.[prevNum]) || 0;
+        if (prevSec > 0) callbacks.saveExamField(examId, 'qTimeSec', prevNum, prevSec, false);
+      }
+      callbacks.updateState({ examActiveQTab: nextTab });
+      requestAnimationFrame(() => {
+        const pane = document.getElementById('examPane');
+        if (pane) {
+          const top = pane.getBoundingClientRect().top + window.scrollY - 76;
+          window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+        }
+      });
+    });
+  });
+
+  container.querySelectorAll('[data-dp-reset-qtime]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qNum = Number(btn.dataset.dpResetQtime);
+      callbacks.saveExamField(examId, 'qTimeSec', qNum, null, true);
+    });
+  });
+
+  // Timer controls (also tracks per-question time spent on Digital Booklet exams)
   container.querySelector('#btnToggleExamTimer')?.addEventListener('click', () => {
     if (state.examTimerRunning) {
       stopExamTimer();
+      if (isDigitalBooklet && state.examActiveQTab !== 'summary') {
+        const qNum = Number(state.examActiveQTab);
+        const curSec = Number(state.examRecords?.[examId]?.qTimeSec?.[qNum]) || 0;
+        if (curSec > 0) callbacks.saveExamField(examId, 'qTimeSec', qNum, curSec, false);
+      }
       callbacks.updateState({ examTimerRunning: false });
     } else {
       if ((state.examTimerSec || 0) <= 0) {
@@ -910,10 +1301,35 @@ export function renderExamView(container, state, callbacks) {
       }
       state.examTimerRunning = true;
       stopExamTimer();
+      let qTickCounter = 0;
       examTimerInterval = setInterval(() => {
         state.examTimerSec = Math.max(0, (state.examTimerSec || 0) - 1);
         const clk = document.getElementById('examClockDisplay');
         if (clk) clk.textContent = fmtClock(state.examTimerSec);
+
+        // Auto-increment per-question time spent on the active Digital Booklet question
+        if (isDigitalBooklet && state.examActiveQTab !== 'summary') {
+          const activeNum = Number(state.examActiveQTab);
+          if (!state.examRecords[examId]) state.examRecords[examId] = { answers: {}, scores: {}, revealed: {}, qTimeSec: {} };
+          if (!state.examRecords[examId].qTimeSec) state.examRecords[examId].qTimeSec = {};
+          const nextQSec = (Number(state.examRecords[examId].qTimeSec[activeNum]) || 0) + 1;
+          state.examRecords[examId].qTimeSec[activeNum] = nextQSec;
+          qTickCounter += 1;
+          if (qTickCounter % 5 === 0) {
+            callbacks.saveExamField(examId, 'qTimeSec', activeNum, nextQSec, false);
+          }
+          const pill = document.getElementById('dpActiveQTime');
+          if (pill && Number(pill.dataset.dpQnum) === activeNum) {
+            const qMarks = Number(pill.dataset.dpQmarks) || 10;
+            const mpm = ((nextQSec / 60) / qMarks).toFixed(2);
+            const tone = paceToneForExamQ(nextQSec, qMarks);
+            pill.className = `dp-q-time-pill mono ${tone}`;
+            pill.textContent = `⏱ ${fmtClock(nextQSec)} · ${mpm} min/m`;
+          }
+          const tabTime = document.querySelector(`[data-dp-tab-time="${activeNum}"]`);
+          if (tabTime) tabTime.textContent = fmtClock(nextQSec);
+        }
+
         if (state.examTimerSec <= 0) {
           stopExamTimer();
           state.examTimerRunning = false;
@@ -1124,22 +1540,77 @@ export function renderExamView(container, state, callbacks) {
     callbacks.showToast?.(`Cleared ${exam.code} exam paper.`, 'info');
   });
 
+  const openStylusForExamQuestion = (qNum) => {
+    const q = exam.questions.find((x) => x.num === qNum) || exam.questions[0];
+    if (!q) return;
+    if (isDigitalBooklet) {
+      state.examActiveQTab = q.num;
+    }
+    if (!state.examTimerRunning && (state.examTimerSec || 0) > 0) {
+      container.querySelector('#btnToggleExamTimer')?.click();
+    }
+    if (isDigitalBooklet) {
+      const questionTabs = exam.questions.map((item) => {
+        const k = `exam-${examId}-q${item.num}`;
+        const savedHw = state.handwrittenAnswers?.[k];
+        return {
+          num: item.num,
+          key: k,
+          marks: item.marks,
+          title: `${exam.code} · Question ${item.num} [${item.marks}m]`,
+          prompt: item.prompt,
+          diagramSvg: item.diagramSvg || '',
+          hasInk: Boolean(savedHw?.strokes?.length || savedHw?.imageDataUrl)
+        };
+      });
+      callbacks.openScratchpadFor({
+        key: `exam-${examId}-q${q.num}`,
+        title: `${exam.code} · Question ${q.num} [${q.marks}m]`,
+        prompt: q.prompt,
+        diagramSvg: q.diagramSvg || '',
+        attachMode: true,
+        questionTabs,
+        activeQuestionNum: q.num,
+        getQuestionClockText: (curNum) => {
+          const curQ = exam.questions.find((x) => x.num === curNum);
+          const qSec = Number(state.examRecords?.[examId]?.qTimeSec?.[curNum]) || 0;
+          const marks = curQ?.marks || 10;
+          return {
+            examClock: fmtClock(state.examTimerSec || 0),
+            qClock: fmtClock(qSec),
+            qMpm: qSec > 0 ? ((qSec / 60) / marks).toFixed(2) : '',
+            tone: paceToneForExamQ(qSec, marks)
+          };
+        },
+        onSwitchExamQuestion: (nextNum) => {
+          const prevNum = Number(state.examActiveQTab);
+          if (Number.isFinite(prevNum)) {
+            const prevSec = Number(state.examRecords?.[examId]?.qTimeSec?.[prevNum]) || 0;
+            if (prevSec > 0) callbacks.saveExamField(examId, 'qTimeSec', prevNum, prevSec, false);
+          }
+          state.examActiveQTab = nextNum;
+        }
+      });
+      return;
+    }
+    callbacks.openScratchpadFor({
+      key: `exam-${examId}-q${q.num}`,
+      title: `${exam.code} · Question ${q.num} [${q.marks}m]`,
+      prompt: q.prompt,
+      diagramSvg: q.diagramSvg || '',
+      attachMode: true
+    });
+  };
+
+  container.querySelector('#btnOpenStylusBooklet')?.addEventListener('click', () => {
+    const startNum = activeQTab === 'summary' ? (exam.questions[0]?.num ?? 1) : Number(activeQTab);
+    openStylusForExamQuestion(startNum);
+  });
+
   // Stylus canvas per exam question (auto-starts exam timer if paused & time remains)
   container.querySelectorAll('[data-exam-stylus]').forEach((el) => {
     el.addEventListener('click', () => {
-      const qNum = Number(el.dataset.examStylus);
-      const q = exam.questions.find((x) => x.num === qNum);
-      if (!q) return;
-      if (!state.examTimerRunning && (state.examTimerSec || 0) > 0) {
-        container.querySelector('#btnToggleExamTimer')?.click();
-      }
-      callbacks.openScratchpadFor({
-        key: `exam-${examId}-q${qNum}`,
-        title: `${exam.code} · Question ${qNum} [${q.marks}m]`,
-        prompt: q.prompt,
-        diagramSvg: q.diagramSvg || '',
-        attachMode: true
-      });
+      openStylusForExamQuestion(Number(el.dataset.examStylus));
     });
   });
 

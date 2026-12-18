@@ -93,6 +93,7 @@ function sanitizeExamRecords(raw) {
     const answers = {};
     const scores = {};
     const revealed = {};
+    const qTimeSec = {};
 
     if (isPlainObj(rec.answers)) {
       for (const [qKey, val] of Object.entries(rec.answers)) {
@@ -119,7 +120,14 @@ function sanitizeExamRecords(raw) {
         if (val) revealed[qKey] = true;
       }
     }
-    out[examId] = { answers, scores, revealed };
+    if (isPlainObj(rec.qTimeSec)) {
+      for (const [qKey, val] of Object.entries(rec.qTimeSec)) {
+        if (!qMap.has(qKey)) continue;
+        const n = Math.round(Number(val));
+        if (Number.isFinite(n) && n > 0 && n <= 28800) qTimeSec[qKey] = n;
+      }
+    }
+    out[examId] = { answers, scores, revealed, qTimeSec };
   }
   return out;
 }
@@ -174,6 +182,7 @@ function sanitizePhysicsTestRecords(raw) {
     const answers = {};
     const scores = {};
     const revealed = {};
+    const qTimeSec = {};
     if (isPlainObj(rec.answers)) {
       for (const [qKey, val] of Object.entries(rec.answers)) {
         if (qMap.has(qKey) && typeof val === 'string') answers[qKey] = val;
@@ -407,6 +416,7 @@ const state = {
   examTopicFilter: null,
   examTimerSec: undefined,
   examTimerRunning: false,
+  examActiveQTab: 1,
   formulaMode: 'sheet',
   formulaFilter: 'all',
   formulaSearch: '',
@@ -650,7 +660,7 @@ const callbacks = {
   saveExamField(examId, field, qNum, value, rerender = false) {
     if (!hasOwn(ALL_EXAMS, examId)) return false;
     if (!isPlainObj(state.examRecords[examId])) {
-      state.examRecords[examId] = { answers: {}, scores: {}, revealed: {} };
+      state.examRecords[examId] = { answers: {}, scores: {}, revealed: {}, qTimeSec: {} };
     }
     if (!isPlainObj(state.examRecords[examId][field])) {
       state.examRecords[examId][field] = {};
@@ -660,7 +670,7 @@ const callbacks = {
     } else {
       state.examRecords[examId][field][qNum] = value;
     }
-    const ok = persistState({ examRecords: state.examRecords });
+    const ok = persistState({ examRecords: state.examRecords }, { silent: field === 'qTimeSec' });
     if (rerender) renderActiveView();
     return ok;
   },
@@ -712,14 +722,65 @@ const callbacks = {
   showToast(msg, type) {
     showToast(msg, type);
   },
-  openScratchpadFor({ key, title, prompt, diagramSvg = '', attachMode = true }) {
-    const initial = state.handwrittenAnswers[key] || {};
+  openScratchpadFor({ key, title, prompt, diagramSvg = '', attachMode = true, questionTabs = null, activeQuestionNum = null, getQuestionClockText = null, getLiveTimerText = null, onSwitchExamQuestion = null }) {
+    let liveKey = key;
+    const initial = state.handwrittenAnswers[liveKey] || {};
+    const fmtClockSp = (sec) => {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    };
+    const defaultGetLiveTimerText = () => {
+      if (state.activeTab === 'exams' && Number.isFinite(state.examTimerSec)) {
+        return { text: `⏳ ${fmtClockSp(state.examTimerSec)}`, tone: state.examTimerSec <= 600 ? 'low' : '' };
+      }
+      if (state.activeTab === 'hub' && state.activeMixedDrill && Number.isFinite(state.activeMixedDrill.timerSec)) {
+        return { text: `⏳ ${fmtClockSp(state.activeMixedDrill.timerSec)}`, tone: state.activeMixedDrill.timerSec <= 180 ? 'low' : '' };
+      }
+      if (state.activeTab === 'physics' && Number.isFinite(state.physicsTimerSec)) {
+        return { text: `⏳ ${fmtClockSp(state.physicsTimerSec)}`, tone: state.physicsTimerSec <= 300 ? 'low' : '' };
+      }
+      if (state.activeTab === 'quiz' && typeof liveKey === 'string' && liveKey.startsWith('drill-')) {
+        const qid = liveKey.slice(6);
+        const clk = document.querySelector(`[data-pace-clock="${qid}"]`);
+        if (clk) {
+          const tone = clk.classList.contains('low') ? 'low' : clk.classList.contains('mid') ? 'mid' : clk.classList.contains('good') ? 'good' : '';
+          return { text: `⏱ ${clk.textContent.trim()}`, tone };
+        }
+      }
+      return null;
+    };
+
+    const saveQuestionCanvas = (targetKey, strokes, imageDataUrl) => {
+      if (!strokes || !strokes.length) {
+        if (state.handwrittenAnswers[targetKey]) {
+          delete state.handwrittenAnswers[targetKey];
+          persistState({ handwrittenAnswers: state.handwrittenAnswers }, { silent: true });
+        }
+        return;
+      }
+      const prev = state.handwrittenAnswers[targetKey] || {};
+      const nextRec = {
+        ...prev,
+        strokes,
+        updatedAt: Date.now()
+      };
+      if (imageDataUrl && isSafeImageDataUrl(imageDataUrl)) {
+        nextRec.imageDataUrl = imageDataUrl;
+      }
+      state.handwrittenAnswers[targetKey] = nextRec;
+      persistState({ handwrittenAnswers: state.handwrittenAnswers }, { silent: true });
+    };
+
     openScratchpad({
-      id: key,
+      id: liveKey,
       title,
       prompt,
       diagramSvg,
       attachMode,
+      questionTabs,
+      activeQuestionNum,
+      getQuestionClockText,
+      getLiveTimerText: getLiveTimerText || defaultGetLiveTimerText,
       initialStrokes: initial.strokes || [],
       initialPaperTheme: state.scratchpadTheme || 'light',
       initialPaperStyle: state.scratchpadPaper || 'grid',
@@ -729,38 +790,45 @@ const callbacks = {
         state.scratchpadPaper = paperStyle;
         persistState({ scratchpadTheme: paperTheme, scratchpadPaper: paperStyle });
       },
+      onSwitchQuestion(nextNum, { prevKey, strokes, imageDataUrl }) {
+        saveQuestionCanvas(prevKey || liveKey, strokes, imageDataUrl);
+        const nextTab = Array.isArray(questionTabs) ? questionTabs.find((t) => t.num === nextNum) : null;
+        if (nextTab) liveKey = nextTab.key;
+        onSwitchExamQuestion?.(nextNum);
+        return state.handwrittenAnswers[liveKey]?.strokes || [];
+      },
       onSaveDraft(strokes) {
-        const live = state.handwrittenAnswers[key];
+        const live = state.handwrittenAnswers[liveKey];
         if (!strokes.length) {
           if (live) {
-            delete state.handwrittenAnswers[key];
+            delete state.handwrittenAnswers[liveKey];
             persistState({ handwrittenAnswers: state.handwrittenAnswers });
           }
           return;
         }
-        state.handwrittenAnswers[key] = {
+        state.handwrittenAnswers[liveKey] = {
           ...(live || {}),
           strokes
         };
         persistState({ handwrittenAnswers: state.handwrittenAnswers });
       },
       onClose({ strokes, dirty, getPreviewDataUrl }) {
-        const live = state.handwrittenAnswers[key];
+        const live = state.handwrittenAnswers[liveKey];
         if (!strokes.length) {
           if (live) {
-            delete state.handwrittenAnswers[key];
+            delete state.handwrittenAnswers[liveKey];
             persistState({ handwrittenAnswers: state.handwrittenAnswers });
           }
-          if (live || dirty) {
+          if (live || dirty || questionTabs) {
             renderActiveView();
           }
           return;
         }
-        if (dirty && live?.imageDataUrl && typeof getPreviewDataUrl === 'function') {
+        if ((dirty || questionTabs) && typeof getPreviewDataUrl === 'function') {
           const refreshed = getPreviewDataUrl();
           if (refreshed && isSafeImageDataUrl(refreshed)) {
-            state.handwrittenAnswers[key] = {
-              ...live,
+            state.handwrittenAnswers[liveKey] = {
+              ...(live || {}),
               strokes,
               imageDataUrl: refreshed,
               updatedAt: Date.now()
@@ -770,19 +838,25 @@ const callbacks = {
           }
         }
       },
-      onAttach({ strokes, imageDataUrl }) {
+      onAttach({ key: attachKey, strokes, imageDataUrl }) {
+        const targetKey = attachKey || liveKey;
+        if (questionTabs) {
+          saveQuestionCanvas(targetKey, strokes, imageDataUrl);
+          renderActiveView();
+          return true;
+        }
         if (!isSafeImageDataUrl(imageDataUrl)) return false;
-        const hadPrev = hasOwn(state.handwrittenAnswers, key);
-        const prevVal = state.handwrittenAnswers[key];
-        state.handwrittenAnswers[key] = {
+        const hadPrev = hasOwn(state.handwrittenAnswers, targetKey);
+        const prevVal = state.handwrittenAnswers[targetKey];
+        state.handwrittenAnswers[targetKey] = {
           strokes,
           imageDataUrl,
           updatedAt: Date.now()
         };
         const ok = persistState({ handwrittenAnswers: state.handwrittenAnswers });
         if (!ok) {
-          if (hadPrev) state.handwrittenAnswers[key] = prevVal;
-          else delete state.handwrittenAnswers[key];
+          if (hadPrev) state.handwrittenAnswers[targetKey] = prevVal;
+          else delete state.handwrittenAnswers[targetKey];
           return false;
         }
         renderActiveView();

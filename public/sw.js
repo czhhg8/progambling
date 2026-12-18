@@ -1,5 +1,5 @@
 // Offline Service Worker for Professional Gambling PWA (iPadOS / iOS / Android / Desktop)
-const CACHE_NAME = 'pg-academy-v2.0.0.1-r5';
+const CACHE_NAME = 'pg-academy-v2.1.0.0';
 
 const EXTERNAL_ASSETS = [
   'https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css',
@@ -38,6 +38,7 @@ const CORE_ASSETS = [
   './js/data/drill-bank-h3.js',
   './js/data/practice-tiered-h2.js',
   './js/data/practice-tiered-fm-h3.js',
+  './js/data/practice-expansion-alevel.js',
   './js/data/question-diagrams.js',
   './js/data/notebook-store.js',
   './js/data/physics-curriculum-part1.js',
@@ -70,11 +71,16 @@ const CORE_ASSETS = [
   './js/data/exams-alevel-prelim-p1.js',
   './js/data/exams-alevel-prelim-p2.js',
   './js/data/exams-alevel-prelim-fm-h3.js',
+  './js/data/exams-alevel-extra.js',
+  './js/data/exam-sample-digital-h2.js',
+  './js/data/exams-summary-tests.js',
   './js/data/exams-topics-h2.js',
   './js/data/exams-topics-fm-h3.js',
   './js/data/exams-topics-h2-prelim-pure.js',
   './js/data/exams-topics-h2-prelim-stats.js',
   './js/data/exams-topics-fm-h3-prelim.js',
+  './js/data/exams-mini-topics-h2.js',
+  './js/data/exams-mini-topics-fm-h3.js',
   './js/data/exams-olympiad.js',
   './js/data/exams-olympiad-r1.js',
   './js/data/exams-olympiad-r2.js'

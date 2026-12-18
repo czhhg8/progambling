@@ -5,6 +5,7 @@ import { EXTRA_QF_COMP_DRILLS } from './quizzes-extra-qf-comp.js';
 import { ALEVEL_DRILLS } from './quizzes-alevel.js';
 import { TIERED_PRACTICE_H2 } from './practice-tiered-h2.js';
 import { TIERED_PRACTICE_FM_H3 } from './practice-tiered-fm-h3.js';
+import { PRACTICE_EXPANSION_ALEVEL } from './practice-expansion-alevel.js';
 import { OLYMPIAD_DRILLS } from './quizzes-olympiad.js';
 
 const BASE_OPEN_ENDED_DRILLS = [
@@ -399,6 +400,7 @@ export const OPEN_ENDED_DRILLS = (() => {
   const combinedALevel = [
     ...TIERED_PRACTICE_H2.map((q) => normalizeDrill(q, 'intermediate', 6)),
     ...TIERED_PRACTICE_FM_H3.map((q) => normalizeDrill(q, 'intermediate', 6)),
+    ...PRACTICE_EXPANSION_ALEVEL.map((q) => normalizeDrill(q, 'intermediate', 6)),
     ...ALEVEL_DRILLS.map((q) => normalizeDrill(q, q.pillar === 'h3math' ? 'prelim' : 'intermediate', q.pillar === 'h3math' ? 8 : 6))
   ].sort((a, b) => {
     const pDiff = (alevelOrder[a.pillar] || 9) - (alevelOrder[b.pillar] || 9);

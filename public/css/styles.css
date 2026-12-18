@@ -4303,6 +4303,365 @@ html[data-theme="light"] .gs-card {
 .pacing-clock.mid { color: var(--gold); border-color: var(--gold); }
 .pacing-clock.low { color: var(--crimson); border-color: var(--crimson); }
 
+/* ===== DIGITAL EXAM PAPER BOOKLET (SEAB GCE A-LEVEL PROTOTYPE) ===== */
+.digital-paper-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.digital-paper-masthead {
+  background: #fdfcf8;
+  color: #111827;
+  border: 1px solid #d6d3c9;
+  border-top: 4px solid #0f172a;
+  border-radius: 10px;
+  padding: 18px 22px 16px;
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+
+.dp-masthead-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  flex-wrap: wrap;
+  border-bottom: 1.5px solid #1e293b;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.dp-board-line {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #475569;
+  margin-bottom: 4px;
+}
+
+.dp-paper-title {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 21px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.dp-paper-meta {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  color: #334155;
+  margin-top: 4px;
+}
+
+.dp-instructions {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #334155;
+  margin: 0;
+}
+
+.dp-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #cbd5e1;
+}
+
+.dp-controls-bar .exam-timer-box {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.dp-controls-bar .exam-clock {
+  color: #0f172a;
+}
+
+.dp-controls-bar .btn-outline,
+.dp-controls-bar .btn-ghost {
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+
+.dp-q-tabs-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.dp-q-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 62px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.dp-q-tab:hover {
+  border-color: var(--sky);
+}
+
+.dp-q-tab.active {
+  background: #fdfcf8;
+  color: #0f172a;
+  border-color: #0f172a;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+}
+
+.dp-q-tab.has-work:not(.active) {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: var(--sky-dim);
+}
+
+.dp-q-tab.is-graded:not(.active) {
+  border-color: rgba(16, 185, 129, 0.55);
+  background: var(--emerald-dim);
+}
+
+.dp-q-tab-num {
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.dp-q-tab-sub {
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+
+.dp-sheet {
+  background: #fdfcf8;
+  color: #111827;
+  border: 1px solid #d6d3c9;
+  border-radius: 10px;
+  padding: 26px 30px;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.1);
+}
+
+.dp-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dp-q-number {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.dp-q-time-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+.dp-q-time-pill.good { background: #ecfdf5; border-color: #10b981; color: #047857; }
+.dp-q-time-pill.mid { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+.dp-q-time-pill.low { background: #fff1f2; border-color: #f43f5e; color: #be123c; }
+
+.dp-sheet-prompt {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 16px;
+  line-height: 1.75;
+  color: #0f172a;
+  margin-bottom: 18px;
+}
+
+.dp-sheet .input-dark {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.dp-sheet .btn-outline,
+.dp-sheet .btn-ghost {
+  color: #1e293b;
+  border-color: #94a3b8;
+}
+
+.dp-sheet .hint-box,
+.dp-sheet .exam-solution-box {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+
+.dp-sheet .m1a1-checklist {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.dp-sheet .muted {
+  color: #475569;
+}
+
+.dp-sheet-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+  padding-top: 14px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.dp-summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.dp-summary-table th,
+.dp-summary-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: left;
+}
+.dp-summary-table th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background: #f1f5f9;
+}
+
+@media (max-width: 680px) {
+  .dp-sheet {
+    padding: 18px 16px;
+  }
+  .dp-sheet-prompt {
+    font-size: 15px;
+  }
+}
+
+/* Stylus Mode Multi-Question Exam Tab Bar (Q1..Q10 inside Stylus Mode) */
+.sp-q-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+  background: rgba(15, 23, 42, 0.92);
+  flex-shrink: 0;
+}
+.sp-light .sp-q-tabs-bar {
+  background: #f1f5f9;
+  border-bottom-color: #cbd5e1;
+}
+.sp-q-tabs-scroll {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 2px;
+}
+.sp-q-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(30, 41, 59, 0.75);
+  color: #e2e8f0;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.sp-light .sp-q-tab {
+  background: #ffffff;
+  color: #1e293b;
+  border-color: #cbd5e1;
+}
+.sp-q-tab.has-ink::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  display: inline-block;
+  margin-left: 2px;
+}
+.sp-q-tab.active {
+  background: #0ea5e9;
+  border-color: #0ea5e9;
+  color: #ffffff;
+}
+.sp-light .sp-q-tab.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.sp-q-tab-m {
+  font-size: 10.5px;
+  opacity: 0.78;
+}
+.sp-q-clock-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #e2e8f0;
+}
+.sp-light .sp-q-clock-strip {
+  color: #0f172a;
+}
+.sp-clock-q {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.18);
+}
+.sp-clock-q.good { background: rgba(16, 185, 129, 0.2); color: #059669; }
+.sp-clock-q.mid { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+.sp-clock-q.low { background: rgba(244, 63, 94, 0.2); color: #e11d48; }
+.sp-dark .sp-clock-q.good { color: #34d399; }
+.sp-dark .sp-clock-q.mid { color: #fbbf24; }
+.sp-dark .sp-clock-q.low { color: #fb7185; }
+
 /* ===== PROGRESSION BRIDGE CARDS (Lesson -> Technical Reps -> Exam) ===== */
 .lesson-next-steps-card {
   margin: 24px 0 8px;

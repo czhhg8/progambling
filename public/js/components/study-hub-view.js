@@ -1609,6 +1609,18 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
   const drillDurationMin = Number(drill.durationMin) || Math.max(20, Math.round((Number(drill.durationSec) || 1200) / 60));
   const drillLabel = drill.durationLabel || getDrillPreset(drillDurationMin).shortLabel;
   const topicCount = (drill.topics || []).length || 2;
+  if (!drill.qTimeSec || typeof drill.qTimeSec !== 'object') drill.qTimeSec = {};
+  if (!drill.activeQNum || !questions.some((q) => q.num === Number(drill.activeQNum))) {
+    drill.activeQNum = questions[0]?.num ?? 1;
+  }
+  const drillTargetMpm = drill.totalMarks > 0 ? drillDurationMin / drill.totalMarks : 1.8;
+  const drillPaceTone = (sec, marks) => {
+    if (!sec || !marks) return '';
+    const mpm = (sec / 60) / marks;
+    if (mpm <= drillTargetMpm * 1.05) return 'good';
+    if (mpm <= drillTargetMpm * 1.32) return 'mid';
+    return 'low';
+  };
 
   body.innerHTML = `
     <div class="md-runner">
@@ -1628,6 +1640,7 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span class="md-timer-val mono ${drill.timerSec <= 180 ? 'urgent' : ''}" id="mdTimerDisplay">${formatTimerClock(drill.timerSec)}</span>
+          <button class="btn btn-xs btn-primary" id="btnMdOpenStylusBooklet" type="button" title="Open full-screen Stylus Booklet with Q1–Q${questions.length} tabs and live per-question timer">✏️ Stylus Booklet (Q1–Q${questions.length})</button>
           <button class="btn btn-xs btn-outline" id="btnMdToggleTimer" type="button">${drill.timerRunning ? '⏸ Pause' : '▶ Resume'}</button>
           <button class="btn btn-xs ${drill.strictMode ? 'btn-danger' : 'btn-outline'}" id="btnMdStrictMode" type="button" title="Lock Hints &amp; Solutions until timer ends or you turn Strict Mode off">
             ${drill.strictMode ? '🔒 Strict ON' : '🔓 Strict Mode'}
@@ -1674,6 +1687,13 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
                   <span class="hub-source-badge mono">Question ${q.num}</span>
                   <span class="score-pill mid mono">[${q.marks} ${q.marks === 1 ? 'mark' : 'marks'}]</span>
+                  ${(() => {
+                    const qSec = Number(drill.qTimeSec?.[q.num]) || 0;
+                    const qMpm = qSec > 0 ? ((qSec / 60) / q.marks).toFixed(2) : null;
+                    return qSec > 0
+                      ? `<span class="dp-q-time-pill mono ${drillPaceTone(qSec, q.marks)}" style="padding:2px 8px;font-size:11px" data-md-qtime="${q.num}">⏱ ${formatTimerClock(qSec)} · ${qMpm} min/m</span>`
+                      : '';
+                  })()}
                   ${
                     isRev
                       ? `<span class="pillar-tag ${PILLAR_TAG_MAP[q.pillar] || 'pillar-math'}">${escapeHtml(q.topicCode)} · ${escapeHtml(q.topicTitle)}</span>
@@ -1786,6 +1806,9 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
         return;
       }
       state.activeMixedDrill.timerSec = Math.max(0, state.activeMixedDrill.timerSec - 1);
+      if (!state.activeMixedDrill.qTimeSec) state.activeMixedDrill.qTimeSec = {};
+      const actNum = Number(state.activeMixedDrill.activeQNum) || (questions[0]?.num ?? 1);
+      state.activeMixedDrill.qTimeSec[actNum] = (Number(state.activeMixedDrill.qTimeSec[actNum]) || 0) + 1;
       const disp = document.getElementById('mdTimerDisplay');
       if (disp) {
         disp.textContent = formatTimerClock(state.activeMixedDrill.timerSec);
@@ -1908,20 +1931,57 @@ function renderActiveMixedDrill(body, drill, state, callbacks) {
     });
   });
 
+  const openDrillStylusBooklet = (startQNum) => {
+    const startQ = questions.find((x) => Number(x.num) === Number(startQNum)) || questions[0];
+    if (!startQ) return;
+    drill.activeQNum = startQ.num;
+    if (!drill.timerRunning && (drill.timerSec || 0) > 0) {
+      body.querySelector('#btnMdToggleTimer')?.click();
+    }
+    const questionTabs = questions.map((item) => {
+      const savedHw = state?.handwrittenAnswers?.[item.scratchpadKey];
+      return {
+        num: item.num,
+        key: item.scratchpadKey,
+        marks: item.marks,
+        title: `${drillLabel} · Question ${item.num} [${item.marks}m]`,
+        prompt: item.prompt,
+        diagramSvg: item.diagramSvg || '',
+        hasInk: Boolean(savedHw?.strokes?.length || savedHw?.imageDataUrl)
+      };
+    });
+    callbacks.openScratchpadFor?.({
+      key: startQ.scratchpadKey,
+      title: `${drillLabel} · Question ${startQ.num} [${startQ.marks}m]`,
+      prompt: startQ.prompt,
+      diagramSvg: startQ.diagramSvg || '',
+      attachMode: true,
+      questionTabs,
+      activeQuestionNum: startQ.num,
+      getQuestionClockText: (curNum) => {
+        const curQ = questions.find((x) => x.num === curNum);
+        const qSec = Number(state.activeMixedDrill?.qTimeSec?.[curNum]) || 0;
+        const marks = curQ?.marks || 6;
+        return {
+          examClock: formatTimerClock(state.activeMixedDrill?.timerSec || 0),
+          qClock: formatTimerClock(qSec),
+          qMpm: qSec > 0 ? ((qSec / 60) / marks).toFixed(2) : '',
+          tone: drillPaceTone(qSec, marks)
+        };
+      },
+      onSwitchExamQuestion: (nextNum) => {
+        if (state.activeMixedDrill) state.activeMixedDrill.activeQNum = nextNum;
+      }
+    });
+  };
+
+  body.querySelector('#btnMdOpenStylusBooklet')?.addEventListener('click', () => {
+    openDrillStylusBooklet(drill.activeQNum || questions[0]?.num || 1);
+  });
+
   body.querySelectorAll('[data-md-sp]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const q = questions.find((x) => String(x.num) === String(btn.dataset.mdSp));
-      if (!q) return;
-      if (!drill.timerRunning && (drill.timerSec || 0) > 0) {
-        body.querySelector('#btnMdToggleTimer')?.click();
-      }
-      callbacks.openScratchpadFor?.({
-        key: q.scratchpadKey,
-        title: `Mixed Drill Q${q.num} [${q.marks}m]`,
-        prompt: q.prompt,
-        diagramSvg: q.diagramSvg || '',
-        attachMode: true
-      });
+      openDrillStylusBooklet(Number(btn.dataset.mdSp));
     });
   });
 

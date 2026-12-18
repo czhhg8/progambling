@@ -1280,11 +1280,32 @@ function renderStructuredPaper(pane, test, state, callbacks) {
       if (!state.physicsTimerRunning && (state.physicsTimerSec || 0) > 0) {
         pane.querySelector('#btnPhysTimerToggle')?.click();
       }
+      const questionTabs = test.questions.map((item) => {
+        const k = `phys-test-${test.id}-q${item.num}`;
+        const savedHw = state?.handwrittenAnswers?.[k];
+        return {
+          num: Number(item.num),
+          key: k,
+          marks: item.marks || 10,
+          title: `${test.code} — Q${item.num} (${item.marks}m)`,
+          prompt: item.prompt,
+          diagramSvg: item.diagramSvg || '',
+          hasInk: Boolean(savedHw?.strokes?.length || savedHw?.imageDataUrl)
+        };
+      });
       callbacks.openScratchpadFor({
         key: `phys-test-${test.id}-q${q.num}`,
         title: `${test.code} — Q${q.num} (${q.marks}m)`,
         prompt: q.prompt,
-        attachMode: true
+        diagramSvg: q.diagramSvg || '',
+        attachMode: true,
+        questionTabs,
+        activeQuestionNum: Number(q.num),
+        getQuestionClockText: () => {
+          const s = Math.max(0, Math.floor(Number(state.physicsTimerSec) || 0));
+          const clk = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+          return { examClock: clk, qClock: `${q.marks}m`, qMpm: '', tone: s <= 300 ? 'low' : '' };
+        }
       });
     });
   });
